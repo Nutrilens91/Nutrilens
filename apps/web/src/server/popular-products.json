@@ -1,0 +1,1478 @@
+{
+ "fetchedAt": "2026-11-17",
+ "source": "Open Food Facts (https://world.openfoodfacts.org), product pages linked per item",
+ "licence": "Open Database Licence (ODbL) 1.0; product data © Open Food Facts contributors",
+ "products": [
+  {
+   "gtin": "0089686122015",
+   "name": "Chicken Flavour Instant Noodles (cup)",
+   "brand": "Indomie",
+   "categoryId": "instant-noodles",
+   "product": {
+    "product_name": "Indomie chicken flavor noodles",
+    "product_name_en": "indomie chicken flavour cup",
+    "brands": "indomie",
+    "categories_tags": [
+     "en:plant-based-foods-and-beverages",
+     "en:plant-based-foods",
+     "en:cereals-and-potatoes",
+     "en:cereals-and-their-products",
+     "en:pastas-and-dumplings",
+     "en:dried-products",
+     "en:pastas",
+     "en:dried-products-to-be-rehydrated",
+     "en:noodles",
+     "en:instant-noodles",
+     "en:instant-noodle-soups"
+    ],
+    "ingredients_text": "Noodles [Wheat Flour, edible vegetable oil (palm), potato starch, salt, emulsifier (mono & diglycerides of fatty acids, propylene glycol, sorbitan monostearate, glycerol), acidity regulator (sodium tripolyphosphate, sodium carbonate, potassium carbonate), thickener (guargum), colouring (riboflavin), antioxidant (TBHQ)], Seasoning Powder [Salt, onion powder, monosodium glutamate, artificial chicken flavour powder, white pepper, palm oil powder, garlic powder, yeast extract, caramel, ginger powder], Chili Powder",
+    "ingredients_text_en": "Noodles [Wheat Flour, edible vegetable oil (palm), potato starch, salt, emulsifier (mono & diglycerides of fatty acids, propylene glycol, sorbitan monostearate, glycerol), acidity regulator (sodium tripolyphosphate, sodium carbonate, potassium carbonate), thickener (guargum), colouring (riboflavin), antioxidant (TBHQ)], Seasoning Powder [Salt, onion powder, monosodium glutamate, artificial chicken flavour powder, white pepper, palm oil powder, garlic powder, yeast extract, caramel, ginger powder], Chili Powder",
+    "allergens_tags": [
+     "en:gluten"
+    ],
+    "traces": "gluten",
+    "traces_tags": [
+     "en:gluten"
+    ],
+    "serving_quantity": 60,
+    "nutriments": {
+     "energy-kcal_100g": 475,
+     "energy-kcal_serving": 285,
+     "energy-kj_100g": 1957,
+     "energy-kj_serving": 1170,
+     "energy_100g": 1957,
+     "energy_serving": 1170,
+     "fat_100g": 21.66,
+     "fat_serving": 13,
+     "saturated-fat_100g": 12,
+     "saturated-fat_serving": 7.2,
+     "sugars_100g": 3,
+     "sugars_serving": 1.8,
+     "salt_100g": 4.75,
+     "salt_serving": 2.85,
+     "sodium_100g": 1.9,
+     "sodium_serving": 1.14,
+     "carbohydrates_100g": 61.66,
+     "carbohydrates_serving": 37,
+     "proteins_100g": 8.33,
+     "proteins_serving": 5
+    }
+   }
+  },
+  {
+   "gtin": "8994963003876",
+   "name": "Mi Goreng Fried Noodles",
+   "brand": "Indomie",
+   "categoryId": "instant-noodles",
+   "product": {
+    "product_name": "Indomie Mi Goreng Fried Noodles",
+    "product_name_en": "Indomie Mi Goreng Fried Noodles",
+    "brands": "indomie, อินโดหมี่",
+    "categories_tags": [
+     "en:plant-based-foods-and-beverages",
+     "en:plant-based-foods",
+     "en:pastas-and-dumplings",
+     "en:dried-products",
+     "en:pastas",
+     "en:dried-products-to-be-rehydrated",
+     "en:noodles",
+     "en:instant-noodles"
+    ],
+    "ingredients_text": "Indomie Mi Goreng Fried Noodles หนึ่งหน้างงสื “นวนหน้า ส่วนประกอบที่สำคัญโดยประมาณ: คุณค่าทา แป้งสาลี 62% น้ำมันปาล์ม 20% พลังงานทั น้ำตาล 5% พริก 2% หอมแดง 1.28% หอมแดงทอด 1% กระเทียม 0.24% ไขมันทั้ง เครื่องเทศ 0.18% น้ำมันงา 0.09% โปรตีน หัวหอม 0.07% วัตถุเจือปนอาหาร คาร์โบไฮ น้ำต โซเดียม (INS 319, INS 451(i), INS 501(i), INS 500(i), INS 412, INS 260, INS 330) สีสังเคราะห์ (INS 102), สารกัน, เสีย (INS 211, INS 223), วัตถุปรุงแต่ง | *ร้อยละของ รสอาหาร(มอโนโซเดียมแอล-กลูตาเมต, 6 ปีขึ้นไป (1 ไดโซเดียม 5' ไอโนซิเนต, ไดโซเดียม 5’-กัวไนเลต) แต่งกลิ่นสังเคราะห์, - ใช้เกลือบริโภคเสริมไอโอดีน ข้อมูลสำหรับผู้แพ้อาหาร: มีแป้งสาลี ถั่วเหลือง งา และอาจมี ไข นม สัตว์น้ำที่มีเปลือกแข็ง ปลา ถั่วลิสง ถั่วที่มีเปลือกแข็ง",
+    "serving_quantity": 85,
+    "nutriments": {
+     "energy-kcal_100g": 458.823529411765,
+     "energy-kcal_serving": 390,
+     "energy_100g": 1919,
+     "energy_serving": 1630,
+     "fat_100g": 21.1764705882353,
+     "fat_serving": 18,
+     "sugars_100g": 5.88235294117647,
+     "sugars_serving": 5,
+     "salt_100g": 2.67647058823529,
+     "salt_serving": 2.27,
+     "sodium_100g": 1.07058823529412,
+     "sodium_serving": 0.91,
+     "carbohydrates_100g": 58.8235294117647,
+     "carbohydrates_serving": 50,
+     "proteins_100g": 9.41176470588235,
+     "proteins_serving": 8
+    }
+   }
+  },
+  {
+   "gtin": "0089686041705",
+   "name": "Mi Goreng Jumbo",
+   "brand": "Indomie",
+   "categoryId": "instant-noodles",
+   "product": {
+    "product_name": "Indomie - Mi Goreng Jumbo",
+    "product_name_en": "Indomie - Mi Goreng Jumbo",
+    "brands": "indomie, Indofood",
+    "categories_tags": [
+     "en:plant-based-foods-and-beverages",
+     "en:plant-based-foods",
+     "en:cereals-and-potatoes",
+     "en:cereals-and-their-products",
+     "en:dried-products",
+     "en:pastas",
+     "en:dried-products-to-be-rehydrated",
+     "en:noodles",
+     "en:instant-noodles"
+    ],
+    "ingredients_text": "noodles : wheat flour (62%), refined palm oil (contains antioxidant 319), salt, acidity regulators (451, 501, 500), thickener (412), colour (101), seasoning powder: salt, sugar, flavour enhancers (621, 631, 627), garlic powder, onion powder, yeast extract, artificial flavour, pepper, anticaking agent (551), seasoning oil: refined palm oil (contains antioxidant 319), onion, sweet soy sauce: sugar, water, salt, wheat, soy bean, spices, sesame oil, chilli sauce: chilli, water, sugar, salt, tapioca starch, acidity regulators (260, 330), herbs, flavour enhancers (621, 627,e631), flavours, preservatives (211, 223), fried onion: onion, refined palm oil (contains antioxidant 319),\r\nallergen:\r\n\r\ncontains wheat, contains sesame, contains soy",
+    "ingredients_text_en": "noodles : wheat flour (62%), refined palm oil (contains antioxidant 319), salt, acidity regulators (451, 501, 500), thickener (412), colour (101), seasoning powder: salt, sugar, flavour enhancers (621, 631, 627), garlic powder, onion powder, yeast extract, artificial flavour, pepper, anticaking agent (551), seasoning oil: refined palm oil (contains antioxidant 319), onion, sweet soy sauce: sugar, water, salt, wheat, soy bean, spices, sesame oil, chilli sauce: chilli, water, sugar, salt, tapioca starch, acidity regulators (260, 330), herbs, flavour enhancers (621, 627,e631), flavours, preservatives (211, 223), fried onion: onion, refined palm oil (contains antioxidant 319),\r\nallergen:\r\n\r\ncontains wheat, contains sesame, contains soy",
+    "allergens_tags": [
+     "en:gluten",
+     "en:sesame-seeds",
+     "en:soybeans"
+    ],
+    "serving_quantity": 120,
+    "nutriments": {
+     "energy-kcal_100g": 482,
+     "energy-kcal_serving": 578,
+     "energy-kj_100g": 2016,
+     "energy-kj_serving": 2420,
+     "energy_100g": 2016,
+     "energy_serving": 2420,
+     "fat_100g": 22,
+     "fat_serving": 26.4,
+     "saturated-fat_100g": 9,
+     "saturated-fat_serving": 10.8,
+     "sugars_100g": 8,
+     "sugars_serving": 9.6,
+     "salt_100g": 2.3,
+     "salt_serving": 2.76,
+     "sodium_100g": 0.92,
+     "sodium_serving": 1.1,
+     "carbohydrates_100g": 63,
+     "carbohydrates_serving": 75.6,
+     "proteins_100g": 10,
+     "proteins_serving": 12
+    }
+   }
+  },
+  {
+   "gtin": "0089686010527",
+   "name": "Kari Ayam (Curry Chicken) Noodles",
+   "brand": "Indomie",
+   "categoryId": "instant-noodles",
+   "product": {
+    "product_name": "Indomie Kari Ayam",
+    "product_name_en": "Indomie Kari Ayam",
+    "brands": "indomie",
+    "categories_tags": [
+     "en:plant-based-foods-and-beverages",
+     "en:plant-based-foods",
+     "en:cereals-and-potatoes",
+     "en:cereals-and-their-products",
+     "en:pastas-and-dumplings",
+     "en:dried-products",
+     "en:pastas",
+     "en:dried-products-to-be-rehydrated",
+     "en:noodles",
+     "en:instant-noodles",
+     "en:instant-noodle-soups"
+    ],
+    "ingredients_text": "RH 60",
+    "ingredients_text_en": "RH 60",
+    "serving_quantity": 72,
+    "nutriments": {
+     "energy-kcal_100g": 458.333333333333,
+     "energy-kcal_serving": 330,
+     "energy-kj_100g": 1933.33333333333,
+     "energy-kj_serving": 1390,
+     "energy_100g": 1933.33333333333,
+     "energy_serving": 1390,
+     "fat_100g": 19.4444444444444,
+     "fat_serving": 14,
+     "saturated-fat_100g": 9.72222222222222,
+     "saturated-fat_serving": 7,
+     "sugars_100g": 2.77777777777778,
+     "sugars_serving": 2,
+     "salt_100g": 1.69444444444444,
+     "salt_serving": 1.22,
+     "sodium_100g": 1.69444444444444,
+     "sodium_serving": 1.22,
+     "carbohydrates_100g": 59.7222222222222,
+     "carbohydrates_serving": 43,
+     "proteins_100g": 9.72222222222222,
+     "proteins_serving": 7
+    }
+   }
+  },
+  {
+   "gtin": "6156000032207",
+   "name": "Spaghetti",
+   "brand": "Golden Penny",
+   "categoryId": "pasta",
+   "product": {
+    "product_name": "Spaghetti",
+    "product_name_en": "Spaghetti",
+    "brands": "Golden Penny",
+    "categories_tags": [
+     "en:plant-based-foods-and-beverages",
+     "en:plant-based-foods",
+     "en:pastas",
+     "en:spaghetti"
+    ],
+    "ingredients_text": "Ingredients/Ingrédients/ المكونات Durum wheat semolina Semoule de blé dur سميد القمح الصلب *Guideline Daily Amounts of an average adult (8400kj/",
+    "ingredients_text_en": "Ingredients/Ingrédients/ المكونات Durum wheat semolina Semoule de blé dur سميد القمح الصلب *Guideline Daily Amounts of an average adult (8400kj/",
+    "serving_quantity": 125,
+    "nutriments": {
+     "energy-kcal_100g": 365,
+     "energy-kcal_serving": 456,
+     "energy-kj_100g": 1525,
+     "energy-kj_serving": 1910,
+     "energy_100g": 1525,
+     "energy_serving": 1910,
+     "fat_100g": 1.2,
+     "fat_serving": 1.5,
+     "saturated-fat_100g": 0.3,
+     "saturated-fat_serving": 0.375,
+     "sugars_100g": 7,
+     "sugars_serving": 8.75,
+     "carbohydrates_100g": 77,
+     "carbohydrates_serving": 96.2,
+     "proteins_100g": 11.5,
+     "proteins_serving": 14.4
+    }
+   }
+  },
+  {
+   "gtin": "6154000060688",
+   "name": "Auntie B Pasta",
+   "brand": "Golden Penny",
+   "categoryId": "pasta",
+   "product": {
+    "product_name": "Auntie B pasta",
+    "product_name_en": "Auntie B pasta",
+    "brands": "Golden penny foods",
+    "categories_tags": [
+     "en:plant-based-foods-and-beverages",
+     "en:plant-based-foods",
+     "en:cereals-and-potatoes",
+     "en:cereals-and-their-products",
+     "en:pastas-and-dumplings",
+     "en:pastas",
+     "en:cereal-semolinas",
+     "en:spaghetti",
+     "en:wheat-semolinas"
+    ],
+    "ingredients_text": "Wheat semolina",
+    "ingredients_text_en": "Wheat semolina",
+    "allergens_tags": [
+     "en:gluten"
+    ],
+    "serving_quantity": 125,
+    "nutriments": {
+     "energy-kcal_100g": 360,
+     "energy-kcal_serving": 450,
+     "energy-kj_100g": 1505,
+     "energy-kj_serving": 1880,
+     "energy_100g": 1505,
+     "energy_serving": 1880,
+     "fat_100g": 0.4,
+     "fat_serving": 0.5,
+     "saturated-fat_100g": 0,
+     "saturated-fat_serving": 0,
+     "sugars_100g": 7,
+     "sugars_serving": 8.75,
+     "carbohydrates_100g": 78,
+     "carbohydrates_serving": 97.5,
+     "proteins_100g": 11.15,
+     "proteins_serving": 13.9
+    }
+   }
+  },
+  {
+   "gtin": "8716200449250",
+   "name": "Full Cream Milk Powder",
+   "brand": "Peak",
+   "categoryId": "milk-powder",
+   "product": {
+    "product_name": "Peak Milk",
+    "product_name_en": "Peak Milk",
+    "brands": "Peak",
+    "categories_tags": [
+     "en:dairies",
+     "en:dietary-supplements"
+    ],
+    "ingredients_text": "Whole Milk Powder, Lecithin, Vitamins A, B1, B6, C and D3.",
+    "ingredients_text_en": "Whole Milk Powder, Lecithin, Vitamins A, B1, B6, C and D3.",
+    "allergens_tags": [
+     "en:milk"
+    ],
+    "nutriments": {
+     "energy-kcal_100g": 490,
+     "energy-kj_100g": 2048,
+     "energy_100g": 2048,
+     "fat_100g": 26,
+     "saturated-fat_100g": 17.5,
+     "sugars_100g": 39,
+     "salt_100g": 0.34,
+     "sodium_100g": 0.136,
+     "carbohydrates_100g": 40,
+     "proteins_100g": 24
+    }
+   }
+  },
+  {
+   "gtin": "8715000998630",
+   "name": "Nido Full Cream Milk Powder",
+   "brand": "Nestlé",
+   "categoryId": "milk-powder",
+   "kind": "food",
+   "product": {
+    "product_name": "Nido powder milk 400 g",
+    "product_name_en": "Nido powder milk 400 g",
+    "brands": "Nestle Nido",
+    "categories_tags": [
+     "en:beverages-and-beverages-preparations",
+     "en:beverages",
+     "en:dairies",
+     "en:dried-products",
+     "en:milks-liquid-and-powder",
+     "en:dried-products-to-be-rehydrated",
+     "en:milks",
+     "en:dehydrated-beverages",
+     "en:whole-milks",
+     "en:milk-powders",
+     "en:whole-milk-powder"
+    ],
+    "ingredients_text": "Whole MILK, Emulsifier (SOYA lecithin). Fat Content not less than 26%",
+    "ingredients_text_en": "Whole MILK, Emulsifier (SOYA lecithin). Fat Content not less than 26%",
+    "allergens_tags": [
+     "en:milk",
+     "en:soybeans"
+    ],
+    "traces": "milk, soybeans",
+    "traces_tags": [
+     "en:milk",
+     "en:soybeans"
+    ],
+    "serving_quantity": 100,
+    "nutriments": {
+     "energy-kcal_100g": 496,
+     "energy-kcal_serving": 496,
+     "energy-kj_100g": 2074,
+     "energy-kj_serving": 2070,
+     "energy_100g": 2074,
+     "energy_serving": 2070,
+     "fat_100g": 26.2,
+     "fat_serving": 26.2,
+     "saturated-fat_100g": 17.1,
+     "saturated-fat_serving": 17.1,
+     "sugars_100g": 40,
+     "sugars_serving": 40,
+     "salt_100g": 0.07,
+     "salt_serving": 0.07,
+     "sodium_100g": 0.0001,
+     "sodium_serving": 0.0001,
+     "carbohydrates_100g": 40,
+     "carbohydrates_serving": 40,
+     "proteins_100g": 25,
+     "proteins_serving": 25
+    }
+   }
+  },
+  {
+   "gtin": "9300605126527",
+   "name": "Milo",
+   "brand": "Nestlé",
+   "categoryId": "chocolate-drinks",
+   "kind": "food",
+   "product": {
+    "product_name": "Milo",
+    "product_name_en": "Milo",
+    "brands": "Nestlé",
+    "categories_tags": [
+     "en:beverages-and-beverages-preparations",
+     "en:beverages",
+     "en:cocoa-and-its-products",
+     "en:beverage-preparations",
+     "en:cocoa-and-chocolate-powders",
+     "en:instant-beverages",
+     "en:instant-chocolate-powders",
+     "en:malted-cocoa"
+    ],
+    "ingredients_text": "Extract of Malt Barley or Malt Barley and Rice (Total Extract 38%), Milk Solids, Sugar, Cocoa, Choc Malt Blend (Soy), Minerals (Calcium, Iron), Vitamins (C, B3, B6, B2, D, B12)",
+    "ingredients_text_en": "Extract of Malt Barley or Malt Barley and Rice (Total Extract 38%), Milk Solids, Sugar, Cocoa, Choc Malt Blend (Soy), Minerals (Calcium, Iron), Vitamins (C, B3, B6, B2, D, B12)",
+    "allergens_tags": [
+     "en:milk",
+     "en:soybeans"
+    ],
+    "serving_quantity": 20,
+    "nutriments": {
+     "energy-kcal_100g": 400,
+     "energy-kcal_serving": 80,
+     "energy-kj_100g": 1690,
+     "energy-kj_serving": 338,
+     "energy_100g": 1690,
+     "energy_serving": 338,
+     "fat_100g": 12.3,
+     "fat_serving": 2.46,
+     "saturated-fat_100g": 8.4,
+     "saturated-fat_serving": 1.68,
+     "sugars_100g": 43.6,
+     "sugars_serving": 8.72,
+     "salt_100g": 0,
+     "salt_serving": 0,
+     "sodium_100g": 0.14,
+     "sodium_serving": 0.028,
+     "carbohydrates_100g": 59.5,
+     "carbohydrates_serving": 11.9,
+     "proteins_100g": 12.3,
+     "proteins_serving": 2.46
+    }
+   }
+  },
+  {
+   "gtin": "7612100005569",
+   "name": "Ovaltine Original",
+   "brand": "Ovaltine",
+   "categoryId": "chocolate-drinks",
+   "kind": "food",
+   "product": {
+    "product_name": "Ovaltine Original",
+    "product_name_en": "Ovaltine Original",
+    "brands": "Ovaltine",
+    "categories_tags": [
+     "en:beverages-and-beverages-preparations",
+     "en:beverages",
+     "en:cocoa-and-its-products",
+     "en:hot-beverages",
+     "en:beverage-preparations",
+     "en:instant-beverages",
+     "en:cocoa-and-chocolate-powders",
+     "en:instant-chocolate-powders"
+    ],
+    "ingredients_text": "BARLEY malt extract 73%, condensed MILK permeate, fat-reduced cocoa powder 8% minerals (calcium carbonate, magnesium carbonate, ferric pyrophosphate, zinc sulphate), sugar, rapeseed oil, vitamins (E, C, thiamin, riboflavin, niacin, B6, folic acid, B12, biotin, pantothenic acid)",
+    "ingredients_text_en": "BARLEY malt extract 73%, condensed MILK permeate, fat-reduced cocoa powder 8% minerals (calcium carbonate, magnesium carbonate, ferric pyrophosphate, zinc sulphate), sugar, rapeseed oil, vitamins (E, C, thiamin, riboflavin, niacin, B6, folic acid, B12, biotin, pantothenic acid)",
+    "allergens_tags": [
+     "en:gluten",
+     "en:milk"
+    ],
+    "serving_quantity": 200,
+    "nutriments": {
+     "energy-kcal_100g": 373,
+     "energy-kcal_serving": 746,
+     "energy-kj_100g": 1582,
+     "energy-kj_serving": 3160,
+     "energy_100g": 1582,
+     "energy_serving": 3160,
+     "fat_100g": 2,
+     "fat_serving": 4,
+     "saturated-fat_100g": 0.6,
+     "saturated-fat_serving": 1.2,
+     "sugars_100g": 48,
+     "sugars_serving": 96,
+     "salt_100g": 0.2,
+     "salt_serving": 0.4,
+     "sodium_100g": 0.08,
+     "sodium_serving": 0.16,
+     "carbohydrates_100g": 81,
+     "carbohydrates_serving": 162,
+     "proteins_100g": 6,
+     "proteins_serving": 12
+    }
+   }
+  },
+  {
+   "gtin": "8901233023724",
+   "name": "Bournvita",
+   "brand": "Cadbury",
+   "categoryId": "chocolate-drinks",
+   "kind": "food",
+   "product": {
+    "product_name": "Cadbury Bournvita",
+    "product_name_en": "Cadbury Bournvita",
+    "ingredients_text": "Malt Extract (44%), Sugar, Cocoa Solids, Milk Solids, Liquid Glucose, Emulsifiers (322, 471), Vitamins, Raising Agent (500(i)), Minerals, Salt.",
+    "ingredients_text_en": "Malt Extract (44%), Sugar, Cocoa Solids, Milk Solids, Liquid Glucose, Emulsifiers (322, 471), Vitamins, Raising Agent (500(i)), Minerals, Salt.",
+    "allergens_tags": [
+     "en:milk"
+    ],
+    "serving_quantity": 20,
+    "nutriments": {
+     "energy-kcal_100g": 383,
+     "energy-kcal_serving": 76.6,
+     "energy-kj_100g": 1639.1,
+     "energy-kj_serving": 328,
+     "energy_100g": 1639.1,
+     "energy_serving": 328,
+     "fat_100g": 1.8,
+     "fat_serving": 0.36,
+     "saturated-fat_100g": 0.9,
+     "saturated-fat_serving": 0.18,
+     "sugars_100g": 71.1,
+     "sugars_serving": 14.2,
+     "carbohydrates_100g": 85.4,
+     "carbohydrates_serving": 17.1,
+     "proteins_100g": 7.1,
+     "proteins_serving": 1.42
+    }
+   }
+  },
+  {
+   "gtin": "5025866001096",
+   "name": "Maltina",
+   "brand": "Maltina",
+   "categoryId": "malt-drinks",
+   "product": {
+    "product_name": "Maltina",
+    "product_name_en": "Maltina",
+    "brands": "Maltina",
+    "categories_tags": [
+     "en:beverages-and-beverages-preparations",
+     "en:beverages",
+     "en:alcoholic-beverages",
+     "en:beers",
+     "en:Malt drink",
+     "en:Malt-drink"
+    ],
+    "ingredients_text": "Water, Sucrose, Sorghum, Malted Barley, Caramel, Hop Extract, Calcium, Vitamins A, B1, B2, B3, B5, B6 and C.",
+    "ingredients_text_en": "Water, Sucrose, Sorghum, Malted Barley, Caramel, Hop Extract, Calcium, Vitamins A, B1, B2, B3, B5, B6 and C.",
+    "allergens_tags": [
+     "en:gluten"
+    ],
+    "serving_quantity": 330,
+    "nutriments": {
+     "energy-kj_100g": 245,
+     "energy-kj_serving": 809,
+     "energy_100g": 245,
+     "energy_serving": 809,
+     "fat_100g": 0.1,
+     "fat_serving": 0.33,
+     "sugars_100g": 10.5,
+     "sugars_serving": 34.6,
+     "salt_100g": 0.00055,
+     "salt_serving": 0.00182,
+     "sodium_100g": 0.00022,
+     "sodium_serving": 0.000726,
+     "carbohydrates_100g": 14.4,
+     "carbohydrates_serving": 47.5,
+     "proteins_100g": 0.2,
+     "proteins_serving": 0.66
+    }
+   }
+  },
+  {
+   "gtin": "5449000664686",
+   "name": "Coca-Cola Original Taste",
+   "brand": "Coca-Cola",
+   "categoryId": "soft-drinks",
+   "product": {
+    "product_name": "Coca-Cola",
+    "product_name_en": "Coca-Cola",
+    "brands": "Coca-Cola",
+    "categories_tags": [
+     "en:beverages-and-beverages-preparations",
+     "en:beverages",
+     "en:carbonated-drinks",
+     "en:sodas",
+     "en:colas",
+     "en:sweetened-beverages"
+    ],
+    "ingredients_text": "Carbonated water, sugar, caramel, phosphoric acid, caffeine",
+    "ingredients_text_en": "Carbonated water, sugar, caramel, phosphoric acid, caffeine",
+    "traces": "made in a factory",
+    "traces_tags": [
+     "en:made in a factory"
+    ],
+    "serving_quantity": 449,
+    "nutriments": {
+     "energy-kcal_100g": 44,
+     "energy-kcal_serving": 198,
+     "energy-kj_100g": 187,
+     "energy-kj_serving": 840,
+     "energy_100g": 187,
+     "energy_serving": 840,
+     "fat_100g": 0,
+     "fat_serving": 0,
+     "saturated-fat_100g": 0,
+     "saturated-fat_serving": 0,
+     "sugars_100g": 10.6,
+     "sugars_serving": 47.6,
+     "salt_100g": 0.0175,
+     "salt_serving": 0.0786,
+     "sodium_100g": 0.007,
+     "sodium_serving": 0.0314,
+     "carbohydrates_100g": 11,
+     "carbohydrates_serving": 49.4,
+     "proteins_100g": 0,
+     "proteins_serving": 0
+    }
+   }
+  },
+  {
+   "gtin": "5000112594218",
+   "name": "Coca-Cola Zero Sugar",
+   "brand": "Coca-Cola",
+   "categoryId": "soft-drinks",
+   "product": {
+    "product_name": "Coca cola Zero",
+    "product_name_en": "Coca Cola Zero 1,5l",
+    "brands": "Coca-Cola, The Coca-Cola Company",
+    "categories_tags": [
+     "en:beverages-and-beverages-preparations",
+     "en:beverages",
+     "en:non-alcoholic-beverages",
+     "en:soft-drinks",
+     "en:artificially-sweetened-beverages",
+     "en:carbonated-drinks",
+     "en:flavoured-soft-drinks",
+     "en:diet-beverages",
+     "en:sodas",
+     "en:colas",
+     "en:diet-sodas",
+     "en:diet-cola-soft-drink",
+     "en:sweetened-beverages"
+    ],
+    "ingredients_text": "acqua, anidride carbonica, colorante E 150d, edulcoranti ciclammato di sodio, acesulfame K, aspartame, acidificante acido fosforico, aromi naturali, aroma caffeina, correttore di acidità citrato trisodico.",
+    "allergens_tags": [
+     "it:Fenilalanina"
+    ],
+    "serving_quantity": 250,
+    "nutriments": {
+     "energy-kcal_100g": 0,
+     "energy-kcal_serving": 0,
+     "energy-kj_100g": 0.9,
+     "energy-kj_serving": 2.25,
+     "energy_100g": 0.9,
+     "energy_serving": 2.25,
+     "fat_100g": 0,
+     "fat_serving": 0,
+     "saturated-fat_100g": 0,
+     "saturated-fat_serving": 0,
+     "sugars_100g": 0,
+     "sugars_serving": 0,
+     "salt_100g": 0.02,
+     "salt_serving": 0.05,
+     "sodium_100g": 0.008,
+     "sodium_serving": 0.02,
+     "carbohydrates_100g": 0,
+     "carbohydrates_serving": 0,
+     "proteins_100g": 0,
+     "proteins_serving": 0
+    }
+   }
+  },
+  {
+   "gtin": "40822938",
+   "name": "Fanta Orange",
+   "brand": "Fanta",
+   "categoryId": "soft-drinks",
+   "product": {
+    "product_name": "Fanta 0,5",
+    "product_name_en": "Fanta 500",
+    "brands": "Fanta",
+    "categories_tags": [
+     "en:beverages-and-beverages-preparations",
+     "en:plant-based-foods-and-beverages",
+     "en:beverages",
+     "en:fruit-based-foods-and-beverages",
+     "en:non-alcoholic-beverages",
+     "en:plant-based-beverages",
+     "en:soft-drinks",
+     "en:artificially-sweetened-beverages",
+     "en:carbonated-drinks",
+     "en:flavoured-soft-drinks",
+     "en:fruit-based-beverages",
+     "en:sodas",
+     "en:fruit-sodas",
+     "en:orange-soft-drinks",
+     "en:sweetened-beverages"
+    ],
+    "ingredients_text": "Apă, zahăr, sirop de fructoză-glucoză, suc de portocale minimum 5%, dioxid de carbon, acidifiant acid citric, arome naturale de portocale cu alte arome naturale, antioxidant acid ascorbic, coloranți beta-caroten, stabilizator gumă de guar",
+    "ingredients_text_en": "Carbonated Water, Sugar, Orange Juice From Concentrate (3.7%), Citrus Fruit from Concentrate (1.3%), Acids (Citric Acid, Malic Acid), Vegetable Extracts (Carrot, Pumpkin), Sweeteners (Acesulfame K, Sucralose), Preservative (Potassium Sorbate), Acidity Regulator (Sodium Citrates), Stabiliser (Guar Gum), Natural Orange Flavourings With Other Natural Flavourings, Antioxidant (Ascorbic Acid).",
+    "traces": "nuts",
+    "traces_tags": [
+     "en:nuts"
+    ],
+    "serving_quantity": 250,
+    "nutriments": {
+     "energy-kcal_100g": 18,
+     "energy-kcal_serving": 45,
+     "energy-kj_100g": 75,
+     "energy-kj_serving": 188,
+     "energy_100g": 75,
+     "energy_serving": 188,
+     "fat_100g": 0,
+     "fat_serving": 0,
+     "sugars_100g": 4.1,
+     "sugars_serving": 10.2,
+     "salt_100g": 0.02,
+     "salt_serving": 0.05,
+     "sodium_100g": 0.004,
+     "sodium_serving": 0.01,
+     "carbohydrates_100g": 4.1,
+     "carbohydrates_serving": 10.2,
+     "proteins_100g": 0,
+     "proteins_serving": 0
+    }
+   }
+  },
+  {
+   "gtin": "5449000286284",
+   "name": "Sprite",
+   "brand": "Sprite",
+   "categoryId": "soft-drinks",
+   "product": {
+    "product_name": "Sprite",
+    "product_name_en": "Sprite",
+    "brands": "Sprite",
+    "categories_tags": [
+     "en:beverages-and-beverages-preparations",
+     "en:plant-based-foods-and-beverages",
+     "en:beverages",
+     "en:fruit-based-foods-and-beverages",
+     "en:non-alcoholic-beverages",
+     "en:plant-based-beverages",
+     "en:soft-drinks",
+     "en:carbonated-drinks",
+     "en:flavoured-soft-drinks",
+     "en:fruit-based-beverages",
+     "en:sodas",
+     "en:fruit-sodas",
+     "en:lemon-soft-drinks",
+     "en:sweetened-beverages"
+    ],
+    "ingredients_text": "carbonated water, sugar, lemon juice from concentrate 1,1%, acidifiers: citric acid, sodium citrate, natural lemon-lime flavors",
+    "ingredients_text_en": "carbonated water, sugar, lemon juice from concentrate 1,1%, acidifiers: citric acid, sodium citrate, natural lemon-lime flavors",
+    "traces": "\u001fen:\u001fen:\u001fen:en valeur Nutritionnel\u001f",
+    "traces_tags": [
+     "en:\u001fen:\u001fen:\u001fen:en valeur Nutritionnel\u001f"
+    ],
+    "serving_quantity": 100,
+    "nutriments": {
+     "energy-kcal_100g": 33,
+     "energy-kcal_serving": 33,
+     "energy-kj_100g": 141,
+     "energy-kj_serving": 141,
+     "energy_100g": 141,
+     "energy_serving": 141,
+     "fat_100g": 0,
+     "fat_serving": 0,
+     "saturated-fat_100g": 0,
+     "saturated-fat_serving": 0,
+     "sugars_100g": 8,
+     "sugars_serving": 8,
+     "salt_100g": 0.025,
+     "salt_serving": 0.025,
+     "sodium_100g": 0.01,
+     "sodium_serving": 0.01,
+     "carbohydrates_100g": 8.1,
+     "carbohydrates_serving": 8.1,
+     "proteins_100g": 0,
+     "proteins_serving": 0
+    }
+   }
+  },
+  {
+   "gtin": "87156836",
+   "name": "Pepsi Cola",
+   "brand": "Pepsi",
+   "categoryId": "soft-drinks",
+   "product": {
+    "product_name": "Pepsi Cola",
+    "product_name_en": "Pepsi Cola",
+    "brands": "Pepsi",
+    "categories_tags": [
+     "en:beverages-and-beverages-preparations",
+     "en:beverages",
+     "en:non-alcoholic-beverages",
+     "en:soft-drinks",
+     "en:carbonated-drinks",
+     "en:flavoured-soft-drinks",
+     "en:sodas",
+     "en:colas",
+     "en:sweetened-beverages",
+     "en:cola's"
+    ],
+    "ingredients_text": "carbonated water, sugar, colour (caramel e150d), acid (e338), flavourings (incl, caffeine and natural plant extracts)",
+    "ingredients_text_en": "carbonated water, sugar, colour (caramel e150d), acid (e338), flavourings (incl, caffeine and natural plant extracts)",
+    "serving_quantity": 330,
+    "nutriments": {
+     "energy-kcal_100g": 44,
+     "energy-kcal_serving": 145,
+     "energy-kj_100g": 180.2,
+     "energy-kj_serving": 595,
+     "energy_100g": 180.2,
+     "energy_serving": 595,
+     "fat_100g": 0,
+     "fat_serving": 0,
+     "saturated-fat_100g": 0,
+     "saturated-fat_serving": 0,
+     "sugars_100g": 10.6,
+     "sugars_serving": 35,
+     "salt_100g": 0.01,
+     "salt_serving": 0.033,
+     "sodium_100g": 0.004,
+     "sodium_serving": 0.0132,
+     "carbohydrates_100g": 10.6,
+     "carbohydrates_serving": 35,
+     "proteins_100g": 0,
+     "proteins_serving": 0
+    }
+   }
+  },
+  {
+   "gtin": "5054267000162",
+   "name": "Lucozade Energy Original",
+   "brand": "Lucozade",
+   "categoryId": "soft-drinks",
+   "product": {
+    "product_name": "Lucozade",
+    "product_name_en": "Lucozade",
+    "brands": "Lucozade",
+    "categories_tags": [
+     "en:beverages-and-beverages-preparations",
+     "en:beverages",
+     "en:non-alcoholic-beverages",
+     "en:artificially-sweetened-beverages",
+     "en:functional-drinks",
+     "en:energy-drinks",
+     "en:energy-drink-with-sugar"
+    ],
+    "ingredients_text": "Carbonated Water, Glucose Syrup (11%), Orange Juice from Concentrate (6%), Acid (Citric Acid), Acidity Regulator (Sodium Gluconate), Preservative (Potassium Sorbate), Sweeteners (Aspartame, Acesulfame K), Stabiliser (Acacia Gum), Caffeine, Flavourings, Antioxidant (Ascorbic Acid), Colour (Beta Carotene)",
+    "ingredients_text_en": "Carbonated Water, Glucose Syrup (11%), Orange Juice from Concentrate (6%), Acid (Citric Acid), Acidity Regulator (Sodium Gluconate), Preservative (Potassium Sorbate), Sweeteners (Aspartame, Acesulfame K), Stabiliser (Acacia Gum), Caffeine, Flavourings, Antioxidant (Ascorbic Acid), Colour (Beta Carotene)",
+    "nutriments": {
+     "energy-kcal_100g": 35,
+     "energy-kj_100g": 142.8,
+     "energy_100g": 142.8,
+     "fat_100g": 0,
+     "saturated-fat_100g": 0,
+     "sugars_100g": 4.5,
+     "salt_100g": 0.06,
+     "sodium_100g": 0.024,
+     "carbohydrates_100g": 8.4,
+     "proteins_100g": 0
+    }
+   }
+  },
+  {
+   "gtin": "0059600070975",
+   "name": "Citrus Fruit Drink",
+   "brand": "Five Alive",
+   "categoryId": "juice-drinks",
+   "product": {
+    "product_name": "Citrus Fruit Beverage",
+    "product_name_en": "Citrus Fruit Beverage",
+    "brands": "Five Alive",
+    "categories_tags": [
+     "en:beverages-and-beverages-preparations",
+     "en:plant-based-foods-and-beverages",
+     "en:beverages",
+     "en:fruit-based-foods-and-beverages",
+     "en:plant-based-beverages",
+     "en:fruit-based-beverages"
+    ],
+    "ingredients_text": "Filtered water, Fruit juices from concentrate (orange, lemon, grapejuice, tangerine, lime), Sugar/glucose-fructose, Concentrated water extract of orange, Citric acid, Ascorbic acid (vitamin C), Natural flavour.",
+    "ingredients_text_en": "Filtered water, Fruit juices from concentrate (orange, lemon, grapejuice, tangerine, lime), Sugar/glucose-fructose, Concentrated water extract of orange, Citric acid, Ascorbic acid (vitamin C), Natural flavour.",
+    "allergens_tags": [
+     "en:orange"
+    ],
+    "serving_quantity": 355,
+    "nutriments": {
+     "energy-kcal_100g": 47.887323943662,
+     "energy-kcal_serving": 170,
+     "energy-kj_100g": 210.704225352113,
+     "energy-kj_serving": 748,
+     "energy_100g": 210.704225352113,
+     "energy_serving": 748,
+     "fat_100g": 0,
+     "fat_serving": 0,
+     "saturated-fat_100g": 0,
+     "saturated-fat_serving": 0,
+     "sugars_100g": 11.2676056338028,
+     "sugars_serving": 40,
+     "salt_100g": 0.0176056338028169,
+     "salt_serving": 0.0625,
+     "sodium_100g": 0.00704225352112676,
+     "sodium_serving": 0.025,
+     "carbohydrates_100g": 12.112676056338,
+     "carbohydrates_serving": 43,
+     "proteins_100g": 0.28169014084507,
+     "proteins_serving": 1
+    }
+   }
+  },
+  {
+   "gtin": "4000177032732",
+   "name": "Capri-Sun Orange",
+   "brand": "Capri-Sun",
+   "categoryId": "juice-drinks",
+   "product": {
+    "product_name": "Capri Sun Orange",
+    "product_name_en": "Capri Sun Orange",
+    "brands": "Capri-Sun",
+    "categories_tags": [
+     "en:beverages-and-beverages-preparations",
+     "en:beverages",
+     "en:Getränke",
+     "en:Getränke und Getränkezubereitungen"
+    ],
+    "ingredients_text": "med appelsinse bund Boisson poken, fconta binhappo), Parasta ennen en spring water uit joices from Core guing with other natural flavouring an για Νεροπηγής χυμός που λαμβάνεται στο στ - 5 Πότε χωρίς αλκοόλ από χυμούς έστει · 1 0,1%) ζάχαρη, φυσική αρωματική κα Η δυτικό: ασκορβικό οξύ, Καθαρά βάρη - 25 πριν από βλ, στο μπροστά στ analedica all'arancia, ingred N5%, mane 4,9%, Jimet a 0 Mantiossidante acido as corso c 600177 032732 fondo Busta ,cro cauc disposizioni del tune koncentrat 10% all 5 portokall the aromat all che te fresketak fruktdryck ses 10% (apelsin 5% citron A armer oxidationsmede paren och tomats Pan va och to cking Po reademark of the SUPER P 4,1% she turg as",
+    "ingredients_text_en": "med appelsinse bund boisson poken, fconta binhappo), parasta ennen en spring water uit joices from core guing with other natural flavouring an for spring juice obtained in the f - 5 when alcohol-free from juices · 1 0,1%) sugar, natural aromatic and the western: ascorbic acid, net weights - 25 before see, in front f analedica all'arancia, ingred n5%, mane 4,9%, jimet a 0 mantiossidante acido as corso c 600177 032732 fondo busta ,cro cauc disposizioni del tune koncentrat 10% all 5 portokall the aromat all che te fresketak fruktdryck ses 10% (apelsin 5% citron a armer oxidationsmede paren och tomats pan va och to cking po reademark of the super p 4,1% she turg as",
+    "serving_quantity": 200,
+    "nutriments": {
+     "energy-kcal_100g": 33,
+     "energy-kcal_serving": 66,
+     "energy-kj_100g": 146.8,
+     "energy-kj_serving": 294,
+     "energy_100g": 146.8,
+     "energy_serving": 294,
+     "fat_100g": 0.2,
+     "fat_serving": 0.4,
+     "sugars_100g": 8,
+     "sugars_serving": 16,
+     "carbohydrates_100g": 8,
+     "carbohydrates_serving": 16,
+     "proteins_100g": 0.2,
+     "proteins_serving": 0.4
+    }
+   }
+  },
+  {
+   "gtin": "5054267002333",
+   "name": "Ribena Blackcurrant",
+   "brand": "Ribena",
+   "categoryId": "juice-drinks",
+   "product": {
+    "product_name": "Blackcurrant",
+    "product_name_en": "Blackcurrant",
+    "brands": "Ribena",
+    "categories_tags": [
+     "en:beverages-and-beverages-preparations",
+     "en:plant-based-foods-and-beverages",
+     "en:beverages",
+     "en:fruit-based-foods-and-beverages",
+     "en:plant-based-beverages",
+     "en:fruit-based-beverages",
+     "en:juices-and-nectars",
+     "en:artificially-sweetened-beverages",
+     "en:fruit-juices",
+     "en:unsweetened-beverages",
+     "en:sweetened-beverages",
+     "en:Blackcurrant drink"
+    ],
+    "ingredients_text": "Water, Blackcurrant juice from concentrate (6%), Sugar, Acidity regulator (Sodium Gluconate), Thickener (Polydextrose), Vitamin C, Extracts of Carrot and Hibiscus, Natural Blackcurrant Flavourings, Acid (Citric Acid), Sweeteners (Acesulfame K, Sucralose)",
+    "ingredients_text_en": "Water, Blackcurrant juice from concentrate (6%), Sugar, Acidity regulator (Sodium Gluconate), Thickener (Polydextrose), Vitamin C, Extracts of Carrot and Hibiscus, Natural Blackcurrant Flavourings, Acid (Citric Acid), Sweeteners (Acesulfame K, Sucralose)",
+    "serving_quantity": 250,
+    "nutriments": {
+     "energy-kcal_100g": 19,
+     "energy-kcal_serving": 47.5,
+     "energy-kj_100g": 75,
+     "energy-kj_serving": 188,
+     "energy_100g": 75,
+     "energy_serving": 188,
+     "fat_100g": 0,
+     "fat_serving": 0,
+     "saturated-fat_100g": 0,
+     "saturated-fat_serving": 0,
+     "sugars_100g": 4.3,
+     "sugars_serving": 10.8,
+     "salt_100g": 0.07,
+     "salt_serving": 0.175,
+     "sodium_100g": 0.028,
+     "sodium_serving": 0.07,
+     "carbohydrates_100g": 4.4,
+     "carbohydrates_serving": 11,
+     "proteins_100g": 0,
+     "proteins_serving": 0
+    }
+   }
+  },
+  {
+   "gtin": "5053990101573",
+   "name": "Pringles Original",
+   "brand": "Pringles",
+   "categoryId": "snacks",
+   "product": {
+    "product_name": "Pringles originale",
+    "product_name_en": "Pringles Original",
+    "brands": "Pringles",
+    "categories_tags": [
+     "en:plant-based-foods-and-beverages",
+     "en:plant-based-foods",
+     "en:snacks",
+     "en:cereals-and-potatoes",
+     "en:salty-snacks",
+     "en:appetizers",
+     "en:chips-and-fries",
+     "en:potatoes-and-their-products",
+     "en:crisps",
+     "en:salty-snacks-made-from-potato",
+     "en:stacked-extruded-potato-crisps"
+    ],
+    "ingredients_text": "Pommes de terre déshydratées, huile de tournesol, farine de maïs, farine de BLÉ, farine de riz, maltodextrine, émulsifiant (E471), huile de colza, sel, colorant (norbixine de rocou).",
+    "allergens_tags": [
+     "en:gluten",
+     "en:soybeans"
+    ],
+    "serving_quantity": 30,
+    "nutriments": {
+     "energy-kcal_100g": 528,
+     "energy-kcal_serving": 158,
+     "energy-kj_100g": 2240,
+     "energy-kj_serving": 672,
+     "energy_100g": 2240,
+     "energy_serving": 672,
+     "fat_100g": 31,
+     "fat_serving": 9.3,
+     "saturated-fat_100g": 3,
+     "saturated-fat_serving": 0.9,
+     "sugars_100g": 0.9,
+     "sugars_serving": 0.27,
+     "salt_100g": 1,
+     "salt_serving": 0.3,
+     "sodium_100g": 0.393,
+     "sodium_serving": 0.118,
+     "carbohydrates_100g": 54,
+     "carbohydrates_serving": 16.2,
+     "proteins_100g": 6.2,
+     "proteins_serving": 1.86
+    }
+   }
+  },
+  {
+   "gtin": "84100733",
+   "name": "Oreo Original",
+   "brand": "Oreo",
+   "categoryId": "biscuits",
+   "product": {
+    "product_name": "Original Oreo",
+    "product_name_en": "OREO ORIGINAL",
+    "brands": "Oreo",
+    "categories_tags": [
+     "en:snacks",
+     "en:sweet-snacks",
+     "en:biscuits-and-cakes",
+     "en:biscuits-and-crackers",
+     "en:biscuits",
+     "en:chocolate-biscuits",
+     "en:filled-biscuits",
+     "en:sandwich-biscuits",
+     "en:chocolate-sandwich-cookies"
+    ],
+    "ingredients_text": "Farine de _BLÉ_, sucre, huiles végétales, cacao maigre en poudre 4,6 %, amidon de _BLÉ_, sirop de glucose-fructose, carbonate acide de potassium, carbonate acide d'ammonium, carbonate acide de sodium, sel, lécithine de SOJA, lécithine de tournesol, vanilline.",
+    "ingredients_text_en": "enriched wheat flour (wheat flour, vitamin b3, zinc, iron, vitamin b1, vitamin b2 and folic acid), sugar, vegetable fat, vegetable oil, cocoa, high fructose corn syrup, iodized salt, baking soda, soy lecithin and artificial flavoring,\r\n\r\n16 grams of refined flour with 21 grams of sugar and 11.4 grams of fat,\r\n\r\nfirst ingredient is refined flour, second ingredient is sugar, third ingredient is fat,\r\n\r\nit contains two types of sweeteners (sugar and high fructose corn syrup) and two types of fats (vegetable fat and vegetable oil),",
+    "allergens_tags": [
+     "en:gluten",
+     "en:soybeans"
+    ],
+    "traces": "\u001fen:\u001fen:milk\u001f",
+    "traces_tags": [
+     "en:\u001fen:\u001fen:milk\u001f"
+    ],
+    "serving_quantity": 11,
+    "nutriments": {
+     "energy-kcal_100g": 527.586206896552,
+     "energy-kcal_serving": 58,
+     "energy-kj_100g": 1990,
+     "energy-kj_serving": 219,
+     "energy_100g": 1990,
+     "energy_serving": 219,
+     "fat_100g": 19,
+     "fat_serving": 2.09,
+     "saturated-fat_100g": 5.2,
+     "saturated-fat_serving": 0.572,
+     "sugars_100g": 38,
+     "sugars_serving": 4.18,
+     "salt_100g": 0.74,
+     "salt_serving": 0.0814,
+     "sodium_100g": 0.296,
+     "sodium_serving": 0.0326,
+     "carbohydrates_100g": 68,
+     "carbohydrates_serving": 7.48,
+     "proteins_100g": 5.4,
+     "proteins_serving": 0.594
+    }
+   }
+  },
+  {
+   "gtin": "5000396015935",
+   "name": "Digestive Biscuits",
+   "brand": "McVitie's",
+   "categoryId": "biscuits",
+   "product": {
+    "product_name": "McVitie's Digestive",
+    "product_name_en": "McVitie's Digestive",
+    "brands": "McVitie's",
+    "categories_tags": [
+     "en:snacks",
+     "en:sweet-snacks",
+     "en:biscuits-and-cakes",
+     "en:biscuits-and-crackers",
+     "en:biscuits",
+     "en:Digestive-biscuits"
+    ],
+    "ingredients_text": "Wheat Flour (51%), Palm Oil, Wholemeal Wheat Flour (15%), Sugar, Partially Inverted Sugar Syrup, Raising Agents (E500ii, E503ii), Acidity Regulator (E296), Salt. Contains cereals containing gluten and their products. May contains milk and derivatives.",
+    "ingredients_text_en": "Wheat Flour (51%), Palm Oil, Wholemeal Wheat Flour (15%), Sugar, Partially Inverted Sugar Syrup, Raising Agents (E500ii, E503ii), Acidity Regulator (E296), Salt. Contains cereals containing gluten and their products. May contains milk and derivatives.",
+    "allergens_tags": [
+     "en:gluten",
+     "en:milk"
+    ],
+    "traces": "\u001fen:milk\u001f",
+    "traces_tags": [
+     "en:\u001fen:milk\u001f"
+    ],
+    "serving_quantity": 15,
+    "nutriments": {
+     "energy-kcal_100g": 483.03058,
+     "energy-kcal_serving": 72.5,
+     "energy-kj_100g": 2021,
+     "energy-kj_serving": 303,
+     "energy_100g": 2021,
+     "energy_serving": 303,
+     "fat_100g": 21.3,
+     "fat_serving": 3.19,
+     "saturated-fat_100g": 10.1,
+     "saturated-fat_serving": 1.51,
+     "sugars_100g": 15.1,
+     "sugars_serving": 2.27,
+     "salt_100g": 1.25,
+     "salt_serving": 0.188,
+     "sodium_100g": 0.5,
+     "sodium_serving": 0.075,
+     "carbohydrates_100g": 63.7,
+     "carbohydrates_serving": 9.55,
+     "proteins_100g": 7.1,
+     "proteins_serving": 1.06
+    }
+   }
+  },
+  {
+   "gtin": "5000396054392",
+   "name": "Hobnobs",
+   "brand": "McVitie's",
+   "categoryId": "biscuits",
+   "product": {
+    "product_name": "Hobnobs",
+    "product_name_en": "Hobnobs",
+    "brands": "Mcvities",
+    "categories_tags": [
+     "en:snacks",
+     "en:sweet-snacks",
+     "en:biscuits-and-cakes",
+     "en:biscuits-and-crackers",
+     "en:biscuits"
+    ],
+    "ingredients_text": "Rolled oats, wholemeal wheat flour, palm oil, sugar, invert sugar syrup, raising agents (sodium carbonates, ammonium carbonates), salt",
+    "ingredients_text_en": "Rolled oats, wholemeal wheat flour, palm oil, sugar, invert sugar syrup, raising agents (sodium carbonates, ammonium carbonates), salt",
+    "allergens_tags": [
+     "en:gluten"
+    ],
+    "serving_quantity": 15.2,
+    "nutriments": {
+     "energy-kcal_100g": 473.684210526316,
+     "energy-kcal_serving": 72,
+     "energy-kj_100g": 1980.26315789474,
+     "energy-kj_serving": 301,
+     "energy_100g": 1980.26315789474,
+     "energy_serving": 301,
+     "fat_100g": 20.3947368421053,
+     "fat_serving": 3.1,
+     "sugars_100g": 23.0263157894737,
+     "sugars_serving": 3.5,
+     "salt_100g": 0.773026315789474,
+     "salt_serving": 0.118,
+     "sodium_100g": 0.309210526315789,
+     "sodium_serving": 0.047,
+     "carbohydrates_100g": 61.8421052631579,
+     "carbohydrates_serving": 9.4,
+     "proteins_100g": 7.23684210526316,
+     "proteins_serving": 1.1
+    }
+   }
+  },
+  {
+   "gtin": "7622201386757",
+   "name": "Ritz Cheese Crackers",
+   "brand": "Ritz",
+   "categoryId": "biscuits",
+   "product": {
+    "product_name": "Cheese Flavoured Savoury Crackers",
+    "product_name_en": "Cheese Flavoured Savoury Crackers",
+    "brands": "Ritz",
+    "categories_tags": [
+     "en:snacks",
+     "en:salty-snacks",
+     "en:appetizers",
+     "en:biscuits-and-crackers",
+     "en:crackers-appetizers"
+    ],
+    "ingredients_text": "WHEAT flour, sunflower oil, CHEESE powder 5,3%, glucose-fructose syrup, salt, raising agents (ammonium carbonates, potassium carbonates), sugar, yeast powder, acidity regulators (lactic acid, calcium lactate), flavouring (contains MILK), black pepper.",
+    "ingredients_text_en": "WHEAT flour, sunflower oil, CHEESE powder 5,3%, glucose-fructose syrup, salt, raising agents (ammonium carbonates, potassium carbonates), sugar, yeast powder, acidity regulators (lactic acid, calcium lactate), flavouring (contains MILK), black pepper.",
+    "allergens_tags": [
+     "en:gluten",
+     "en:milk"
+    ],
+    "serving_quantity": 30,
+    "nutriments": {
+     "energy-kcal_100g": 506.666666666667,
+     "energy-kcal_serving": 152,
+     "energy-kj_100g": 2121,
+     "energy-kj_serving": 636,
+     "energy_100g": 2121,
+     "energy_serving": 636,
+     "fat_100g": 24.6666666666667,
+     "fat_serving": 7.4,
+     "saturated-fat_100g": 4.66666666666667,
+     "saturated-fat_serving": 1.4,
+     "sugars_100g": 4.33333333333333,
+     "sugars_serving": 1.3,
+     "salt_100g": 4.25833333333333,
+     "salt_serving": 1.28,
+     "sodium_100g": 1.70333333333333,
+     "sodium_serving": 0.511,
+     "carbohydrates_100g": 60,
+     "carbohydrates_serving": 18,
+     "proteins_100g": 9.66666666666667,
+     "proteins_serving": 2.9
+    }
+   }
+  },
+  {
+   "gtin": "5053827206730",
+   "name": "Corn Flakes",
+   "brand": "Kellogg's",
+   "categoryId": "breakfast-cereals",
+   "product": {
+    "product_name": "Kellogg's Corn Flakes",
+    "product_name_en": "Kellogg's Corn Flakes 360 g",
+    "brands": "Kellogg's, kellanova",
+    "categories_tags": [
+     "en:plant-based-foods-and-beverages",
+     "en:plant-based-foods",
+     "en:breakfasts",
+     "en:cereals-and-potatoes",
+     "en:cereals-and-their-products",
+     "en:breakfast-cereals",
+     "en:flakes",
+     "en:cereal-flakes",
+     "en:extruded-cereals",
+     "en:extruded-flakes",
+     "en:corn-flakes"
+    ],
+    "ingredients_text": "Mais, Zucker, Gerstenmalz, Salz.",
+    "allergens_tags": [
+     "en:gluten"
+    ],
+    "serving_quantity": 30,
+    "nutriments": {
+     "energy-kcal_100g": 378,
+     "energy-kcal_serving": 113,
+     "energy-kj_100g": 1583,
+     "energy-kj_serving": 475,
+     "energy_100g": 1583,
+     "energy_serving": 475,
+     "fat_100g": 0.9,
+     "fat_serving": 0.27,
+     "saturated-fat_100g": 0.2,
+     "saturated-fat_serving": 0.06,
+     "sugars_100g": 8,
+     "sugars_serving": 2.4,
+     "salt_100g": 1.13,
+     "salt_serving": 0.339,
+     "sodium_100g": 0.452,
+     "sodium_serving": 0.136,
+     "carbohydrates_100g": 84,
+     "carbohydrates_serving": 25.2,
+     "proteins_100g": 7,
+     "proteins_serving": 2.1
+    }
+   }
+  },
+  {
+   "gtin": "5010029000016",
+   "name": "Weetabix",
+   "brand": "Weetabix",
+   "categoryId": "breakfast-cereals",
+   "product": {
+    "product_name": "Weetabix",
+    "product_name_en": "Weetabix",
+    "brands": "Weetabix",
+    "categories_tags": [
+     "en:plant-based-foods-and-beverages",
+     "en:plant-based-foods",
+     "en:breakfasts",
+     "en:cereals-and-potatoes",
+     "en:cereals-and-their-products",
+     "en:breakfast-cereals"
+    ],
+    "ingredients_text": "Wholegrain Wheat (95%), Malted Barley Extract, Sugar, Salt, Niacin, Iron, Riboflavin (B2), Thiamin (B1), Folic Acid.",
+    "ingredients_text_en": "Wholegrain Wheat (95%), Malted Barley Extract, Sugar, Salt, Niacin, Iron, Riboflavin (B2), Thiamin (B1), Folic Acid.",
+    "allergens_tags": [
+     "en:gluten"
+    ],
+    "serving_quantity": 38,
+    "nutriments": {
+     "energy-kcal_100g": 354,
+     "energy-kcal_serving": 135,
+     "energy-kj_100g": 1531,
+     "energy-kj_serving": 582,
+     "energy_100g": 1531,
+     "energy_serving": 582,
+     "fat_100g": 2,
+     "fat_serving": 0.76,
+     "saturated-fat_100g": 0.6,
+     "saturated-fat_serving": 0.228,
+     "sugars_100g": 4.2,
+     "sugars_serving": 1.6,
+     "salt_100g": 0.28,
+     "salt_serving": 0.106,
+     "sodium_100g": 0.11,
+     "sodium_serving": 0.0418,
+     "carbohydrates_100g": 68,
+     "carbohydrates_serving": 25.8,
+     "proteins_100g": 11,
+     "proteins_serving": 4.18
+    }
+   }
+  },
+  {
+   "gtin": "0016000163928",
+   "name": "Cheerios",
+   "brand": "Cheerios",
+   "categoryId": "breakfast-cereals",
+   "product": {
+    "product_name": "Cheerios",
+    "product_name_en": "Cheerios",
+    "brands": "Cheerios",
+    "categories_tags": [
+     "en:plant-based-foods-and-beverages",
+     "en:plant-based-foods",
+     "en:breakfasts",
+     "en:cereals-and-potatoes",
+     "en:cereals-and-their-products",
+     "en:breakfast-cereals",
+     "en:extruded-cereals"
+    ],
+    "ingredients_text": "whole grain oats, corn starch, sugar, salt, tripotassium phosphate. vitamin e (mixed tocopherols) added to preserve freshness. vitamins and minerals: calcium carbonate, iron and zinc (mineral nutrients), vitamin c (sodium ascorbate), a b vitamin (niacinamide), vitamin b6 (pyridoxine hydrochloride), vitamin a (palmitate), vitamin b, (thiamin mononitrate), ab vitamin (folic acid), vitamin b12, vitamin d3.",
+    "ingredients_text_en": "whole grain oats, corn starch, sugar, salt, tripotassium phosphate. vitamin e (mixed tocopherols) added to preserve freshness. vitamins and minerals: calcium carbonate, iron and zinc (mineral nutrients), vitamin c (sodium ascorbate), a b vitamin (niacinamide), vitamin b6 (pyridoxine hydrochloride), vitamin a (palmitate), vitamin b, (thiamin mononitrate), ab vitamin (folic acid), vitamin b12, vitamin d3.",
+    "nutriments": {
+     "energy-kcal_100g": 358.9744,
+     "energy-kj_100g": 1658.9744,
+     "energy_100g": 1658.9744,
+     "fat_100g": 2.5641,
+     "saturated-fat_100g": 1.2821,
+     "sugars_100g": 5.1282,
+     "salt_100g": 1.21794875,
+     "sodium_100g": 0.4871795,
+     "carbohydrates_100g": 74.359,
+     "proteins_100g": 12.8205
+    }
+   }
+  },
+  {
+   "gtin": "91398161",
+   "name": "Tropical Granola",
+   "brand": "Crown Field",
+   "categoryId": "breakfast-cereals",
+   "product": {
+    "product_name": "Tropical Granola",
+    "product_name_en": "Tropical Granola",
+    "brands": "Crown field",
+    "categories_tags": [
+     "en:plant-based-foods-and-beverages",
+     "en:plant-based-foods",
+     "en:breakfasts",
+     "en:cereals-and-potatoes",
+     "en:cereals-and-their-products",
+     "en:breakfast-cereals"
+    ],
+    "serving_quantity": null,
+    "nutriments": {
+     "energy-kcal_100g": 417,
+     "energy-kj_100g": 1751,
+     "energy_100g": 1751,
+     "fat_100g": 12.1,
+     "saturated-fat_100g": 3.1,
+     "sugars_100g": 17.5,
+     "salt_100g": 0.04,
+     "sodium_100g": 0.016,
+     "carbohydrates_100g": 63.8,
+     "proteins_100g": 9.2
+    }
+   }
+  },
+  {
+   "gtin": "6034000482072",
+   "name": "Blue Band Spread",
+   "brand": "Blue Band",
+   "categoryId": "spreads",
+   "product": {
+    "product_name": "Blue Band",
+    "product_name_en": "Blue Band",
+    "brands": "Blue Band",
+    "categories_tags": [
+     "en:plant-based-foods-and-beverages",
+     "en:plant-based-foods",
+     "en:spreads",
+     "en:fats",
+     "en:plant-based-spreads",
+     "en:vegetable-fats",
+     "en:spreadable-fats",
+     "en:margarines"
+    ],
+    "nutriments": {
+     "energy-kcal_100g": 632.8,
+     "energy-kj_100g": 2640,
+     "energy_100g": 2640,
+     "fat_100g": 70,
+     "saturated-fat_100g": 34,
+     "sugars_100g": 0,
+     "salt_100g": 0.98,
+     "sodium_100g": 0.392,
+     "carbohydrates_100g": 0.5,
+     "proteins_100g": 0.2
+    }
+   }
+  },
+  {
+   "gtin": "0028000881054",
+   "name": "Vegetable Bouillon Cubes",
+   "brand": "Maggi",
+   "categoryId": "seasoning-cubes",
+   "product": {
+    "product_name": "Maggi, bouillon cubes, vegetable",
+    "product_name_en": "Maggi, bouillon cubes, vegetable",
+    "brands": "Nestlé",
+    "categories_tags": [
+     "en:condiments",
+     "en:dried-products",
+     "en:dried-products-to-be-rehydrated",
+     "en:broths",
+     "en:dehydrated-broths",
+     "en:bouillon-cubes"
+    ],
+    "ingredients_text": "Salt, sugar, partially hydrogenated palm oil, cornstarch, and less than 2% of dried leek, garlic powder, spices, artificial and natural flavors, turmeric (spice and color), disodium inosinate, caramel color, tbhq (to preserve freshness).",
+    "ingredients_text_en": "Salt, sugar, partially hydrogenated palm oil, cornstarch, and less than 2% of dried leek, garlic powder, spices, artificial and natural flavors, turmeric (spice and color), disodium inosinate, caramel color, tbhq (to preserve freshness).",
+    "serving_quantity": 4,
+    "nutriments": {
+     "energy-kcal_100g": 125,
+     "energy-kcal_serving": 5,
+     "energy-kj_100g": 425,
+     "energy-kj_serving": 17,
+     "energy_100g": 425,
+     "energy_serving": 17,
+     "fat_100g": 0,
+     "fat_serving": 0,
+     "saturated-fat_100g": 0,
+     "saturated-fat_serving": 0,
+     "sugars_100g": 0,
+     "sugars_serving": 0,
+     "salt_100g": 56.25,
+     "salt_serving": 2.25,
+     "sodium_100g": 22.5,
+     "sodium_serving": 0.9,
+     "carbohydrates_100g": 25,
+     "carbohydrates_serving": 1,
+     "proteins_100g": 0,
+     "proteins_serving": 0
+    }
+   }
+  }
+ ]
+}

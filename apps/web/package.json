@@ -1,0 +1,51 @@
+{
+  "name": "@nutrilens/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node ../../scripts/vitest.mjs run",
+    "test:e2e": "playwright test",
+    "launch:check": "tsx ../../scripts/launch-check.ts",
+    "restore:verify": "tsx ../../scripts/ops/verify-restore.ts",
+    "data:rekey": "tsx ../../scripts/ops/rekey.ts",
+    "catalogue:seed-popular": "tsx ../../scripts/ops/seed-popular.ts",
+    "catalogue:fetch-nigeria": "tsx ../../scripts/ops/fetch-off-nigeria.ts",
+    "catalogue:health-audit": "tsx ../../scripts/ops/health-audit.ts",
+    "catalogue:recommendation-audit": "tsx ../../scripts/ops/recommendation-audit.ts",
+    "catalogue:read-labels": "tsx ../../scripts/ops/read-labels.ts",
+    "catalogue:categorise": "tsx ../../scripts/ops/categorise.ts",
+    "catalogue:import-foodinfo": "tsx ../../scripts/ops/import-foodinfo.ts",
+    "predev": "node scripts/copy-wasm.mjs",
+    "prebuild": "node scripts/copy-wasm.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.9.0",
+    "@aws-sdk/client-s3": "^3.1169.0",
+    "@aws-sdk/s3-request-presigner": "^3.1169.0",
+    "@nutrilens/db": "*",
+    "@nutrilens/rules": "*",
+    "@nutrilens/ui": "*",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.5",
+    "zod": "^4.6.7",
+    "zxing-wasm": "^3.1.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "typescript": "^5",
+    "vitest": "^4.1.12"
+  }
+}

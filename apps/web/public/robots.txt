@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Allow: /p/
+Disallow: /home
+Disallow: /result/
+Disallow: /scans/
+Disallow: /history
+Disallow: /insights
+Disallow: /profile
+Disallow: /api/
+Disallow: /scan
+Disallow: /search
+Disallow: /browse/scan
+Disallow: /compare
+Disallow: /admin
+Disallow: /dev/

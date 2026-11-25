@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import f from "@/components/forms.module.css";
+import { Notice } from "@/components/notice";
+import { Turnstile } from "@/components/turnstile";
+import s from "@/components/ui.module.css";
+import { AuthShell, type SearchParams } from "../auth-shell";
+import w from "../welcome.module.css";
+
+export const metadata: Metadata = { title: "Create an account", robots: { index: false } };
+
+export default async function SignUpPage({ searchParams }: { searchParams: SearchParams }) {
+  const sp = await searchParams;
+  // Closed beta (docs/beta-plan.md): the server refuses new accounts without a cohort code.
+  const inviteOnly = (process.env.BETA_INVITE_CODES ?? "").trim() !== "";
+  return (
+    <AuthShell
+      title="Create your account"
+      lead="Enter your email and we'll send you a link to confirm it. You'll choose your password when you open the link."
+    >
+      <Notice e={sp.e} />
+      <form method="post" action="/api/auth/sign-up" className={f.form}>
+        <label className={f.field}>
+          Email
+          <input className={f.input} type="email" name="email" autoComplete="email" required maxLength={254} />
+        </label>
+        {inviteOnly && (
+          <label className={f.field}>
+            Invite code
+            <span className={f.hint}>NutriLens is in a closed beta. Enter the code you were given.</span>
+            <input className={f.input} type="text" name="invite" autoComplete="off" autoCapitalize="characters" spellCheck={false} required maxLength={64} />
+          </label>
+        )}
+        <Turnstile />
+        <button className={s.btn} type="submit">
+          Create account
+        </button>
+      </form>
+      <p className={w.divider}>or</p>
+      <Link className={s.btnSecondary} href="/sign-in/phone">
+        Use a phone number instead
+      </Link>
+      <p className={f.links}>
+        Already have an account? <Link href="/sign-in">Sign in</Link>
+      </p>
+    </AuthShell>
+  );
+}

@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+.lighthouseci/
+*.tsbuildinfo
+.env
+.env*.local
+.DS_Store
+.data/
+apps/web/public/vendor/

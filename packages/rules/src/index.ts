@@ -1,0 +1,73 @@
+export * from "./types";
+export { DEFAULT_RULES, upgradeRulesConfig } from "./config";
+export { CONDITION_NAMES, SENSITIVITY_NAMES, ADVICE, adviceFor, lookFor } from "./advice";
+export type { Advice, LookFor } from "./advice";
+export { findTerms, normalize } from "./lexicon";
+export {
+  assess,
+  band,
+  points,
+  scoreWith,
+  generalScore,
+  weightsFor,
+  isPersonal,
+  ingredientConflicts,
+  allergyAdviceText,
+  isUnchecked,
+  MIN_SCORED_NUTRIENTS,
+  matchLabel,
+  generalLabel,
+  hasValue,
+  unitFor,
+  formatNutrient,
+  NUTRIENT_LABEL,
+} from "./assess";
+export type { MatchLabel, ScoreDetail } from "./assess";
+export { recommend, alternatives, unverifiedOptions, wantsBetterOption, passesConditionLimits, MIN_ALTERNATIVE_SCORE, UNVERIFIED_MIN_SCORE, GOOD_MATCH_SCORE } from "./alternatives";
+export {
+  clearImplausibleZeros,
+  hasNigerianBarcode,
+  isNafdacNumber,
+  originOf,
+  plausibilityIssues,
+  trustOf,
+  NIGERIA_GS1_PREFIX,
+  ORIGIN_WARNING,
+  UNDER_REVIEW_TEXT,
+} from "./quality";
+export type { OriginInput, Sibling, ZeroFix } from "./quality";
+export { portionFor, portionView, SMALL_PORTION, PORTION_THRESHOLDS } from "./portion";
+export type { PortionBasis, PortionRule } from "./portion";
+export { evaluateExtended, servingOf, CARB_BANDS, EXTENDED_LIMITS } from "./extended";
+export type { ExtendedResult } from "./extended";
+export { CONDITION_TITLES } from "./names";
+export type { Recommendation, RecommendOptions, RecommendationFunnel, NoOptionsReason } from "./alternatives";
+export { avoidConcepts, avoidWordMeanings, checkConcept, concept, conceptsIn, coveredBy, sameWord, VOCABULARY, CONCEPT_GROUPS } from "./vocabulary";
+export type { Concept, ConceptCheck, ConceptList, ConceptWords, WordLists } from "./vocabulary";
+export { interpretAvoidWord, interpretAvoidWords, conditionLabel } from "./interpret";
+export type { AvoidWordReading } from "./interpret";
+export { NOT_ASSESSED, notAssessed, notAssessedText } from "./scope";
+export { foreignIngredientLanguage, UNRECOGNISED_LANGUAGE } from "./language";
+export { estimateIntake, compareNutrients } from "./intake";
+export type { IntakeEstimate, CompareRow } from "./intake";
+export { parseBarcode, hasValidCheckDigit, gtinCheckDigit, expandUpcE, barcodeProblemText } from "./barcode";
+export type { BarcodeProblem, BarcodeResult } from "./barcode";
+export { parseIngredients, matchText, matchNodes, joinPrecautions, precautionsIn } from "./ingredients";
+export type { IngredientParse, ParsedIngredient } from "./ingredients";
+export { normaliseLabel, completenessOf, KJ_PER_KCAL, SALT_PER_SODIUM } from "./label";
+export type { LabelBasis, LabelInput, NormalisedLabel, CompletenessInput } from "./label";
+export { LEXICONS } from "./lexicons";
+export { evaluateSignals, stripNutritionPanel, SIGNAL_LEXICONS, SIGNAL_EFFECTS, POSITIVE_RULES, SIGNAL_REASON, DAILY } from "./signals";
+export type { SignalResult } from "./signals";
+export { classifyWater, waterEvidence, waterSodiumConcern, PLAIN_WATER } from "./water";
+export type { WaterClass, WaterType } from "./water";
+export { labelFlags, unusualForCategory } from "./checks";
+export type { FieldFlag, LabelField } from "./checks";
+export { rulesImpact, profilesToCheck } from "./impact";
+export type { ImpactReport, ProfileImpact } from "./impact";
+export { validateRulesConfig, nextRulesVersion } from "./validate-rules";
+export type { RulesResult } from "./validate-rules";
+export { RULE_SOURCES, GENERAL_RULES, REVIEW } from "./rule-sources";
+export type { RuleSource } from "./rule-sources";
+export { abvFromName, inferFromName, ALCOHOL_NOT_SUITABLE } from "./infer";
+export type { Inferred } from "./infer";

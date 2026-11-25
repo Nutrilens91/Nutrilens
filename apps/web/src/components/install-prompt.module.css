@@ -1,0 +1,76 @@
+/* Floating install card: above the bottom tab bar on phones, bottom-right on wide screens.
+   Fixed position, so it never shifts the page (CLS). */
+
+.card {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--nl-nav-h) + env(safe-area-inset-bottom) + 12px);
+  z-index: 40;
+  max-width: 420px;
+  margin: 0 auto;
+  background: var(--nl-glass-strong);
+  -webkit-backdrop-filter: var(--nl-glass-blur);
+  backdrop-filter: var(--nl-glass-blur);
+  color: var(--nl-ink);
+  border: 1px solid var(--nl-glass-line);
+  border-radius: 18px;
+  box-shadow: var(--nl-glass-shadow-lift);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.text {
+  font-size: 14px;
+  color: var(--nl-ink-2);
+}
+
+.icon {
+  vertical-align: -3px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.primary,
+.secondary {
+  min-height: var(--nl-tap);
+  min-width: var(--nl-tap);
+  padding: 0 16px;
+  border-radius: var(--nl-radius-sm);
+  font-weight: 600;
+  font-size: 15px;
+}
+.primary {
+  border: none;
+  background: var(--nl-primary-grad);
+  color: #fff;
+}
+.primary:hover {
+  background: var(--nl-green-700);
+}
+.secondary {
+  border: 1px solid rgba(23, 32, 27, 0.24);
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--nl-ink);
+}
+
+@media (min-width: 960px) {
+  .card {
+    left: auto;
+    right: 20px;
+    bottom: 20px;
+    margin: 0;
+    width: 360px;
+  }
+}

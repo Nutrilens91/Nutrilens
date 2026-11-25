@@ -1,0 +1,59 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "npm run start -w @nutrilens/web -- -H 127.0.0.1 -p 3200",
+      "startServerReadyPattern": "Ready",
+      "url": [
+        "http://127.0.0.1:3200/",
+        "http://127.0.0.1:3200/p/noodles",
+        "http://127.0.0.1:3200/browse",
+        "http://127.0.0.1:3200/browse/scan",
+        "http://127.0.0.1:3200/help/allergies",
+        "http://127.0.0.1:3200/sign-in",
+        "http://127.0.0.1:3200/offline"
+      ],
+      "numberOfRuns": 3,
+      "settings": {
+        "formFactor": "mobile",
+        "throttlingMethod": "simulate",
+        "chromeFlags": "--no-sandbox"
+      }
+    },
+    "assert": {
+      "assertMatrix": [
+        {
+          "matchingUrlPattern": ".*",
+          "assertions": {
+            "categories:performance": ["error", { "minScore": 0.9, "aggregationMethod": "median-run" }],
+            "categories:accessibility": ["error", { "minScore": 0.95 }],
+            "categories:best-practices": ["error", { "minScore": 0.95 }],
+            "largest-contentful-paint": ["error", { "maxNumericValue": 2500, "aggregationMethod": "median-run" }],
+            "total-blocking-time": ["error", { "maxNumericValue": 200, "aggregationMethod": "median-run" }],
+            "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }],
+            "resource-summary:script:size": ["error", { "maxNumericValue": 174080 }],
+            "resource-summary:stylesheet:size": ["error", { "maxNumericValue": 30720 }],
+            "resource-summary:font:size": ["error", { "maxNumericValue": 122880 }],
+            "resource-summary:total:size": ["error", { "maxNumericValue": 409600 }],
+            "resource-summary:third-party:count": ["error", { "maxNumericValue": 0 }],
+            "errors-in-console": ["error", { "minScore": 1 }],
+            "color-contrast": ["error", { "minScore": 1 }],
+            "target-size": ["error", { "minScore": 1 }],
+            "html-has-lang": ["error", { "minScore": 1 }],
+            "meta-viewport": ["error", { "minScore": 1 }],
+            "document-title": ["error", { "minScore": 1 }],
+            "label": ["error", { "minScore": 1 }],
+            "heading-order": ["warn", { "minScore": 1 }],
+            "csp-xss": ["warn", { "minScore": 1 }]
+          }
+        },
+        {
+          "matchingUrlPattern": "/browse/scan$",
+          "assertions": {
+            "resource-summary:other:size": ["error", { "maxNumericValue": 20480 }]
+          }
+        }
+      ]
+    },
+    "upload": { "target": "filesystem", "outputDir": ".lighthouseci" }
+  }
+}

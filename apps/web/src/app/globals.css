@@ -1,0 +1,245 @@
+@import "@nutrilens/ui/tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--nl-bg);
+  color: var(--nl-ink);
+  font-family: var(--nl-font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  isolation: isolate;
+}
+
+/* Ambient backdrop behind every glass surface. A fixed pseudo-element (not
+   background-attachment: fixed, which iOS ignores) so it never scrolls or repaints. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42rem 32rem at 8% -6%, rgba(46, 160, 103, 0.24), transparent 62%),
+    radial-gradient(36rem 30rem at 96% 4%, rgba(52, 168, 160, 0.18), transparent 60%),
+    radial-gradient(40rem 34rem at 78% 104%, rgba(242, 178, 92, 0.16), transparent 62%),
+    radial-gradient(34rem 28rem at 2% 96%, rgba(120, 190, 120, 0.16), transparent 60%),
+    linear-gradient(180deg, #f3f7f1 0%, #eef3ec 100%);
+}
+
+::selection {
+  background: rgba(30, 107, 71, 0.2);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--nl-font-display);
+  line-height: 1.15;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--nl-green-600);
+}
+a:hover {
+  color: var(--nl-green-700);
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--nl-green-600);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -48px;
+  z-index: 100;
+  padding: 10px 14px;
+  border-radius: var(--nl-radius-sm);
+  background: var(--nl-ink);
+  color: #fff;
+}
+.skip-link:focus {
+  top: 8px;
+  color: #fff;
+}
+.skip-link:focus-visible {
+  outline-color: #fff;
+  outline-offset: -5px;
+}
+
+/* WCAG 2.4.11: a focused element must not hide behind the sticky top bar or fixed bottom tab bar. */
+html:has(nav[aria-label="Main"]) {
+  scroll-padding-top: calc(var(--nl-top-h) + 12px);
+  scroll-padding-bottom: calc(var(--nl-nav-h) + env(safe-area-inset-bottom) + 16px);
+}
+/* Admin pages on phones add a sticky chip row under the top bar. */
+html:has(nav[aria-label="Admin"]) {
+  scroll-padding-top: calc(var(--nl-top-h) + 70px);
+}
+@media (min-width: 960px) {
+  html:has(nav[aria-label="Main"]) {
+    scroll-padding-bottom: 16px;
+  }
+  html:has(nav[aria-label="Admin"]) {
+    scroll-padding-top: calc(var(--nl-top-h) + 12px);
+  }
+}
+
+/* Browsers without backdrop-filter get solid surfaces instead of see-through ones. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --nl-glass: rgba(255, 255, 255, 0.94);
+    --nl-glass-strong: #fff;
+    --nl-glass-soft: rgba(255, 255, 255, 0.86);
+  }
+}
+
+/* Users who ask for less transparency get the same layout on solid surfaces. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --nl-glass: #fff;
+    --nl-glass-strong: #fff;
+    --nl-glass-soft: #fbfcfa;
+    --nl-glass-blur: none;
+  }
+}
+
+/* Disabled controls keep readable text but look inactive. */
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Fields marked invalid by the server or by script. */
+[aria-invalid="true"] {
+  border-color: var(--nl-danger) !important;
+}
+
+/* Windows High Contrast / forced colours: keep focus rings and buttons visible. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* "Saved copy" notice (service worker served this page from the device). */
+.saved-copy-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  background: var(--nl-amber-bg);
+  color: var(--nl-amber-ink);
+  border-bottom: 1px solid var(--nl-amber-line);
+  font-size: 14px;
+  position: relative;
+  z-index: 25;
+}
+.saved-copy-close {
+  min-height: var(--nl-tap);
+  padding: 0 14px;
+  border-radius: var(--nl-radius-sm);
+  border: 1.5px solid currentColor;
+  background: var(--nl-surface);
+  color: inherit;
+  font-weight: 600;
+}
+@media (min-width: 960px) {
+  body:has(nav[aria-label="Main"]) .saved-copy-banner {
+    padding-left: calc(var(--nl-side-w) + 16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/*
+ * Error boundaries (app/error.tsx, app/global-error.tsx). Here, not in a CSS module: those files
+ * are in every route's tree, so a module they import is preloaded on every page and the browser
+ * warns it wasn't used (Retest 1 P4-12). Inline styles would break the nonce-based CSP.
+ */
+.nl-error-page {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 32px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.nl-error-page h1 {
+  font-size: 28px;
+  letter-spacing: -0.4px;
+}
+.nl-error-page p {
+  color: var(--nl-muted);
+  font-size: 15px;
+}
+.nl-error-page button {
+  align-self: flex-start;
+  min-height: 48px;
+  border-radius: 12px;
+  padding: 0 22px;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  background: var(--nl-primary-grad);
+  color: #fff;
+  cursor: pointer;
+}

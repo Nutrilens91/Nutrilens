@@ -1,0 +1,572 @@
+import "server-only";
+import { joinPrecautions, normalize, originOf, parseIngredients, type ExtraNutrients, type Product } from "@nutrilens/rules";
+import {
+  caffeineEstimate,
+  cleanBrand,
+  cleanIngredientText,
+  cleanMayContain,
+  displayBrand,
+  displayName,
+  fixedCategory,
+  inferBrand,
+  isJunkName,
+  isNigerianBrand,
+  looksForeignLanguage,
+  stripSize,
+  trustLevel,
+} from "@/lib/catalogue-quality";
+import { DEMO_PRODUCTS } from "@nutrilens/rules/fixtures";
+import { and, asc, eq, inArray, isNotNull, isNull, schema, sql, type Db } from "@nutrilens/db";
+import type { CatalogueProduct } from "@/lib/catalogue-types";
+import { config } from "./config";
+import { getDb } from "./db";
+import { mapOffProduct, OFF_FIELDS, type OffImport } from "./off-map";
+import { storeExternalProduct } from "./external-import";
+import { foodinfoSettings, importFoodinfoBarcode } from "./foodinfo";
+
+/**
+ * Public catalogue reads and barcode lookup (Phase 3). No personal data here.
+ *
+ * Only products with a live version and status verified/unverified are visible. Pending
+ * (new, awaiting a second reviewer) and rejected products are hidden. Merged products
+ * redirect to the product they were merged into.
+ */
+
+type Row = {
+  p: typeof schema.products.$inferSelect;
+  v: typeof schema.productVersions.$inferSelect;
+  c: typeof schema.categories.$inferSelect;
+  /** The reading of this version's label text, if there is one (label-readings.ts). */
+  r?: typeof schema.labelReadings.$inferSelect | null;
+};
+
+export function toProduct({ p, v, c, r }: Row): CatalogueProduct {
+  // A reading staff confirmed against the pack replaces the stored text: the product is read
+  // from the English list like any other. One they haven't confirmed yet only rides along
+  // (Product.reading): the engine uses it to find allergens in a list it can't read itself.
+  const confirmed = r?.status === "confirmed" && r.isIngredientList ? r : null;
+  const machine = r?.status === "machine" && r.isIngredientList ? r : null;
+  // Label boilerplate isn't an ingredient (Retest 1 N8).
+  const text = cleanIngredientText(confirmed ? confirmed.ingredientsEn : v.ingredientsText);
+  const parsed = text ? parseIngredients(text) : null;
+  const ingredients = parsed ? parsed.items.map((i) => i.text) : [];
+  const read = machine ? parseIngredients(machine.ingredientsEn) : null;
+  // Old bulk-verification notes say "Verified"; the trust scale calls it auto-checked (Retest 1 P0-07).
+  const stored = v.notes.map((n) => n.replace(/^Verified in bulk from Open Food Facts data/, "Auto-checked in bulk from Open Food Facts data"));
+  const notes = confirmed
+    ? [...stored, `The ingredient list was translated from ${confirmed.language} and checked by NutriLens staff.`]
+    : machine
+      ? [...stored, `The ingredient list is in ${machine.language}. A machine translation is used until NutriLens staff have checked it.`]
+      : stored;
+  // Fix plan 2026-11-25: one trust scale, proof of Nigerian sale, demo data kept out.
+  const demo = p.isDemo && !config.showDemo;
+  // In tests the demo products stand in for checked Nigerian products.
+  const testDemo = p.isDemo && config.showDemo;
+  const trust = trustLevel({ status: p.status, source: p.source, reviewNote: v.reviewNote });
+  // Proof of the Nigerian product: a 615 barcode, a NAFDAC number, Foodinfo, a pack check, or a
+  // reviewer's confirmation (Retest 1 N4).
+  const origin =
+    testDemo || p.originConfirmed ? "nigeria" : originOf({ barcode: p.barcode, nafdac: p.nafdac, source: v.source === "submission" ? "submission" : p.source, trust });
+  const countries = p.countries ?? [];
+  const brand = cleanBrand(v.brand) || inferBrand(v.name);
+  // Sold here (one rule for search, options and the product page): proof of origin, our own
+  // records, the record's own Nigeria listing, or a brand on Nigerian shelves only when the record
+  // names no other country; and a name not in another language. Retest 2 R2: a shared brand
+  // name alone let Czech Hollandia yoghurts and Spanish La Casera wines through.
+  const soldInNigeria =
+    !looksForeignLanguage(v.name) &&
+    (origin === "nigeria" || p.source === "nutrilens" || countries.includes("nigeria") || (countries.length === 0 && isNigerianBrand(brand, v.name)));
+  const categoryId = fixedCategory(v.categoryId, v.kind, v.packSize);
+  const extra: ExtraNutrients = { ...(v.extra ?? {}) };
+  // Versions stored before migration 0013 keep sodium in the raw label (g): show it in mg.
+  const labelSodium = v.label?.sodium;
+  if (extra.sodium_mg === undefined && typeof labelSodium === "number" && v.labelBasis !== "serving") extra.sodium_mg = Math.round(labelSodium * 1000);
+  // Caffeine the label doesn't give: a typical amount, marked as an estimate (Retest 1 P2-11).
+  const estimated: ("caffeine_mg")[] = [];
+  const caffeine = typeof extra.caffeine_mg === "number" ? null : caffeineEstimate({ categoryId, name: v.name, ingredients, kind: v.kind });
+  if (caffeine !== null) {
+    extra.caffeine_mg = caffeine;
+    estimated.push("caffeine_mg");
+  }
+  return {
+    id: p.id,
+    name: displayName(stripSize(v.name), brand),
+    storedName: v.name,
+    brand: displayBrand(brand),
+    categoryId,
+    categoryName: categoryId === v.categoryId ? c.name : categoryId === "milk" ? "Milk (liquid and evaporated)" : "Milk powder",
+    estimated,
+    kind: v.kind,
+    packSize: v.packSize ?? 0,
+    // Only a pack check counts as verified (P0-07): bulk-verified imports are "auto-checked".
+    verified: trust === "pack_checked",
+    trust,
+    origin,
+    soldInNigeria,
+    demo,
+    dataIssues: v.problems ?? [],
+    allergensReviewed: trust === "pack_checked" || p.allergensReviewed,
+    servingSize: v.servingSize,
+    extra,
+    nafdac: p.nafdac,
+    countries,
+    certifications: p.certifications ?? [],
+    manufacturer: p.manufacturer,
+    madeIn: p.madeIn,
+    lastCheckedAt: (p.lastCheckedAt ?? v.reviewedAt ?? v.createdAt)?.toISOString() ?? null,
+    unitGuessed: v.kind === "drink" && v.labelBasis === "100g",
+    junkName: isJunkName(v.name, v.brand),
+    completeness: v.completeness,
+    ingredients,
+    // Kept apart from the list but matched like it ("Allergy advice: contains milk").
+    allergyAdvice: parsed?.advice ?? "",
+    // Precautionary statements written in the ingredient text count as traces (audit M8).
+    mayContain: cleanMayContain(confirmed ? joinPrecautions(confirmed.mayContainEn, parsed?.mayContain) : joinPrecautions(v.mayContain, parsed?.mayContain)),
+    ...(machine && read
+      ? {
+          reading: {
+            language: machine.language,
+            ingredients: read.items.map((i) => i.text),
+            allergyAdvice: read.advice,
+            mayContain: joinPrecautions(machine.mayContainEn, read.mayContain),
+          },
+        }
+      : {}),
+    nutr: {
+      energy_kcal: v.energyKcal,
+      fat_g: v.fatG,
+      saturates_g: v.saturatesG,
+      sugars_g: v.sugarsG,
+      salt_g: v.saltG,
+    },
+    barcode: p.barcode,
+    status: p.status,
+    source: p.source,
+    versionId: v.id,
+    versionNo: v.versionNo,
+    notes,
+    carbs_g: v.carbsG,
+    protein_g: v.proteinG,
+    fibre_g: v.fibreG,
+    sourceRef: v.source === "off" || v.source === "foodinfo" ? v.sourceRef : null,
+  };
+}
+
+/** The hash of a version's label text, as label-reader.ts labelTextHash() computes it. */
+const LABEL_TEXT_HASH = sql`encode(sha256(convert_to(${schema.productVersions.ingredientsText} || chr(10) || '--may-contain--' || chr(10) || ${schema.productVersions.mayContain}, 'UTF8')), 'hex')`;
+
+function liveQuery(db: Db) {
+  return db
+    .select({ p: schema.products, v: schema.productVersions, c: schema.categories, r: schema.labelReadings })
+    .from(schema.products)
+    .innerJoin(schema.productVersions, eq(schema.productVersions.id, schema.products.currentVersionId))
+    .innerJoin(schema.categories, eq(schema.categories.id, schema.productVersions.categoryId))
+    .leftJoin(schema.labelReadings, eq(schema.labelReadings.textHash, LABEL_TEXT_HASH));
+}
+
+/** Live, and not demo data outside tests (fix plan P0-06). Read at call time. */
+function visible() {
+  return config.showDemo
+    ? inArray(schema.products.status, ["verified", "unverified"])
+    : and(inArray(schema.products.status, ["verified", "unverified"]), eq(schema.products.isDemo, false));
+}
+
+/** Words that name the company rather than the product ("Golden Penny Foods" is Golden Penny). */
+const COMPANY_WORDS = new Set(["foods", "food", "nigeria", "nig", "ltd", "limited", "plc", "industries", "industry", "global", "resource", "resources", "company", "co", "group", "international", "intl"]);
+
+/**
+ * The same product under different spellings ("Golden Penny Spread" by "Golden Penny Foods",
+ * "Spread" by "Golden Penny Foods", and "Golden Penny Spread" with no brand): the words of brand
+ * and name together, company words dropped, plus the pack size (fix plan P1-07).
+ */
+export function sameProductKey(p: Pick<CatalogueProduct, "name" | "storedName" | "brand" | "packSize">): string {
+  const words = new Set(
+    // The cleaned display name: "Bournvita 500g" and "Bournvita" are one product.
+    normalize(`${p.brand} ${p.name}`)
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((w) => w && !COMPANY_WORDS.has(w)),
+  );
+  // Pack size left out: the same product in two sizes is one search result (Retest 1 P1-07:
+  // ALGOR water twice, Milo five times).
+  void p.packSize;
+  return [...words].sort().join(" ");
+}
+
+/** Same product listed more than once (different barcodes for the same thing): keep the first (P1-07). */
+function dedupe(list: CatalogueProduct[]): CatalogueProduct[] {
+  const seen = new Set<string>();
+  const out: CatalogueProduct[] = [];
+  for (const p of list) {
+    // Kind left out too: a powder misfiled as a drink is still the same product.
+    const key = sameProductKey(p);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(p);
+  }
+  return out;
+}
+
+/** Searchable: named, filed in a category, not a duplicate (fix plan P1-05, P1-06, P1-07). */
+function searchable(rows: CatalogueProduct[], limit: number): CatalogueProduct[] {
+  return dedupe(rows.filter((p) => !p.junkName && p.categoryId !== "uncategorised")).slice(0, limit);
+}
+const ID_RE = /^[a-zA-Z0-9-]{2,80}$/;
+
+export type ProductLookup = { product: CatalogueProduct } | { redirect: string } | null;
+
+/** A visible product by id, or where it was merged to. */
+export async function getProductById(id: string): Promise<ProductLookup> {
+  if (!ID_RE.test(id)) return null;
+  const db = await getDb();
+  const [row] = await liveQuery(db).where(eq(schema.products.id, id)).limit(1);
+  if (!row) return null;
+  if (row.p.mergedIntoId) return { redirect: await finalMergeTarget(db, row.p.mergedIntoId) };
+  if (row.p.status !== "verified" && row.p.status !== "unverified") return null;
+  // Demo data doesn't exist outside tests (fix plan P0-06), not even by direct link.
+  if (row.p.isDemo && !config.showDemo) return null;
+  return { product: toProduct(row) };
+}
+
+/** Follows merge chains (a → b → c) with a hop limit. */
+async function finalMergeTarget(db: Db, id: string): Promise<string> {
+  let cur = id;
+  for (let i = 0; i < 5; i++) {
+    const [r] = await db.select({ next: schema.products.mergedIntoId }).from(schema.products).where(eq(schema.products.id, cur)).limit(1);
+    if (!r?.next) break;
+    cur = r.next;
+  }
+  return cur;
+}
+
+export async function getProduct(id: string): Promise<CatalogueProduct | null> {
+  const r = await getProductById(id);
+  if (!r) return null;
+  if ("product" in r) return r.product;
+  const again = await getProductById(r.redirect);
+  return again && "product" in again ? again.product : null;
+}
+
+/**
+ * Candidates for alternatives: live, same category, verified ones first (the rules engine
+ * filters further and keeps unverified ones in their own, labelled tier).
+ */
+export async function categoryProducts(categoryId: string, opts: { verifiedOnly?: boolean; limit?: number } = {}): Promise<CatalogueProduct[]> {
+  const db = await getDb();
+  const rows = await liveQuery(db)
+    .where(
+      and(
+        eq(schema.products.categoryId, categoryId),
+        isNull(schema.products.mergedIntoId),
+        visible(),
+        opts.verifiedOnly ? eq(schema.products.status, "verified") : undefined,
+      ),
+    )
+    .orderBy(sql`(${schema.products.status} = 'verified') desc`, asc(schema.productVersions.name))
+    .limit(opts.limit ?? 300);
+  // A record without a real name can't be offered as an option (fix plan P1-05).
+  return rows.map(toProduct).filter((p) => !p.junkName);
+}
+
+export async function listCategories() {
+  const db = await getDb();
+  return db.select().from(schema.categories).orderBy(asc(schema.categories.name));
+}
+
+export function searchTextFor(name: string, brand: string, categoryName: string): string {
+  return normalize(`${name} ${brand} ${categoryName}`).slice(0, 500);
+}
+
+export interface SearchResult {
+  products: CatalogueProduct[];
+  /** True when nothing matched closely and these are typo-tolerant guesses. */
+  fuzzy: boolean;
+  /** Matches that aren't sold in Nigeria, left out because the person didn't ask for them (P1-01). */
+  foreignHidden?: number;
+}
+
+export interface SearchOptions {
+  /** Include products with no sign they are sold in Nigeria (fix plan P1-01: opt-in). */
+  includeForeign?: boolean;
+}
+
+/**
+ * Search by name, brand or barcode (F7). Postgres trigram similarity makes it typo-tolerant
+ * ("indomie chiken" finds "Indomie Chicken"). Exact substring matches rank first.
+ */
+export async function searchProducts(q: string, categoryId?: string, limit = 20, opts: SearchOptions = {}): Promise<SearchResult> {
+  const db = await getDb();
+  const term = normalize(q).slice(0, 80);
+  const cat = categoryId && /^[a-z0-9-]{2,60}$/.test(categoryId) ? categoryId : undefined;
+  const live = and(isNull(schema.products.mergedIntoId), visible(), cat ? eq(schema.products.categoryId, cat) : undefined);
+  // Over-fetch: unnamed, uncategorised, duplicate and (unless asked for) foreign records are
+  // dropped after reading. "Sold in Nigeria" is decided in one place, toProduct (Retest 1 N4).
+  const fetch = limit * 6;
+  const order = [sql`(${schema.products.status} = 'verified') desc`, asc(schema.productVersions.name)] as const;
+  const split = (rows: Awaited<ReturnType<ReturnType<typeof liveQuery>["where"]>>) => {
+    const all = searchable(rows.map(toProduct), fetch);
+    const shown = opts.includeForeign ? all : all.filter((p) => p.soldInNigeria);
+    return { products: shown.slice(0, limit), foreignHidden: opts.includeForeign ? 0 : all.length - shown.length };
+  };
+
+  if (!term) {
+    const rows = await liveQuery(db).where(live).orderBy(...order).limit(fetch);
+    return { ...split(rows), fuzzy: false };
+  }
+  const like = `%${term.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
+  const digits = term.replace(/\s/g, "");
+  const exact = sql`(${schema.products.searchText} LIKE ${like} OR ${schema.products.barcode} = ${digits})`;
+  // A barcode typed in full is an exact lookup: it is shown wherever it is sold.
+  const isBarcode = /^\d{8,14}$/.test(digits);
+  const rows = await liveQuery(db).where(and(live, exact)).orderBy(...order).limit(fetch);
+  if (isBarcode) {
+    const products = searchable(rows.map(toProduct), limit);
+    if (products.length) return { products, fuzzy: false, foreignHidden: 0 };
+  }
+  const found = split(rows);
+  if (found.products.length || found.foreignHidden) return { ...found, fuzzy: false };
+
+  // Typo-tolerant ("indomi noodle"), but not so loose that "Dangote" finds Dano (fix plan P1-03).
+  const score = sql<number>`word_similarity(${term}, ${schema.products.searchText})`;
+  // One word must match closely ("Dangote" isn't Dano, "demo" isn't Demiller); a short one
+  // more so. Several words stay forgiving ("chiken noodels" finds Chicken Instant Noodles).
+  // Every word must match on its own (Retest 1 N6: "cocoa powder" found custard and milk
+  // powders on "powder" alone). Short words are skipped; "chiken noodels" still finds
+  // Chicken Instant Noodles.
+  const words = term.split(/\s+/).filter((w) => w.length >= 4);
+  const each = (words.length ? words : [term]).map((w) => sql`word_similarity(${w}, ${schema.products.searchText}) > ${w.length <= 5 ? 0.6 : 0.45}`);
+  const fuzzy = await liveQuery(db)
+    .where(and(live, ...each))
+    .orderBy(sql`${score} DESC`, asc(schema.productVersions.name))
+    .limit(fetch);
+  return { ...split(fuzzy), fuzzy: true };
+}
+
+// ---------------------------------------------------------------- barcode lookup (F6)
+
+export type LookupOutcome = "hit" | "off_hit" | "miss";
+
+async function countLookup(db: Db, outcome: LookupOutcome | "invalid") {
+  const day = new Date().toISOString().slice(0, 10);
+  await db
+    .insert(schema.lookupStats)
+    .values({ day, outcome, count: 1 })
+    .onConflictDoUpdate({ target: [schema.lookupStats.day, schema.lookupStats.outcome], set: { count: sql`${schema.lookupStats.count} + 1` } });
+}
+
+export async function recordInvalidBarcode() {
+  await countLookup(await getDb(), "invalid");
+}
+
+async function byBarcode(db: Db, gtin: string): Promise<CatalogueProduct | null> {
+  const [row] = await liveQuery(db)
+    .where(and(eq(schema.products.barcode, gtin), isNull(schema.products.mergedIntoId), visible()))
+    .limit(1);
+  if (row) return toProduct(row);
+  // A merged duplicate may still hold the barcode: follow the merge.
+  const [merged] = await db
+    .select({ into: schema.products.mergedIntoId })
+    .from(schema.products)
+    .where(and(eq(schema.products.barcode, gtin), isNotNull(schema.products.mergedIntoId)))
+    .limit(1);
+  return merged?.into ? getProduct(merged.into) : null;
+}
+
+/**
+ * Barcode → product: our catalogue first, then Foodinfo (if licensed and FOODINFO_LOOKUP=1), then
+ * Open Food Facts (both imported as unverified),
+ * otherwise "not found" (and the barcode goes on the seeding to-do list).
+ */
+export async function lookupBarcode(gtin: string): Promise<{ product: CatalogueProduct; outcome: LookupOutcome } | null> {
+  const db = await getDb();
+  const own = await byBarcode(db, gtin);
+  if (own) {
+    await countLookup(db, "hit");
+    return { product: own, outcome: "hit" };
+  }
+
+  // Foodinfo first (Nigerian label and NAFDAC data), when licensed and switched on for scans.
+  // Counted as "off_hit", which means "found in an outside database" (OFF or Foodinfo).
+  const fi = foodinfoSettings();
+  if (fi.enabled && fi.lookup) {
+    const r = await importFoodinfoBarcode(db, gtin, fi);
+    if (r.result === "added" || r.result === "exists") {
+      const product = await byBarcode(db, gtin);
+      if (product) {
+        await countLookup(db, "off_hit");
+        return { product, outcome: "off_hit" };
+      }
+    }
+  }
+
+  const [miss] = await db.select().from(schema.lookupMisses).where(eq(schema.lookupMisses.barcode, gtin)).limit(1);
+  const recentlyChecked = miss?.offCheckedAt && Date.now() - miss.offCheckedAt.getTime() < config.off.missTtlSec * 1000;
+  // Only a definite "OFF doesn't have it" is remembered. A timeout or outage is not, so the
+  // next scan asks again instead of reporting "not found" for a day.
+  let offSaidNo = false;
+  if (config.off.enabled && !recentlyChecked) {
+    const off = await fetchOff(gtin);
+    if (off === "absent") offSaidNo = true;
+    else if (off !== "error") {
+      const product = await importOff(db, off);
+      if (product) {
+        await countLookup(db, "off_hit");
+        return { product, outcome: "off_hit" };
+      }
+    }
+  }
+
+  await db
+    .insert(schema.lookupMisses)
+    .values({ barcode: gtin, offCheckedAt: offSaidNo ? new Date() : null })
+    .onConflictDoUpdate({
+      target: schema.lookupMisses.barcode,
+      set: {
+        count: sql`${schema.lookupMisses.count} + 1`,
+        lastAt: new Date(),
+        ...(offSaidNo ? { offCheckedAt: new Date() } : {}),
+      },
+    });
+  await countLookup(db, "miss");
+  return null;
+}
+
+/** For /admin/off: how many snapshot products are already in the catalogue. No personal data. */
+export async function snapshotStatus(): Promise<{ total: number; inCatalogue: number }> {
+  const { snapshotEntries } = await import("./popular-seed");
+  const entries = snapshotEntries();
+  const db = await getDb();
+  let inCatalogue = 0;
+  for (let i = 0; i < entries.length; i += 500) {
+    const chunk = entries.slice(i, i + 500).map(({ e }) => e.gtin);
+    inCatalogue += (await db.select({ b: schema.products.barcode }).from(schema.products).where(inArray(schema.products.barcode, chunk))).length;
+  }
+  return { total: entries.length, inCatalogue };
+}
+
+/** Adds every snapshot product not yet in the catalogue (idempotent). Callers check the admin role. */
+export async function seedSnapshotsNow(): Promise<number> {
+  const { seedPopularProducts } = await import("./popular-seed");
+  return seedPopularProducts(await getDb());
+}
+
+export type OffImportResult = { result: "added" | "exists"; productId: string } | { result: "absent" | "error" };
+
+/**
+ * Staff import of one barcode from OFF (/admin/off). Unlike a shopper's lookup it isn't
+ * counted in lookup stats (so the not-found rate stays honest) and ignores the 24-hour miss
+ * memory. The product is stored unverified, like any OFF import; staff then complete and verify
+ * it in the editor, which needs a second reviewer.
+ */
+export async function importFromOff(gtin: string): Promise<OffImportResult> {
+  const db = await getDb();
+  const own = await byBarcode(db, gtin);
+  if (own) return { result: "exists", productId: own.id };
+  const off = await fetchOff(gtin);
+  if (off === "absent" || off === "error") return { result: off };
+  const product = await importOff(db, off);
+  if (!product) return { result: "error" };
+  await db.delete(schema.lookupMisses).where(eq(schema.lookupMisses.barcode, gtin));
+  return { result: "added", productId: product.id };
+}
+
+/**
+ * One request to OFF: 4 s timeout, generic User-Agent (never personal data), fails closed.
+ * "absent": OFF answered and has no usable product. "error": no answer we can trust (timeout,
+ * outage, rate limit, garbled reply), so the miss isn't remembered.
+ */
+async function fetchOff(gtin: string): Promise<OffImport | "absent" | "error"> {
+  try {
+    const url = `${config.off.baseUrl}/api/v2/product/${gtin}.json?fields=${OFF_FIELDS}`;
+    const res = await fetch(url, {
+      headers: { "User-Agent": "NutriLens/0.1 (packaged-food lookup; Nigeria)", Accept: "application/json" },
+      signal: AbortSignal.timeout(4000),
+      cache: "no-store",
+    });
+    if (res.status === 404) return "absent";
+    if (!res.ok) return "error";
+    const text = await res.text();
+    if (text.length > 500_000) return "absent";
+    return mapOffProduct(gtin, JSON.parse(text), "https://world.openfoodfacts.org") ?? "absent";
+  } catch {
+    return "error";
+  }
+}
+
+/** Stores an OFF product as unverified, with a live version (no reviewer needed: it is never recommended). */
+async function importOff(db: Db, off: OffImport): Promise<CatalogueProduct | null> {
+  await storeExternalProduct(db, off, "off");
+  return byBarcode(db, off.gtin);
+}
+
+// ---------------------------------------------------------------- dev/test seed
+
+const DEMO_BARCODES: Record<string, string> = {
+  noodles: "2000000000015",
+  noodlesB: "2000000000022",
+  noodlesC: "2000000000039",
+  malt: "2000000000046",
+  maltB: "2000000000053",
+  maltC: "2000000000060",
+};
+
+/** Seeds the prototype's demo products (dev and e2e only). Idempotent. */
+export async function seedDemoCatalogue(db: Db): Promise<void> {
+  if (!config.seedDemo) return;
+  const [exists] = await db.select({ id: schema.products.id }).from(schema.products).where(eq(schema.products.id, "noodles")).limit(1);
+  if (exists) return;
+  const cats = new Map((await db.select().from(schema.categories)).map((c) => [c.id, c.name]));
+  await db.transaction(async (tx) => {
+    for (const p of DEMO_PRODUCTS as readonly Product[]) {
+      const categoryName = cats.get(p.categoryId) ?? p.categoryName;
+      await tx.insert(schema.products).values({
+        id: p.id,
+        barcode: DEMO_BARCODES[p.id] ?? null,
+        status: p.verified ? "verified" : "unverified",
+        source: "nutrilens",
+        categoryId: p.categoryId,
+        searchText: searchTextFor(p.name, p.brand, categoryName),
+        isDemo: true,
+      });
+      const [v] = await tx
+        .insert(schema.productVersions)
+        .values({
+          productId: p.id,
+          versionNo: 1,
+          status: "live",
+          categoryId: p.categoryId,
+          kind: p.kind,
+          name: p.name,
+          brand: p.brand,
+          packSize: p.packSize,
+          ingredientsText: p.ingredients.join(", "),
+          mayContain: p.mayContain,
+          labelBasis: p.kind === "drink" ? "100ml" : "100g",
+          label: {},
+          energyKcal: p.nutr.energy_kcal,
+          fatG: p.nutr.fat_g,
+          saturatesG: p.nutr.saturates_g,
+          sugarsG: p.nutr.sugars_g,
+          saltG: p.nutr.salt_g,
+          notes: ["Demo data."],
+          completeness: p.completeness,
+          verifies: p.verified,
+          needsSecondReview: false,
+          source: "seed",
+        })
+        .returning({ id: schema.productVersions.id });
+      await tx.update(schema.products).set({ currentVersionId: v!.id }).where(eq(schema.products.id, p.id));
+    }
+  });
+}
+
+/** Ids that exist and are visible (for guest-history merge). */
+export async function existingProductIds(ids: readonly string[]): Promise<Set<string>> {
+  const clean = ids.filter((id) => ID_RE.test(id));
+  if (!clean.length) return new Set();
+  const db = await getDb();
+  const rows = await db
+    .select({ id: schema.products.id })
+    .from(schema.products)
+    .where(and(inArray(schema.products.id, clean), isNull(schema.products.mergedIntoId), visible()));
+  return new Set(rows.map((r) => r.id));
+}

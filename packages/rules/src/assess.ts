@@ -1,0 +1,641 @@
+import { NOT_ASSESSED_UNCHECKED, notAssessed, notAssessedText } from "./scope";
+import { DEFAULT_RULES } from "./config";
+import { joinPrecautions, matchNodes, matchText, precautionsIn } from "./ingredients";
+import { foreignIngredientLanguage } from "./language";
+import { findTerms } from "./lexicon";
+import { evaluateSignals, POSITIVE_RULES, SIGNAL_LEXICONS } from "./signals";
+import { evaluateExtended } from "./extended";
+import { portionFor, portionView } from "./portion";
+import { clearImplausibleZeros, ORIGIN_WARNING, plausibilityIssues, UNDER_REVIEW_TEXT } from "./quality";
+import { abvFromName, ALCOHOL_NOT_SUITABLE, inferFromName } from "./infer";
+import { CONDITION_TITLES } from "./names";
+import { avoidConcepts, checkConcept, coveredBy, sameWord, type Concept, type WordLists } from "./vocabulary";
+import { classifyWater, drinkEvidence, PLAIN_WATER, waterEvidence, waterSodiumConcern } from "./water";
+import type {
+  Assessment,
+  AssessmentStatus,
+  Band,
+  Evidence,
+  HealthNeeds,
+  NutrientKey,
+  Product,
+  ProductKind,
+  RulesConfig,
+  Weights,
+} from "./types";
+import { ANY_RED_CAP, NUTRIENTS } from "./types";
+
+export const NUTRIENT_LABEL: Record<NutrientKey, string> = {
+  energy_kcal: "Calories",
+  fat_g: "Fat",
+  saturates_g: "Saturated fat",
+  sugars_g: "Sugar",
+  salt_g: "Salt",
+};
+
+/** A usable value. A negative amount is a data error, so it counts as missing (re-audit R5: it scored 100). */
+export function hasValue(v: number | null | undefined): v is number {
+  return typeof v === "number" && Number.isFinite(v) && v >= 0;
+}
+
+export function unitFor(kind: ProductKind): "g" | "ml" {
+  return kind === "drink" ? "ml" : "g";
+}
+
+export function formatNutrient(n: NutrientKey, v: number): string {
+  return `${v} ${n === "energy_kcal" ? "kcal" : "g"}`;
+}
+
+export function band(v: number | null, kind: ProductKind, n: NutrientKey, rules: RulesConfig = DEFAULT_RULES): Band {
+  if (!hasValue(v)) return "none";
+  const [lo, hi] = rules.thresholds[kind][n];
+  if (v <= lo) return "green";
+  return v > hi ? "red" : "amber";
+}
+
+/** Continuous points: green 100→80, amber 80→40, red 40→0 (0 at twice the high threshold). */
+export function points(v: number, kind: ProductKind, n: NutrientKey, rules: RulesConfig = DEFAULT_RULES): number {
+  const [lo, hi] = rules.thresholds[kind][n];
+  const x = Math.max(0, v);
+  if (x <= lo) return 100 - 20 * (x / lo);
+  if (x <= hi) return 80 - (40 * (x - lo)) / (hi - lo);
+  return Math.max(0, 40 - (40 * (x - hi)) / hi);
+}
+
+export function isPersonal(needs: HealthNeeds): boolean {
+  return needs.conditions.length > 0 || needs.sensitivities.length > 0 || (needs.customAvoid?.length ?? 0) > 0;
+}
+
+/**
+ * The general weights, raised by each condition; each nutrient keeps its highest weight.
+ *
+ * Conditions add emphasis, they never hide a nutrient (audit H1, rules 2026.11.6). Before,
+ * condition weights replaced the general ones, so for diabetes a stock cube's 55 g of salt was
+ * never looked at (Good match 80, general score 42), and for high blood pressure 40 g of sugar
+ * wasn't either. Now everything the general score checks is always checked, and the "extreme"
+ * cap sees it too.
+ */
+export function weightsFor(needs: HealthNeeds, rules: RulesConfig = DEFAULT_RULES): Weights {
+  const w: Weights = { ...rules.generalWeights };
+  for (const c of needs.conditions) {
+    const cw = rules.conditionWeights[c] ?? {};
+    for (const n of NUTRIENTS) {
+      const x = cw[n];
+      if (x !== undefined) w[n] = Math.max(w[n] ?? 0, x);
+    }
+  }
+  return w;
+}
+
+/** A Good match needs at least this many nutrients on record (audit M6). */
+export const MIN_SCORED_NUTRIENTS = 3;
+
+export interface ScoreDetail {
+  score: number | null;
+  capped: boolean;
+  /**
+   * "priority": a nutrient weighted 2+ is red. "extreme": a nutrient is over twice the high
+   * threshold. "red": any other scored nutrient is red (anyRedCap). "coverage": fewer than
+   * MIN_SCORED_NUTRIENTS nutrients are on record (anyRedCap).
+   */
+  capReason: "priority" | "extreme" | "red" | "coverage" | null;
+  /** The cap that applied (redCap or anyRedCap), or null. */
+  cap: number | null;
+  /** Red nutrients in the score. */
+  red: NutrientKey[];
+  /** Nutrients over twice their high threshold. */
+  extreme: NutrientKey[];
+  rows: { n: NutrientKey; band: Band; weight: number }[];
+  missing: { n: NutrientKey; weight: number }[];
+  missingWeight: number;
+}
+
+export function scoreWith(p: Product, w: Weights, rules: RulesConfig = DEFAULT_RULES): ScoreDetail {
+  let tw = 0;
+  let tp = 0;
+  const rows: ScoreDetail["rows"] = [];
+  const missing: ScoreDetail["missing"] = [];
+  for (const n of NUTRIENTS) {
+    const weight = w[n];
+    if (!weight) continue;
+    const v = p.nutr[n];
+    if (!hasValue(v)) {
+      missing.push({ n, weight });
+      continue;
+    }
+    tw += weight;
+    tp += weight * points(v, p.kind, n, rules);
+    rows.push({ n, band: band(v, p.kind, n, rules), weight });
+  }
+  let score = tw ? Math.round(tp / tw) : null;
+  let capped = false;
+  let capReason: ScoreDetail["capReason"] = null;
+  // Averaging can hide one extreme value (a stock cube at 55 g salt would still rate "Fair"),
+  // so a nutrient at twice its high threshold caps the score whatever its weight.
+  const extreme = rows.filter((r) => (p.nutr[r.n] as number) >= 2 * rules.thresholds[p.kind][r.n][1]).map((r) => r.n);
+  const red = rows.filter((r) => r.band === "red").map((r) => r.n);
+  let cap: number | null = null;
+  // Not enough data means no score, so no cap either (a cap would leak into water's default 100).
+  const missingWeight = missing.reduce((t, m) => t + m.weight, 0);
+  if (missingWeight >= rules.missingWeightLimit) score = null;
+  if (score !== null) {
+    if (rows.some((r) => r.band === "red" && r.weight >= 2)) [capReason, cap] = ["priority", rules.redCap];
+    else if (extreme.length) [capReason, cap] = ["extreme", rules.redCap];
+    // Averaging can also lift a product with one red value to "Good" (a juice with 12 g sugar
+    // per 100 ml and no fat or salt scored 84). Any red value keeps it below Good (audit H4).
+    else if (red.length) [capReason, cap] = ["red", rules.anyRedCap ?? ANY_RED_CAP];
+    // One or two nutrients can't show a product is good (audit M6). With the built-in weights a
+    // second missing nutrient already means Not enough data; this holds whatever the weights.
+    else if (rows.length < MIN_SCORED_NUTRIENTS) [capReason, cap] = ["coverage", rules.anyRedCap ?? ANY_RED_CAP];
+    if (cap !== null && score > cap) {
+      score = cap;
+      capped = true;
+    } else {
+      capReason = null;
+      cap = null;
+    }
+  }
+  return { score, capped, capReason, cap, red, extreme, rows, missing, missingWeight };
+}
+
+/**
+ * General (non-personal) score: equal weights over sugar, fat, saturates and salt, plus the
+ * ingredient signals and positive nutrients that apply to everyone. Same as assess() with no
+ * needs, so a public page and a needs-free result never disagree.
+ */
+export function generalScore(p: Product, rules: RulesConfig = DEFAULT_RULES): number | null {
+  return assess(p, { conditions: [], sensitivities: [], customAvoid: [] }, rules).score;
+}
+
+function joinNames(ns: NutrientKey[]): string {
+  return ns.map((n) => NUTRIENT_LABEL[n].toLowerCase()).join(" and ");
+}
+
+/**
+ * In an allergy statement, a bare "nuts" means tree nuts (EU/UK FIC Annex II), and Open Food
+ * Facts' allergen tag en:nuts is the tree-nut tag. Named nuts are left alone (audit C2).
+ */
+const BARE_NUTS = /(?<![\p{L}])(?<!(?:tree|pea|ground|kola|cola|tiger|shea|pine|brazil|monkey|cashew|coco|dough|butter) )nuts?(?![\p{L}])/giu;
+export function allergyAdviceText(advice: string): string {
+  return advice.replace(BARE_NUTS, "tree nuts");
+}
+
+/** Everything matched as "contains": the ingredients at every depth plus the allergy advice. */
+function containsText(p: Product): string {
+  return matchText(p.allergyAdvice ? [...p.ingredients, allergyAdviceText(p.allergyAdvice)] : p.ingredients);
+}
+
+/** The active rules' word lists, for the vocabulary's concepts that point to one. */
+const listsByRules = new WeakMap<RulesConfig, WordLists>();
+function wordLists(rules: RulesConfig): WordLists {
+  let lists = listsByRules.get(rules);
+  // One function per rules version, so the vocabulary prepares each concept once for it.
+  if (!lists) {
+    lists = (l) => (l.kind === "sensitivity" ? (rules.lexicons[l.id] ?? DEFAULT_RULES.lexicons[l.id]) : (rules.signals?.[l.id] ?? SIGNAL_LEXICONS[l.id]));
+    listsByRules.set(rules, lists);
+  }
+  return lists;
+}
+
+/**
+ * The concepts a person's own avoid words name (vocabulary.ts): "groundnut" is peanut, "pork"
+ * is pork. One the person already ticked (or that sits under a ticked one) isn't checked twice.
+ */
+function avoidedConcepts(custom: readonly string[], needs: HealthNeeds): { word: string; concept: Concept }[] {
+  const out: { word: string; concept: Concept }[] = [];
+  for (const word of custom)
+    for (const concept of avoidConcepts(word)) {
+      if (coveredBy(concept, needs.sensitivities) || out.some((x) => x.concept === concept)) continue;
+      out.push({ word: word.trim(), concept });
+    }
+  return out;
+}
+
+export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = DEFAULT_RULES): Assessment {
+  let product = input;
+  // Alcohol, supplements, baby food: no rating of any kind (scope.ts says why).
+  const outside = notAssessed(product);
+  if (outside) {
+    const own = needs.sensitivities.length > 0 || (needs.customAvoid ?? []).length > 0;
+    const evidence: Evidence[] = [{ code: "note", text: notAssessedText(outside) }];
+    if (own) evidence.push({ code: "note", text: NOT_ASSESSED_UNCHECKED });
+    // Alcoholic drinks (Retest 1 N1): unrated for everyone, with a visible warning, and Not
+    // suitable for the conditions where no alcohol is the advice, naming each.
+    let status: AssessmentStatus = "not_assessed";
+    if (product.categoryId === "alcohol" && needs.conditions.some((c) => ALCOHOL_NOT_SUITABLE[c])) {
+      // The verdict is about the person's conditions; the "not rated" line mustn't read as a
+      // contradiction of it (Retest 2 R6).
+      evidence[0] = { code: "note", text: "There's no score: NutriLens doesn't rate alcoholic drinks for anyone. The verdict above is about your conditions." };
+    }
+    if (product.categoryId === "alcohol") {
+      const abv = product.extra?.alcohol_abv ?? abvFromName(product.name);
+      evidence.unshift({
+        code: "ingredient",
+        text: `Alcoholic drink${typeof abv === "number" ? ` (${abv}% alcohol by volume)` : ""}. Alcohol harms health at any level of drinking (WHO); never drink and drive.`,
+      });
+      for (const c of needs.conditions) {
+        const why = ALCOHOL_NOT_SUITABLE[c];
+        if (!why) continue;
+        status = "not_suitable";
+        evidence.unshift({ code: "ingredient", text: `Not suitable with ${CONDITION_TITLES[c].toLowerCase()}: ${why}` });
+      }
+    }
+    // Babies and toddlers (fix plan P3-05): what to check on baby food and formula yourself.
+    if (needs.conditions.includes("infant") && product.categoryId === "baby-food")
+      evidence.push(...babyFoodNotes(product));
+    return {
+      rulesVersion: rules.version,
+      engineVersion: DEFAULT_RULES.version,
+      personal: isPersonal(needs),
+      status,
+      score: null,
+      capped: false,
+      evidence,
+      hits: [],
+      unchecked: own,
+      bonus: 0,
+      penalty: 0,
+      flags: [],
+    };
+  }
+  // Data quality first (rules 2026.11.25, fix plan P0-04/P0-05): an implausible 0 is "not on
+  // the label", and values that can't be right make the record "Data under review".
+  const zeros = clearImplausibleZeros(product);
+  product = zeros.product;
+  // The caller's checks (with the rest of the category) come first; the engine's own "less
+  // sugar" check only when the caller had nothing to compare with.
+  const given = product.dataIssues ?? [];
+  const lessSugarGiven = given.some((t) => t.startsWith('It is sold as "less sugar"'));
+  const issues = [...new Set([...given, ...plausibilityIssues(product).filter((t) => !(lessSugarGiven && t.startsWith('It is sold as "less sugar"')))])];
+  const water = classifyWater(product);
+  const plainWater = !!water && PLAIN_WATER.has(water.type);
+  // A list we can't read, with a machine reading of it on record: the checks run on the reading.
+  // What they find counts; finding nothing is still "couldn't be fully checked" (below).
+  const unreadable = foreignIngredientLanguage(product.ingredients);
+  const read = unreadable && product.reading?.ingredients.length ? product.reading : null;
+  const source: Product = read
+    ? {
+        ...product,
+        ingredients: read.ingredients,
+        allergyAdvice: [product.allergyAdvice, read.allergyAdvice].filter(Boolean).join(". "),
+        mayContain: joinPrecautions(product.mayContain, read.mayContain),
+      }
+    : product;
+  // Plain water with no list on record: its one ingredient is water (so a water allergy or an
+  // avoid word still matches, and nobody is told it "couldn't be checked").
+  const withList = plainWater && source.ingredients.length === 0 ? { ...source, ingredients: ["Water"] } : source;
+  // "May contain…" still inside the stored ingredient strings or the allergy statement is a
+  // trace warning, not an ingredient (re-audit R6). The catalogue separates them on the way in;
+  // this covers records that weren't.
+  const p: Product = { ...withList, mayContain: joinPrecautions(withList.mayContain, precautionsIn([...withList.ingredients, withList.allergyAdvice])) };
+  const ingredientsText = containsText(p);
+  let status: AssessmentStatus = "scored";
+  const evidence: Evidence[] = [];
+  const hits: string[] = [];
+
+  // A need this version has no word list for (a profile saved by newer code) can't be checked:
+  // say so rather than crash or pass it (re-audit R3).
+  let unknownNeed = false;
+  for (const id of needs.sensitivities) {
+    if (id === "water" && !plainWater) continue;
+    const lex = rules.lexicons[id] ?? DEFAULT_RULES.lexicons[id];
+    if (!lex) {
+      unknownNeed = true;
+      continue;
+    }
+    const found = findTerms(ingredientsText, lex.terms, lex.exclusions);
+    if (found.length) {
+      if (lex.kind === "allergy") status = "not_suitable";
+      else if (status === "scored") status = "caution";
+      evidence.push({
+        code: lex.kind === "allergy" ? "allergen" : "intolerance",
+        text: `Contains ${found[0]}. You declared ${lex.label}.`,
+      });
+      hits.push(...found);
+    } else if (p.mayContain && findTerms(p.mayContain, [...lex.terms, ...lex.possible], lex.exclusions).length) {
+      // "May contain nuts" is a trace warning for both peanut and tree nut allergies.
+      if (status === "scored") status = "caution";
+      evidence.push({
+        code: "trace",
+        text: `Label says "${p.mayContain}". Traces are possible and you declared ${lex.label}.`,
+      });
+    } else {
+      const maybe = findTerms(ingredientsText, lex.possible, [...lex.exclusions, ...lex.terms]);
+      if (maybe.length) {
+        if (status === "scored") status = "caution";
+        evidence.push({
+          code: "possible",
+          text: `Contains ${maybe[0]}, which is sometimes made from ${lex.noun}. Check the pack or ask the maker.`,
+        });
+        hits.push(...maybe);
+      }
+    }
+  }
+
+  // Wildcards are for the reviewed lexicons only; a person's own words match as whole words.
+  const custom = (needs.customAvoid ?? []).map((w) => w.replace(/\*/g, "")).filter((w) => w.trim());
+  if (custom.length) {
+    // A word that names a concept (vocabulary.ts) is checked as that concept, with its other
+    // names and its exclusions: "groundnut" finds "peanuts", "dairy" finds "whey", "pork" finds
+    // "lard", and "meat" doesn't find "coconut meat" (rules 2026.11.9/10). Any other word is
+    // matched as written.
+    const written = custom.filter((w) => !avoidConcepts(w).length);
+    const found = findTerms(ingredientsText, written);
+    let traceSaid = false;
+    if (found.length) {
+      status = "not_suitable";
+      evidence.push({ code: "custom_avoid", text: `Contains ${found[0]}, which you asked to avoid.` });
+      hits.push(...found);
+    } else if (p.mayContain && findTerms(p.mayContain, written).length) {
+      if (status === "scored") status = "caution";
+      evidence.push({ code: "trace", text: `Label says "${p.mayContain}", which may include something you avoid.` });
+      traceSaid = true;
+    }
+    const lists = wordLists(rules);
+    for (const { word, concept } of avoidedConcepts(custom, needs)) {
+      const r = checkConcept(concept, ingredientsText, p.mayContain, lists, matchNodes(p.ingredients));
+      if (r.contains.length) {
+        const fresh = r.contains.filter((t) => !hits.includes(t));
+        status = "not_suitable";
+        const first = fresh[0];
+        if (first !== undefined)
+          evidence.push({
+            code: "custom_avoid",
+            text: sameWord(first, word) ? `Contains ${first}, which you asked to avoid.` : `Contains ${first}. You asked to avoid "${word}", which is checked as ${concept.label}.`,
+          });
+        hits.push(...fresh);
+      } else if (r.trace) {
+        if (status === "scored") status = "caution";
+        if (!traceSaid) evidence.push({ code: "trace", text: `Label says "${p.mayContain}". Traces are possible and you asked to avoid "${word}".` });
+        traceSaid = true;
+      } else if (r.possible.length) {
+        if (status === "scored") status = "caution";
+        evidence.push({ code: "possible", text: `Contains ${r.possible[0]}, which is sometimes ${concept.label}, and you asked to avoid "${word}". Check the pack or ask the maker.` });
+        hits.push(...r.possible.filter((t) => !hits.includes(t)));
+      }
+    }
+  }
+
+  // No ingredient list means nothing was checked: never report "no conflicts" to someone with
+  // an allergy, intolerance or avoid word. (Allergy advice alone isn't a full list.)
+  const checksSomething = needs.sensitivities.length > 0 || custom.length > 0;
+  if (checksSomething && p.ingredients.length === 0) {
+    if (status === "scored") status = "insufficient";
+    evidence.push({
+      code: "missing_blocking",
+      text: "No ingredient list on record, so it couldn't be checked against your allergies and things you avoid. Check the pack.",
+    });
+  }
+  if (unknownNeed) {
+    if (status === "scored") status = "insufficient";
+    evidence.push({
+      code: "missing_blocking",
+      text: "Part of your health profile can't be read by this version of NutriLens, so this product couldn't be checked against your allergies and things you avoid. Open your profile and save it again, and check the pack.",
+    });
+  }
+  // A list in another language matches none of our (English) words, so it is as unchecked as
+  // no list at all (audit C1). Anything it did match above still counts.
+  const foreign = read ? unreadable : foreignIngredientLanguage(p.ingredients);
+  if (foreign && checksSomething) {
+    // With a machine reading, anything found above stands; nothing found isn't a pass.
+    const found = status !== "scored";
+    if (status === "scored") status = "insufficient";
+    evidence.push({
+      code: "missing_blocking",
+      text: read
+        ? `The ingredient list on record is in ${foreign}. It was checked against your allergies and things you avoid in a machine translation that NutriLens staff haven't confirmed yet${found ? "" : ", which found none of them"}. Check the pack.`
+        : `The ingredient list on record is in ${foreign}, so it couldn't be fully checked against your allergies and things you avoid. Check the pack.`,
+    });
+  }
+
+  // Foods eaten a little at a time are scored per portion (fix plan P0-09, portion.ts).
+  const portion = plainWater ? null : portionFor(p);
+  const view = portion ? portionView(p, rules, portion) : { product: p, rules };
+  const s = scoreWith(view.product, weightsFor(needs, rules), view.rules);
+  const unit = unitFor(p.kind);
+  if (portion && s.rows.length)
+    evidence.push({
+      code: "note",
+      text: `Rated per portion: ${portion.what.toLowerCase()} are used a little at a time, so NutriLens rates ${portion.label}${portion.fromLabel ? "" : ", a typical portion"}, not 100 g.`,
+    });
+
+  if (s.missing.length && !plainWater) {
+    const names = joinNames(s.missing.map((m) => m.n));
+    if (s.missingWeight >= rules.missingWeightLimit) {
+      if (status === "scored") status = "insufficient";
+      evidence.push({ code: "missing_blocking", text: `No ${names} value on record, and this score depends on it.` });
+    } else {
+      evidence.push({ code: "missing", text: `No ${names} value on record, so it was left out of the score.` });
+    }
+  }
+  for (const r of s.rows) {
+    if (r.band !== "red") continue;
+    const v = view.product.nutr[r.n] as number;
+    evidence.push({
+      code: "high",
+      text: portion
+        ? `High ${NUTRIENT_LABEL[r.n].toLowerCase()}: about ${formatNutrient(r.n, v)} in ${portion.label} (${formatNutrient(r.n, p.nutr[r.n] as number)} per 100 ${unit}).`
+        : `High ${NUTRIENT_LABEL[r.n].toLowerCase()}: ${formatNutrient(r.n, v)} per 100 ${unit}.`,
+    });
+  }
+  if (s.capped) {
+    evidence.push({
+      code: "capped",
+      text:
+        s.capReason === "extreme"
+          ? `Score capped at ${s.cap}% because ${joinNames(s.extreme)} is more than twice the "high" level.`
+          : s.capReason === "red"
+            ? `Score capped at ${s.cap}% because ${joinNames(s.red)} is high: a product with a red value isn't rated a good match.`
+            : s.capReason === "coverage"
+              ? `Score capped at ${s.cap}% because only ${s.rows.length} of the nutrients it depends on ${s.rows.length === 1 ? "is" : "are"} on record.`
+            : `Score capped at ${s.cap}% because a nutrient that matters most for you is high.`,
+    });
+  }
+  // Ingredient signals, positive nutrients and portion notes (signals.ts).
+  const sig = evaluateSignals(p, needs, rules);
+  if (sig.block) status = "not_suitable";
+  if (sig.caution && status === "scored") status = "caution";
+  evidence.push(...sig.concerns);
+  hits.push(...sig.hits);
+  // What the name and category say (Retest 1 N2, P3-15): "Peanut Butter" for a peanut allergy,
+  // "Curry Chicken" for a vegetarian, an energy drink's caffeine.
+  const inferred = inferFromName(p, needs, rules, { hits, flags: sig.flags });
+  if (inferred.notSuitable) status = "not_suitable";
+  // A likely concern from the name is a reason, not a blank: it turns "Not enough data" into
+  // Caution too (Retest 2 R3: Kings Cooking Margarine was "Not enough data" for cholesterol).
+  if (inferred.caution && (status === "scored" || status === "insufficient")) status = "caution";
+  // A likely allergen from the name leads: it decides the verdict (Retest 1 N2).
+  evidence.unshift(...inferred.evidence.filter((e) => e.code === "allergen" || e.code === "intolerance"));
+  evidence.push(...inferred.evidence.filter((e) => e.code !== "note" && e.code !== "allergen" && e.code !== "intolerance"));
+  hits.push(...inferred.hits);
+  // The rest of the label: carbohydrate, sodium in mg, trans fat, potassium… (extended.ts).
+  const ext = evaluateExtended(p, needs, rules, { plainWater, flags: sig.flags, scored: view });
+  if (ext.block) status = "not_suitable";
+  if (ext.caution && status === "scored") status = "caution";
+  evidence.unshift(...ext.lead);
+  evidence.push(...ext.concerns);
+  for (const t of ext.incomplete) evidence.push({ code: "missing", text: t });
+  // Water has nothing to limit: an empty panel isn't "not enough data". A panel on record
+  // still counts (so a mis-entered value shows).
+  let score = plainWater ? (s.score !== null && s.missingWeight < rules.missingWeightLimit ? s.score : 100) : s.score;
+  // Ingredient signals and the rest of the label share the same bounds.
+  const limits = rules.positives ?? POSITIVE_RULES;
+  const bonus = Math.min(limits.maxBonus, sig.bonus + ext.bonus);
+  const penalty = Math.min(limits.maxPenalty, sig.penalty + ext.penalty + inferred.penalty);
+  if (score !== null) {
+    // A bonus never lifts a capped score above the cap; a penalty applies after the cap.
+    score = Math.min(100, score + bonus);
+    if (s.capped && s.cap !== null) score = Math.min(score, s.cap);
+    score = Math.max(0, score - penalty);
+  }
+  // Water for someone limiting salt: high or unknown sodium keeps it below Good (audit M5).
+  let capped = s.capped;
+  if (ext.cap !== null && score !== null && score > ext.cap) {
+    score = ext.cap;
+    capped = true;
+    if (ext.capText) evidence.push({ code: "capped", text: ext.capText });
+  }
+  // No proof this is the Nigerian recipe (fix plan P0-01): a note about the data, shown first,
+  // apart from the health verdict (Retest 1 N4: "Caution" is kept for health reasons, so plain
+  // water isn't "Caution 70%").
+  const originUnconfirmed = product.origin === "unconfirmed";
+  const sodium = water ? waterSodiumConcern(water, p, needs) : null;
+  const waterCap = rules.anyRedCap ?? ANY_RED_CAP;
+  if (sodium && score !== null && score > waterCap) {
+    score = waterCap;
+    capped = true;
+    evidence.push({
+      code: "capped",
+      text:
+        sodium === "high"
+          ? `Score capped at ${waterCap}% because this water has over 200 mg of sodium per litre and you limit salt.`
+          : `Score capped at ${waterCap}% because soda water usually has added sodium, there's no sodium value on record, and you limit salt.`,
+    });
+  }
+
+  if (water) {
+    // Water's own lines lead; they replace the generic "no conflicts" line. Never "Recommended"
+    // to someone it isn't suitable for (a water allergy or avoid word).
+    if (status !== "not_suitable") evidence.push(...waterEvidence(water, p, needs));
+  } else if (!evidence.length) {
+    evidence.push({ code: "clear", text: "No conflicts found in the data checked. This is not a guarantee of safety." });
+  }
+  if (foreign && !checksSomething)
+    evidence.push({
+      code: "note",
+      text: read
+        ? `The ingredient list on record is in ${foreign}. Its ingredients were read from a machine translation that NutriLens staff haven't confirmed yet.`
+        : `The ingredient list on record is in ${foreign}, so its ingredients (additives, trans fat and so on) weren't checked.`,
+    });
+  evidence.push(...sig.notes);
+  evidence.push(...inferred.evidence.filter((e) => e.code === "note"));
+  evidence.push(...ext.notes);
+  if (!water) evidence.push(...drinkEvidence(p, needs, rules.thresholds.drink.sugars_g[0], rules.thresholds.drink.sugars_g[1]));
+
+  // Where the data falls short, said on the result itself (fix plan P0-01, P0-04, P0-08).
+  if (originUnconfirmed) evidence.unshift({ code: "data", text: ORIGIN_WARNING });
+  for (const n of zeros.notes) evidence.push({ code: "data", text: n });
+  if (product.allergensReviewed === false && (p.allergyAdvice || p.mayContain))
+    evidence.push({
+      code: "data",
+      text: "The allergen and \"may contain\" information here comes from imported data that NutriLens staff haven't reviewed yet. Check the pack.",
+    });
+  // Values that can't be right: no score until staff check them (fix plan P0-05). An allergen
+  // that was found still says Not suitable: that answer doesn't depend on the bad values.
+  const underReview = issues.length > 0;
+  if (underReview && status !== "not_suitable") {
+    status = "insufficient";
+    // No score, so no "Score capped at…" lines either.
+    for (let i = evidence.length - 1; i >= 0; i--) if (evidence[i]?.code === "capped") evidence.splice(i, 1);
+    evidence.unshift({ code: "data", text: UNDER_REVIEW_TEXT }, ...issues.map((t) => ({ code: "data" as const, text: t })));
+  }
+
+  const noScore = status === "not_suitable" || status === "insufficient";
+  return {
+    rulesVersion: rules.version,
+    engineVersion: DEFAULT_RULES.version,
+    personal: isPersonal(needs),
+    status,
+    score: noScore ? null : score,
+    capped,
+    unchecked: unknownNeed || (checksSomething && (p.ingredients.length === 0 || !!foreign)),
+    evidence,
+    hits: [...new Set(hits)],
+    bonus: noScore ? 0 : bonus,
+    penalty: noScore ? 0 : penalty,
+    flags: sig.flags,
+    ...(underReview ? { underReview: true } : {}),
+    ...(ext.incomplete.length ? { incomplete: ext.incomplete } : {}),
+    ...(originUnconfirmed ? { originUnconfirmed: true } : {}),
+    ...(portion ? { portion: { size: portion.size, unit: "g" as const, label: portion.label } } : {}),
+  };
+}
+
+/** What a parent should check on baby food and formula (not rated, fix plan P3-05). */
+function babyFoodNotes(p: Product): Evidence[] {
+  const text = matchText(p.ingredients).toLowerCase();
+  const out: Evidence[] = [
+    {
+      code: "note",
+      text: "For babies: check the age on the pack. Under 6 months, only breast milk or a NAFDAC-registered infant formula (not follow-on or growing-up milk). Under 1 year, no honey, no added salt and no added sugar.",
+    },
+  ];
+  if (/\bhoney\b/.test(text)) out.push({ code: "ingredient", text: "Contains honey: never for a baby under 1 year (botulism risk)." });
+  if (/\b(?:sugar|sucrose|glucose syrup|corn syrup|dextrose)\b/.test(text)) out.push({ code: "ingredient", text: "Contains added sugar: not recommended for children under 2." });
+  if (/\bsalt\b/.test(text)) out.push({ code: "ingredient", text: "Contains added salt: babies' kidneys can't cope with much salt." });
+  return out;
+}
+
+/**
+ * True when the allergy, intolerance and avoid-word checks couldn't run (no ingredient list, or
+ * one we can't read) for someone who has some. Results stored before 2026.11.6 have no
+ * `unchecked` field; their evidence says so instead.
+ */
+export function isUnchecked(a: Pick<Assessment, "unchecked" | "evidence">): boolean {
+  if (typeof a.unchecked === "boolean") return a.unchecked;
+  return a.evidence.some((e) => e.code === "missing_blocking" && /checked against your allergies/.test(e.text));
+}
+
+/** True if this single ingredient matches any active sensitivity or avoid word (for highlighting). */
+export function ingredientConflicts(ingredient: string, needs: HealthNeeds, rules: RulesConfig = DEFAULT_RULES): boolean {
+  const text = matchText([ingredient]);
+  const custom = (needs.customAvoid ?? []).map((w) => w.replace(/\*/g, ""));
+  for (const id of needs.sensitivities) {
+    const lex = rules.lexicons[id] ?? DEFAULT_RULES.lexicons[id];
+    if (!lex) continue;
+    if (findTerms(text, lex.terms, lex.exclusions).length) return true;
+    if (findTerms(text, lex.possible, lex.exclusions).length) return true;
+  }
+  for (const { concept } of avoidedConcepts(custom, needs)) {
+    const r = checkConcept(concept, text, "", wordLists(rules), matchNodes([ingredient]));
+    if (r.contains.length || r.possible.length) return true;
+  }
+  return findTerms(text, custom.filter((w) => !avoidConcepts(w).length)).length > 0;
+}
+
+export type MatchLabel =
+  | "Data under review"
+  | "Not rated"
+  | "Not suitable"
+  | "Not enough data"
+  | "Caution"
+  | "Good match"
+  | "Moderate match"
+  | "Poor match";
+
+export function matchLabel(a: Assessment): MatchLabel {
+  if (a.status === "not_assessed") return "Not rated";
+  if (a.underReview && a.status === "insufficient") return "Data under review";
+  if (a.status === "not_suitable") return "Not suitable";
+  if (a.status === "insufficient") return "Not enough data";
+  if (a.status === "caution") return "Caution";
+  const s = a.score ?? 0;
+  return s >= 75 ? "Good match" : s >= 50 ? "Moderate match" : "Poor match";
+}
+
+/** Pass the product where there is one: a kind NutriLens doesn't rate says so, not "Not enough data". */
+export function generalLabel(score: number | null, product?: Pick<Product, "categoryId">): "Good" | "Fair" | "Poor" | "Not enough data" | "Not rated" {
+  if (product && notAssessed(product)) return "Not rated";
+  if (score === null) return "Not enough data";
+  return score >= 75 ? "Good" : score >= 50 ? "Fair" : "Poor";
+}

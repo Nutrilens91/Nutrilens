@@ -1,0 +1,24 @@
+{
+  "name": "nutrilens",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @nutrilens/web",
+    "build": "npm run build -w @nutrilens/web",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "npm run test:e2e -w @nutrilens/web",
+    "check": "npm run lint && npm run typecheck && npm run test",
+    "db:migrate": "npm run migrate -w @nutrilens/db",
+    "db:set-role": "npm exec -w @nutrilens/db -- tsx src/cli.ts set-role",
+    "smoke": "node scripts/smoke.mjs"
+  }
+}

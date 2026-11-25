@@ -1,0 +1,374 @@
+/* App shell, glass. Phones: compact top bar + bottom tab bar. From 960px: a full-height
+   glass side rail, a sticky glass top bar with search and quick actions, and a wide canvas. */
+
+.shell {
+  min-height: 100dvh;
+  padding-bottom: calc(var(--nl-nav-h) + env(safe-area-inset-bottom));
+}
+
+.main {
+  outline: none;
+}
+
+/* ---------- Top bar ---------- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--nl-top-h);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--nl-glass-edge);
+}
+/* The glass lives on a pseudo-layer: backdrop-filter on the bar itself would make it the
+   containing block for the fixed-position brand, pinning the brand inside the bar. */
+.topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--nl-glass);
+  -webkit-backdrop-filter: var(--nl-glass-blur);
+  backdrop-filter: var(--nl-glass-blur);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--nl-tap);
+  font-family: var(--nl-font-display);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  color: var(--nl-ink);
+  text-decoration: none;
+}
+.brand:hover {
+  color: var(--nl-ink);
+}
+
+.brandMark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--nl-primary-grad);
+  box-shadow: 0 6px 16px -6px rgba(30, 107, 71, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+.topSearch {
+  display: none;
+}
+
+.topActions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topScan {
+  display: none;
+}
+
+.iconLink {
+  position: relative;
+  width: var(--nl-tap);
+  height: var(--nl-tap);
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--nl-ink-2);
+  background: var(--nl-glass-soft);
+  border: 1px solid var(--nl-glass-line);
+  box-shadow: var(--nl-glass-shadow);
+  text-decoration: none;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.iconLink:hover {
+  color: var(--nl-ink);
+  background: var(--nl-glass-strong);
+}
+
+.signOutForm {
+  display: contents;
+}
+
+.signOut {
+  composes: iconLink;
+  gap: 8px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.signOut:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.signOutText {
+  display: none;
+}
+
+.badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--nl-radius-pill);
+  background: var(--nl-danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* ---------- Main navigation ---------- */
+
+.nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  background: var(--nl-glass-strong);
+  -webkit-backdrop-filter: var(--nl-glass-blur);
+  backdrop-filter: var(--nl-glass-blur);
+  border-top: 1px solid var(--nl-glass-edge);
+  box-shadow: 0 -8px 24px -16px rgba(20, 50, 35, 0.25);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.navHeading,
+.navFoot,
+.navStaff {
+  display: none;
+}
+
+.navList {
+  margin: 0;
+  padding: 0 6px;
+  list-style: none;
+  height: var(--nl-nav-h);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.navItem,
+.navItemActive {
+  height: 100%;
+  min-height: var(--nl-tap);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--nl-muted);
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.navItemActive {
+  color: var(--nl-green-700);
+  /* Not colour alone (WCAG 1.4.1): a bar marks the current tab. */
+  box-shadow: inset 0 3px 0 var(--nl-green-600);
+}
+.navItem:focus-visible,
+.navItemActive:focus-visible {
+  outline-offset: -4px;
+}
+.navItem:hover {
+  color: var(--nl-ink);
+}
+
+/* ---------- Tablet: search appears in the top bar ---------- */
+
+@media (min-width: 720px) {
+  .topbar {
+    padding: 0 24px;
+    gap: 20px;
+  }
+  .topSearch {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    max-width: 520px;
+    position: relative;
+    margin: 0;
+  }
+  .topSearchIcon {
+    position: absolute;
+    left: 14px;
+    color: var(--nl-muted);
+    pointer-events: none;
+  }
+  .topSearchInput {
+    width: 100%;
+    height: 44px;
+    padding: 0 16px 0 42px;
+    border-radius: var(--nl-radius-pill);
+    border: 1px solid rgba(23, 32, 27, 0.32);
+    background: rgba(255, 255, 255, 0.7);
+    font-size: 15px;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+  .topSearchInput:hover {
+    background: rgba(255, 255, 255, 0.85);
+  }
+  .topSearchInput:focus {
+    background: #fff;
+    border-color: var(--nl-green-600);
+    box-shadow: 0 0 0 4px rgba(30, 107, 71, 0.14);
+  }
+  .signOut {
+    width: auto;
+    padding: 0 14px;
+  }
+
+  .signOutText {
+    display: inline;
+  }
+
+  .topScan {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 12px;
+    background: var(--nl-primary-grad);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 8px 20px -10px rgba(30, 107, 71, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .topScan:hover {
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px -10px rgba(30, 107, 71, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+}
+
+/* ---------- Desktop: side rail ---------- */
+
+@media (min-width: 960px) {
+  .shell {
+    padding-bottom: 0;
+    padding-left: var(--nl-side-w);
+  }
+  .topbar {
+    padding: 0 32px;
+    /* Above the rail (z-index 20), so the brand drawn over the rail isn't covered by its blur. */
+    z-index: 22;
+  }
+  /* The brand sits at the top of the rail (the header keeps it inside a landmark). */
+  .brand {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--nl-side-w);
+    height: var(--nl-top-h);
+    padding: 0 22px;
+    z-index: 22;
+  }
+  .nav {
+    top: 0;
+    right: auto;
+    width: var(--nl-side-w);
+    border-top: none;
+    border-right: 1px solid var(--nl-glass-edge);
+    box-shadow: 8px 0 30px -24px rgba(20, 50, 35, 0.35);
+    background: var(--nl-glass);
+    padding: calc(var(--nl-top-h) + 16px) 14px 18px;
+    display: flex;
+    flex-direction: column;
+  }
+  .navHeading {
+    display: block;
+    margin: 0 0 8px;
+    padding: 0 14px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--nl-muted);
+  }
+  .navList {
+    height: auto;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .navItem,
+  .navItemActive {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 0 14px;
+    height: 46px;
+    border-radius: 12px;
+    font-size: 15px;
+  }
+  .navItem:hover {
+    background: rgba(255, 255, 255, 0.6);
+  }
+  .navItemActive {
+    color: var(--nl-green-700);
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: inset 3px 0 0 var(--nl-green-600), 0 6px 16px -10px rgba(20, 50, 35, 0.35);
+  }
+  .navFoot {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: auto;
+    padding: 14px;
+    border-radius: 16px;
+    background: linear-gradient(155deg, rgba(30, 107, 71, 0.12), rgba(52, 168, 160, 0.08));
+    border: 1px solid var(--nl-glass-line);
+    font-size: 13px;
+    color: var(--nl-ink-2);
+  }
+  .navFootTitle {
+    font-weight: 700;
+    color: var(--nl-ink);
+  }
+  .navFootLink {
+    font-weight: 600;
+  }
+  /* Staff: a way into the admin console, set apart from the personal tabs. */
+  .navStaff {
+    display: block;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--nl-glass-edge);
+  }
+  /* In /admin the admin rail (admin.module.css) sits here instead. */
+  .navInAdmin {
+    display: none;
+  }
+}
+
+@media (min-width: 1440px) {
+  .topbar {
+    padding: 0 48px;
+  }
+}

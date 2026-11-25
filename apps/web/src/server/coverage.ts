@@ -1,0 +1,145 @@
+import "server-only";
+import { assess, NO_NEEDS, normalize } from "@nutrilens/rules";
+import { and, eq, gte, inArray, isNull, schema, sql } from "@nutrilens/db";
+import type { CatalogueProduct } from "@/lib/catalogue-types";
+import { config } from "./config";
+import { getDb } from "./db";
+import { toProduct } from "./catalogue";
+
+/**
+ * Catalogue coverage (fix plan P1-03, P1-04, P1-05, P1-06, P1-08, P1-10): how much of what
+ * people look up can actually be scored, which top Nigerian brands are thin, and the work lists
+ * that need a reviewer. No personal data: demand is a per-product daily count.
+ */
+
+/** One more scan or open of a product today (P1-04). Never fails the caller. */
+export async function countDemand(productId: string): Promise<void> {
+  try {
+    const db = await getDb();
+    const day = new Date().toISOString().slice(0, 10);
+    await db
+      .insert(schema.productDemand)
+      .values({ productId, day, count: 1 })
+      .onConflictDoUpdate({ target: [schema.productDemand.productId, schema.productDemand.day], set: { count: sql`${schema.productDemand.count} + 1` } });
+  } catch {
+    /* a counter must never break a scan */
+  }
+}
+
+/**
+ * The brands the fix plan names as the top sellers in Nigeria (P1-03), with the names their
+ * products are sold under. Each needs its best-sellers in the catalogue, checked against the pack.
+ */
+export const PRIORITY_BRANDS: readonly { brand: string; names: readonly string[] }[] = [
+  { brand: "Dangote", names: ["dangote"] },
+  { brand: "Honeywell", names: ["honeywell"] },
+  { brand: "Golden Penny", names: ["golden penny"] },
+  { brand: "Nestlé Nigeria", names: ["nestle", "milo", "maggi", "golden morn", "nescafe", "nido", "cerelac"] },
+  { brand: "Cadbury Nigeria", names: ["cadbury", "bournvita", "tom tom", "buttermint"] },
+  { brand: "Indomie", names: ["indomie", "dufil"] },
+  { brand: "Peak", names: ["peak"] },
+  { brand: "Three Crowns", names: ["three crowns"] },
+  { brand: "Kings", names: ["kings"] },
+  { brand: "Power Oil", names: ["power oil"] },
+  { brand: "Mamador", names: ["mamador"] },
+  { brand: "Gino", names: ["gino"] },
+  { brand: "La Casera", names: ["la casera"] },
+  { brand: "Chi", names: ["chi", "chivita", "hollandia"] },
+  { brand: "Nigerian Breweries", names: ["nigerian breweries", "maltina", "amstel malta", "fayrouz", "goldberg"] },
+  { brand: "Guinness", names: ["guinness", "malta guinness"] },
+];
+
+/** The share of the top products that must be complete enough to score (P1-04). */
+export const COVERAGE_TARGET = 0.8;
+export const TOP_N = 500;
+export const STALE_DAYS = 180;
+
+export interface CoverageReport {
+  total: number;
+  soldInNigeria: number;
+  scoreable: number;
+  packChecked: number;
+  top: { size: number; scoreable: number; share: number; meetsTarget: boolean; byDemand: boolean };
+  brands: { brand: string; products: number; scoreable: number; packChecked: number }[];
+  lists: {
+    underReview: CatalogueProduct[];
+    junkNames: CatalogueProduct[];
+    noBrand: CatalogueProduct[];
+    uncategorised: CatalogueProduct[];
+    unitGuessed: CatalogueProduct[];
+    stale: CatalogueProduct[];
+    notScoreable: (CatalogueProduct & { demand: number })[];
+  };
+}
+
+/** Complete enough to score: a general verdict with a score, not under review. */
+function scoreable(p: CatalogueProduct): boolean {
+  const a = assess(p, NO_NEEDS);
+  return a.score !== null && !a.underReview;
+}
+
+function brandMatches(p: CatalogueProduct, names: readonly string[]): boolean {
+  const text = ` ${normalize(`${p.brand} ${p.storedName ?? p.name}`)} `;
+  return names.some((n) => text.includes(` ${n} `));
+}
+
+export async function coverageReport(): Promise<CoverageReport> {
+  const db = await getDb();
+  const rows = await db
+    .select({ p: schema.products, v: schema.productVersions, c: schema.categories })
+    .from(schema.products)
+    .innerJoin(schema.productVersions, eq(schema.productVersions.id, schema.products.currentVersionId))
+    .innerJoin(schema.categories, eq(schema.categories.id, schema.productVersions.categoryId))
+    .where(
+      and(
+        isNull(schema.products.mergedIntoId),
+        inArray(schema.products.status, ["verified", "unverified"]),
+        config.showDemo ? undefined : eq(schema.products.isDemo, false),
+      ),
+    )
+    .limit(20_000);
+  const products = rows.map(toProduct);
+  const since = new Date(Date.now() - 90 * 86_400_000).toISOString().slice(0, 10);
+  const demandRows = await db
+    .select({ id: schema.productDemand.productId, n: sql<number>`sum(${schema.productDemand.count})::int` })
+    .from(schema.productDemand)
+    .where(gte(schema.productDemand.day, since))
+    .groupBy(schema.productDemand.productId);
+  const demand = new Map(demandRows.map((r) => [r.id, Number(r.n)]));
+  const ok = new Map(products.map((p) => [p.id, scoreable(p)]));
+
+  // Top N: most looked up in the last 90 days, then Nigerian products of the priority brands,
+  // then other Nigerian products. Until there is demand data the ranking says so.
+  const priority = (p: CatalogueProduct) => PRIORITY_BRANDS.some((b) => brandMatches(p, b.names));
+  const ranked = products
+    .filter((p) => p.soldInNigeria)
+    .sort((x, y) => (demand.get(y.id) ?? 0) - (demand.get(x.id) ?? 0) || Number(priority(y)) - Number(priority(x)) || x.name.localeCompare(y.name));
+  const top = ranked.slice(0, TOP_N);
+  const topOk = top.filter((p) => ok.get(p.id)).length;
+  const share = top.length ? topOk / top.length : 0;
+  const stale = Date.now() - STALE_DAYS * 86_400_000;
+
+  return {
+    total: products.length,
+    soldInNigeria: products.filter((p) => p.soldInNigeria).length,
+    scoreable: products.filter((p) => ok.get(p.id)).length,
+    packChecked: products.filter((p) => p.trust === "pack_checked").length,
+    top: { size: top.length, scoreable: topOk, share, meetsTarget: top.length > 0 && share >= COVERAGE_TARGET, byDemand: demand.size > 0 },
+    brands: PRIORITY_BRANDS.map((b) => {
+      const mine = products.filter((p) => brandMatches(p, b.names));
+      return { brand: b.brand, products: mine.length, scoreable: mine.filter((p) => ok.get(p.id)).length, packChecked: mine.filter((p) => p.trust === "pack_checked").length };
+    }),
+    lists: {
+      underReview: products.filter((p) => assess(p, NO_NEEDS).underReview).slice(0, 100),
+      junkNames: products.filter((p) => p.junkName).slice(0, 100),
+      noBrand: products.filter((p) => !p.brand && !p.junkName && p.soldInNigeria).slice(0, 100),
+      uncategorised: products.filter((p) => p.categoryId === "uncategorised" && !p.junkName).slice(0, 100),
+      unitGuessed: products.filter((p) => p.unitGuessed && p.trust !== "pack_checked").slice(0, 100),
+      stale: products.filter((p) => p.lastCheckedAt && new Date(p.lastCheckedAt).getTime() < stale).slice(0, 100),
+      notScoreable: top
+        .filter((p) => !ok.get(p.id))
+        .map((p) => ({ ...p, demand: demand.get(p.id) ?? 0 }))
+        .slice(0, 100),
+    },
+  };
+}

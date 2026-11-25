@@ -1,0 +1,108 @@
+/** Input validation for auth and profile forms. Pure, unit-tested. */
+import { CONDITIONS, SENSITIVITIES, type ConditionId, type HealthNeeds, type SensitivityId } from "@nutrilens/rules";
+
+export function normalizeEmail(input: unknown): string | null {
+  if (typeof input !== "string") return null;
+  const e = input.trim().toLowerCase();
+  if (e.length < 3 || e.length > 254) return null;
+  // Deliberately simple: one @, a dot in the domain, no spaces or control characters.
+  if (!/^[^\s@\p{Cc}]+@[^\s@\p{Cc}]+\.[^\s@\p{Cc}]{2,}$/u.test(e)) return null;
+  return e;
+}
+
+/**
+ * Nigerian mobile numbers only at launch (loophole W10: limits SMS abuse).
+ * Accepts 0803…, 803…, 234803…, +234 803 … → +234803…
+ */
+export function normalizeNigerianPhone(input: unknown): string | null {
+  if (typeof input !== "string") return null;
+  let d = input.replace(/[\s\-().]/g, "");
+  if (d.startsWith("+")) d = d.slice(1);
+  if (!/^\d+$/.test(d)) return null;
+  if (d.startsWith("234")) d = d.slice(3);
+  else if (d.startsWith("0")) d = d.slice(1);
+  if (!/^[789][01]\d{8}$/.test(d)) return null;
+  return `+234${d}`;
+}
+
+// At least two characters: the matcher ignores one-letter words, so one would never be checked.
+const CUSTOM_WORD = /^[\p{L}\p{M}][\p{L}\p{M}\s'-]{1,39}$/u;
+
+/** Validates a health-needs payload against the allowed ids. Unknown values are rejected, not dropped. */
+export function parseNeeds(input: unknown): HealthNeeds | null {
+  if (!input || typeof input !== "object") return null;
+  const o = input as Record<string, unknown>;
+  const conditions = o.conditions;
+  const sensitivities = o.sensitivities;
+  const custom = o.customAvoid ?? [];
+  if (!Array.isArray(conditions) || !Array.isArray(sensitivities) || !Array.isArray(custom)) return null;
+  if (!conditions.every((c) => (CONDITIONS as readonly string[]).includes(c))) return null;
+  if (!sensitivities.every((s) => (SENSITIVITIES as readonly string[]).includes(s))) return null;
+  if (custom.length > 20) return null;
+  const words: string[] = [];
+  for (const w of custom) {
+    if (typeof w !== "string") return null;
+    const t = w.trim().replace(/\s+/g, " ");
+    if (!t) continue;
+    if (!CUSTOM_WORD.test(t)) return null;
+    if (!words.some((x) => x.toLowerCase() === t.toLowerCase())) words.push(t);
+  }
+  return {
+    conditions: [...new Set(conditions as ConditionId[])],
+    sensitivities: [...new Set(sensitivities as SensitivityId[])],
+    customAvoid: words,
+  };
+}
+
+/**
+ * Marks a stored profile (or part of one) that this code can't read. The rules engine has no word
+ * list for it, so every result says the allergy checks couldn't run instead of "no conflicts".
+ */
+export const UNREADABLE_NEED = "unreadable_profile" as SensitivityId;
+export const UNREADABLE_NEEDS: HealthNeeds = Object.freeze({ conditions: [], sensitivities: [UNREADABLE_NEED], customAvoid: [] });
+
+/**
+ * Reads a profile back from storage. Unlike parseNeeds (strict, for saving), it never turns a
+ * profile it can't fully read into "no needs": that showed a general score to someone with an
+ * allergy (re-audit H1). Ids this code doesn't know (saved by newer code, before a rollback) are
+ * kept, and the engine reports them as unchecked.
+ */
+export function readStoredNeeds(input: unknown): HealthNeeds {
+  const strict = parseNeeds(input);
+  if (strict) return strict;
+  if (!input || typeof input !== "object") return UNREADABLE_NEEDS;
+  const o = input as Record<string, unknown>;
+  const ids = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && /^[a-z_]{2,40}$/.test(x)) : []);
+  const words = (Array.isArray(o.customAvoid) ? o.customAvoid : [])
+    .filter((w): w is string => typeof w === "string" && CUSTOM_WORD.test(w.trim()))
+    .map((w) => w.trim());
+  return {
+    conditions: [...new Set(ids(o.conditions))].filter((c): c is ConditionId => (CONDITIONS as readonly string[]).includes(c)),
+    // Always marked: something in it failed the strict check.
+    sensitivities: [...new Set([...ids(o.sensitivities), UNREADABLE_NEED])] as SensitivityId[],
+    customAvoid: words.slice(0, 20),
+  };
+}
+
+/** Guest history from the browser: a short list of product ids (existence is checked later). */
+export function parseGuestHistory(input: unknown, knownIds?: ReadonlySet<string>): string[] {
+  if (!Array.isArray(input)) return [];
+  const out: string[] = [];
+  for (const x of input.slice(0, 50)) {
+    const id = typeof x === "object" && x !== null ? (x as { id?: unknown }).id : x;
+    if (typeof id !== "string" || !/^[a-zA-Z0-9-]{2,80}$/.test(id)) continue;
+    if (knownIds && !knownIds.has(id)) continue;
+    if (!out.includes(id)) out.push(id);
+  }
+  return out;
+}
+
+/** Only allow redirects to our own paths (no open redirects). */
+export function safeNext(input: unknown, fallback = "/home"): string {
+  if (typeof input !== "string") return fallback;
+  if (!input.startsWith("/") || input.startsWith("//") || input.startsWith("/\\")) return fallback;
+  // Browsers drop tabs and newlines from URLs ("/<tab>/evil" becomes "//evil"), so refuse every
+  // control character, and backslashes, which some browsers treat as "/".
+  if (/[\u0000-\u001f\u007f\\]/.test(input)) return fallback;
+  return input;
+}

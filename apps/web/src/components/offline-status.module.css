@@ -1,0 +1,35 @@
+/* The live region is always present (empty takes no space) so changes are announced. */
+.wrap {
+  display: block;
+}
+
+.pending,
+.rejected {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+.pending {
+  background: var(--nl-amber-bg);
+  color: var(--nl-amber-ink);
+}
+.rejected {
+  background: var(--nl-red-bg);
+  color: var(--nl-red-ink);
+  margin-top: 8px;
+}
+
+.action {
+  min-height: var(--nl-tap);
+  padding: 0 14px;
+  border-radius: var(--nl-radius-sm);
+  border: 1.5px solid currentColor;
+  background: var(--nl-surface);
+  color: inherit;
+  font-weight: 600;
+}

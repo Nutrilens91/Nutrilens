@@ -1,0 +1,60 @@
+/* NutriLens design tokens — taken from the prototype canvas (2026-11-16).
+   All text/background pairs below meet WCAG AA (4.5:1) for body text. */
+:root {
+  /* Brand */
+  --nl-green-700: #14492f;
+  --nl-green-600: #1e6b47; /* primary */
+  --nl-green-100: #e3f0e8;
+  --nl-green-ink: #14532d;
+
+  /* Neutrals */
+  --nl-ink: #17201b;
+  --nl-ink-2: #33413a;
+  --nl-muted: #56615a;
+  --nl-bg: #f6f7f3;
+  --nl-surface: #ffffff;
+  --nl-line: #e2e6df;
+  --nl-line-2: #c9d1c6;
+  --nl-chip: #f1f3ee;
+  --nl-segment: #e7ebe4;
+
+  /* Status */
+  --nl-amber-bg: #fef1e2;
+  --nl-amber-ink: #7a3b05;
+  --nl-amber-line: #f2cfa6;
+  --nl-red-bg: #fdecea;
+  --nl-red-ink: #9b1c14;
+  --nl-red-line: #f3c1bb;
+  --nl-danger: #b42318;
+  --nl-grey-bg: #eceeea;
+  --nl-grey-ink: #3f4a43;
+
+  /* Type */
+  --nl-font-body: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --nl-font-display: var(--font-space-grotesk), var(--nl-font-body);
+
+  /* Shape and space */
+  --nl-radius-sm: 10px;
+  --nl-radius: 14px;
+  --nl-radius-lg: 18px;
+  --nl-radius-pill: 999px;
+  --nl-tap: 44px; /* minimum touch target */
+  --nl-nav-h: 68px;
+  --nl-side-w: 256px;
+  --nl-top-h: 68px;
+
+  /* Glass. Surfaces stay light enough (>= 0.62 white over a pale backdrop) that every
+     text pair above keeps its AA contrast; the blur only softens the ambient colour. */
+  --nl-glass: rgba(255, 255, 255, 0.62);
+  --nl-glass-strong: rgba(255, 255, 255, 0.78);
+  --nl-glass-soft: rgba(255, 255, 255, 0.42);
+  --nl-glass-line: rgba(255, 255, 255, 0.75);
+  --nl-glass-edge: rgba(20, 73, 47, 0.1);
+  --nl-glass-blur: saturate(160%) blur(18px);
+  --nl-glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 10px 30px -12px rgba(20, 50, 35, 0.18),
+    0 2px 6px -2px rgba(20, 50, 35, 0.06);
+  --nl-glass-shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 18px 40px -14px rgba(20, 50, 35, 0.26),
+    0 4px 10px -4px rgba(20, 50, 35, 0.08);
+  --nl-primary-grad: linear-gradient(135deg, #1e6b47 0%, #17593b 100%);
+  --nl-content-w: 1180px;
+}

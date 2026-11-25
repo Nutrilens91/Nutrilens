@@ -1,0 +1,719 @@
+/* Shared building blocks, glass. No inline style attributes anywhere: the CSP blocks them. */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Glass surface shared by cards, list rows and panels. */
+.glass {
+  background: var(--nl-glass);
+  -webkit-backdrop-filter: var(--nl-glass-blur);
+  backdrop-filter: var(--nl-glass-blur);
+  border: 1px solid var(--nl-glass-line);
+  box-shadow: var(--nl-glass-shadow);
+}
+
+.page {
+  width: 100%;
+  max-width: var(--nl-content-w);
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+@media (min-width: 720px) {
+  .page {
+    padding: 32px 28px 56px;
+    gap: 24px;
+  }
+  /* A lone button sits at its natural width, like a web page, not a phone sheet. */
+  .page > .btn,
+  .page > .btnSecondary,
+  .card > .btn,
+  .card > .btnSecondary {
+    align-self: flex-start;
+  }
+}
+@media (min-width: 1440px) {
+  .page {
+    padding: 40px 48px 64px;
+  }
+}
+
+/* Readable line length for running text on wide canvases. */
+.page > p,
+.page > ul,
+.page > ol,
+.page > section > p,
+.page > section > ul {
+  max-width: 78ch;
+}
+.page > p.banner {
+  max-width: none;
+}
+
+/* Page header: title block on the left, actions on the right (wraps on phones). */
+.pageHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+.pageHeadText {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: 720px;
+}
+.pageActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Two-column page body: main content and a sticky side column. */
+.split {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+.splitMain,
+.splitAside {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+@media (min-width: 1100px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 28px;
+  }
+  /* In the narrow side column, actions stack full-width instead of wrapping raggedly. */
+  .splitAside .row3 > *,
+  .splitAside form,
+  .splitAside :is(.btn, .btnSecondary),
+  .splitAside form > button:not(.textButton) {
+    width: 100%;
+  }
+}
+
+/* Responsive grids for lists of products, scans and cards. */
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cardGrid > li {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cardGrid > li > :first-child {
+  flex: 1;
+}
+.cardGrid > form {
+  display: flex;
+}
+.cardGrid > form > button {
+  flex: 1;
+}
+.cardGrid2 {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+@media (min-width: 960px) {
+  .cardGrid2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.kicker {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: var(--nl-muted);
+}
+
+.h1 {
+  font-size: 28px;
+  letter-spacing: -0.4px;
+}
+@media (min-width: 720px) {
+  .h1 {
+    font-size: 34px;
+  }
+}
+
+.lead {
+  color: var(--nl-muted);
+  font-size: 15px;
+}
+
+.card {
+  composes: glass;
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cardTitle {
+  font-family: var(--nl-font-body);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.note {
+  font-size: 12px;
+  color: var(--nl-muted);
+}
+
+/* Buttons */
+.btn,
+.btnSecondary {
+  min-height: 48px;
+  border-radius: 12px;
+  padding: 0 22px;
+  font-size: 15px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+@media (min-width: 720px) {
+  .btn,
+  .btnSecondary {
+    min-height: 44px;
+  }
+}
+.btn {
+  border: none;
+  background: var(--nl-primary-grad);
+  color: #fff;
+  box-shadow: 0 10px 22px -12px rgba(30, 107, 71, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.btn:hover {
+  background: var(--nl-green-700);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 14px 26px -12px rgba(30, 107, 71, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.btnSecondary {
+  border: 1px solid rgba(23, 32, 27, 0.24);
+  background: rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--nl-ink);
+}
+/* A label styled as a button around a visually hidden file input (scanner): show its focus. */
+.btnSecondary:has(input:focus-visible),
+.btn:has(input:focus-visible) {
+  outline: 3px solid var(--nl-green-600);
+  outline-offset: 2px;
+}
+.btnSecondary:has(input:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.btnSecondary:hover {
+  color: var(--nl-ink);
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(23, 32, 27, 0.36);
+}
+
+/* Pills / tones */
+.pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: var(--nl-radius-pill);
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+.good { background: var(--nl-green-100); color: var(--nl-green-ink); }
+.warn { background: var(--nl-amber-bg); color: var(--nl-amber-ink); }
+.bad { background: var(--nl-red-bg); color: var(--nl-red-ink); }
+.neutral { background: var(--nl-grey-bg); color: var(--nl-grey-ink); }
+
+/* Status card (the verdict). Tinted glass: the tone stays solid enough for AA text. */
+.status {
+  border-radius: 22px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border: 1px solid transparent;
+  -webkit-backdrop-filter: var(--nl-glass-blur);
+  backdrop-filter: var(--nl-glass-blur);
+  box-shadow: var(--nl-glass-shadow);
+}
+.status.good { border-color: #b9d9c6; background: linear-gradient(140deg, rgba(227, 240, 232, 0.96), rgba(227, 240, 232, 0.78)); }
+.status.warn { border-color: var(--nl-amber-line); background: linear-gradient(140deg, rgba(254, 241, 226, 0.97), rgba(254, 241, 226, 0.8)); }
+.status.bad { border-color: var(--nl-red-line); background: linear-gradient(140deg, rgba(253, 236, 234, 0.97), rgba(253, 236, 234, 0.8)); }
+.status.neutral { border-color: #cdd3ca; background: linear-gradient(140deg, rgba(236, 238, 234, 0.97), rgba(236, 238, 234, 0.8)); }
+.statusHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.statusKicker {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.statusLabel {
+  font-family: var(--nl-font-display);
+  font-size: 28px;
+  font-weight: 700;
+}
+.score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.scoreNum {
+  font-family: var(--nl-font-display);
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1;
+}
+.scoreName {
+  font-size: 12px;
+  font-weight: 600;
+}
+.evidence {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--nl-ink);
+  font-size: 14px;
+}
+
+/* Nutrition rows */
+.rows {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 42px;
+  border-top: 1px solid rgba(23, 32, 27, 0.08);
+  gap: 8px;
+}
+.row dt {
+  font-size: 14px;
+}
+.row dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Ingredient chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chip {
+  font-size: 14px;
+  border-radius: var(--nl-radius-pill);
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(23, 32, 27, 0.1);
+}
+.chipConflict {
+  font-size: 14px;
+  border-radius: var(--nl-radius-pill);
+  padding: 6px 12px;
+  background: var(--nl-red-bg);
+  color: var(--nl-red-ink);
+  font-weight: 700;
+  border: 1.5px solid #e7a39b;
+}
+
+/* List rows (recent scans, alternatives) */
+.listItem {
+  composes: glass;
+  min-height: 68px;
+  border-radius: 16px;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--nl-ink);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.listItem:hover {
+  color: var(--nl-ink);
+  background: var(--nl-glass-strong);
+  box-shadow: var(--nl-glass-shadow-lift);
+  transform: translateY(-1px);
+}
+.listTitle {
+  font-size: 15px;
+  font-weight: 600;
+  /* Imported names can be one long unbroken string; never push the page sideways at 320px. */
+  overflow-wrap: anywhere;
+}
+.listSub {
+  font-size: 13px;
+  color: var(--nl-muted);
+  overflow-wrap: anywhere;
+}
+.listItem > span:first-child,
+.listButton > span:first-child {
+  min-width: 0;
+}
+
+.banner {
+  background: linear-gradient(120deg, rgba(254, 241, 226, 0.97), rgba(254, 241, 226, 0.82));
+  -webkit-backdrop-filter: var(--nl-glass-blur);
+  backdrop-filter: var(--nl-glass-blur);
+  border: 1px solid var(--nl-amber-line);
+  color: #6b3304;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 14px;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* Phase 3/4 additions */
+.listButton {
+  /* glass listed explicitly: the bundler doesn't follow composes chains transitively. */
+  composes: listItem glass;
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.listForm {
+  margin: 0;
+}
+.plainList {
+  composes: stack;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row3 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.searchRow {
+  display: flex;
+  gap: 8px;
+}
+/* The field grows and may shrink below its default width, so the button stays on screen at
+   320px (WCAG 1.4.10). Some rows start with a visually hidden label, so target the field
+   itself rather than the first child. */
+.searchRow > :first-child,
+.searchRow > input {
+  flex: 1;
+  min-width: 0;
+}
+/* Full label table (fix plan P2): per 100 g/ml and per serving. */
+.labelTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.labelTable th,
+.labelTable td {
+  text-align: left;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--nl-border, rgba(127, 127, 127, 0.2));
+  vertical-align: top;
+}
+.labelTable thead th {
+  font-size: 12px;
+  color: var(--nl-muted);
+  font-weight: 600;
+}
+.labelTable tbody th {
+  font-weight: 500;
+}
+.labelSub {
+  padding-left: 16px !important;
+  font-weight: 400 !important;
+  color: var(--nl-muted);
+}
+.badgeVerified { composes: pill good; }
+.badgeOff { composes: pill neutral; }
+.badgeUnverified { composes: pill warn; }
+.scanner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.viewfinder {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  aspect-ratio: 4 / 3;
+  background: #10140f;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 24px 50px -24px rgba(10, 20, 15, 0.6);
+}
+.viewfinder video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.aim {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 38%;
+  bottom: 38%;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  border-radius: 12px;
+  pointer-events: none;
+}
+.hiddenCanvas {
+  display: none;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.table th,
+.table td {
+  text-align: left;
+  padding: 12px 10px;
+  border-top: 1px solid rgba(23, 32, 27, 0.08);
+  vertical-align: top;
+}
+.table thead th {
+  border-top: none;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--nl-muted);
+}
+.table tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.5);
+}
+.lower {
+  font-weight: 800;
+}
+.topbar {
+  composes: glass;
+  border-radius: 16px;
+  padding: 10px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+.topbar nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+/* WCAG 2.5.8: at least 24px tall targets. */
+.topbar a {
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 0;
+}
+.textButton {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--nl-green-700);
+  text-decoration: underline;
+  cursor: pointer;
+  min-height: 24px;
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.preLine {
+  white-space: pre-line;
+}
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.flagged {
+  border-left: 4px solid var(--nl-amber-line);
+  padding-left: 10px;
+}
+.flagText {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--nl-amber-ink);
+}
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+}
+.photo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.photo img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--nl-line);
+  background: #fff;
+}
+.reviewGrid {
+  display: grid;
+  gap: 18px;
+}
+@media (min-width: 1100px) {
+  .reviewGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .stickyPhotos {
+    position: sticky;
+    top: calc(var(--nl-top-h) + 12px);
+  }
+}
+.urgent { composes: pill bad; }
+.pageWide {
+  composes: page;
+  max-width: 1320px;
+}
+/* Focused flows (onboarding): one glass panel, centred. */
+.pageNarrow {
+  composes: page;
+  max-width: 780px;
+}
+@media (min-width: 720px) {
+  .pageNarrow {
+    margin-top: 32px;
+    margin-bottom: 32px;
+    border-radius: 28px;
+    background: var(--nl-glass);
+    -webkit-backdrop-filter: var(--nl-glass-blur);
+    backdrop-filter: var(--nl-glass-blur);
+    border: 1px solid var(--nl-glass-line);
+    box-shadow: var(--nl-glass-shadow-lift);
+    padding: 40px 48px 48px;
+  }
+}
+
+/* Public pages: a floating, sticky glass bar with brand and links. */
+.publicFloat {
+  composes: topbar glass;
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  padding: 8px 10px 8px 14px;
+  background: var(--nl-glass-strong);
+}
+.publicBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--nl-tap);
+  font-family: var(--nl-font-display);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--nl-ink);
+  text-decoration: none;
+}
+.publicBrand:hover {
+  color: var(--nl-ink);
+}
+.publicMark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--nl-primary-grad);
+  color: #fff;
+  box-shadow: 0 6px 16px -6px rgba(30, 107, 71, 0.6);
+}
+.publicNav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.publicNav a {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--nl-ink-2);
+  text-decoration: none;
+}
+.publicNav a:hover {
+  color: var(--nl-ink);
+  background: rgba(255, 255, 255, 0.7);
+}
+.publicNav .publicCta {
+  background: var(--nl-primary-grad);
+  color: #fff;
+  box-shadow: 0 8px 18px -10px rgba(30, 107, 71, 0.8);
+}
+.publicNav .publicCta:hover {
+  color: #fff;
+  background: var(--nl-green-700);
+}
