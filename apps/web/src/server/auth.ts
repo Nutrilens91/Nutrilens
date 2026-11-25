@@ -28,7 +28,7 @@ import { normalizeEmail, normalizeNigerianPhone } from "./validate";
 
 export type AuthResult =
   | { ok: true }
-  | { ok: false; code: "invalid_input" | "weak_password" | "captcha" | "rate_limited" | "bad_credentials" | "bad_token" | "bad_code" | "invite_required" };
+  | { ok: false; code: "invalid_input" | "weak_password" | "captcha" | "rate_limited" | "bad_credentials" | "bad_token" | "bad_code" | "invite_required" | "email_taken" };
 
 const fail = (code: Extract<AuthResult, { ok: false }>["code"]): AuthResult => ({ ok: false, code });
 const OK: AuthResult = { ok: true };
@@ -147,6 +147,36 @@ export async function signUp(input: { email: unknown; captcha: unknown; invite?:
     `Welcome to NutriLens.\n\nConfirm your email and choose your password to finish creating your account (link valid for 24 hours):\n${config.appUrl}/verify-email?token=${packLink(email, raw)}\n\nIf you didn't sign up, ignore this email and no account will be created.`,
   );
   await audit("auth.signup_requested");
+  return OK;
+}
+
+/**
+ * Direct sign-up (config.simpleAuth, temporary): creates the account from email + password and
+ * signs in straight away. No CAPTCHA and no emailed link, so the email stays unverified, and an
+ * already-registered email gets "email_taken" (people need to know to sign in instead).
+ */
+export async function signUpDirect(input: { email: unknown; password: unknown; invite?: unknown }): Promise<AuthResult> {
+  const email = normalizeEmail(input.email);
+  if (!email) return fail("invalid_input");
+  const password = typeof input.password === "string" ? input.password : "";
+  if (passwordProblem(password)) return fail("weak_password");
+  const ip = await clientIp();
+  if (!(await ipLimit("signup", ip, 10, 3600))) return fail("rate_limited");
+  if (!inviteAccepted(input.invite)) {
+    await audit("auth.signup_invite_refused");
+    return fail("invite_required");
+  }
+
+  const db = await getDb();
+  const passwordHash = await hashPassword(password);
+  const [u] = await db
+    .insert(schema.users)
+    .values({ email, passwordHash, ...(config.e2eAdminEmails.includes(email) ? { role: "admin" as const } : {}) })
+    .onConflictDoNothing()
+    .returning({ id: schema.users.id });
+  if (!u) return fail("email_taken");
+  await audit("auth.account_created", { actorId: u.id, target: `user:${u.id}`, metadata: { method: "email_direct" } });
+  await startSession(u.id);
   return OK;
 }
 

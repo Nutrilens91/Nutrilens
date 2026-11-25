@@ -46,6 +46,8 @@ export default defineConfig({
     timeout: 120_000,
     env: {
       NUTRILENS_E2E: "1",
+      // The e2e suite covers the full confirm-by-email sign-up, not the temporary direct one.
+      SIMPLE_AUTH: "0",
       APP_URL: baseURL,
       SESSION_SECRET: "e2e-only-secret-e2e-only-secret-e2e-only",
       HEALTH_DATA_KEY: Buffer.alloc(32, 9).toString("base64"),

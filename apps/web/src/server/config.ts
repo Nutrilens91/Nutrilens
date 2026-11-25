@@ -81,6 +81,15 @@ export const config = {
   /** How to find the client IP: behind our own proxy (TRUST_PROXY=1, TRUST_PROXY_HOPS), on Vercel, or not at all. */
   proxy: proxyConfigFrom(process.env),
 
+  /**
+   * Temporary direct sign-up while email delivery and Turnstile aren't set up: the sign-up form
+   * takes email + password, creates the account at once and signs in. No CAPTCHA, no emailed
+   * link. It tells people when an email is already registered (gives up W11 for sign-up) and
+   * the email stays unverified. On unless SIMPLE_AUTH=0; set SIMPLE_AUTH=0 once RESEND_API_KEY
+   * and the Turnstile keys are in place to get the full confirm-by-email flow back.
+   */
+  simpleAuth: process.env.SIMPLE_AUTH !== "0",
+
   turnstile: {
     siteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "",
     secretKey: process.env.TURNSTILE_SECRET_KEY ?? "",
@@ -182,10 +191,12 @@ export const config = {
 /** Production refuses to start without real delivery and bot protection. */
 export function assertProductionReady(): void {
   if (!isProd || config.e2e) return;
+  // Direct sign-up (SIMPLE_AUTH) runs without email delivery and Turnstile for now.
+  const needsProviders = !config.simpleAuth;
   const missing = [
-    !config.email.resendKey && "RESEND_API_KEY",
-    !config.turnstile.secretKey && "TURNSTILE_SECRET_KEY",
-    !config.turnstile.siteKey && "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
+    needsProviders && !config.email.resendKey && "RESEND_API_KEY",
+    needsProviders && !config.turnstile.secretKey && "TURNSTILE_SECRET_KEY",
+    needsProviders && !config.turnstile.siteKey && "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
     !config.databaseUrl && "DATABASE_URL",
     // Server disks are temporary on most hosts: photos must go to object storage.
     config.storage.driver !== "s3" && "STORAGE_DRIVER=s3",

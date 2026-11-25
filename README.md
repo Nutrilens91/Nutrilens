@@ -78,8 +78,9 @@ Production refuses to start if any **required** value is missing.
 | `HEALTH_DATA_KEY` | yes (or `HEALTH_DATA_KEYS`) | 32 random bytes, base64 (`openssl rand -base64 32`). Encrypts health profiles, stored results and MFA secrets. **Back it up**: losing it makes stored health data unreadable. |
 | `HEALTH_DATA_KEYS` | for key rotation | `k2:<base64>,k1:<base64>`: the first key encrypts, all keys decrypt; `HEALTH_DATA_KEY` counts as `k1`. Then `npm run data:rekey -w @nutrilens/web`. See [docs/runbooks/key-rotation.md](docs/runbooks/key-rotation.md). |
 | `APP_URL` | yes | Public base URL for emailed links, e.g. `https://nutrilens.ng` (never taken from the request). |
-| `RESEND_API_KEY`, `EMAIL_FROM` | yes | Email delivery (Resend). |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | yes | Cloudflare Turnstile bot check on sign-up, password reset and phone codes. |
+| `SIMPLE_AUTH` | no (default on) | Temporary direct sign-up: email + password, account created and signed in at once, no CAPTCHA or emailed link. While it's on, production doesn't require the Resend and Turnstile keys. Set `SIMPLE_AUTH=0` once they're configured to switch to the confirm-by-email flow. |
+| `RESEND_API_KEY`, `EMAIL_FROM` | yes (when `SIMPLE_AUTH=0`) | Email delivery (Resend). |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | yes (when `SIMPLE_AUTH=0`) | Cloudflare Turnstile bot check on sign-up, password reset and phone codes. |
 | `TERMII_API_KEY`, `TERMII_SENDER_ID` | for phone sign-in | SMS delivery (Termii). Without it, codes go to the outbox. |
 | `SMS_DAILY_CAP` | no (default 500) | Hard daily limit on texts sent, against SMS cost abuse. |
 | `TRUST_PROXY` | yes (except on Vercel) | `1` behind your own proxy or CDN (it must append the client address to `X-Forwarded-For`); `0` when clients connect directly (then **every client shares one rate-limit bucket**). On Vercel its own header is used. |

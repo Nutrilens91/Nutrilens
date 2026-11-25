@@ -10,6 +10,7 @@ const ERRORS: Record<string, string> = {
   bad_credentials: "That email and password don't match an account.",
   bad_token: "That link has expired or was already used. Please request a new one.",
   bad_code: "That code is incorrect or has expired.",
+  email_taken: "There's already an account with that email. Sign in instead.",
   invite_required: "NutriLens is invite-only during the beta. Check your invite code, or sign in if you already have an account.",
   age: "You need to be 18 or over to use NutriLens.",
   consent: "Tick the box to agree, or choose “Not now” to use general ratings only.",
