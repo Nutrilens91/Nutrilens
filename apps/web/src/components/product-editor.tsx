@@ -33,6 +33,7 @@ export function ProductEditor({
   baseVersionId,
   barcodeLocked,
   verified,
+  selfApprove = false,
 }: {
   action: (prev: EditorState, form: FormData) => Promise<EditorState>;
   categories: { id: string; name: string; kind: string }[];
@@ -41,6 +42,8 @@ export function ProductEditor({
   baseVersionId?: string | null;
   barcodeLocked?: string | null;
   verified?: boolean;
+  /** F1: an admin with REQUIRE_SECOND_REVIEW off may publish their own change now, with a reason. */
+  selfApprove?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, { errors: [], values: initial, attempt: 0 });
   const v = state.values;
@@ -188,18 +191,29 @@ export function ProductEditor({
           <input type="checkbox" name="verify" value="yes" defaultChecked={v.verify === "yes"} />
           <span className={f.checkText}>
             I checked every field against the physical pack (or clear photos of it). Mark as verified, shown as &ldquo;Checked
-            against pack&rdquo;; a second reviewer must approve.
+            against pack&rdquo;; {selfApprove ? "it needs a second reviewer unless you publish it now (below)." : "a second reviewer must approve."}
           </span>
         </label>
       )}
       {verified && <input type="hidden" name="verify" value="yes" />}
+
+      {selfApprove && (
+        <label className={f.field}>
+          Publish now without a second reviewer: why? (optional)
+          <input className={f.input} name="selfApproveReason" defaultValue={v.selfApproveReason} maxLength={480} minLength={5} />
+          <span className={f.hint}>
+            Fill this in to publish your change now. It is recorded with your name and the time in the audit log, and the version is
+            marked &ldquo;Self-approved&rdquo;. Leave it blank to wait for another reviewer.
+          </span>
+        </label>
+      )}
 
       <button className={s.btn} type="submit" disabled={pending}>
         {pending ? "Saving…" : productId ? "Save new version" : "Create product"}
       </button>
       <p className={s.note}>
         Changes to ingredients, &ldquo;may contain&rdquo;, category, food/drink, or a value that changes a traffic-light band need a
-        second reviewer before they go live.
+        second reviewer before they go live{selfApprove ? ", unless you publish them now with a reason" : ""}.
       </p>
     </form>
   );

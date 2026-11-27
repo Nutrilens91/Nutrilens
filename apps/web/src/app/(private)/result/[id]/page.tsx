@@ -6,6 +6,7 @@ import s from "@/components/ui.module.css";
 import { getProductById, isSaved, liveResult } from "@/server/dal";
 import { getActiveRules } from "@/server/rules-store";
 import { requireOnboarded } from "@/server/session";
+import { StaffProductLinks } from "@/components/staff-links";
 
 export const metadata: Metadata = { title: "Result", robots: { index: false } };
 
@@ -40,6 +41,7 @@ export default async function ResultPage({ params }: Props) {
         </button>
       </form>
       <p className={s.note}>Add it to your history to keep this result and log what you ate.</p>
+      {(session.role === "admin" || session.role === "reviewer") && <StaffProductLinks productId={snap.product.id} />}
     </div>
   );
 }

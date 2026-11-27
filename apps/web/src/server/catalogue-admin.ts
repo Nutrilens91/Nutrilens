@@ -1,9 +1,12 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { and, count, desc, eq, gte, inArray, isNull, schema, sql, withStaff, type Db, type Tx } from "@nutrilens/db";
-import { extraLabel, prepare, productSlug, secondReviewReasons, type ProductInput } from "@/lib/product-form";
+import { and, count, desc, eq, gte, inArray, isNull, or, schema, sql, withStaff, type Db, type Tx } from "@nutrilens/db";
+import { extraLabel, factFields, fieldsFromVersion, parseProductInput, prepare, productSlug, secondReviewReasons, type ProductInput } from "@/lib/product-form";
+import { trustLevel } from "@/lib/catalogue-quality";
 import { searchTextFor } from "./catalogue";
+import { applyRemoval, listRemoved, restoreByIds } from "./removed-products";
 import { getActiveRules } from "./rules-store";
+import { config } from "./config";
 import { getDb } from "./db";
 import { audit } from "./ops";
 import type { Session } from "./session";
@@ -15,10 +18,12 @@ import type { Session } from "./session";
  */
 
 type Version = typeof schema.productVersions.$inferSelect;
+/** A product version as staff pages show it (version diff, F4). */
+export type VersionRow = Version;
 type ProductRow = typeof schema.products.$inferSelect;
 
 export type ProposeResult =
-  | { ok: true; productId: string; status: "live" | "pending"; reasons: string[] }
+  | { ok: true; productId: string; status: "live" | "pending"; reasons: string[]; selfApproved?: boolean }
   | { ok: false; errors: string[] };
 
 /** Safety alerts (H15) for people who saved or recently ate this product. Lazy import: no module cycle. */
@@ -28,6 +33,26 @@ async function queueProductReassess(productId: string, key: string) {
 
 function isStaff(s: Session) {
   return s.role === "admin" || s.role === "reviewer";
+}
+
+/**
+ * F1 (pending issues after Retest 4): an admin may approve their own change, with a reason,
+ * when the four-eyes rule is switched off (REQUIRE_SECOND_REVIEW=0) for a solo team.
+ */
+export function canSelfApprove(s: Pick<Session, "role">): boolean {
+  return s.role === "admin" && !config.requireSecondReview;
+}
+
+/** Least characters of a self-approval reason (the database checks it too, migration 0019). */
+export const MIN_SELF_APPROVE_REASON = 5;
+
+function selfApproveProblem(s: Session, reason: string): string | null {
+  if (!canSelfApprove(s))
+    return s.role === "admin"
+      ? "Another reviewer has to approve this change. A solo team can switch the rule off with REQUIRE_SECOND_REVIEW=0."
+      : "Another reviewer has to approve this change. Only an admin can approve their own change.";
+  if (reason.trim().length < MIN_SELF_APPROVE_REASON) return "Say why you are approving your own change (at least 5 characters).";
+  return null;
 }
 
 async function liveVersion(db: Db | Tx, p: ProductRow): Promise<Version | null> {
@@ -72,9 +97,20 @@ function versionValues(v: ProductInput, prep: ReturnType<typeof prepare>) {
 export async function proposeVersion(
   session: Session,
   input: ProductInput,
-  opts: { productId?: string; baseVersionId?: string | null; source?: "nutrilens" | "import" | "submission" } = {},
+  opts: {
+    productId?: string;
+    baseVersionId?: string | null;
+    source?: "nutrilens" | "import" | "submission";
+    /** F1: publish now, approved by the author, with this reason (admins, REQUIRE_SECOND_REVIEW off). */
+    selfApproveReason?: string;
+  } = {},
 ): Promise<ProposeResult> {
   if (!isStaff(session)) return { ok: false, errors: ["Staff only."] };
+  const selfReason = opts.selfApproveReason?.trim() ?? "";
+  if (selfReason) {
+    const problem = selfApproveProblem(session, selfReason);
+    if (problem) return { ok: false, errors: [problem] };
+  }
   const db = await getDb();
   const rules = await getActiveRules();
   const prep = prepare(input);
@@ -130,6 +166,8 @@ export async function proposeVersion(
         : null;
       const reasons = secondReviewReasons(liveValues, input, prep.normalised.nutr, product.status === "verified", rules);
       const needsSecondReview = reasons.length > 0;
+      // F1: self-approved now, in the open (the version says so and keeps the reason).
+      const selfApproved = needsSecondReview && !!selfReason;
       const [{ max }] = (await tx
         .select({ max: sql<number>`coalesce(max(${schema.productVersions.versionNo}), 0)` })
         .from(schema.productVersions)
@@ -141,14 +179,15 @@ export async function proposeVersion(
           productId: product.id,
           versionNo: Number(max) + 1,
           baseVersionId: product.currentVersionId,
-          status: needsSecondReview ? "pending" : "live",
+          status: needsSecondReview && !selfApproved ? "pending" : "live",
           needsSecondReview,
           source: opts.source ?? "nutrilens",
           createdBy: session.userId,
+          ...(selfApproved ? { approvedBy: session.userId, reviewedAt: new Date(), reviewNote: `Self-approved: ${selfReason.slice(0, 480)}`, selfApproved: true } : {}),
           ...versionValues(input, prep),
         })
         .returning();
-      if (!needsSecondReview) await publish(tx, product, v!, cat.name);
+      if (!needsSecondReview || selfApproved) await publish(tx, product, v!, cat.name);
       // Product facts (NAFDAC number, maker, marks, allergens reviewed): staff-entered, audited.
       if (input.facts)
         await tx
@@ -163,7 +202,7 @@ export async function proposeVersion(
             ...(input.facts.nafdac ? { countries: sql`(SELECT jsonb_agg(DISTINCT x) FROM jsonb_array_elements_text(${schema.products.countries} || '["nigeria"]'::jsonb) x)` } : {}),
           })
           .where(eq(schema.products.id, product.id));
-      return { ok: true as const, productId: product.id, status: needsSecondReview ? ("pending" as const) : ("live" as const), reasons };
+      return { ok: true as const, productId: product.id, status: needsSecondReview && !selfApproved ? ("pending" as const) : ("live" as const), reasons, selfApproved };
     });
   } catch (e) {
     const msg = String((e as { cause?: { message?: string } }).cause?.message ?? (e as Error).message);
@@ -171,10 +210,10 @@ export async function proposeVersion(
     throw e;
   }
   if (result.ok) {
-    await audit(result.status === "live" ? "catalogue.version_published" : "catalogue.version_proposed", {
+    await audit(result.selfApproved ? "catalogue.version_self_approved" : result.status === "live" ? "catalogue.version_published" : "catalogue.version_proposed", {
       actorId: session.userId,
       target: `product:${result.productId}`,
-      metadata: { reasons: result.reasons, source: opts.source ?? "nutrilens" },
+      metadata: { reasons: result.reasons, source: opts.source ?? "nutrilens", ...(result.selfApproved ? { selfApproved: true, reason: selfReason.slice(0, 480) } : {}) },
     });
     // H15: a new live version of a product people saved or ate is re-checked for them now.
     if (result.status === "live" && opts.productId) await queueProductReassess(result.productId, `${result.productId}:${Date.now()}`);
@@ -210,8 +249,20 @@ export async function approveVersion(session: Session, versionId: string, note: 
   if (!isStaff(session)) return { ok: false, error: "Staff only." };
   if (!/^[0-9a-f-]{36}$/i.test(versionId)) return { ok: false, error: "Not found." };
   const db = await getDb();
-  // Conflict of interest (S2): whoever submitted a product can't be one of its approvers.
-  const [own] = await withStaff(db, session.userId, async (tx) => {
+  // F1: approving your own change is allowed only openly, with a reason (canSelfApprove).
+  const [mine] = await db
+    .select({ by: schema.productVersions.createdBy })
+    .from(schema.productVersions)
+    .where(eq(schema.productVersions.id, versionId))
+    .limit(1);
+  const self = !!mine && mine.by === session.userId;
+  if (self) {
+    const problem = selfApproveProblem(session, note);
+    if (problem) return { ok: false, error: `You made this change. ${problem}` };
+  }
+  // Conflict of interest (S2): whoever submitted a product can't be one of its approvers
+  // (unless they approve it openly as above).
+  const [own] = self ? [] : await withStaff(db, session.userId, async (tx) => {
     const [v] = await tx.select({ productId: schema.productVersions.productId }).from(schema.productVersions).where(eq(schema.productVersions.id, versionId)).limit(1);
     if (!v) return [];
     return tx
@@ -224,7 +275,7 @@ export async function approveVersion(session: Session, versionId: string, note: 
   const r = await db.transaction(async (tx): Promise<ReviewResult> => {
     const [v] = await tx.select().from(schema.productVersions).where(eq(schema.productVersions.id, versionId)).limit(1);
     if (!v || v.status !== "pending") return { ok: false, error: "This change isn't waiting for approval any more." };
-    if (v.createdBy === session.userId) return { ok: false, error: "You made this change, so another reviewer has to approve it." };
+    if (v.createdBy === session.userId && !self) return { ok: false, error: "You made this change, so another reviewer has to approve it." };
     const [p] = await tx.select().from(schema.products).where(eq(schema.products.id, v.productId)).limit(1);
     if (!p || p.mergedIntoId) return { ok: false, error: "The product no longer exists." };
     if ((p.currentVersionId ?? null) !== (v.baseVersionId ?? null))
@@ -232,13 +283,21 @@ export async function approveVersion(session: Session, versionId: string, note: 
     const [cat] = await tx.select().from(schema.categories).where(eq(schema.categories.id, v.categoryId)).limit(1);
     await tx
       .update(schema.productVersions)
-      .set({ status: "live", approvedBy: session.userId, reviewedAt: new Date(), reviewNote: note.slice(0, 500) || null })
+      .set(
+        self
+          ? { status: "live", approvedBy: session.userId, reviewedAt: new Date(), reviewNote: `Self-approved: ${note.trim().slice(0, 480)}`, selfApproved: true }
+          : { status: "live", approvedBy: session.userId, reviewedAt: new Date(), reviewNote: note.slice(0, 500) || null },
+      )
       .where(eq(schema.productVersions.id, v.id));
     await publish(tx, p, { ...v, status: "live" }, cat?.name ?? "");
     return { ok: true, productId: p.id };
   });
   if (r.ok) {
-    await audit("catalogue.version_approved", { actorId: session.userId, target: `product_version:${versionId}`, metadata: { productId: r.productId } });
+    await audit(self ? "catalogue.version_self_approved" : "catalogue.version_approved", {
+      actorId: session.userId,
+      target: `product_version:${versionId}`,
+      metadata: { productId: r.productId, ...(self ? { selfApproved: true, reason: note.trim().slice(0, 480) } : {}) },
+    });
     await queueProductReassess(r.productId, versionId);
   }
   return r;
@@ -387,4 +446,158 @@ export async function catalogueStats() {
     lookups: { hit: get("hit"), offHit: get("off_hit"), miss: get("miss"), invalid: get("invalid"), notFoundRate: total ? get("miss") / total : null },
     topMisses: misses,
   };
+}
+
+// ---------------------------------------------------------------- publish and verify (pending issues after Retest 4, F2 to F5)
+
+export type PhotoRef = { id: string; slot: string; width: number; height: number };
+
+/**
+ * Label photos sent in for these products (Add a product submissions, by product or barcode),
+ * for the pack check (F2, F3). Photos a reviewer removed are left out. Staff only.
+ */
+export async function productPhotos(session: Session, products: readonly { id: string; barcode: string | null }[]): Promise<Map<string, PhotoRef[]>> {
+  const out = new Map<string, PhotoRef[]>();
+  if (!isStaff(session) || !products.length) return out;
+  const ids = products.map((p) => p.id);
+  const barcodes = products.map((p) => p.barcode).filter((b): b is string => !!b);
+  const db = await getDb();
+  const rows = await withStaff(db, session.userId, (tx) =>
+    tx
+      .select({ photo: schema.photos, productId: schema.submissions.productId, barcode: schema.submissions.barcode })
+      .from(schema.photos)
+      .innerJoin(schema.submissions, eq(schema.submissions.id, schema.photos.submissionId))
+      .where(
+        and(
+          sql`${schema.photos.moderation} <> 'removed'`,
+          barcodes.length ? or(inArray(schema.submissions.productId, ids), inArray(schema.submissions.barcode, barcodes)) : inArray(schema.submissions.productId, ids),
+        ),
+      )
+      .orderBy(desc(schema.photos.createdAt))
+      .limit(500),
+  );
+  for (const p of products) {
+    const mine = rows.filter((r) => r.productId === p.id || (!!p.barcode && r.barcode === p.barcode));
+    if (mine.length) out.set(p.id, mine.map((r) => ({ id: r.photo.id, slot: r.photo.slot, width: r.photo.width, height: r.photo.height })));
+  }
+  return out;
+}
+
+export interface VerifyItem {
+  id: string;
+  barcode: string | null;
+  name: string;
+  brand: string;
+  categoryId: string;
+  trust: "community" | "auto_checked";
+  ingredientsText: string;
+  mayContain: string;
+  nutr: { energy_kcal: number | null; fat_g: number | null; saturates_g: number | null; sugars_g: number | null; salt_g: number | null };
+  completeness: number;
+  demand: number;
+  restored: boolean;
+  pending: boolean;
+}
+
+/**
+ * The verification queue (F3): Community data and Auto-checked products, most looked-up first
+ * (scans and opens, all time), then restored ones, then by name. `noIngredients` narrows it to
+ * products with no ingredient list: the pack-check queue for restored products (A4).
+ */
+export async function verificationQueue(
+  opts: { noIngredients?: boolean; q?: string; limit?: number; offset?: number } = {},
+): Promise<{ items: VerifyItem[]; total: number }> {
+  const db = await getDb();
+  const rows = await db
+    .select({ p: schema.products, v: schema.productVersions })
+    .from(schema.products)
+    .innerJoin(schema.productVersions, eq(schema.productVersions.id, schema.products.currentVersionId))
+    .where(
+      and(
+        isNull(schema.products.mergedIntoId),
+        inArray(schema.products.status, ["verified", "unverified"]),
+        config.showDemo ? undefined : eq(schema.products.isDemo, false),
+      ),
+    )
+    .limit(20_000);
+  const demandRows = await db
+    .select({ id: schema.productDemand.productId, n: sql<number>`sum(${schema.productDemand.count})::int` })
+    .from(schema.productDemand)
+    .groupBy(schema.productDemand.productId);
+  const demand = new Map(demandRows.map((r) => [r.id, Number(r.n)]));
+  const restored = new Set((await db.select({ id: schema.restoredProducts.productId }).from(schema.restoredProducts)).map((r) => r.id));
+  const pending = new Set(
+    (await db.select({ id: schema.productVersions.productId }).from(schema.productVersions).where(eq(schema.productVersions.status, "pending"))).map((r) => r.id),
+  );
+  const term = (opts.q ?? "").trim().toLowerCase();
+  const items: VerifyItem[] = [];
+  for (const { p, v } of rows) {
+    const trust = trustLevel({ status: p.status, source: p.source, reviewNote: v.reviewNote });
+    if (trust === "pack_checked") continue;
+    if (opts.noIngredients && v.ingredientsText.trim()) continue;
+    if (term && !`${v.name} ${v.brand} ${p.barcode ?? ""} ${p.id}`.toLowerCase().includes(term)) continue;
+    items.push({
+      id: p.id,
+      barcode: p.barcode,
+      name: v.name,
+      brand: v.brand,
+      categoryId: v.categoryId,
+      trust,
+      ingredientsText: v.ingredientsText,
+      mayContain: v.mayContain,
+      nutr: { energy_kcal: v.energyKcal, fat_g: v.fatG, saturates_g: v.saturatesG, sugars_g: v.sugarsG, salt_g: v.saltG },
+      completeness: v.completeness,
+      demand: demand.get(p.id) ?? 0,
+      restored: restored.has(p.id),
+      pending: pending.has(p.id),
+    });
+  }
+  items.sort((a, b) => b.demand - a.demand || Number(b.restored) - Number(a.restored) || a.name.localeCompare(b.name));
+  const offset = Math.max(0, opts.offset ?? 0);
+  return { items: items.slice(offset, offset + Math.min(Math.max(opts.limit ?? 25, 1), 100)), total: items.length };
+}
+
+/**
+ * "Verify" from the queue (F3): the live record, unchanged, marked as checked against the pack.
+ * Goes live at once when the admin self-approves (F1), else waits for a second reviewer.
+ */
+export async function verifyAsIs(session: Session, productId: string, selfApproveReason = ""): Promise<ProposeResult> {
+  if (!isStaff(session)) return { ok: false, errors: ["Staff only."] };
+  const data = await adminGetProduct(productId);
+  if (!data?.live || data.product.mergedIntoId) return { ok: false, errors: ["That product isn't live."] };
+  const parsed = parseProductInput({ ...fieldsFromVersion(data.live), ...factFields(data.product), verify: "yes", factsShown: "yes" });
+  if (!parsed.ok) return { ok: false, errors: ["Open Fix: the record needs changes before it can be marked as checked.", ...parsed.errors] };
+  return proposeVersion(session, parsed.value, { productId, baseVersionId: data.product.currentVersionId, selfApproveReason });
+}
+
+/** "Reject" from the queue (F3): takes the product out of the catalogue, with the reviewer's reason. */
+export async function rejectProduct(session: Session, productId: string, reason: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!isStaff(session)) return { ok: false, error: "Staff only." };
+  const why = reason.trim().slice(0, 300);
+  if (why.length < 3) return { ok: false, error: "Give a reason for taking it out." };
+  const n = await applyRemoval(await getDb(), [productId], null, { reason: `rejected: ${why}`, actorId: session.userId });
+  return n ? { ok: true } : { ok: false, error: "Product not found." };
+}
+
+/** Removed products (F5). Staff only. */
+export async function adminListRemoved(session: Session, q: string) {
+  if (!isStaff(session)) return { total: 0, items: [] };
+  return listRemoved(await getDb(), q);
+}
+
+/** Restore button (F5): admins only, as removal is a catalogue-wide decision. */
+export async function restoreRemoved(session: Session, ids: readonly string[]): Promise<{ ok: true; restored: number } | { ok: false; error: string }> {
+  if (session.role !== "admin") return { ok: false, error: "Only admins can restore products." };
+  const restored = await restoreByIds(await getDb(), ids, session.userId);
+  return restored ? { ok: true, restored } : { ok: false, error: "Nothing to restore: it may already be back." };
+}
+
+/** Pending changes (F4), oldest first, with the live version each one would replace. */
+export async function pendingChanges(limit = 100) {
+  const db = await getDb();
+  const rows = await listPending(limit);
+  const baseIds = rows.map((r) => r.v.baseVersionId).filter((x): x is string => !!x);
+  const bases = baseIds.length ? await db.select().from(schema.productVersions).where(inArray(schema.productVersions.id, baseIds)) : [];
+  const byId = new Map(bases.map((b) => [b.id, b]));
+  return rows.map((r) => ({ version: r.v, author: r.by, live: r.v.baseVersionId ? (byId.get(r.v.baseVersionId) ?? null) : null }));
 }

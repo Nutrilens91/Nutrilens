@@ -47,12 +47,15 @@ It also gets the Open Food Facts snapshots, all **unverified**: 32 curated popul
 | `/admin/off` | Search Open Food Facts (any country) and import a result, import up to 50 barcodes at once, and (admins) seed whatever snapshot products are missing. Imports come in unverified. |
 | `/admin/products/new` | A product Open Food Facts doesn't have, typed from the pack. |
 | `/admin/import` | CSV of up to 500 products. |
-| `/admin/products/<id>` | Complete an imported product (category, ingredients, nutrition) and mark it verified. A second reviewer approves. |
+| `/admin/products/<id>` | Complete an imported product (category, ingredients, nutrition) and mark it verified. A second reviewer approves (or the admin, with a reason, when `REQUIRE_SECOND_REVIEW=0`). Staff reach it from any product page or scan result: **Edit in admin**, **Mark as checked against pack**. |
+| `/admin/verify` | Verification queue: unchecked products, most looked-up first, with label photos: Verify, Fix, Reject. Also the pack-check queue for products with no ingredient list. |
+| `/admin/pending` | Changes waiting for approval, with the diff, author and age. |
+| `/admin/removed` | Products taken out of the catalogue, with Restore (admins). |
 
-To make yourself an admin (the reviewer dashboard and catalogue editor at `/admin` need two-step verification; approving a new product needs a *second* staff account):
+To make yourself an admin (the reviewer dashboard and catalogue editor at `/admin` need two-step verification). Full steps, QA accounts and solo publishing: [docs/runbooks/admin-access.md](docs/runbooks/admin-access.md).
 
 ```bash
-DATABASE_DIR="$PWD/apps/web/.data/dev" npm run db:set-role -- you@example.com admin   # stop `npm run dev` first; the path must be absolute (the command runs inside packages/db)
+npm run db:set-role -- you@example.com admin   # stop `npm run dev` first (PGlite: one process at a time); uses apps/web/.data/dev unless DATABASE_DIR or DATABASE_URL is set
 ```
 
 The command line is only needed for the first admin. After that, admins manage accounts at **`/admin/users`**: search by email, phone or id; make someone a reviewer or admin (with a reason, audited); remove a staff role (releases their claimed reviews and signs them out); stop an account submitting products; reset two-step verification for a lost phone; sign an account out everywhere. Nobody can change their own role, and there is always at least one admin.
@@ -102,7 +105,8 @@ Production refuses to start if any **required** value is missing.
 | `FOODINFO_LOOKUP` | no | `1` also asks Foodinfo, before Open Food Facts, when a shopper scans a barcode we don't have. Otherwise only `npm run catalogue:import-foodinfo -w @nutrilens/web` imports. |
 | `FOODINFO_MONTHLY_LOOKUPS`, `FOODINFO_MONTHLY_REQUESTS` | no (default 100 / 1000, the free tier) | Monthly budget, counted in the database across all processes. Raise to match your plan. |
 | `FOODINFO_BASE_URL` | no | Default `https://api.hellofoodinfo.com/v1`. |
-| `DATABASE_DIR` | dev only | PGlite data directory when `DATABASE_URL` is unset (default `.data/dev`). |
+| `REQUIRE_SECOND_REVIEW` | no (default on) | The four-eyes rule for safety-relevant catalogue changes. `0` for a one-person team: an admin may then approve their own change with a reason, recorded in the audit log and shown as "Self-approved". Turn it back on once there is a second reviewer. |
+| `DATABASE_DIR` | dev only | PGlite data directory when `DATABASE_URL` is unset (default `.data/dev`; the `db:*` scripts default to `apps/web/.data/dev`). |
 | `NUTRILENS_E2E`, `OUTBOX_FILE`, `NUTRILENS_INSECURE_COOKIE`, `NUTRILENS_E2E_ADMIN_EMAIL` | tests only | Set by `playwright.config.ts`. The e2e flag is ignored unless `APP_URL` is a loopback address. |
 
 ## Security guard-rails (enforced by ESLint and tests)

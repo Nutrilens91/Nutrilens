@@ -789,4 +789,44 @@ CREATE TABLE IF NOT EXISTS restored_products (
 );
 `,
   },
+  {
+    name: "0019_self_approval",
+    sql: /* sql */ `
+-- Pending issues after Retest 4, F1: with one staff account every change stayed pending for
+-- ever. An admin may now approve their own change, but only openly: the version is marked
+-- self_approved and must carry the reason (review_note, at least 5 characters). The app allows
+-- it only when REQUIRE_SECOND_REVIEW is off; this trigger still refuses a silent self-approval.
+ALTER TABLE product_versions ADD COLUMN IF NOT EXISTS self_approved boolean NOT NULL DEFAULT false;
+
+CREATE OR REPLACE FUNCTION product_versions_guard() RETURNS trigger LANGUAGE plpgsql AS $fn$
+DECLARE
+  review_cols text[] := ARRAY['status','approved_by','reviewed_at','review_note','self_approved'];
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'product_versions are immutable';
+  END IF;
+  IF TG_OP = 'UPDATE' THEN
+    IF (to_jsonb(NEW) - review_cols) IS DISTINCT FROM (to_jsonb(OLD) - review_cols) THEN
+      RAISE EXCEPTION 'product_versions are immutable; create a new version';
+    END IF;
+    IF NOT ((OLD.status = 'pending' AND NEW.status IN ('live','rejected'))
+         OR (OLD.status = 'live' AND NEW.status = 'superseded'
+             AND NEW.approved_by IS NOT DISTINCT FROM OLD.approved_by
+             AND NEW.self_approved IS NOT DISTINCT FROM OLD.self_approved)) THEN
+      RAISE EXCEPTION 'product_versions: invalid status change % -> %', OLD.status, NEW.status;
+    END IF;
+  END IF;
+  IF NEW.status = 'live' AND NEW.needs_second_review AND NEW.created_by IS NOT NULL THEN
+    IF NEW.approved_by IS NULL THEN
+      RAISE EXCEPTION 'four-eyes: a second reviewer must approve this version';
+    END IF;
+    IF NEW.approved_by = NEW.created_by
+       AND NOT (NEW.self_approved AND length(trim(coalesce(NEW.review_note, ''))) >= 5) THEN
+      RAISE EXCEPTION 'four-eyes: a second reviewer must approve this version (or self-approve with a reason)';
+    END IF;
+  END IF;
+  RETURN NEW;
+END $fn$;
+`,
+  },
 ];

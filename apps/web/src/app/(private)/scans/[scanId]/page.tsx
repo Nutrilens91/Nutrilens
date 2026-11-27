@@ -13,6 +13,7 @@ import { formatDay, formatWhen, logError, logNotice } from "@/lib/log-messages";
 import { getMyScan, isSaved, listLogsForScan, toLocalInput } from "@/server/dal";
 import { getActiveRules } from "@/server/rules-store";
 import { requireOnboarded } from "@/server/session";
+import { StaffProductLinks } from "@/components/staff-links";
 
 export const metadata: Metadata = { title: "Result", robots: { index: false } };
 
@@ -136,6 +137,8 @@ export default async function ScanPage({ params, searchParams }: Props) {
         actions={scan.removed ? undefined : <SaveButton productId={p.id} saved={saved} next={self} />}
       />
       {changed.length === 0 && recheck}
+      {/* F2: staff shortcuts (a removed product is restored from Admin → Removed products). */}
+      {!scan.removed && (session.role === "admin" || session.role === "reviewer") && <StaffProductLinks productId={p.id} />}
     </div>
   );
 }

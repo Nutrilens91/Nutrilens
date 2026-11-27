@@ -132,6 +132,33 @@ describe("catalogue (Phase 3)", () => {
     await h.db.update(schema.productVersions).set({ status: "live", approvedBy: b }).where(eq(schema.productVersions.id, v!.id));
   });
 
+  it("self-approval only in the open: flagged, with a reason (F1, migration 0019)", async () => {
+    const pending = async (versionNo: number) =>
+      (await h.db.insert(schema.productVersions).values({ ...base, productId: "chips", versionNo, status: "pending", needsSecondReview: true, createdBy: a }).returning())[0]!;
+    const v = await pending(10);
+    // The flag without a reason, or a reason without the flag: refused.
+    await rejectsWith(h.db.update(schema.productVersions).set({ status: "live", approvedBy: a, selfApproved: true }).where(eq(schema.productVersions.id, v.id)), /four-eyes/);
+    await rejectsWith(
+      h.db.update(schema.productVersions).set({ status: "live", approvedBy: a, selfApproved: true, reviewNote: "ok" }).where(eq(schema.productVersions.id, v.id)),
+      /four-eyes/,
+    );
+    await rejectsWith(
+      h.db.update(schema.productVersions).set({ status: "live", approvedBy: a, reviewNote: "Self-approved: checked the pack" }).where(eq(schema.productVersions.id, v.id)),
+      /four-eyes/,
+    );
+    await h.db
+      .update(schema.productVersions)
+      .set({ status: "live", approvedBy: a, selfApproved: true, reviewNote: "Self-approved: checked the pack", reviewedAt: new Date() })
+      .where(eq(schema.productVersions.id, v.id));
+    // Straight to live, self-approved with a reason, works too; the flag can't be changed later.
+    const [w] = await h.db
+      .insert(schema.productVersions)
+      .values({ ...base, productId: "chips", versionNo: 11, status: "live", needsSecondReview: true, createdBy: a, approvedBy: a, selfApproved: true, reviewNote: "Self-approved: solo team" })
+      .returning();
+    await rejectsWith(h.db.update(schema.productVersions).set({ status: "superseded", selfApproved: false }).where(eq(schema.productVersions.id, w!.id)), /invalid status/);
+    await h.db.update(schema.productVersions).set({ status: "superseded" }).where(eq(schema.productVersions.id, w!.id));
+  });
+
   it("one live product per barcode", async () => {
     await expect(h.db.insert(schema.products).values({ id: "chips-dupe", categoryId: "test-snacks", barcode: "5000159484695" })).rejects.toThrow();
     await expect(h.db.insert(schema.products).values({ id: "bad", categoryId: "test-snacks", barcode: "12ab" })).rejects.toThrow();

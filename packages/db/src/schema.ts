@@ -186,6 +186,8 @@ export const productVersions = pgTable("product_versions", {
   approvedBy: uuid("approved_by"),
   reviewedAt: ts("reviewed_at"),
   reviewNote: text("review_note"),
+  /** Approved by the person who made it, with a reason (migration 0019, REQUIRE_SECOND_REVIEW off). */
+  selfApproved: boolean("self_approved").notNull().default(false),
   createdAt: ts("created_at").notNull().defaultNow(),
 });
 

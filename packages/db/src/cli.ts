@@ -6,10 +6,15 @@
 import { connect, migrate } from "./client";
 import { auditLog, users } from "./schema";
 import { eq } from "drizzle-orm";
+import { fileURLToPath } from "node:url";
 
 async function main() {
   const [cmd, ...args] = process.argv.slice(2);
-  const h = await connect({ url: process.env.DATABASE_URL, dataDir: process.env.DATABASE_DIR ?? ".data/dev" });
+  // The dev server's PGlite database by default (apps/web/.data/dev), wherever npm runs this from:
+  // `npm run db:set-role` runs inside packages/db, where ".data/dev" was the wrong folder (F6).
+  const dataDir = process.env.DATABASE_DIR ?? fileURLToPath(new URL("../../../apps/web/.data/dev", import.meta.url));
+  if (!process.env.DATABASE_URL) console.log(`Database: ${dataDir} (stop the dev server first: PGlite allows one process at a time)`);
+  const h = await connect({ url: process.env.DATABASE_URL, dataDir });
   try {
     if (cmd === "migrate") {
       const applied = await migrate(h.db);

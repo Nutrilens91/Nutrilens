@@ -145,6 +145,12 @@ export const config = {
    * P0-06): a local dev server hides them like production does. SHOW_DEMO_PRODUCTS=1 to see them.
    */
   showDemo: process.env.NODE_ENV === "test" || e2eMode() || process.env.SHOW_DEMO_PRODUCTS === "1",
+  /**
+   * Four-eyes rule for safety-relevant catalogue changes (A2). On by default. A solo team sets
+   * REQUIRE_SECOND_REVIEW=0: an admin may then approve their own change with a reason, recorded
+   * in the audit log and shown as "Self-approved" (pending issues after Retest 4, F1).
+   */
+  requireSecondReview: !/^(0|off|false|no)$/i.test(process.env.REQUIRE_SECOND_REVIEW ?? ""),
 
   /** Photo storage (S3): a private bucket in production (S3 or Cloudflare R2); a local folder otherwise. */
   storage: {

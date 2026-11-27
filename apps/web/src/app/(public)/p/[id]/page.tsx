@@ -8,6 +8,7 @@ import { OffersSlot } from "@/components/offers-slot";
 import { EvidenceGroups, FoodinfoAttribution, IngredientsPanel, NutritionPanel, OffAttribution, Pill, ProductFacts, SourceBadge } from "@/components/product-panels";
 import { PublicBar } from "@/components/public-bar";
 import { SignedInSwitch } from "@/components/signed-in";
+import { StaffProductLinksClient } from "@/components/staff-links-client";
 import s from "@/components/ui.module.css";
 import { toneForGeneral } from "@/lib/view";
 import { categoryProducts, getProductById } from "@/server/catalogue";
@@ -96,6 +97,8 @@ export default async function PublicProductPage({ params }: Props) {
           <Pill tone={general.underReview ? "neutral" : toneForGeneral(score)}>General rating: {label}</Pill>
           <SourceBadge product={product} />
         </p>
+        {/* F2: staff only, decided in the browser (this page never reads the session). */}
+        <StaffProductLinksClient productId={product.id} />
       </div>
 
       {dataNotes.length > 0 && (

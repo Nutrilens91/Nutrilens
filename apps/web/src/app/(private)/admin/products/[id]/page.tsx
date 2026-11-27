@@ -3,17 +3,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import f from "@/components/forms.module.css";
+import { LabelPhotos } from "@/components/label-photos";
 import { LabelReadingPanel } from "@/components/label-reading-panel";
 import { ProductEditor } from "@/components/product-editor";
 import s from "@/components/ui.module.css";
+import { VersionTable } from "@/components/version-diff";
 import { factFields, fieldsFromVersion, parseProductInput, secondReviewReasons } from "@/lib/product-form";
 import { listCategories } from "@/server/catalogue";
 import { foreignIngredientLanguage, parseIngredients } from "@nutrilens/rules";
-import { adminGetProduct } from "@/server/catalogue-admin";
+import { adminGetProduct, canSelfApprove, productPhotos } from "@/server/catalogue-admin";
 import { labelReaderProvider } from "@/server/label-reader";
 import { getReading } from "@/server/label-readings";
 import { requireStaff } from "@/server/session";
-import { approve, confirmReading, merge, readLabelNow, reject, rejectReading, saveProduct } from "../../actions";
+import { approve, confirmReading, merge, readLabelNow, reject, rejectReading, restoreProductAction, saveProduct } from "../../actions";
 
 export const metadata: Metadata = { title: "Edit product", robots: { index: false } };
 
@@ -22,15 +24,15 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<str
 const MESSAGES: Record<string, string> = {
   live: "Saved and published.",
   pending: "Saved. It goes live once another reviewer approves it.",
+  self_approved: "Saved and published. Self-approved: your reason is in the audit log and the version history.",
   approved: "Approved and published.",
   rejected: "Rejected.",
   merged: "Merged. The old product now redirects here.",
+  restored: "Restored. It is back in search as Community data; check it against the pack.",
   read: "The label was read. Compare the English list with the pack before confirming it.",
   reading_confirmed: "Confirmed. Results are now read from the English list.",
   reading_rejected: "Reading rejected.",
 };
-
-const fmt = (v: number | null, unit: string) => (v === null ? "–" : `${v} ${unit}`);
 
 export default async function AdminProductPage({ params, searchParams }: Props) {
   const session = await requireStaff();
@@ -38,9 +40,12 @@ export default async function AdminProductPage({ params, searchParams }: Props) 
   if (!data) notFound();
   const sp = await searchParams;
   const m = typeof sp.m === "string" ? MESSAGES[sp.m] : undefined;
+  // F2: "Mark as checked against pack" opens the editor with Verified ticked and the photos open.
+  const checking = sp.check === "1";
   const { product: p, versions, live, pending } = data;
-  const categories = await listCategories();
+  const [categories, photos] = await Promise.all([listCategories(), productPhotos(session, [{ id: p.id, barcode: p.barcode }])]);
   const latest = live ?? versions[0] ?? null;
+  const selfApprove = canSelfApprove(session);
   // The live label text: can the rules engine read it, and is there an English reading of it?
   const reading = live?.ingredientsText ? await getReading(live.ingredientsText, live.mayContain) : null;
   const unreadableAs = live?.ingredientsText ? foreignIngredientLanguage(parseIngredients(live.ingredientsText).items.map((i) => i.text)) : null;
@@ -66,6 +71,7 @@ export default async function AdminProductPage({ params, searchParams }: Props) 
         )
       : [];
   }
+  const ownPending = !!pending && pending.createdBy === session.userId;
 
   return (
     <div className={s.page}>
@@ -84,10 +90,25 @@ export default async function AdminProductPage({ params, searchParams }: Props) 
           Merged into <Link href={`/admin/products/${p.mergedIntoId}`}>{p.mergedIntoId}</Link>.
         </p>
       )}
-      {live && p.status !== "pending" && (
+      {live && p.status !== "pending" && p.status !== "rejected" && (
         <p>
           <Link href={`/p/${p.id}`}>View public page</Link>
         </p>
+      )}
+
+      {/* F5: a product taken out of the catalogue can be put back here. */}
+      {p.status === "rejected" && !p.mergedIntoId && live && (
+        <section className={s.card} aria-labelledby="removed">
+          <h2 id="removed" className={s.cardTitle}>
+            Not in the catalogue
+          </h2>
+          <p className={s.note}>Shoppers who scan it are told NutriLens can&apos;t check it. Restoring brings it back as Community data.</p>
+          {session.role === "admin" ? (
+            <ActionForm action={restoreProductAction.bind(null, p.id)} submitLabel="Restore to the catalogue" secondary />
+          ) : (
+            <p className={s.lead}>An admin can restore it.</p>
+          )}
+        </section>
       )}
 
       {pending && (
@@ -107,17 +128,20 @@ export default async function AdminProductPage({ params, searchParams }: Props) 
               </ul>
             </div>
           )}
-          {pending.createdBy === session.userId ? (
-            <p className={s.lead}>You made this change, so another reviewer has to approve it (four-eyes rule).</p>
+          {ownPending && !selfApprove ? (
+            <p className={s.lead}>
+              You made this change, so another reviewer has to approve it (four-eyes rule).
+              {session.role === "admin" ? " A solo team can switch this off with REQUIRE_SECOND_REVIEW=0, then approve with a reason." : ""}
+            </p>
           ) : (
-            <ActionForm action={approve.bind(null, pending.id)} submitLabel="Approve and publish">
+            <ActionForm action={approve.bind(null, pending.id)} submitLabel={ownPending ? "Approve my own change and publish" : "Approve and publish"}>
               <label className={f.field}>
-                Note (optional)
-                <input className={f.input} name="note" maxLength={500} />
+                {ownPending ? "Why you are approving your own change (required, kept in the audit log)" : "Note (optional)"}
+                <input className={f.input} name="note" maxLength={480} {...(ownPending ? { required: true, minLength: 5 } : {})} />
               </label>
             </ActionForm>
           )}
-          <ActionForm action={reject.bind(null, pending.id)} submitLabel={pending.createdBy === session.userId ? "Withdraw my change" : "Reject"} secondary>
+          <ActionForm action={reject.bind(null, pending.id)} submitLabel={ownPending ? "Withdraw my change" : "Reject"} secondary>
             <label className={f.field}>
               Reason (required)
               <input className={f.input} name="reason" required minLength={3} maxLength={500} />
@@ -125,6 +149,8 @@ export default async function AdminProductPage({ params, searchParams }: Props) 
           </ActionForm>
         </section>
       )}
+
+      {!p.mergedIntoId && <LabelPhotos photos={photos.get(p.id) ?? []} open={checking} barcode={p.barcode} />}
 
       {live && !p.mergedIntoId && (
         <LabelReadingPanel
@@ -140,18 +166,25 @@ export default async function AdminProductPage({ params, searchParams }: Props) 
       )}
 
       {!pending && !p.mergedIntoId && latest && (
-        <section className={s.card} aria-labelledby="edit">
-          <h2 id="edit" className={s.cardTitle}>
-            Edit (creates version {(versions[0]?.versionNo ?? 0) + 1})
+        <section id="edit" className={s.card} aria-labelledby="edit-h">
+          <h2 id="edit-h" className={s.cardTitle}>
+            {checking ? "Check against the pack" : "Edit"} (creates version {(versions[0]?.versionNo ?? 0) + 1})
           </h2>
+          {checking && (
+            <p className={s.note}>
+              Compare every field with the pack or the photos above, correct anything that differs, and keep &ldquo;checked every field&rdquo;
+              ticked.
+            </p>
+          )}
           <ProductEditor
             action={saveProduct}
             categories={categories}
-            initial={{ ...fieldsFromVersion(latest), ...factFields(p) }}
+            initial={{ ...fieldsFromVersion(latest), ...factFields(p), ...(checking ? { verify: "yes" } : {}) }}
             productId={p.id}
             baseVersionId={p.currentVersionId}
             barcodeLocked={p.barcode}
-            verified={p.status === "verified"}
+            verified={p.status === "verified" && !checking}
+            selfApprove={selfApprove}
           />
         </section>
       )}
@@ -174,11 +207,19 @@ export default async function AdminProductPage({ params, searchParams }: Props) 
             {versions.map((v) => (
               <tr key={v.id}>
                 <td>v{v.versionNo}</td>
-                <td>{v.status}</td>
+                <td>
+                  {v.status}
+                  {v.selfApproved && (
+                    <>
+                      {" "}
+                      <strong>Self-approved</strong>
+                    </>
+                  )}
+                </td>
                 <td>{v.source}</td>
                 <td>{v.createdAt.toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })}</td>
                 <td>
-                  {v.reviewedAt ? v.reviewedAt.toLocaleDateString("en-NG", { dateStyle: "medium" }) : v.needsSecondReview ? "–" : "not needed"}
+                  {v.reviewedAt ? v.reviewedAt.toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" }) : v.needsSecondReview ? "–" : "not needed"}
                   {v.reviewNote ? `: ${v.reviewNote}` : ""}
                 </td>
               </tr>
@@ -202,45 +243,5 @@ export default async function AdminProductPage({ params, searchParams }: Props) 
         </section>
       )}
     </div>
-  );
-}
-
-type V = NonNullable<Awaited<ReturnType<typeof adminGetProduct>>>["versions"][number];
-
-function VersionTable({ before, after }: { before: V | null; after: V }) {
-  const rows: [string, string, string][] = [
-    ["Name", before?.name ?? "–", after.name],
-    ["Brand", before?.brand ?? "–", after.brand],
-    ["Category", before?.categoryId ?? "–", after.categoryId],
-    ["Kind", before?.kind ?? "–", after.kind],
-    ["Pack size", fmt(before?.packSize ?? null, ""), fmt(after.packSize, "")],
-    ["Ingredients", before?.ingredientsText || "–", after.ingredientsText || "–"],
-    ["May contain", before?.mayContain || "–", after.mayContain || "–"],
-    ["Energy (kcal/100)", fmt(before?.energyKcal ?? null, ""), fmt(after.energyKcal, "")],
-    ["Fat (g/100)", fmt(before?.fatG ?? null, ""), fmt(after.fatG, "")],
-    ["Saturates (g/100)", fmt(before?.saturatesG ?? null, ""), fmt(after.saturatesG, "")],
-    ["Sugars (g/100)", fmt(before?.sugarsG ?? null, ""), fmt(after.sugarsG, "")],
-    ["Salt (g/100)", fmt(before?.saltG ?? null, ""), fmt(after.saltG, "")],
-    ["Verified", before ? (before.verifies ? "yes" : "no") : "–", after.verifies ? "yes" : "no"],
-  ];
-  return (
-    <table className={s.table}>
-      <thead>
-        <tr>
-          <th scope="col">Field</th>
-          <th scope="col">Live now</th>
-          <th scope="col">Proposed</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(([k, a, b]) => (
-          <tr key={k}>
-            <th scope="row">{k}</th>
-            <td>{a}</td>
-            <td className={a !== b ? s.lower : undefined}>{b}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
   );
 }

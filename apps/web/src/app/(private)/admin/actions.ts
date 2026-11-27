@@ -17,7 +17,17 @@ import { discardDraft, publishRules, saveDraft } from "@/server/rules-store";
 import { parseRulesForm } from "@/lib/rules-form";
 import { csvRecords } from "@/lib/csv-parse";
 import { parseProductInput } from "@/lib/product-form";
-import { adminGetProduct, approveVersion, createCategory, mergeProducts, proposeVersion, rejectVersion } from "@/server/catalogue-admin";
+import {
+  adminGetProduct,
+  approveVersion,
+  createCategory,
+  mergeProducts,
+  proposeVersion,
+  rejectProduct,
+  rejectVersion,
+  restoreRemoved,
+  verifyAsIs,
+} from "@/server/catalogue-admin";
 import { readAndStore, reviewReading } from "@/server/label-readings";
 import { requireStaff } from "@/server/session";
 
@@ -44,9 +54,59 @@ export async function saveProduct(prev: EditorState, form: FormData): Promise<Ed
   const parsed = parseProductInput(fields);
   const fail = (errors: string[]) => ({ errors, values: fields, attempt: prev.attempt + 1 });
   if (!parsed.ok) return fail(parsed.errors);
-  const r = await proposeVersion(session, parsed.value, { productId: fields.productId || undefined, baseVersionId: fields.baseVersionId || null });
+  const r = await proposeVersion(session, parsed.value, {
+    productId: fields.productId || undefined,
+    baseVersionId: fields.baseVersionId || null,
+    selfApproveReason: fields.selfApproveReason || undefined,
+  });
   if (!r.ok) return fail(r.errors);
-  redirect(`/admin/products/${r.productId}?m=${r.status}`);
+  redirect(`/admin/products/${r.productId}?m=${r.selfApproved ? "self_approved" : r.status}`);
+}
+
+// ---------------------------------------------------------------- pending issues after Retest 4, F3 to F5
+
+/** Approve from the pending changes page (F4); your own change needs a reason (F1). */
+export async function approvePending(versionId: string, _prev: SimpleState, form: FormData): Promise<SimpleState> {
+  const session = await requireStaff();
+  const r = await approveVersion(session, versionId, String(form.get("note") ?? ""));
+  if (!r.ok) return { error: r.error };
+  redirect("/admin/pending?m=approved");
+}
+
+export async function rejectPending(versionId: string, _prev: SimpleState, form: FormData): Promise<SimpleState> {
+  const session = await requireStaff();
+  const r = await rejectVersion(session, versionId, String(form.get("reason") ?? ""));
+  if (!r.ok) return { error: r.error };
+  redirect("/admin/pending?m=rejected");
+}
+
+/** Verify from the queue (F3): the record as it is, marked as checked against the pack. */
+export async function verifyFromQueue(productId: string, back: string, _prev: SimpleState, form: FormData): Promise<SimpleState> {
+  const session = await requireStaff();
+  const r = await verifyAsIs(session, productId, String(form.get("selfApproveReason") ?? ""));
+  if (!r.ok) return { error: r.errors.join("\n") };
+  redirect(`${safeBack(back)}${safeBack(back).includes("?") ? "&" : "?"}m=${r.selfApproved ? "verified" : r.status === "live" ? "verified" : "pending"}`);
+}
+
+/** Reject from the queue (F3): out of the catalogue, with a reason (restorable on Removed products). */
+export async function rejectFromQueue(productId: string, back: string, _prev: SimpleState, form: FormData): Promise<SimpleState> {
+  const session = await requireStaff();
+  const r = await rejectProduct(session, productId, String(form.get("reason") ?? ""));
+  if (!r.ok) return { error: r.error };
+  redirect(`${safeBack(back)}${safeBack(back).includes("?") ? "&" : "?"}m=removed`);
+}
+
+/** Restore a removed product (F5). */
+export async function restoreProductAction(productId: string): Promise<SimpleState> {
+  const session = await requireStaff();
+  const r = await restoreRemoved(session, [productId]);
+  if (!r.ok) return { error: r.error };
+  redirect(`/admin/products/${productId}?m=restored`);
+}
+
+/** Only our own admin pages. */
+function safeBack(back: string): string {
+  return /^\/admin\/[a-z/]*(\?[a-zA-Z0-9=&%._+-]*)?$/.test(back) ? back.replace(/[?&]m=[a-z_]+/, "") : "/admin/verify";
 }
 
 export interface SimpleState {

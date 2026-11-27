@@ -243,7 +243,13 @@ export async function planRemoval(db: Db): Promise<RemovalPlan> {
  * Duplicates merged into a removed product stay merged, so they stay hidden too. Users' scans,
  * saved items and logs are kept; those screens say "This product is no longer in NutriLens".
  */
-export async function applyRemoval(db: Db, ids: readonly string[], exportFile: string): Promise<number> {
+export async function applyRemoval(
+  db: Db,
+  ids: readonly string[],
+  exportFile: string | null,
+  /** A reviewer's rejection (F3): their reason and id, instead of the clean-up rule's. */
+  opts: { reason?: string; actorId?: string } = {},
+): Promise<number> {
   if (!ids.length) return 0;
   return db.transaction(async (tx) => {
     let removed = 0;
@@ -262,10 +268,12 @@ export async function applyRemoval(db: Db, ids: readonly string[], exportFile: s
           productId: String(r.id),
           barcode: (r.barcode as string | null) ?? null,
           name: String(r.name ?? ""),
-          reason: ingredientCount(String(r.ingredients_text ?? "")) === 0 ? "no_ingredients" : "too_few_ingredients",
+          reason: opts.reason ?? (ingredientCount(String(r.ingredients_text ?? "")) === 0 ? "no_ingredients" : "too_few_ingredients"),
           exportFile,
         })),
       ).onConflictDoNothing();
+      // Removed again after a restore: the restore no longer protects it.
+      await tx.delete(schema.restoredProducts).where(inArray(schema.restoredProducts.productId, rows.map((r) => String(r.id))));
       const got = rows.map((r) => String(r.id));
       await tx.delete(schema.offers).where(inArray(schema.offers.productId, got));
       await tx.delete(schema.productDemand).where(inArray(schema.productDemand.productId, got));
@@ -277,12 +285,11 @@ export async function applyRemoval(db: Db, ids: readonly string[], exportFile: s
           .returning({ id: schema.products.id })
       ).length;
     }
-    await tx.insert(schema.auditLog).values({
-      action: "catalogue.removed_bulk",
-      actorId: null,
-      target: "catalogue",
-      metadata: { removed, file: exportFile, rule: `>= ${MIN_INGREDIENTS} ingredients, or any list for staples` },
-    });
+    await tx.insert(schema.auditLog).values(
+      opts.reason
+        ? { action: "catalogue.removed", actorId: opts.actorId ?? null, target: ids.length === 1 ? `product:${ids[0]}` : "catalogue", metadata: { removed, ids: [...ids].slice(0, 50), reason: opts.reason } }
+        : { action: "catalogue.removed_bulk", actorId: opts.actorId ?? null, target: "catalogue", metadata: { removed, file: exportFile, rule: `>= ${MIN_INGREDIENTS} ingredients, or any list for staples` } },
+    );
     return removed;
   });
 }
@@ -402,4 +409,87 @@ export async function applyRestore(db: Db, rows: readonly RemovalRow[], exportFi
     });
     return restored;
   });
+}
+
+/**
+ * Restore from the admin page (pending issues after Retest 4, F5): puts removed products back as
+ * unverified ("Community data": the status before removal isn't recorded, and unverified is the
+ * safe choice), deletes their removed_products rows and records them in restored_products.
+ * Only products still removed are touched.
+ */
+export async function restoreByIds(db: Db, ids: readonly string[], actorId: string | null): Promise<number> {
+  const clean = [...new Set(ids)].filter((id) => /^[a-zA-Z0-9-]{2,80}$/.test(id)).slice(0, 500);
+  if (!clean.length) return 0;
+  return db.transaction(async (tx) => {
+    const rows = rowsOf(
+      await tx.execute(sql`
+        select r.product_id, r.barcode, r.name, coalesce(v.ingredients_text, '') as ingredients_text
+        from removed_products r
+        join products p on p.id = r.product_id
+        left join product_versions v on v.id = p.current_version_id
+        where r.product_id in (${sql.join(clean.map((id) => sql`${id}`), sql`, `)}) and p.status = 'rejected' and p.merged_into_id is null
+      `),
+    );
+    const back = rows.map((r) => String(r.product_id));
+    if (!back.length) return 0;
+    const restored = (
+      await tx
+        .update(schema.products)
+        .set({ status: "unverified", updatedAt: new Date() })
+        .where(inArray(schema.products.id, back))
+        .returning({ id: schema.products.id })
+    ).length;
+    await tx.delete(schema.removedProducts).where(inArray(schema.removedProducts.productId, back));
+    await tx
+      .insert(schema.restoredProducts)
+      .values(
+        rows.map((r) => ({
+          productId: String(r.product_id),
+          barcode: (r.barcode as string | null) ?? null,
+          name: String(r.name ?? ""),
+          hadIngredients: ingredientCount(String(r.ingredients_text)) > 0,
+          exportFile: null,
+        })),
+      )
+      .onConflictDoNothing();
+    await tx.insert(schema.auditLog).values({
+      action: "catalogue.restored",
+      actorId,
+      target: back.length === 1 ? `product:${back[0]}` : "catalogue",
+      metadata: { restored, ids: back.slice(0, 50) },
+    });
+    return restored;
+  });
+}
+
+/** Removed products for the admin page (F5), newest first; search by name, barcode or id. */
+export async function listRemoved(db: Db, q: string, limit = 100) {
+  const term = q.trim().slice(0, 80);
+  const like = `%${term.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
+  const rows = rowsOf(
+    await db.execute(sql`
+      select r.product_id, r.barcode, r.name, r.reason, r.export_file, r.removed_at,
+             coalesce(v.brand, '') as brand, coalesce(p.category_id, '') as category_id
+      from removed_products r
+      left join products p on p.id = r.product_id
+      left join product_versions v on v.id = p.current_version_id
+      ${term ? sql`where r.name ilike ${like} or r.barcode like ${`${term.replace(/[\s-]/g, "")}%`} or r.product_id ilike ${like} or v.brand ilike ${like}` : sql``}
+      order by r.removed_at desc, r.name asc
+      limit ${limit}
+    `),
+  );
+  const [total] = rowsOf(await db.execute(sql`select count(*)::int as n from removed_products`));
+  return {
+    total: Number(total?.n ?? 0),
+    items: rows.map((r) => ({
+      productId: String(r.product_id),
+      barcode: (r.barcode as string | null) ?? null,
+      name: String(r.name ?? ""),
+      brand: String(r.brand ?? ""),
+      categoryId: String(r.category_id ?? ""),
+      reason: String(r.reason),
+      exportFile: (r.export_file as string | null) ?? null,
+      removedAt: new Date(r.removed_at as string),
+    })),
+  };
 }

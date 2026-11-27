@@ -70,7 +70,8 @@ test("guest → sign up → onboarding → personal result → guest history mer
   }
 
   // Personal result: search from home, pick a result (that creates a stored scan).
-  await page.getByPlaceholder("Or search by name or brand").fill("chicken");
+  // The home box and the header search share the "Name, brand or barcode" hint: use the home one.
+  await page.locator("#home-q").fill("chicken");
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await page.getByRole("button", { name: /Chicken Instant Noodles/ }).click();
   await expect(page).toHaveURL(/\/scans\/[0-9a-f-]{36}$/);

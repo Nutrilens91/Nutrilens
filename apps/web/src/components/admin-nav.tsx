@@ -18,7 +18,12 @@ const GROUPS: { title: string; items: Item[] }[] = [
   },
   {
     title: "Review",
-    items: [{ href: "/admin/queue", label: "Review queue", icon: "M22 12h-6l-2 3h-4l-2-3H2M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z" }],
+    items: [
+      { href: "/admin/queue", label: "Review queue", icon: "M22 12h-6l-2 3h-4l-2-3H2M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z" },
+      { href: "/admin/pending", label: "Pending changes", icon: "M12 8v4l3 3M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" },
+      { href: "/admin/verify", label: "Verify products", icon: "M9 12l2 2 4-4M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" },
+      { href: "/admin/removed", label: "Removed products", icon: "M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" },
+    ],
   },
   {
     title: "Catalogue",
