@@ -5,6 +5,7 @@ import type { CatalogueProduct } from "@/lib/catalogue-types";
 import { config } from "./config";
 import { getDb } from "./db";
 import { toProduct } from "./catalogue";
+import { restoredIds } from "./removed-products";
 
 /**
  * Catalogue coverage (fix plan P1-03, P1-04, P1-05, P1-06, P1-08, P1-10): how much of what
@@ -69,8 +70,13 @@ export interface CoverageReport {
     unitGuessed: CatalogueProduct[];
     stale: CatalogueProduct[];
     notScoreable: (CatalogueProduct & { demand: number })[];
+    /** No ingredient list and not pack-checked, most looked-up first (task list after Retest 4, A4). */
+    packCheck: (CatalogueProduct & { demand: number; restored: boolean })[];
   };
 }
+
+/** How many products the pack-check list shows. */
+export const PACK_CHECK_LIMIT = 500;
 
 /** Complete enough to score: a general verdict with a score, not under review. */
 function scoreable(p: CatalogueProduct): boolean {
@@ -118,6 +124,7 @@ export async function coverageReport(): Promise<CoverageReport> {
   const topOk = top.filter((p) => ok.get(p.id)).length;
   const share = top.length ? topOk / top.length : 0;
   const stale = Date.now() - STALE_DAYS * 86_400_000;
+  const restored = await restoredIds(db);
 
   return {
     total: products.length,
@@ -140,6 +147,11 @@ export async function coverageReport(): Promise<CoverageReport> {
         .filter((p) => !ok.get(p.id))
         .map((p) => ({ ...p, demand: demand.get(p.id) ?? 0 }))
         .slice(0, 100),
+      packCheck: products
+        .filter((p) => p.ingredients.length === 0 && p.trust !== "pack_checked")
+        .map((p) => ({ ...p, demand: demand.get(p.id) ?? 0, restored: restored.has(p.id) }))
+        .sort((x, y) => y.demand - x.demand || Number(y.restored) - Number(x.restored) || x.name.localeCompare(y.name))
+        .slice(0, PACK_CHECK_LIMIT),
     },
   };
 }

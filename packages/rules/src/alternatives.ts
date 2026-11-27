@@ -190,7 +190,8 @@ export function recommend(
   return { verified, unverified, empty: verified.length + unverified.length ? null : "unverified_only", funnel };
 }
 
-const SUGAR_CONDITIONS: readonly ConditionId[] = ["diabetes", "prediabetes", "diabetes_t1", "low_carb", "fatty_liver", "infant"];
+// Retest 3 S1: heart disease and gout too (Pepsi and Lucozade were offered with heart disease).
+const SUGAR_CONDITIONS: readonly ConditionId[] = ["diabetes", "prediabetes", "diabetes_t1", "low_carb", "fatty_liver", "infant", "heart", "gout"];
 const CARB_CONDITIONS: readonly ConditionId[] = ["diabetes", "prediabetes", "low_carb"];
 
 /**

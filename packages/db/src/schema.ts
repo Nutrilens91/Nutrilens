@@ -239,6 +239,26 @@ export const productDemand = pgTable(
   (t) => [primaryKey({ columns: [t.productId, t.day] })],
 );
 
+/** Products taken out of the catalogue (migration 0017). Their barcodes are never auto-imported again. */
+export const removedProducts = pgTable("removed_products", {
+  productId: text("product_id").primaryKey(),
+  barcode: text("barcode"),
+  name: text("name").notNull().default(""),
+  reason: text("reason").notNull(),
+  exportFile: text("export_file"),
+  removedAt: ts("removed_at").notNull().defaultNow(),
+});
+
+/** Products put back after the clean-up (migration 0018): the clean-up never removes them again. */
+export const restoredProducts = pgTable("restored_products", {
+  productId: text("product_id").primaryKey(),
+  barcode: text("barcode"),
+  name: text("name").notNull().default(""),
+  hadIngredients: boolean("had_ingredients").notNull().default(false),
+  exportFile: text("export_file"),
+  restoredAt: ts("restored_at").notNull().defaultNow(),
+});
+
 export const lookupMisses = pgTable("lookup_misses", {
   barcode: text("barcode").primaryKey(),
   firstAt: ts("first_at").notNull().defaultNow(),

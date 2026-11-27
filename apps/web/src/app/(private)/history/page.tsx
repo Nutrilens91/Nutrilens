@@ -101,7 +101,14 @@ async function Scans({ session, before, kind }: { session: S; before?: string; k
               {formatWhen(sc.createdAt)} · {METHOD_TEXT[sc.method] ?? sc.method}
             </span>
           </span>
-          {sc.label && <ResultLabel label={sc.label} outdated={sc.outdated} at={sc.createdAt} />}
+          {sc.removed ? (
+            <span className={s.listSub}>
+              <strong>No longer in NutriLens</strong>
+              {sc.label ? ` · was ${sc.label} on ${formatDay(sc.createdAt)}` : ""}
+            </span>
+          ) : (
+            sc.label && <ResultLabel label={sc.label} outdated={sc.outdated} at={sc.createdAt} />
+          )}
         </Link>
       ))}
       </div>

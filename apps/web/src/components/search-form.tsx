@@ -62,7 +62,7 @@ export function SearchForm({
           className={f.input}
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          placeholder="Product or brand, e.g. noodles"
+          placeholder="Name, brand or barcode"
           maxLength={80}
           autoComplete="off"
           enterKeyHint="search"

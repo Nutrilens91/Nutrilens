@@ -15,6 +15,7 @@
 import { completenessOf, normaliseLabel, normalize, parseIngredients, type ProductKind } from "@nutrilens/rules";
 import { eq, inArray, schema, type Db } from "@nutrilens/db";
 import { mapOffProduct, type OffImport } from "./off-map";
+import { removedBarcodes } from "./removed-products";
 import nigeria from "./nigeria-products.json";
 import data from "./popular-products.json";
 
@@ -145,6 +146,8 @@ export async function seedPopularProducts(db: Db, snapshots: Snapshot[] = SNAPSH
     const chunk = entries.slice(i, i + 500).map(({ e }) => e.gtin);
     for (const r of await db.select({ b: schema.products.barcode }).from(schema.products).where(inArray(schema.products.barcode, chunk))) taken.add(r.b);
   }
+  // Removed in the clean-up of 2026-11-26: a restart must not bring them back.
+  for (const b of await removedBarcodes(db, entries.map(({ e }) => e.gtin))) taken.add(b);
   const cats = new Map((await db.select().from(schema.categories)).map((c) => [c.id, c.name]));
   let added = 0;
   for (const { e, fetchedAt } of entries) {

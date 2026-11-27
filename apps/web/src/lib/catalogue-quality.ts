@@ -238,12 +238,24 @@ const BRAND_FIXES: Readonly<Record<string, string>> = {
   keyllogs: "Kellogg's",
   "kellogg's, keyllogs": "Kellogg's",
   nestle: "Nestlé",
+  // Retest 3 P1-05: Golden Morn under four spellings.
+  "nestle nutrition": "Nestlé",
+  "nestle nigeria": "Nestlé",
+  "nestle nigeria plc": "Nestlé",
+  "golden morn": "Nestlé",
+  // Retest 4 C6: Mirinda is a PepsiCo brand.
+  mirinda: "PepsiCo",
 };
 
-/** A cleaned brand: typos fixed, junk ("Hope it's original?") dropped, the first of a list kept. */
+/** A shop, not a maker ("Eni Stores" on Mirinda Pineapple, Retest 4 C6). */
+const RETAILER = /\b(?:stores?|supermarkets?|hypermarkets?|mart|shop|shops|mall|retail)\b/i;
+
+/** A cleaned brand: typos fixed, junk ("Hope it's original?") and shop names dropped, the first of a list kept. */
 export function cleanBrand(brand: string): string {
   let b = brand.split(",")[0]?.trim() ?? "";
   if (!b || /[?!]/.test(b) || b.split(/\s+/).length > 4 || isJunkName(b)) b = "";
+  // The brand is then worked out from the name (catalogue.ts toProduct).
+  if (RETAILER.test(b) && !NIGERIAN_BRANDS.includes(foldWord(b))) b = "";
   const fix = BRAND_FIXES[foldWord(b)];
   return fix ?? b;
 }
@@ -284,7 +296,10 @@ export function cleanIngredientText(text: string): string {
 
 export function cleanMayContain(text: string): string {
   // "May contain made in a factory that also…" → "Made in a factory that also…"
-  return text.replace(/^may contain\s+(?=made in|produced in|manufactured in|packed in)/i, "").replace(/^\w/, (c) => c.toUpperCase());
+  const t = text.replace(/^may contain\s+(?=made in|produced in|manufactured in|packed in)/i, "").replace(/^\w/, (c) => c.toUpperCase());
+  // A factory note that names nothing it may contain says nothing (Retest 3 N8: Coca-Cola's
+  // "Made in a factory").
+  return /^(?:made|produced|manufactured|packed) in an? (?:factory|facility|plant)\.?$/i.test(t.trim()) ? "" : t;
 }
 
 /**

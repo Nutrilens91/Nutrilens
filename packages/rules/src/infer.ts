@@ -48,16 +48,24 @@ export interface Inferred {
 }
 
 export function inferFromName(
-  p: Pick<Product, "name" | "categoryId">,
+  p: Pick<Product, "name" | "categoryId"> & { brand?: string },
   needs: HealthNeeds,
   rules: RulesConfig = DEFAULT_RULES,
   already: { hits: readonly string[]; flags: readonly SignalId[] } = { hits: [], flags: [] },
 ): Inferred {
   const out: Inferred = { evidence: [], notSuitable: false, caution: false, penalty: 0, hits: [] };
-  const extra = CATEGORY_WORDS[p.categoryId];
+  // A cola brand's soft drink is a cola even when the name shown leaves the brand out (Retest 4
+  // C4: "Coca-Cola Zero Sugar" by Coca-Cola is shown as "Zero Sugar" and raised no caffeine).
+  const colaBrand = colaBrandOf(p);
+  const extra = colaBrand ? "caffeine" : CATEGORY_WORDS[p.categoryId];
   const text = matchText([p.name, ...(extra ? [extra] : [])]);
   const filed: Record<string, string> = { caffeine: "energy drinks", fish: "canned fish", alcohol: "alcoholic drinks", malt: "malt drinks" };
-  const said = (found: string) => (extra && found === extra && !matchText([p.name]).includes(found) ? `it is filed under ${filed[extra] ?? extra}` : `the name says “${p.name}”`);
+  const said = (found: string) =>
+    extra && found === extra && !matchText([p.name]).includes(found)
+      ? colaBrand
+        ? `it is a cola from ${colaBrand}`
+        : `it is filed under ${filed[extra] ?? extra}`
+      : `the name says “${p.name}”`;
   const seen = new Set(already.hits.map((h) => h.toLowerCase()));
 
   for (const id of needs.sensitivities) {
@@ -90,7 +98,11 @@ export function inferFromName(
     const f = found[0];
     if (!f || found.some((t) => seen.has(t.toLowerCase()))) continue;
     const what = id === "trans_fat" ? "partially hydrogenated fat (trans fat)" : id === "gelatin" ? "gelatine" : id === "yeast_extract" ? "malt (purines)" : f === "alcohol" || f === "caffeine" ? f : `${f} (${l.label})`;
-    const line = `Likely contains ${what}: ${said(f)}. ${e.why}`;
+    // Retest 3 S4: "the name says 'Gold Bears Juicy'" didn't explain itself.
+    const line =
+      id === "gelatin" && !matchText([p.name]).includes("gelatin")
+        ? `Likely contains gelatine: gummy and jelly sweets such as “${p.name}” are usually made with it. ${e.why}`
+        : `Likely contains ${what}: ${said(f)}. ${e.why}`;
     if (e.block) {
       out.notSuitable = true;
       out.evidence.push({ code: "ingredient", text: line });
@@ -106,6 +118,18 @@ export function inferFromName(
     out.hits.push(f);
   }
   return out;
+}
+
+const COLA_BRAND = /\b(coca[\s-]?cola|coke|pepsi(?:co)?)\b/i;
+/** Their soft drinks that aren't colas, so have no caffeine. */
+const NOT_COLA = /\b(fanta|sprite|schweppes|7\s?up|seven\s?up|mirinda|minute maid|five alive|limca|krest|tonic|bitter lemon|soda water|club soda|lemonade|ginger|orange|lemon|lime|pineapple|apple|grape|water|juice|teem|mountain dew|aquafina|eva)\b/i;
+
+/** "Coca-Cola" or "Pepsi" when this is one of their colas (soft drinks only), else null. */
+export function colaBrandOf(p: Pick<Product, "name" | "categoryId"> & { brand?: string }): string | null {
+  if (p.categoryId !== "soft-drinks") return null;
+  const m = COLA_BRAND.exec(`${p.brand ?? ""} ${p.name}`);
+  if (!m?.[1] || NOT_COLA.test(p.name)) return null;
+  return /pepsi/i.test(m[1]) ? "Pepsi" : "Coca-Cola";
 }
 
 /** "Beer 5% vol" → 5. */

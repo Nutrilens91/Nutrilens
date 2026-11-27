@@ -1,5 +1,5 @@
 import "server-only";
-import { joinPrecautions, normalize, originOf, parseIngredients, type ExtraNutrients, type Product } from "@nutrilens/rules";
+import { joinPrecautions, normalize, originOf, parseBarcode, parseIngredients, type ExtraNutrients, type Product } from "@nutrilens/rules";
 import {
   caffeineEstimate,
   cleanBrand,
@@ -22,6 +22,7 @@ import { config } from "./config";
 import { getDb } from "./db";
 import { mapOffProduct, OFF_FIELDS, type OffImport } from "./off-map";
 import { storeExternalProduct } from "./external-import";
+import { isRemovedBarcode } from "./removed-products";
 import { foodinfoSettings, importFoodinfoBarcode } from "./foodinfo";
 
 /**
@@ -68,14 +69,22 @@ export function toProduct({ p, v, c, r }: Row): CatalogueProduct {
   const origin =
     testDemo || p.originConfirmed ? "nigeria" : originOf({ barcode: p.barcode, nafdac: p.nafdac, source: v.source === "submission" ? "submission" : p.source, trust });
   const countries = p.countries ?? [];
-  const brand = cleanBrand(v.brand) || inferBrand(v.name);
+  // A brand worked out from the name goes through the same fixes ("Golden Morn" → Nestlé, Retest 3 P1-05).
+  const brand = cleanBrand(v.brand) || cleanBrand(inferBrand(v.name));
   // Sold here (one rule for search, options and the product page): proof of origin, our own
   // records, the record's own Nigeria listing, or a brand on Nigerian shelves only when the record
   // names no other country; and a name not in another language. Retest 2 R2: a shared brand
   // name alone let Czech Hollandia yoghurts and Spanish La Casera wines through.
+  // Retest 3 R2: a community "Nigeria" tag next to other countries isn't proof on its own
+  // (Tempranillo 2015, Chobani, Pocari Sweat). With other countries listed, the brand must also
+  // be one sold on Nigerian shelves.
+  // Retest 4 C5: a lone community "Nigeria" tag isn't proof either (Pocari Sweat, a Japanese
+  // record tagged only "Nigeria"). Community data needs the brand to be one sold here as well.
+  const nigerianBrand = isNigerianBrand(brand, v.name);
+  const listedForNigeria = countries.includes("nigeria") && (nigerianBrand || (countries.length === 1 && trust !== "community"));
   const soldInNigeria =
     !looksForeignLanguage(v.name) &&
-    (origin === "nigeria" || p.source === "nutrilens" || countries.includes("nigeria") || (countries.length === 0 && isNigerianBrand(brand, v.name)));
+    (origin === "nigeria" || p.source === "nutrilens" || listedForNigeria || (countries.length === 0 && nigerianBrand));
   const categoryId = fixedCategory(v.categoryId, v.kind, v.packSize);
   const extra: ExtraNutrients = { ...(v.extra ?? {}) };
   // Versions stored before migration 0013 keep sodium in the raw label (g): show it in mg.
@@ -194,16 +203,32 @@ export function sameProductKey(p: Pick<CatalogueProduct, "name" | "storedName" |
 
 /** Same product listed more than once (different barcodes for the same thing): keep the first (P1-07). */
 function dedupe(list: CatalogueProduct[]): CatalogueProduct[] {
-  const seen = new Set<string>();
+  const at = new Map<string, number>();
   const out: CatalogueProduct[] = [];
   for (const p of list) {
     // Kind left out too: a powder misfiled as a drink is still the same product.
     const key = sameProductKey(p);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push(p);
+    const i = at.get(key);
+    if (i === undefined) {
+      at.set(key, out.length);
+      out.push(p);
+      continue;
+    }
+    // Keep the better record in the first one's place (Retest 3: the Golden Morn kept had no
+    // nutrition panel and read "Not enough data", while a complete one was dropped).
+    const kept = out[i] as CatalogueProduct;
+    if (betterRecord(p, kept)) out[i] = p;
   }
   return out;
+}
+
+const TRUST_RANK: Record<string, number> = { pack_checked: 3, auto_checked: 2, community: 1 };
+/** A pack check first, then the more complete record. */
+function betterRecord(a: CatalogueProduct, b: CatalogueProduct): boolean {
+  const ta = TRUST_RANK[a.trust ?? ""] ?? 0;
+  const tb = TRUST_RANK[b.trust ?? ""] ?? 0;
+  if (ta !== tb) return ta > tb;
+  return (a.completeness ?? 0) > (b.completeness ?? 0);
 }
 
 /** Searchable: named, filed in a category, not a duplicate (fix plan P1-05, P1-06, P1-07). */
@@ -276,7 +301,34 @@ export function searchTextFor(name: string, brand: string, categoryName: string)
   return normalize(`${name} ${brand} ${categoryName}`).slice(0, 500);
 }
 
+/**
+ * What a search typed as a barcode found (task list after Retest 4, B2 to B5):
+ * - suffix: the products whose barcode ends in these digits ("025517" finds Swan Water);
+ * - mistyped: a full-length barcode whose check digit doesn't add up;
+ * - missing: a valid barcode that NutriLens doesn't have (removed: taken out in the clean-up).
+ */
+export type BarcodeSearch =
+  | { kind: "suffix"; digits: string }
+  | { kind: "mistyped"; digits: string }
+  | { kind: "missing"; gtin: string; removed: boolean };
+
+/** Least digits that search the end of a barcode (B3): fewer match too many products. */
+export const MIN_BARCODE_DIGITS = 6;
+
+/**
+ * The digits of a search typed as a barcode, or null: digits only, spaces and dashes allowed
+ * ("6 151100 025517", "6151100-025517"), 6 to 14 of them (B2, B3).
+ */
+export function barcodeDigits(q: string): string | null {
+  const t = q.trim();
+  if (!/^[\d\s-]+$/.test(t)) return null;
+  const d = t.replace(/[\s-]/g, "");
+  return d.length >= MIN_BARCODE_DIGITS && d.length <= 14 ? d : null;
+}
+
 export interface SearchResult {
+  /** Set when the search was a barcode (B2 to B5). */
+  barcode?: BarcodeSearch;
   products: CatalogueProduct[];
   /** True when nothing matched closely and these are typo-tolerant guesses. */
   fuzzy: boolean;
@@ -287,6 +339,11 @@ export interface SearchResult {
 export interface SearchOptions {
   /** Include products with no sign they are sold in Nigeria (fix plan P1-01: opt-in). */
   includeForeign?: boolean;
+  /**
+   * A full barcode we don't have is looked up outside (Foodinfo, Open Food Facts) as a scan is,
+   * when this allows it (the caller's rate limit). Without it, it is reported missing (B4).
+   */
+  lookupOutside?: () => Promise<boolean>;
 }
 
 /**
@@ -298,6 +355,8 @@ export async function searchProducts(q: string, categoryId?: string, limit = 20,
   const term = normalize(q).slice(0, 80);
   const cat = categoryId && /^[a-z0-9-]{2,60}$/.test(categoryId) ? categoryId : undefined;
   const live = and(isNull(schema.products.mergedIntoId), visible(), cat ? eq(schema.products.categoryId, cat) : undefined);
+  const digitsOnly = barcodeDigits(q);
+  if (digitsOnly) return searchBarcode(db, digitsOnly, live, limit, opts);
   // Over-fetch: unnamed, uncategorised, duplicate and (unless asked for) foreign records are
   // dropped after reading. "Sold in Nigeria" is decided in one place, toProduct (Retest 1 N4).
   const fetch = limit * 6;
@@ -332,13 +391,55 @@ export async function searchProducts(q: string, categoryId?: string, limit = 20,
   // Every word must match on its own (Retest 1 N6: "cocoa powder" found custard and milk
   // powders on "powder" alone). Short words are skipped; "chiken noodels" still finds
   // Chicken Instant Noodles.
-  const words = term.split(/\s+/).filter((w) => w.length >= 4);
-  const each = (words.length ? words : [term]).map((w) => sql`word_similarity(${w}, ${schema.products.searchText}) > ${w.length <= 5 ? 0.6 : 0.45}`);
+  // Three-letter words count too, and must match almost exactly (Retest 3 N6: "power oil"
+  // found the supplement "Power C 500" on "power" alone).
+  const words = term.split(/\s+/).filter((w) => w.length >= 3);
+  const each = (words.length ? words : [term]).map(
+    (w) => sql`word_similarity(${w}, ${schema.products.searchText}) > ${w.length <= 3 ? 0.8 : w.length <= 5 ? 0.6 : 0.45}`,
+  );
   const fuzzy = await liveQuery(db)
     .where(and(live, ...each))
     .orderBy(sql`${score} DESC`, asc(schema.productVersions.name))
     .limit(fetch);
   return { ...split(fuzzy), fuzzy: true };
+}
+
+/**
+ * A search typed as a barcode (B2 to B5). A barcode is shown wherever it is sold, and a category
+ * filter still applies. In order: the barcode itself (EAN-13, EAN-8; UPC-A as EAN-13 with a
+ * leading 0), then the end of a barcode, then what a scan would say: one digit mistyped, taken
+ * out of NutriLens, found outside (imported, as a scan does), or not found.
+ */
+async function searchBarcode(db: Db, digits: string, live: ReturnType<typeof and>, limit: number, opts: SearchOptions): Promise<SearchResult> {
+  const fullLength = [8, 12, 13, 14].includes(digits.length);
+  const parsed = fullLength ? parseBarcode(digits) : null;
+  if (parsed?.ok) {
+    const exact = [...new Set([parsed.gtin, digits])];
+    const rows = await liveQuery(db).where(and(live, inArray(schema.products.barcode, exact))).limit(limit);
+    const products = searchable(rows.map(toProduct), limit);
+    if (products.length) return { products, fuzzy: false, foreignHidden: 0 };
+  }
+  // The end of a barcode: the digits people read most easily on the pack (B3).
+  const ends = await liveQuery(db)
+    .where(and(live, sql`${schema.products.barcode} LIKE ${`%${digits}`}`))
+    .orderBy(sql`(${schema.products.status} = 'verified') desc`, asc(schema.productVersions.name))
+    .limit(limit * 6);
+  const products = searchable(ends.map(toProduct), limit);
+  if (products.length) return { products, fuzzy: false, foreignHidden: 0, barcode: { kind: "suffix", digits } };
+  if (!fullLength || !parsed) return { products: [], fuzzy: false, foreignHidden: 0 };
+  if (!parsed.ok) return { products: [], fuzzy: false, foreignHidden: 0, barcode: parsed.problem === "check_digit" ? { kind: "mistyped", digits } : undefined };
+  // Taken out in the clean-up and not restored: say so, as the scan page does (B5).
+  if (await isRemovedBarcode(db, parsed.gtin)) return { products: [], fuzzy: false, foreignHidden: 0, barcode: { kind: "missing", gtin: parsed.gtin, removed: true } };
+  if (opts.lookupOutside && (await opts.lookupOutside())) {
+    const found = await lookupBarcode(parsed.gtin);
+    if (found) return { products: [found.product], fuzzy: false, foreignHidden: 0 };
+  }
+  return { products: [], fuzzy: false, foreignHidden: 0, barcode: { kind: "missing", gtin: parsed.gtin, removed: false } };
+}
+
+/** True when this barcode was taken out of the catalogue and not restored (scan pages, B5). */
+export async function barcodeRemoved(gtin: string): Promise<boolean> {
+  return isRemovedBarcode(await getDb(), gtin);
 }
 
 // ---------------------------------------------------------------- barcode lookup (F6)
@@ -382,6 +483,13 @@ export async function lookupBarcode(gtin: string): Promise<{ product: CatalogueP
   if (own) {
     await countLookup(db, "hit");
     return { product: own, outcome: "hit" };
+  }
+
+  // Removed in the clean-up of 2026-11-26: never re-imported from outside, so the shopper sees
+  // "We don't have this product yet" (read the pack) and can add it with photos.
+  if (await isRemovedBarcode(db, gtin)) {
+    await countLookup(db, "miss");
+    return null;
   }
 
   // Foodinfo first (Nigerian label and NAFDAC data), when licensed and switched on for scans.

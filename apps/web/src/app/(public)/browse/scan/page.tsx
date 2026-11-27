@@ -7,7 +7,7 @@ import { PublicBar } from "@/components/public-bar";
 import { Scanner } from "@/components/scanner";
 import s from "@/components/ui.module.css";
 import { track } from "@/server/analytics";
-import { lookupBarcode, recordInvalidBarcode } from "@/server/catalogue";
+import { barcodeRemoved, lookupBarcode, recordInvalidBarcode } from "@/server/catalogue";
 import { clientIp, rateLimit } from "@/server/ops";
 
 export const metadata: Metadata = { title: "Scan a barcode", robots: { index: false } };
@@ -47,7 +47,7 @@ export default async function GuestScanPage({ searchParams }: Props) {
     <main id="main" className={s.page}>
       <PublicBar />
       <h1 className={s.h1}>Scan a barcode</h1>
-      {missing && <NotFoundProduct barcode={missing} searchHref="/browse" />}
+      {missing && <NotFoundProduct barcode={missing} searchHref="/browse" removed={await barcodeRemoved(missing)} />}
       {problem && (
         <p role="alert" className={f.error}>
           {problem}

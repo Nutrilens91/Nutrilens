@@ -121,6 +121,10 @@ export interface ZeroFix {
  * Treats implausible zeros on imported records as "Not on label" (P0-04), and works salt out of
  * sodium when salt is 0 but sodium isn't.
  */
+/**
+ * Retest 4 (2026-11-27): the "Did you eat this?" box passes only the pack size and nutrients, and
+ * reading the missing category name crashed every result page for a food recorded at 0 kcal.
+ */
 export function clearImplausibleZeros(p: Product): ZeroFix {
   if (trustOf(p) === "pack_checked") return { product: p, notes: [], cleared: [] };
   const nutr = { ...p.nutr };
@@ -135,7 +139,7 @@ export function clearImplausibleZeros(p: Product): ZeroFix {
   const rule = NOT_ZERO[p.categoryId] ?? (p.kind === "drink" ? [] : ["energy_kcal"]);
   for (const n of rule) {
     if (nutr[n] !== 0) continue;
-    if (n === "sugars_g" && NO_SUGAR_NAME.test(p.name)) continue;
+    if (n === "sugars_g" && NO_SUGAR_NAME.test(p.name ?? "")) continue;
     nutr[n] = null;
     cleared.push(n);
   }
@@ -144,7 +148,7 @@ export function clearImplausibleZeros(p: Product): ZeroFix {
   if (cleared.length) {
     const names = cleared.map((n) => NUTRIENT_WORD[n].toLowerCase());
     notes.push(
-      `${capital(joinWords(names))} ${cleared.length === 1 ? "is" : "are"} recorded as 0, which is unlikely for ${p.categoryName.toLowerCase() || "this kind of product"}: probably a blank on the label import. Treated as not on the label.`,
+      `${capital(joinWords(names))} ${cleared.length === 1 ? "is" : "are"} recorded as 0, which is unlikely for ${(p.categoryName ?? "").toLowerCase() || "this kind of product"}: probably a blank on the label import. Treated as not on the label.`,
     );
   }
   return { product: cleared.length || notes.length ? { ...p, nutr, extra } : p, notes, cleared };

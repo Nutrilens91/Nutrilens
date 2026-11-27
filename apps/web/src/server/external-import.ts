@@ -9,13 +9,18 @@ import { completenessOf, normalize, parseIngredients } from "@nutrilens/rules";
 import { eq, schema, type Db } from "@nutrilens/db";
 import type { OffImport } from "./off-map";
 import { factColumns } from "./popular-seed";
+import { isRemovedBarcode } from "./removed-products";
 
 export type ExternalSource = "off" | "foodinfo";
 
 const PREFIX: Record<ExternalSource, string> = { off: "off", foodinfo: "fi" };
 
-/** Returns true when this call stored it; false when the barcode was already in the catalogue. */
+/**
+ * Returns true when this call stored it; false when the barcode was already in the catalogue or
+ * was removed from it (clean-up of 2026-11-26: it comes back only through Add a product).
+ */
 export async function storeExternalProduct(db: Db, imp: OffImport, source: ExternalSource): Promise<boolean> {
+  if (await isRemovedBarcode(db, imp.gtin)) return false;
   const id = `${PREFIX[source]}-${imp.gtin}`;
   const [cat] = await db.select().from(schema.categories).where(eq(schema.categories.id, imp.categoryId)).limit(1);
   const categoryId = cat ? imp.categoryId : "uncategorised";

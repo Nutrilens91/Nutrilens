@@ -305,6 +305,8 @@ export interface ScanSummary {
    * today can differ (fix plan P4-01: History said 33% while the result page said 40%).
    */
   outdated: boolean;
+  /** The product is no longer in NutriLens (Retest 4 C7: shown in the list, not only when opened). */
+  removed: boolean;
 }
 
 /** Barcode scans and typed barcodes, apart from products opened from search or viewed (P4-04). */
@@ -348,17 +350,19 @@ export async function listMyScansPage(
   const page = rows.slice(0, limit);
   const [needs, rules] = await Promise.all([getMyNeeds(session), getActiveRules()]);
   const nowHash = hashFor(session.userId, needs);
+  const listed = await existingProductIds([...new Set(page.map(({ scan }) => scan.productId))]);
   const items = await Promise.all(
     page.map(async ({ scan: r }) => {
       const snap = openSnapshot(session.userId, r.resultEnc);
       const live = snap ? null : await getProduct(r.productId);
-      const name = snap?.product.name ?? live?.name ?? "Product no longer listed";
+      const name = snap?.product.name ?? live?.name ?? "This product is no longer in NutriLens";
       const brand = snap?.product.brand ?? live?.brand ?? null;
       const outdated =
         (!!r.profileHash && r.profileHash !== nowHash) ||
         (!!r.rulesVersion && r.rulesVersion !== rules.version) ||
         (!!snap && (snap.assessment.engineVersion ?? null) !== DEFAULT_RULES.version);
-      return { id: r.id, productId: r.productId, name, brand, method: r.method, label: snap ? labelOf(snap) : null, createdAt: r.createdAt, outdated };
+      const removed = !listed.has(r.productId);
+      return { id: r.id, productId: r.productId, name, brand, method: r.method, label: snap ? labelOf(snap) : null, createdAt: r.createdAt, outdated, removed };
     }),
   );
   const last = rows.length > limit ? page[page.length - 1] : undefined;
@@ -383,6 +387,8 @@ export interface MyScan {
   snapshot: ResultSnapshot | null;
   /** What changed since (H16): the product data, the rules, or the person's needs. */
   changed: { product: boolean; rules: boolean; profile: boolean };
+  /** The product is no longer in the catalogue (clean-up of 2026-11-26): no Re-check, no Save. */
+  removed: boolean;
 }
 
 export async function getMyScan(session: Session, scanId: string): Promise<MyScan | null> {
@@ -404,6 +410,7 @@ export async function getMyScan(session: Session, scanId: string): Promise<MySca
       rules: (!!row.rulesVersion && row.rulesVersion !== rules.version) || (snapshot?.assessment?.engineVersion ?? null) !== DEFAULT_RULES.version,
       profile: !!row.profileHash && row.profileHash !== hashFor(session.userId, needs),
     },
+    removed: !current,
   };
 }
 
@@ -482,7 +489,7 @@ export async function listMySaved(session: Session, limit = 100): Promise<SavedI
       });
       return {
         productId: r.productId,
-        name: p?.name ?? "Product no longer listed",
+        name: p?.name ?? "This product is no longer in NutriLens",
         brand: p?.brand ?? null,
         listed: !!p,
         savedAt: r.createdAt,

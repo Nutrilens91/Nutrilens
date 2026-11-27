@@ -168,6 +168,36 @@ export function evaluateExtended(
       out.notes.push({ code: "note", text: `Added sugar: ${fmt(x.added_sugars_g)} g ${per}${inServing(x.added_sugars_g, "g")}.` });
   }
 
+  // ---- sugary drinks beyond diabetes (Retest 3 S1): with heart disease, gout or fatty liver,
+  // Pepsi Cola (about 35 g sugar a can) was "Good match 86%" and Lucozade and
+  // Pepsi were offered as healthier options. Same lines as for diabetes: a drink above 2.5 g
+  // sugar per 100 ml isn't a Good match, and a high-sugar drink or over 25 g in one drink is Poor.
+  const SUGARY_DRINK_WHY: Partial<Record<ConditionId, string>> = {
+    heart: "Free sugars add to heart risk; WHO advises under 50 g a day, and less is better.",
+    gout: "Sugary drinks, especially with fructose, raise uric acid and are linked with gout attacks.",
+    fatty_liver: "Sugary drinks are linked with liver fat; liver guidelines advise cutting them out.",
+  };
+  const sugaryConds = (Object.keys(SUGARY_DRINK_WHY) as ConditionId[]).filter(has);
+  if (p.kind === "drink" && sugaryConds.length && !any(...carbNeeds) && num(p.nutr.sugars_g)) {
+    const sugar = p.nutr.sugars_g;
+    const [sLo, sHi] = rules.thresholds.drink.sugars_g;
+    if (sugar > sLo) {
+      const bottle = serving ? (sugar * serving.size) / 100 : null;
+      const names = sugaryConds.map((c) => CONDITION_TITLES[c]?.toLowerCase() ?? c).join(" and ");
+      const why = SUGARY_DRINK_WHY[sugaryConds[0] as ConditionId] ?? "";
+      if (sugar > sHi || (bottle !== null && bottle > SUGAR_PER_DRINK_HIGH)) {
+        out.concerns.push({
+          code: "high",
+          text: `Sugary drink: ${bottle !== null ? `about ${fmt(bottle)} g of sugar in ${serving?.label ?? "one drink"}` : `${fmt(sugar)} g of sugar ${per}`}. ${why}`,
+        });
+        capAt(rules.redCap, `Score capped at ${rules.redCap}% because a drink this sugary isn't a good match with ${names}.`);
+      } else {
+        out.notes.push({ code: "note", text: `Contains sugar: ${fmt(sugar)} g ${per}${inServing(sugar, "g")}. ${why}` });
+        capAt(moderateCap, `Score capped at ${moderateCap}% because a drink with more than ${sLo} g sugar per 100 ml isn't a good match with ${names}.`);
+      }
+    }
+  }
+
   // ---- sodium in mg (blood pressure, heart, kidney, older adults) (P2-04, P2-19)
   if (any("hypertension", "heart", "kidney", "elderly") && num(p.nutr.salt_g)) {
     const mg = num(x.sodium_mg) ? x.sodium_mg : p.nutr.salt_g * 400;
@@ -193,6 +223,17 @@ export function evaluateExtended(
     } else {
       miss("cholesterol", "trans fat");
       miss("heart", "trans fat");
+    }
+    // Retest 3 S2: spreads are rated per 10 g portion, where 42 g saturated fat per 100 g came
+    // out "medium". For these two conditions a spread over twice the "high" level per 100 g is Poor.
+    const sat = p.nutr.saturates_g;
+    const satHigh = rules.thresholds.food.saturates_g[1];
+    if (p.kind === "food" && portionFor(p) && num(sat) && sat > 2 * satHigh) {
+      out.concerns.push({
+        code: "high",
+        text: `Very high in saturated fat: ${fmt(sat)} g per 100 g${inServing(sat, "g")}. Even small amounts add up for ${any("cholesterol") ? "high cholesterol" : "heart disease"}.`,
+      });
+      capAt(rules.redCap, `Score capped at ${rules.redCap}% because saturated fat is over twice the "high" level per 100 g.`);
     }
     const ch = x.cholesterol_mg;
     if (num(ch)) {
@@ -325,7 +366,11 @@ function summaries(p: Product, needs: HealthNeeds, rules: RulesConfig, scored?: 
         continue;
       }
       const [lo, hi] = sr.thresholds[sp.kind][n];
-      parts.push(`${WORD[n]} ${v <= lo ? "low" : v > hi ? "high" : "medium"}`);
+      // A spread rated per portion but over twice the "high" level per 100 g reads "very high"
+      // here too, as in its concern (Retest 3 S2).
+      const per100 = p.nutr[n];
+      const veryHigh = sp !== p && n === "saturates_g" && (c === "cholesterol" || c === "heart") && num(per100) && per100 > 2 * rules.thresholds[p.kind].saturates_g[1];
+      parts.push(`${WORD[n]} ${veryHigh ? "very high" : v <= lo ? "low" : v > hi ? "high" : "medium"}`);
     }
     if ((c === "diabetes" || c === "prediabetes" || c === "low_carb") && p.kind === "food" && num(p.carbs_g)) {
       const [lo, hi] = CARB_BANDS.food;

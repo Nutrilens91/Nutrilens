@@ -51,12 +51,12 @@ export default async function HomePage() {
             <h2 id="find" className={s.cardTitle}>
               Find a product
             </h2>
-            <p className={s.note}>Search the catalogue by product name or brand, or scan the barcode on the pack.</p>
+            <p className={s.note}>Search the catalogue by product name, brand or barcode number, or scan the barcode on the pack.</p>
             <form role="search" method="get" action="/search" className={s.searchRow}>
               <label className="visually-hidden" htmlFor="home-q">
                 Search products
               </label>
-              <input id="home-q" name="q" type="search" className={f.input} placeholder="Or search by name or brand" maxLength={80} />
+              <input id="home-q" name="q" type="search" className={f.input} placeholder="Name, brand or barcode" maxLength={80} />
               <button className={s.btn} type="submit">
                 Search
               </button>

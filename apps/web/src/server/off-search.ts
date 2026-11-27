@@ -1,6 +1,8 @@
 import "server-only";
 import { normalize } from "@nutrilens/rules";
 import { config } from "./config";
+import { getDb } from "./db";
+import { removedBarcodes } from "./removed-products";
 import { mapOffSearchHits, OFF_SEARCH_FIELDS, type OffSearchHit } from "./off-map";
 import { clientIp, rateLimit } from "./ops";
 import { Lru } from "./result-cache";
@@ -22,12 +24,22 @@ export type OffSearchOutcome = { hits: OffSearchHit[] } | { unavailable: "busy" 
  * either few local matches or only typo-tolerant guesses (no product actually matched).
  */
 export function offSearchWanted(q: string, categoryId: string | undefined, localCount: number, fuzzy = false): boolean {
+  // A barcode isn't a name: it is looked up as a scan would be (catalogue.ts searchBarcode).
+  if (/^[\d\s-]+$/.test(q.trim())) return false;
   return config.off.enabled && !categoryId && (localCount < 5 || fuzzy) && normalize(q).replace(/\s/g, "").length >= 3;
 }
 
 const cache = new Lru<{ at: number; hits: OffSearchHit[] }>(500);
 
+/** Hits minus barcodes taken out of the catalogue (clean-up of 2026-11-26): they aren't re-imported. */
 export async function searchOff(q: string, exclude: string[] = []): Promise<OffSearchOutcome> {
+  const out = await searchOffHits(q, exclude);
+  if (!("hits" in out) || !out.hits.length) return out;
+  const gone = await removedBarcodes(await getDb(), out.hits.map((h) => h.gtin));
+  return gone.size ? { hits: out.hits.filter((h) => !gone.has(h.gtin)) } : out;
+}
+
+async function searchOffHits(q: string, exclude: string[]): Promise<OffSearchOutcome> {
   const term = normalize(q).slice(0, 80);
   const cached = cache.get(term);
   if (cached && Date.now() - cached.at < config.off.searchCacheSec * 1000) {

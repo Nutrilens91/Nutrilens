@@ -25,6 +25,10 @@ import type {
 } from "./types";
 import { ANY_RED_CAP, NUTRIENTS } from "./types";
 
+/** Diets checked against the ingredient list (low carb is a nutrition check). */
+const LIST_DIETS = ["halal", "vegetarian", "vegan"] as const;
+type DietId = (typeof LIST_DIETS)[number];
+
 export const NUTRIENT_LABEL: Record<NutrientKey, string> = {
   energy_kcal: "Calories",
   fat_g: "Fat",
@@ -90,6 +94,9 @@ export function weightsFor(needs: HealthNeeds, rules: RulesConfig = DEFAULT_RULE
 /** A Good match needs at least this many nutrients on record (audit M6). */
 export const MIN_SCORED_NUTRIENTS = 3;
 
+/** Sugar per 100 ml above which a drink is at most Fair for everyone (Retest 3 S3). */
+export const SUGARY_DRINK_GENERAL = 5;
+
 export interface ScoreDetail {
   score: number | null;
   capped: boolean;
@@ -110,16 +117,32 @@ export interface ScoreDetail {
   missingWeight: number;
 }
 
+/** Fat gives 80% or more of the energy (margarine, butter, oils). Same per 100 g or per portion. */
+export function fatDominant(p: Pick<Product, "nutr">): boolean {
+  const { fat_g: fat, energy_kcal: kcal, saturates_g: sat, salt_g: salt } = p.nutr;
+  // The rest of the panel must be on record, so a score still rests on at least 3 nutrients
+  // (audit M6). Ratios only: spreads are scored per portion, so absolute amounts are scaled.
+  return hasValue(fat) && hasValue(kcal) && kcal > 0 && (fat * 9) / kcal >= 0.8 && hasValue(sat) && hasValue(salt);
+}
+
 export function scoreWith(p: Product, w: Weights, rules: RulesConfig = DEFAULT_RULES): ScoreDetail {
   let tw = 0;
   let tp = 0;
   const rows: ScoreDetail["rows"] = [];
   const missing: ScoreDetail["missing"] = [];
+  let skippedSugar = 0;
   for (const n of NUTRIENTS) {
     const weight = w[n];
     if (!weight) continue;
     const v = p.nutr[n];
     if (!hasValue(v)) {
+      // Retest 3 S2: a margarine (80 g fat, 720 kcal per 100 g) was "Not enough data" for high
+      // cholesterol only because sugar wasn't on its label. When fat gives 80% or more of the
+      // energy there is almost no room for sugar, so a missing sugar value doesn't block.
+      if (n === "sugars_g" && fatDominant(p)) {
+        skippedSugar = weight;
+        continue;
+      }
       missing.push({ n, weight });
       continue;
     }
@@ -127,6 +150,8 @@ export function scoreWith(p: Product, w: Weights, rules: RulesConfig = DEFAULT_R
     tp += weight * points(v, p.kind, n, rules);
     rows.push({ n, band: band(v, p.kind, n, rules), weight });
   }
+  // Sugar is only left out when the rest of the panel is there: a score still rests on 3 nutrients (audit M6).
+  if (skippedSugar && rows.length < MIN_SCORED_NUTRIENTS) missing.push({ n: "sugars_g", weight: skippedSugar });
   let score = tw ? Math.round(tp / tw) : null;
   let capped = false;
   let capReason: ScoreDetail["capReason"] = null;
@@ -379,11 +404,16 @@ export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = 
   // No ingredient list means nothing was checked: never report "no conflicts" to someone with
   // an allergy, intolerance or avoid word. (Allergy advice alone isn't a full list.)
   const checksSomething = needs.sensitivities.length > 0 || custom.length > 0;
-  if (checksSomething && p.ingredients.length === 0) {
+  // A diet (halal, vegetarian, vegan) is checked against the list too: with none on record it
+  // is "Not enough data", not a pass (Retest 4 A3). The name check below still applies.
+  const diets = needs.conditions.filter((c): c is DietId => (LIST_DIETS as readonly string[]).includes(c));
+  if ((checksSomething || diets.length > 0) && p.ingredients.length === 0) {
     if (status === "scored") status = "insufficient";
     evidence.push({
       code: "missing_blocking",
-      text: "No ingredient list on record, so it couldn't be checked against your allergies and things you avoid. Check the pack.",
+      text: checksSomething
+        ? `No ingredient list on record, so it couldn't be checked against your allergies${diets.length ? ", your diet" : ""} and things you avoid. Check the pack.`
+        : "No ingredient list on record, so it couldn't be checked against your diet. Check the pack.",
     });
   }
   if (unknownNeed) {
@@ -451,6 +481,8 @@ export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = 
             : `Score capped at ${s.cap}% because a nutrient that matters most for you is high.`,
     });
   }
+  if (!hasValue(p.nutr.sugars_g) && fatDominant(p) && !s.missing.some((m) => m.n === "sugars_g"))
+    evidence.push({ code: "note", text: "Sugar isn't on the label. Fat gives almost all of this product's energy, so there is little room for sugar, and it was left out of the score." });
   // Ingredient signals, positive nutrients and portion notes (signals.ts).
   const sig = evaluateSignals(p, needs, rules);
   if (sig.block) status = "not_suitable";
@@ -459,7 +491,7 @@ export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = 
   hits.push(...sig.hits);
   // What the name and category say (Retest 1 N2, P3-15): "Peanut Butter" for a peanut allergy,
   // "Curry Chicken" for a vegetarian, an energy drink's caffeine.
-  const inferred = inferFromName(p, needs, rules, { hits, flags: sig.flags });
+  const inferred = inferFromName(p, needs, rules, { hits, flags: [...sig.flags, ...sig.noted] });
   if (inferred.notSuitable) status = "not_suitable";
   // A likely concern from the name is a reason, not a blank: it turns "Not enough data" into
   // Caution too (Retest 2 R3: Kings Cooking Margarine was "Not enough data" for cholesterol).
@@ -494,6 +526,16 @@ export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = 
     score = ext.cap;
     capped = true;
     if (ext.capText) evidence.push({ code: "capped", text: ext.capText });
+  }
+  // Retest 3 S3: Coca-Cola and Pepsi (10.6 g sugar per 100 ml, 35 to 48 g a bottle) had a "Good"
+  // general rating, which is all a guest sees. A drink over 5 g sugar per 100 ml is at most Fair
+  // for everyone.
+  const drinkSugar = p.nutr.sugars_g;
+  const sugaryCap = rules.anyRedCap ?? ANY_RED_CAP;
+  if (!plainWater && p.kind === "drink" && hasValue(drinkSugar) && drinkSugar > SUGARY_DRINK_GENERAL && score !== null && score > sugaryCap) {
+    score = sugaryCap;
+    capped = true;
+    evidence.push({ code: "capped", text: `Score capped at ${sugaryCap}% because a drink with more than ${SUGARY_DRINK_GENERAL} g sugar per 100 ml isn't rated Good.` });
   }
   // No proof this is the Nigerian recipe (fix plan P0-01): a note about the data, shown first,
   // apart from the health verdict (Retest 1 N4: "Caution" is kept for health reasons, so plain
@@ -558,7 +600,7 @@ export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = 
     status,
     score: noScore ? null : score,
     capped,
-    unchecked: unknownNeed || (checksSomething && (p.ingredients.length === 0 || !!foreign)),
+    unchecked: unknownNeed || (checksSomething && (p.ingredients.length === 0 || !!foreign)) || (diets.length > 0 && p.ingredients.length === 0),
     evidence,
     hits: [...new Set(hits)],
     bonus: noScore ? 0 : bonus,

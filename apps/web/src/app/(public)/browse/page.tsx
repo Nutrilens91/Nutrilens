@@ -7,6 +7,8 @@ import s from "@/components/ui.module.css";
 import { getActiveRules } from "@/server/rules-store";
 import type { CatalogueProduct } from "@/lib/catalogue-types";
 import { listCategories, searchProducts } from "@/server/catalogue";
+import type { BarcodeSearch } from "@/server/catalogue";
+import { clientIp, rateLimit } from "@/server/ops";
 
 export const metadata: Metadata = { title: "Browse products" };
 
@@ -23,8 +25,11 @@ export default async function BrowsePage({ searchParams }: Props) {
   let fuzzy = false;
   let failed = false;
   let foreignHidden = 0;
+  let barcode: BarcodeSearch | undefined;
+  // A full barcode we don't have is looked up outside as a scan is, with the scan's rate limit (B4).
+  const lookupOutside = async () => rateLimit(`lookup:${await clientIp()}`, 120, 60);
   try {
-    ({ products: results, fuzzy, foreignHidden = 0 } = await searchProducts(q, category || undefined, 20, { includeForeign: foreign }));
+    ({ products: results, fuzzy, foreignHidden = 0, barcode } = await searchProducts(q, category || undefined, 20, { includeForeign: foreign, lookupOutside }));
   } catch {
     failed = true;
   }
@@ -52,6 +57,7 @@ export default async function BrowsePage({ searchParams }: Props) {
         foreign={foreign}
         foreignHidden={foreignHidden}
         basePath="/browse"
+        barcode={barcode}
       />
     </main>
   );

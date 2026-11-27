@@ -164,7 +164,12 @@ export function IngredientsPanel({ product, needs, chips, rules }: { product: Pr
       <h2 id="ingredients" className={s.cardTitle}>
         Ingredients
       </h2>
-      {list.length === 0 && <p className={s.lead}>No ingredient list on record.</p>}
+      {/* Task list after Retest 4, A3: restored products without a list say what to do. */}
+      {list.length === 0 && (
+        <p className={s.lead}>
+          <strong>Ingredients not on record: read the pack.</strong> Allergy and diet checks can&apos;t run without them.
+        </p>
+      )}
       <ul className={s.chips}>
         {list.map((c, i) => (
           <li key={`${i}-${c.name}`} className={c.conflict ? s.chipConflict : s.chip}>

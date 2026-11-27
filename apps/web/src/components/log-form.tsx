@@ -17,6 +17,12 @@ export interface LogProductFacts {
   kind: "food" | "drink";
   packSize: number;
   nutr: Nutrients;
+  /** So the estimate clears the same implausible zeros as the verdict (Retest 4). */
+  name?: string;
+  categoryId?: string;
+  categoryName?: string;
+  /** The portion its score uses (spreads 10 g, cubes 4 g): the stepper counts these (Retest 3 S5). */
+  portion?: { size: number; label: string } | null;
 }
 
 /**
@@ -53,10 +59,12 @@ export function LogForm({
   // True after hydration: the − / + buttons only work with JavaScript.
   const hydrated = useSyncExternalStore(noop, () => true, () => false);
 
-  const unit = packUnit(product.packSize);
-  const grams = packs * unit;
-  const est = estimateFor({ packSize: product.packSize, nutr: product.nutr }, grams);
   const known = hasPackSize(product.packSize);
+  // A small portion only stands in when the pack size isn't known.
+  const portion = !known && product.portion ? product.portion : null;
+  const unit = portion ? portion.size : packUnit(product.packSize);
+  const grams = packs * unit;
+  const est = estimateFor({ packSize: product.packSize, nutr: product.nutr, kind: product.kind, name: product.name ?? "", categoryId: product.categoryId ?? "", categoryName: product.categoryName ?? "" }, grams);
 
   function step(delta: number) {
     const next = clampPacks(packs + delta);
@@ -100,7 +108,14 @@ export function LogForm({
       <input type="hidden" name="scanId" value={scanId} />
       <input type="hidden" name="clientId" value={clientId} />
       <div className={f.field}>
-        <label htmlFor="log-packs">{known ? "How much? (packs)" : "How much? (in 100 " + (product.kind === "drink" ? "ml" : "g") + " portions)"}</label>
+        {portion && <input type="hidden" name="portion" value={portion.size} />}
+        <label htmlFor="log-packs">
+          {known
+            ? "How much? (packs)"
+            : portion
+              ? `How much? (portions of ${portion.size} ${product.kind === "drink" ? "ml" : "g"})`
+              : "How much? (in 100 " + (product.kind === "drink" ? "ml" : "g") + " portions)"}
+        </label>
         <div className={l.stepper}>
           {hydrated && (
             <button type="button" className={l.stepButton} aria-label="Less" disabled={packs <= PACK_STEP} onClick={() => step(-PACK_STEP)}>

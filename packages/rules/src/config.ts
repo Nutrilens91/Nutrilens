@@ -4,6 +4,19 @@ import type { RulesConfig } from "./types";
 import { ANY_RED_CAP } from "./types";
 
 /**
+ * Rules version 2026.11.29 (after Retest 4, 2026-11-27): with no ingredient list, a diet
+ * (halal, vegetarian, vegan) is "Not enough data" as allergies are (the name check still applies);
+ * a Coca-Cola or Pepsi cola counts as caffeinated from its brand when the name shown leaves the
+ * brand out ("Zero Sugar" by Coca-Cola).
+ *
+ * Rules version 2026.11.28 (after Retest 3, 2026-11-26): sugary drinks count for heart disease,
+ * gout and fatty liver as for diabetes (Moderate above 2.5 g per 100 ml, Poor when high or over
+ * 25 g a drink), and such drinks are never options for them; caffeine lowers the heart disease
+ * score; a drink over 5 g sugar per 100 ml is at most Fair for everyone; a missing sugar value
+ * doesn't block a product whose energy comes almost all from fat; a spread over twice the
+ * saturated-fat "high" level per 100 g is Poor for cholesterol and heart disease; one caffeine
+ * reason, not two.
+ *
  * Rules version 2026.11.27 (after Retest 2, 2026-11-25): sugar can't be 0 when it is one of the
  * first three ingredients (Data under review, never an option); the name and category also speak
  * for gout (malt drinks, beer), cholesterol and heart disease (margarine: likely trans fat) and
@@ -98,7 +111,7 @@ import { ANY_RED_CAP } from "./types";
  * Local-language terms (marked "(local)") must be confirmed by native speakers before launch. Clinical sign-off by a registered dietitian is a launch gate.
  */
 export const DEFAULT_RULES: Readonly<RulesConfig> = Object.freeze<RulesConfig>({
-  version: "2026.11.27",
+  version: "2026.11.29",
   thresholds: {
     food: {
       sugars_g: [5, 22.5],

@@ -35,7 +35,7 @@ export default async function PrivateLayout({ children }: { children: React.Reac
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-3.5-3.5" />
           </svg>
-          <input id="top-q" name="q" type="search" className={shell.topSearchInput} placeholder="Search foods, drinks or brands…" maxLength={80} autoComplete="off" />
+          <input id="top-q" name="q" type="search" className={shell.topSearchInput} placeholder="Name, brand or barcode" maxLength={80} autoComplete="off" />
         </form>
         <div className={shell.topActions}>
           <Link href="/scan" className={shell.topScan}>

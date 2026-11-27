@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { portionFor } from "@nutrilens/rules";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -38,7 +39,11 @@ export default async function ScanPage({ params, searchParams }: Props) {
     scan.changed.profile && "your health needs changed",
   ].filter(Boolean) as string[];
 
-  const recheck = (
+  const recheck = scan.removed ? (
+    <p className={s.note} role="note">
+      This product is no longer in NutriLens, so it can&apos;t be checked again. Read the pack before eating it.
+    </p>
+  ) : (
     <form method="post" action="/api/scans" className={s.listForm}>
       <input type="hidden" name="productId" value={scan.productId} />
       <input type="hidden" name="method" value="recheck" />
@@ -100,7 +105,7 @@ export default async function ScanPage({ params, searchParams }: Props) {
         <LogForm
           scanId={scan.id}
           clientId={randomUUID()}
-          product={{ kind: p.kind, packSize: p.packSize, nutr: p.nutr }}
+          product={{ kind: p.kind, packSize: p.packSize, nutr: p.nutr, name: p.name, categoryId: p.categoryId, categoryName: p.categoryName, portion: portionFor(p) }}
           maxTime={toLocalInput(new Date(now.getTime() + 60_000))}
           minTime={toLocalInput(new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000))}
           notEatenHref={`${self}?log=no#log`}
@@ -128,7 +133,7 @@ export default async function ScanPage({ params, searchParams }: Props) {
         live={false}
         rules={rules}
         afterStatus={logPanel}
-        actions={<SaveButton productId={p.id} saved={saved} next={self} />}
+        actions={scan.removed ? undefined : <SaveButton productId={p.id} saved={saved} next={self} />}
       />
       {changed.length === 0 && recheck}
     </div>

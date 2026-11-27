@@ -35,7 +35,7 @@ export function clampQuantity(quantity: number, packSize: number): number | null
 }
 
 /** Same as estimateIntake, but a product without a pack size uses the 100 g / ml stand-in. */
-export function estimateFor(p: Pick<Product, "packSize" | "nutr">, quantity: number): IntakeEstimate {
+export function estimateFor(p: Pick<Product, "packSize" | "nutr"> & Partial<Pick<Product, "kind" | "name" | "categoryId" | "categoryName">>, quantity: number): IntakeEstimate {
   // estimateIntake reads only the pack size and the per-100 values.
   return estimateIntake({ ...(p as Product), packSize: packUnit(p.packSize) }, quantity);
 }

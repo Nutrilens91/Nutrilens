@@ -6,6 +6,7 @@ import { NotFoundProduct as NotFound } from "@/components/not-found-product";
 import { Scanner } from "@/components/scanner";
 import s from "@/components/ui.module.css";
 import { redirect } from "next/navigation";
+import { barcodeRemoved } from "@/server/catalogue";
 import { getSession, requireOnboarded } from "@/server/session";
 
 export const metadata: Metadata = { title: "Scan a barcode", robots: { index: false } };
@@ -25,7 +26,7 @@ export default async function ScanPage({ searchParams }: Props) {
   return (
     <div className={s.page}>
       <h1 className={s.h1}>Scan a barcode</h1>
-      {missing && <NotFound barcode={missing} searchHref="/search" />}
+      {missing && <NotFound barcode={missing} searchHref="/search" removed={await barcodeRemoved(missing)} />}
       {problem && (
         <p role="alert" className={f.error}>
           {barcodeProblemText(problem)}

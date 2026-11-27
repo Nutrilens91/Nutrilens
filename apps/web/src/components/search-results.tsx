@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { assess, generalLabel, generalScore, isPersonal, matchLabel, type HealthNeeds, type RulesConfig } from "@nutrilens/rules";
+import { assess, barcodeProblemText, generalLabel, generalScore, isPersonal, matchLabel, type HealthNeeds, type RulesConfig } from "@nutrilens/rules";
 import type { CatalogueProduct } from "@/lib/catalogue-types";
 import { toneForAssessment, toneForGeneral } from "@/lib/view";
+import type { BarcodeSearch } from "@/server/catalogue";
 import { offSearchWanted } from "@/server/off-search";
+import { NotFoundProduct } from "./not-found-product";
 import { OffSearchResults } from "./off-search-results";
 import { Pill, SourceBadge } from "./product-panels";
 import s from "./ui.module.css";
@@ -28,8 +30,11 @@ export function SearchResults({
   foreign = false,
   foreignHidden = 0,
   basePath,
+  barcode,
 }: {
   q: string;
+  /** What a search typed as a barcode found (B2 to B5). */
+  barcode?: BarcodeSearch;
   category?: string;
   results: CatalogueProduct[];
   fuzzy: boolean;
@@ -85,6 +90,27 @@ export function SearchResults({
       </p>
     ) : null;
 
+  // A barcode: answered as the scan page would (B4, B5).
+  if (!results.length && barcode?.kind === "mistyped")
+    return (
+      <section className={s.card} aria-live="polite">
+        <h2 className={s.cardTitle}>No product has barcode {barcode.digits}</h2>
+        <p role="alert" className={s.lead}>
+          {barcodeProblemText("check_digit")}
+        </p>
+        <p className={s.lead}>
+          Or <Link href={scanHref}>scan the barcode</Link> instead.
+        </p>
+      </section>
+    );
+  if (!results.length && barcode?.kind === "missing")
+    return (
+      <div aria-live="polite">
+        <NotFoundProduct barcode={barcode.gtin} removed={barcode.removed} searchHref={basePath ?? scanHref} />
+      </div>
+    );
+  const endsIn = barcode?.kind === "suffix" ? barcode.digits : null;
+
   if (!results.length)
     return (
       <>
@@ -104,6 +130,7 @@ export function SearchResults({
     <section className={s.stack} aria-live="polite" aria-label="Search results">
       <p className={s.note}>
         {results.length} {results.length === 1 ? "product" : "products"}
+        {endsIn ? <> with a barcode ending in {endsIn}</> : null}
         {fuzzy && q ? <> close to &ldquo;{q}&rdquo; (no exact match)</> : null}
         {personal ? ". Labels show how each fits your health needs; open one to see healthier options." : null}
       </p>
@@ -123,6 +150,14 @@ export function SearchResults({
                 {p.packSize ? `${p.packSize} ${p.kind === "drink" ? "ml" : "g"} · ` : ""}
                 {p.categoryName}
               </span>
+              {endsIn && p.barcode && (
+                <>
+                  <br />
+                  <span className={s.listSub}>
+                    Barcode ends in {endsIn} ({p.barcode})
+                  </span>
+                </>
+              )}
             </span>
             <span className={s.row3}>
               <SourceBadge product={p} />

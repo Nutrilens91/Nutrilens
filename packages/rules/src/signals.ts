@@ -397,7 +397,8 @@ export const SIGNAL_EFFECTS: Readonly<Record<SignalNeed, Partial<Record<SignalId
   heart: {
     trans_fat: { penalty: 20, why: TRANS },
     sodium_additive: { note: true, why: "MSG and other sodium additives add sodium on top of the salt." },
-    caffeine: { note: true, why: "Caffeine can raise heart rate and blood pressure; ask your doctor how much is safe for you." },
+    // Retest 3 S1: a note didn't lower the score, so Pepsi was "Good match 86%" with heart disease.
+    caffeine: { penalty: 5, why: "Caffeine can raise heart rate and blood pressure; ask your doctor how much is safe for you." },
   },
   kidney: {
     phosphate: {
@@ -549,6 +550,8 @@ export interface SignalResult {
   notes: Evidence[];
   /** Signals that raised a concern (penalty or caution), for alternatives' reasons. */
   flags: SignalId[];
+  /** Signals found that only add a note (no penalty, caution or block). */
+  noted: SignalId[];
   hits: string[];
 }
 
@@ -587,7 +590,7 @@ export function evaluateSignals(p: Product, needs: HealthNeeds, rules: RulesConf
   const pos = rules.positives ?? POSITIVE_RULES;
   const conditions = needs.conditions as readonly ConditionId[];
   const scope: SignalNeed[] = ["general", ...conditions];
-  const out: SignalResult = { penalty: 0, bonus: 0, caution: false, block: false, concerns: [], notes: [], flags: [], hits: [] };
+  const out: SignalResult = { penalty: 0, bonus: 0, caution: false, block: false, concerns: [], notes: [], flags: [], noted: [], hits: [] };
   // Stripped before parsing too: the parser drops percentages, which would turn "Trans fat 0%"
   // into a bare "Trans fat".
   const text = stripNutritionPanel(matchText(p.ingredients.map(stripNutritionPanel)));
@@ -741,6 +744,9 @@ function apply(out: SignalResult, id: SignalId, e: SignalEffect, text: string, f
     out.hits.push(...found);
   } else if (e.note) {
     out.notes.push({ code: "note", text });
+    // Retest 3 S4: the name check skips a signal the ingredients already noted ("Contains
+    // caffeine" and "Likely contains cola (caffeine)" both showed on Pepsi).
+    out.noted.push(id);
   }
 }
 

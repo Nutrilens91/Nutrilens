@@ -62,7 +62,7 @@ async function Picker({ title, q, exclude, params }: { title: string; q: string;
         <label className="visually-hidden" htmlFor="cq">
           Search products to compare
         </label>
-        <input id="cq" name="q" type="search" defaultValue={q} className={f.input} placeholder="Search by name or brand" />
+        <input id="cq" name="q" type="search" defaultValue={q} className={f.input} placeholder="Name, brand or barcode" inputMode="search" />
         <button className={s.btnSecondary} type="submit">
           Search
         </button>

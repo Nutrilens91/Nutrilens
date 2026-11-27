@@ -92,7 +92,12 @@ export function parseLogForm(fields: Record<string, string>, now = new Date()): 
 export function parseAmountFields(fields: Record<string, unknown>): Amount | null {
   if (fields.packs !== undefined && fields.packs !== "") {
     const p = parseNumber(fields.packs);
-    return p !== null && p > 0 && p <= 100 ? { packs: p } : null;
+    if (p === null || p <= 0 || p > 100) return null;
+    // Foods rated per small portion (a spread at 10 g, a cube at 4 g): the stepper counts
+    // portions, not 100 g (Retest 3 S5).
+    const portion = fields.portion !== undefined && fields.portion !== "" ? parseNumber(fields.portion) : null;
+    if (portion !== null) return portion > 0 && portion <= 100 ? { grams: p * portion } : null;
+    return { packs: p };
   }
   const q = parseNumber(fields.quantity);
   return q !== null && q > 0 && q <= 100_000 ? { grams: q } : null;
@@ -315,7 +320,7 @@ async function describe(session: Session, rows: readonly Row[]): Promise<LogEntr
       id: r.id,
       scanId: r.scanId,
       productId: r.productId,
-      productName: p?.name ?? "Product no longer listed",
+      productName: p?.name ?? "This product is no longer in NutriLens",
       kind: p?.kind ?? "food",
       packSize: p?.packSize ?? 0,
       quantity: r.quantity,

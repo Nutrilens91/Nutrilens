@@ -756,4 +756,37 @@ ALTER TABLE products ADD COLUMN IF NOT EXISTS origin_confirmed boolean NOT NULL 
 ALTER TABLE consumption_logs ADD COLUMN IF NOT EXISTS carbs_g double precision;
 `,
   },
+  {
+    name: "0017_removed_products",
+    sql: /* sql */ `
+-- Products taken out of the catalogue (clean-up of 2026-11-26: community data with too short an
+-- ingredient list). A removed barcode is never imported again from Open Food Facts, Foodinfo or the
+-- seed snapshots; it comes back only through Add a product, with pack photos and a reviewer.
+CREATE TABLE IF NOT EXISTS removed_products (
+  product_id text PRIMARY KEY,
+  barcode text,
+  name text NOT NULL DEFAULT '',
+  reason text NOT NULL,
+  export_file text,
+  removed_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS removed_products_barcode_idx ON removed_products (barcode);
+`,
+  },
+  {
+    name: "0018_restored_products",
+    sql: /* sql */ `
+-- Products put back after the clean-up of 2026-11-26 (task list after Retest 4, A2): the product
+-- owner's decision, so a later run of the clean-up leaves them alone. Those with no ingredient
+-- list wait for a pack check (A4).
+CREATE TABLE IF NOT EXISTS restored_products (
+  product_id text PRIMARY KEY,
+  barcode text,
+  name text NOT NULL DEFAULT '',
+  had_ingredients boolean NOT NULL DEFAULT false,
+  export_file text,
+  restored_at timestamptz NOT NULL DEFAULT now()
+);
+`,
+  },
 ];
