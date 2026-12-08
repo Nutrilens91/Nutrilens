@@ -1,4 +1,5 @@
 import "server-only";
+import { config } from "./config";
 import { getDb } from "./db";
 import { activeRulesVersion, evaluateGates, parseSignoff, SIGNOFF_ACTION, type GateReport } from "./launch-gates-core";
 import { audit } from "./ops";
@@ -13,7 +14,7 @@ import type { Session } from "./session";
 export { GATES, type GateId, type GateResult, type GateReport, type GateStatus } from "./launch-gates-core";
 
 export async function launchGates(): Promise<GateReport> {
-  return evaluateGates(await getDb());
+  return evaluateGates(await getDb(), new Date(), { simpleAuth: config.simpleAuth, recommender: config.recommender });
 }
 
 export async function rulesVersionsForSignoff(): Promise<{ active: string; known: string[] }> {

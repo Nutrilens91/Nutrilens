@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { DM_Sans, Fraunces } from "next/font/google";
 import { connection } from "next/server";
 import { color } from "@nutrilens/ui";
 import { InstallPrompt } from "@/components/install-prompt";
@@ -9,11 +9,12 @@ import "./globals.css";
 // dev server preloaded their copy and warned it wasn't used (Retest 2 P4-12).
 import "@/components/ui.module.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const spaceGrotesk = Space_Grotesk({
+// Both are variable fonts with an optical-size axis, so one file each covers every weight in use.
+const bodyFont = DM_Sans({ subsets: ["latin"], axes: ["opsz"], variable: "--font-body", display: "swap" });
+const displayFont = Fraunces({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-space-grotesk",
+  axes: ["opsz"],
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -47,7 +48,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Render every page at request time so each gets a fresh CSP nonce (see next.config.ts).
   await connection();
   return (
-    <html lang="en-NG" className={`${inter.variable} ${spaceGrotesk.variable}`}>
+    <html lang="en-NG" className={`${bodyFont.variable} ${displayFont.variable}`}>
       <body>
         <a className="skip-link" href="#main">
           Skip to content

@@ -27,6 +27,10 @@ export interface CatalogueProduct extends Product {
   certifications?: string[];
   manufacturer?: string | null;
   madeIn?: string | null;
+  /** A picture of the pack on the source's host (Foodinfo). */
+  imageUrl?: string | null;
+  /** The source's processing grade (NOVA) as it states it ("Ultra-processed"…): Foodinfo only. */
+  processingGrade?: string | null;
   /** ISO date the data was last checked against its source or the pack (P1-10). */
   lastCheckedAt?: string | null;
   /** The label is per 100 g but it is a drink: the unit was assumed (P1-08). */
@@ -67,6 +71,21 @@ export interface IngredientChip {
   conflict: boolean;
 }
 
+/** An option as a result stores it. */
+export interface OptionBrief {
+  id: string;
+  name: string;
+  brand: string;
+  score: number;
+  reasons: string[];
+  /** Near matches only: why it isn't a perfect match. */
+  shortfall?: string[];
+  /** Checked against the pack by staff. Optional: older results. */
+  verified?: boolean;
+  /** The pack picture, when there is one on record. Optional: older results. */
+  image?: string | null;
+}
+
 /** What a scan stores (encrypted) so it can be reopened exactly as it was (F15). */
 export interface ResultSnapshot {
   v: 1;
@@ -74,18 +93,30 @@ export interface ResultSnapshot {
   assessment: Assessment;
   generalScore: number | null;
   chips: IngredientChip[];
-  alternatives: { id: string; name: string; brand: string; score: number; reasons: string[] }[];
+  alternatives: OptionBrief[];
   /**
    * Second tier, shown when verified alternatives are few: not yet checked by staff, so always
    * labelled as such. Optional: results stored before Nov 2026 don't have it.
    */
-  unverifiedOptions?: { id: string; name: string; brand: string; score: number; reasons: string[] }[];
+  unverifiedOptions?: OptionBrief[];
   /** Why there are no options at all (results.ts). Optional: older stored results don't have it. */
   noOptions?: NoOptionsReason;
+  /**
+   * Only when there are no options (fix list 2026-11-28 P0-1): better products that don't pass
+   * every check, shown as "Better, but not a perfect match" with `shortfall`. Optional: older results.
+   */
+  nearMatches?: OptionBrief[];
+  /** For a sugary drink: water and unsweetened drinks from any category (P0-1). Optional: older results. */
+  swaps?: OptionBrief[];
   /** What to look for instead, per nutrient that matters for these needs ("Salt: look for 0.3 g or less…"). */
   lookFor?: string[];
   /** Shopping tips for each declared health need. */
   advice?: { id: string; title: string; tips: readonly string[] }[];
+  /**
+   * What put the options in order: "rules" or a model version (docs/recommender.md). The rules
+   * engine decided which products could be offered either way. Optional: older stored results.
+   */
+  ranker?: string;
   method: MatchMethod;
   profileHash: string;
   createdAt: string;

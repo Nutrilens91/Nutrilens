@@ -16,9 +16,9 @@
 }
 
 .details {
-  border: 1px solid rgba(23, 32, 27, 0.1);
+  border: 1px solid rgba(31, 38, 29, 0.1);
   border-radius: var(--nl-radius);
-  background: rgba(255, 255, 255, 0.66);
+  background: rgba(255, 253, 248, 0.66);
 }
 
 .details[open] {
@@ -44,7 +44,7 @@
   content: "›";
   color: var(--nl-muted);
   font-size: 18px;
-  transition: transform 0.15s ease;
+  transition: transform 0.15s var(--nl-ease-out);
 }
 
 .details[open] > .summary::after {
@@ -52,7 +52,7 @@
 }
 
 .summary:focus-visible {
-  outline: 2px solid var(--nl-green-600);
+  outline: 2px solid var(--nl-sage-600);
   outline-offset: 2px;
   border-radius: var(--nl-radius);
 }
@@ -86,4 +86,12 @@
   .summary::after {
     transition: none;
   }
+}
+
+/* Buy links on an option card (fix list 2026-11-28 P0-2). */
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 4px;
 }

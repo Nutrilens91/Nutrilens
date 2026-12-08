@@ -3,6 +3,7 @@ import Link from "next/link";
 import l from "@/components/log.module.css";
 import { SaveButton } from "@/components/save-button";
 import s from "@/components/ui.module.css";
+import { defaultHistoryTab, historyTabParam } from "@/lib/history-tabs";
 import { formatDay, formatWhen } from "@/lib/log-messages";
 import { listMySaved, listMyScansPage } from "@/server/dal";
 import { requireOnboarded } from "@/server/session";
@@ -31,7 +32,19 @@ export default async function HistoryPage({ searchParams }: Props) {
   const session = await requireOnboarded();
   const sp = await searchParams;
   // Scans (barcodes) and products opened from search are kept apart (fix plan P4-04).
-  const tab = sp.tab === "saved" ? "saved" : sp.tab === "viewed" ? "viewed" : "scans";
+  // Without a chosen tab, open the first one that has something in it (UX audit 2026-11-28:
+  // people who only search landed on an empty Scans tab).
+  // An older-page link from before tabs were explicit ("/history?before=…") was the Scans tab.
+  const asked = historyTabParam(sp.tab) ?? (typeof sp.before === "string" ? "scans" : null);
+  const tab =
+    asked ??
+    defaultHistoryTab(
+      await Promise.all([
+        listMyScansPage(session, { limit: 1, kind: "scans" }).then((r) => r.items.length > 0),
+        listMyScansPage(session, { limit: 1, kind: "views" }).then((r) => r.items.length > 0),
+        listMySaved(session).then((r) => r.length > 0),
+      ]).then(([scans, viewed, saved]) => ({ scans, viewed, saved })),
+    );
   const before = typeof sp.before === "string" ? sp.before : undefined;
 
   return (
@@ -43,7 +56,7 @@ export default async function HistoryPage({ searchParams }: Props) {
         </div>
       </div>
       <nav className={l.tabs} aria-label="History sections">
-        <Link href="/history" className={tab === "scans" ? l.tabActive : l.tab} aria-current={tab === "scans" ? "page" : undefined}>
+        <Link href="/history?tab=scans" className={tab === "scans" ? l.tabActive : l.tab} aria-current={tab === "scans" ? "page" : undefined}>
           Scans
         </Link>
         <Link href="/history?tab=viewed" className={tab === "viewed" ? l.tabActive : l.tab} aria-current={tab === "viewed" ? "page" : undefined}>
@@ -62,7 +75,7 @@ type S = Awaited<ReturnType<typeof requireOnboarded>>;
 
 async function Scans({ session, before, kind }: { session: S; before?: string; kind: "scans" | "views" }) {
   const { items, next } = await listMyScansPage(session, { limit: PAGE_SIZE, before, kind });
-  const base = kind === "views" ? "/history?tab=viewed" : "/history";
+  const base = kind === "views" ? "/history?tab=viewed" : "/history?tab=scans";
   const more = (cursor: string) => `${base}${base.includes("?") ? "&" : "?"}before=${encodeURIComponent(cursor)}`;
   if (!items.length) {
     return before ? (
@@ -92,7 +105,7 @@ async function Scans({ session, before, kind }: { session: S; before?: string; k
       <p className={s.note}>Each result opens as it was when you checked it. Use &quot;Re-check&quot; on a result to see it with today&apos;s data.</p>
       <div className={s.cardGrid}>
       {items.map((sc) => (
-        <Link key={sc.id} href={`/scans/${sc.id}`} className={s.listItem}>
+        <Link key={sc.id} href={`/scans/${sc.id}`} className={s.listItemStack}>
           <span>
             <span className={s.listTitle}>{sc.name}</span>
             <br />
@@ -102,7 +115,7 @@ async function Scans({ session, before, kind }: { session: S; before?: string; k
             </span>
           </span>
           {sc.removed ? (
-            <span className={s.listSub}>
+            <span className={s.listVerdict}>
               <strong>No longer in NutriLens</strong>
               {sc.label ? ` · was ${sc.label} on ${formatDay(sc.createdAt)}` : ""}
             </span>
@@ -134,7 +147,7 @@ async function Scans({ session, before, kind }: { session: S; before?: string; k
  */
 function ResultLabel({ label, outdated, at }: { label: string; outdated: boolean; at: Date }) {
   return (
-    <span className={s.listSub}>
+    <span className={s.listVerdict}>
       {label}
       {outdated ? ` on ${formatDay(at)} (your profile or the rules changed since)` : ""}
     </span>

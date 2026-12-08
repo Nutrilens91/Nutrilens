@@ -168,3 +168,56 @@ describe("F3, F4, F5: verify, pending, removed", () => {
     expect((await admin.restoreRemoved(sessions.a, [id])).ok).toBe(false);
   });
 });
+
+describe("Re-verification flags in the verification queue", () => {
+  const make = async (name: string) => {
+    setSecondReview(false);
+    try {
+      const r = await admin.proposeVersion(sessions.a, input({ name }), { selfApproveReason: "Typed from the pack" });
+      const id = (r as { productId: string }).productId;
+      return { id, versionId: (await admin.adminGetProduct(id))!.product.currentVersionId! };
+    } finally {
+      setSecondReview(true);
+    }
+  };
+  const flag = (productId: string, versionId: string, severity: "high" | "medium") =>
+    h.db.insert(schema.productRechecks).values({
+      productId,
+      versionId,
+      severity,
+      reportDate: "2026-12-05",
+      findings: [{ code: "NUTRIENT_DIFFERS", severity, source: "Open Food Facts", text: "Sugars: NutriLens 23 g, source 9.2 g per 100 g." }],
+    });
+
+  it("puts flagged products first, high before medium, with what was found", async () => {
+    const plain = await make("Flagcheck Plain");
+    const med = await make("Flagcheck Medium");
+    const high = await make("Flagcheck High");
+    await flag(med.id, med.versionId, "medium");
+    await flag(high.id, high.versionId, "high");
+    const q = await admin.verificationQueue({ q: "Flagcheck" });
+    expect(q.items.map((x) => x.id)).toEqual([high.id, med.id, plain.id]);
+    expect(q.items[0]?.recheck?.findings[0]?.text).toContain("Sugars");
+    expect(q.items[2]?.recheck).toBeNull();
+    const only = await admin.verificationQueue({ q: "Flagcheck", flagged: true });
+    expect(only.items.map((x) => x.id)).toEqual([high.id, med.id]);
+    expect(only.flaggedTotal).toBeGreaterThanOrEqual(2);
+  });
+
+  it("a flag about an older version no longer shows (staff fixed the record)", async () => {
+    const p = await make("Flagcheck Fixed");
+    await flag(p.id, "00000000-0000-0000-0000-000000000000", "high");
+    expect((await admin.verificationQueue({ q: "Flagcheck Fixed" })).items[0]?.recheck).toBeNull();
+  });
+
+  it("Dismiss needs a reason, clears the flag and is audited", async () => {
+    const p = await make("Flagcheck Dismiss");
+    await flag(p.id, p.versionId, "high");
+    expect((await admin.dismissRecheck(sessions.r, p.id, "")).ok).toBe(false);
+    expect((await admin.dismissRecheck(sessions.r, p.id, "Matches the pack; source is old")).ok).toBe(true);
+    expect((await admin.verificationQueue({ q: "Flagcheck Dismiss" })).items[0]?.recheck).toBeNull();
+    expect((await admin.dismissRecheck(sessions.r, p.id, "Again")).ok).toBe(false);
+    const [log] = await h.db.select().from(schema.auditLog).where(eq(schema.auditLog.action, "catalogue.recheck_dismissed"));
+    expect(log?.target).toBe(`product:${p.id}`);
+  });
+});

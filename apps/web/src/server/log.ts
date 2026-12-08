@@ -6,6 +6,7 @@ import { clampQuantity, estimateFor, packUnit } from "@/lib/intake-view";
 import { getProduct } from "./catalogue";
 import { getDb } from "./db";
 import { rateLimit } from "./ops";
+import { logFollowUp } from "./rec-events";
 import type { Session } from "./session";
 import { openSnapshot, UUID_RE } from "./snapshots";
 
@@ -210,14 +211,16 @@ export interface LogCsvRow {
   hasGaps: boolean;
   scanId: string | null;
   carbsG?: number | null;
+  fatG?: number | null;
+  saturatesG?: number | null;
 }
 
 export function logToCsv(rows: readonly LogCsvRow[]): string {
-  // carbs_g last, so tools reading the earlier columns by position keep working.
-  const lines = ["id,eaten_at,product_id,product_name,quantity,unit,sugars_g,salt_g,energy_kcal,missing_values,scan_id,carbs_g"];
+  // New columns go last, so tools reading the earlier columns by position keep working.
+  const lines = ["id,eaten_at,product_id,product_name,quantity,unit,sugars_g,salt_g,energy_kcal,missing_values,scan_id,carbs_g,fat_g,saturates_g"];
   for (const r of rows)
     lines.push(
-      [r.id, r.eatenAt, r.productId, r.productName, r.quantity, r.unit, r.sugarsG, r.saltG, r.energyKcal, r.hasGaps ? "yes" : "no", r.scanId, r.carbsG ?? null]
+      [r.id, r.eatenAt, r.productId, r.productName, r.quantity, r.unit, r.sugarsG, r.saltG, r.energyKcal, r.hasGaps ? "yes" : "no", r.scanId, r.carbsG ?? null, r.fatG ?? null, r.saturatesG ?? null]
         .map(csvCell)
         .join(","),
     );
@@ -239,6 +242,9 @@ export interface LogEntry {
   saltG: number | null;
   energyKcal: number | null;
   carbsG: number | null;
+  /** Food tracking (2026-12-05). Older entries: worked out from the product, like carbs. */
+  fatG: number | null;
+  saturatesG: number | null;
   hasGaps: boolean;
 }
 
@@ -255,7 +261,16 @@ async function scanProduct(session: Session, scanId: string): Promise<{ product:
 
 function estimateValues(product: Product, grams: number) {
   const est = estimateFor(product, grams);
-  return { quantity: est.quantity, sugarsG: est.sugars_g, saltG: est.salt_g, energyKcal: est.energy_kcal, carbsG: est.carbs_g, hasGaps: est.hasGaps };
+  return {
+    quantity: est.quantity,
+    sugarsG: est.sugars_g,
+    saltG: est.salt_g,
+    energyKcal: est.energy_kcal,
+    carbsG: est.carbs_g,
+    fatG: est.fat_g,
+    saturatesG: est.saturates_g,
+    hasGaps: est.hasGaps,
+  };
 }
 
 export type CreateLogResult = { id: string; created: boolean } | "not_found" | "rate_limited";
@@ -290,7 +305,11 @@ export async function createLog(session: Session, input: NewLogInput): Promise<C
       .onConflictDoNothing()
       .returning({ id: schema.consumptionLogs.id }),
   );
-  if (rows[0]) return { id: rows[0].id, created: true };
+  if (rows[0]) {
+    // If it was offered to them as an option in the last 30 days (and they opted in), note it.
+    logFollowUp(session.userId, "eaten", src.product.id);
+    return { id: rows[0].id, created: true };
+  }
   // Lost a race with a concurrent replay of the same client id.
   const [again] = await byClient();
   return again ? { id: again.id, created: false } : "not_found";
@@ -330,6 +349,9 @@ async function describe(session: Session, rows: readonly Row[]): Promise<LogEntr
       energyKcal: r.energyKcal,
       // Entries logged before carbohydrate was stored (Retest 2 N7): worked out from the product.
       carbsG: r.carbsG ?? (p && typeof p.carbs_g === "number" ? Math.round(((p.carbs_g * r.quantity) / 100) * 10) / 10 : null),
+      // Entries logged before fat was stored (migration 0024): the same, from the product.
+      fatG: r.fatG ?? (p && typeof p.nutr.fat_g === "number" ? Math.round(((p.nutr.fat_g * r.quantity) / 100) * 10) / 10 : null),
+      saturatesG: r.saturatesG ?? (p && typeof p.nutr.saturates_g === "number" ? Math.round(((p.nutr.saturates_g * r.quantity) / 100) * 10) / 10 : null),
       hasGaps: r.hasGaps,
     });
   }
@@ -406,6 +428,8 @@ export async function updateLog(session: Session, id: string, update: LogUpdate)
         saltG: scale(row.saltG, r1),
         energyKcal: scale(row.energyKcal, Math.round),
         carbsG: scale(row.carbsG ?? null, r1),
+        fatG: scale(row.fatG ?? null, r1),
+        saturatesG: scale(row.saturatesG ?? null, r1),
       });
     }
   }
@@ -440,6 +464,8 @@ export async function myLogCsv(session: Session): Promise<string> {
       hasGaps: e.hasGaps,
       scanId: e.scanId,
       carbsG: e.carbsG,
+      fatG: e.fatG,
+      saturatesG: e.saturatesG,
     })),
   );
 }

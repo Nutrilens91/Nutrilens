@@ -22,7 +22,7 @@
 
 .unread {
   background: var(--nl-glass-strong);
-  box-shadow: inset 3px 0 0 var(--nl-green-600), var(--nl-glass-shadow);
+  box-shadow: inset 3px 0 0 var(--nl-tomato-600), var(--nl-glass-shadow);
 }
 
 .alert.unread {
@@ -39,8 +39,8 @@
 
 .dot {
   font-weight: 700;
-  color: var(--nl-green-ink);
-  background: var(--nl-green-100);
+  color: var(--nl-sage-ink);
+  background: var(--nl-sage-100);
   border-radius: var(--nl-radius-pill);
   padding: 1px 8px;
 }

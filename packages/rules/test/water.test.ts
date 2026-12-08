@@ -99,7 +99,9 @@ describe("kinds of water", () => {
   it("tonic and flavoured water are scored like any drink, with a note saying why they aren't water", () => {
     const tonic = drink({ name: "Tonic water", ingredients: ["Carbonated water", "Sugar", "Quinine"], nutr: { energy_kcal: 37, fat_g: 0, saturates_g: 0, sugars_g: 8.9, salt_g: 0.02 } });
     const a = assess(tonic, needs(["diabetes"]));
-    expect(a.score).toBeLessThan(100);
+    // 8.9 g sugar per 100 ml: a sugary drink, Not suitable with diabetes (fix list 2026-11-28 P1-1).
+    expect(a.status).toBe("not_suitable");
+    expect(assess(tonic, needs()).score).toBeLessThan(100);
     expect(a.evidence.some((e) => e.text.startsWith("Tonic water isn't plain water"))).toBe(true);
     expect(a.evidence.some((e) => e.text.startsWith("Recommended"))).toBe(false);
     // A flavoured water with no panel stays "Not enough data": it may be sugary.

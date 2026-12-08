@@ -1,37 +1,48 @@
-/* NutriLens design tokens — taken from the prototype canvas (2026-11-16).
-   All text/background pairs below meet WCAG AA (4.5:1) for body text. */
+/* NutriLens design tokens. Sage and off-white carry the page; tomato is kept for
+   buttons and actions (2026-12-04 restyle). All text/background pairs below meet
+   WCAG AA (4.5:1) for body text, including the off-white label on a tomato button. */
 :root {
-  /* Brand */
-  --nl-green-700: #14492f;
-  --nl-green-600: #1e6b47; /* primary */
-  --nl-green-100: #e3f0e8;
-  --nl-green-ink: #14532d;
+  /* Brand: sage */
+  --nl-sage-700: #34452f; /* strong text, hover */
+  --nl-sage-600: #4f6548; /* links, focus ring, selected state */
+  --nl-sage-400: #9caf88; /* the sage itself: fills and decoration, never text */
+  --nl-sage-100: #e4ebdd;
+  --nl-sage-ink: #2c3f28;
 
-  /* Neutrals */
-  --nl-ink: #17201b;
-  --nl-ink-2: #33413a;
-  --nl-muted: #56615a;
-  --nl-bg: #f6f7f3;
-  --nl-surface: #ffffff;
-  --nl-line: #e2e6df;
-  --nl-line-2: #c9d1c6;
-  --nl-chip: #f1f3ee;
-  --nl-segment: #e7ebe4;
+  /* Action: tomato. Used for filled buttons and the active marker, nothing else. */
+  --nl-tomato-700: #b32f1b; /* hover, pressed */
+  --nl-tomato-600: #d23c26; /* button fill; 4.7:1 under --nl-on-accent */
+  --nl-tomato-500: #ff6347; /* decoration only: too light to carry text */
+  --nl-tomato-100: #fde8e1;
+  --nl-on-accent: #fffdf8;
 
-  /* Status */
+  /* Neutrals, each tinted toward sage */
+  --nl-ink: #1f261d;
+  --nl-ink-2: #384235;
+  --nl-muted: #3b4637; /* 4.8:1 on the sage page, more on glass */
+  --nl-bg: #b1c1a1; /* the sage page; off-white lives on the glass above it */
+  --nl-surface: #fffdf8;
+  --nl-line: #e3e3d8;
+  --nl-line-2: #c9cdbf;
+  --nl-chip: #f0efe6;
+  --nl-segment: #e7e8dc;
+  --nl-field-line: #7f8a78; /* field edges: 3:1 on paper */
+
+  /* Status. Danger is a cool crimson so a warning never reads as a tomato button. */
   --nl-amber-bg: #fef1e2;
   --nl-amber-ink: #7a3b05;
   --nl-amber-line: #f2cfa6;
-  --nl-red-bg: #fdecea;
-  --nl-red-ink: #9b1c14;
-  --nl-red-line: #f3c1bb;
-  --nl-danger: #b42318;
-  --nl-grey-bg: #eceeea;
-  --nl-grey-ink: #3f4a43;
+  --nl-red-bg: #fbe9ec;
+  --nl-red-ink: #8a1538;
+  --nl-red-line: #efbfc8;
+  --nl-danger: #8a1538;
+  --nl-danger-edge: #6a0c27;
+  --nl-grey-bg: #ecece4;
+  --nl-grey-ink: #40493c;
 
   /* Type */
-  --nl-font-body: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
-  --nl-font-display: var(--font-space-grotesk), var(--nl-font-body);
+  --nl-font-body: var(--font-body), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --nl-font-display: var(--font-display), Georgia, "Times New Roman", serif;
 
   /* Shape and space */
   --nl-radius-sm: 10px;
@@ -43,18 +54,28 @@
   --nl-side-w: 256px;
   --nl-top-h: 68px;
 
-  /* Glass. Surfaces stay light enough (>= 0.62 white over a pale backdrop) that every
-     text pair above keeps its AA contrast; the blur only softens the ambient colour. */
-  --nl-glass: rgba(255, 255, 255, 0.62);
-  --nl-glass-strong: rgba(255, 255, 255, 0.78);
-  --nl-glass-soft: rgba(255, 255, 255, 0.42);
-  --nl-glass-line: rgba(255, 255, 255, 0.75);
-  --nl-glass-edge: rgba(20, 73, 47, 0.1);
-  --nl-glass-blur: saturate(160%) blur(18px);
-  --nl-glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 10px 30px -12px rgba(20, 50, 35, 0.18),
-    0 2px 6px -2px rgba(20, 50, 35, 0.06);
-  --nl-glass-shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 18px 40px -14px rgba(20, 50, 35, 0.26),
-    0 4px 10px -4px rgba(20, 50, 35, 0.08);
-  --nl-primary-grad: linear-gradient(135deg, #1e6b47 0%, #17593b 100%);
+  /* Motion */
+  --nl-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --nl-dur-micro: 120ms;
+  --nl-dur-short: 220ms;
+
+  /* Glass. Surfaces stay light enough (>= 0.62 off-white over a pale backdrop) that every
+     text pair above keeps its AA contrast; the blur only softens the sage behind it. */
+  --nl-glass: rgba(255, 253, 248, 0.62);
+  --nl-glass-strong: rgba(255, 253, 248, 0.8);
+  --nl-glass-soft: rgba(255, 253, 248, 0.44);
+  --nl-glass-line: rgba(255, 253, 248, 0.8);
+  --nl-glass-edge: rgba(52, 69, 47, 0.16);
+  --nl-glass-blur: saturate(140%) blur(20px);
+  --nl-glass-shadow: 0 1px 0 rgba(255, 253, 248, 0.75) inset, 0 12px 32px -14px rgba(40, 52, 36, 0.2),
+    0 2px 6px -2px rgba(40, 52, 36, 0.06);
+  --nl-glass-shadow-lift: 0 1px 0 rgba(255, 253, 248, 0.85) inset, 0 20px 44px -16px rgba(40, 52, 36, 0.28),
+    0 4px 10px -4px rgba(40, 52, 36, 0.08);
+
+  /* Filled action. One hue, two near steps: a surface, not a gradient effect. */
+  --nl-primary-grad: linear-gradient(135deg, #d23c26 0%, #c5351f 100%);
+  --nl-action-shadow: 0 8px 18px -12px rgba(140, 36, 20, 0.7), inset 0 1px 0 rgba(255, 253, 248, 0.22);
+  --nl-action-shadow-lift: 0 12px 22px -12px rgba(140, 36, 20, 0.8), inset 0 1px 0 rgba(255, 253, 248, 0.22);
+  --nl-focus-halo: 0 0 0 4px rgba(79, 101, 72, 0.18);
   --nl-content-w: 1180px;
 }

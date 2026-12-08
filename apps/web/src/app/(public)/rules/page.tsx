@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CONDITION_GROUPS, DEFAULT_RULES, GENERAL_RULES, REVIEW } from "@nutrilens/rules";
-import { PublicBar } from "@/components/public-bar";
+import { SignedInFrame } from "@/components/signed-in-frame";
 import s from "@/components/ui.module.css";
 import { CONDITION_GROUP_TITLE, CONDITION_LABEL } from "@/lib/messages";
 import { getActiveRules } from "@/server/rules-store";
@@ -16,8 +16,7 @@ export const metadata: Metadata = { title: "How NutriLens rates products" };
 export default async function RulesPage() {
   const rules = await getActiveRules();
   return (
-    <main id="main" className={s.page}>
-      <PublicBar />
+    <SignedInFrame>
       <h1 className={s.h1}>How NutriLens rates products</h1>
       <section className={s.card} aria-labelledby="version">
         <h2 id="version" className={s.cardTitle}>
@@ -43,7 +42,7 @@ export default async function RulesPage() {
           <h2 id={`g-${g}`} className={s.cardTitle}>
             {CONDITION_GROUP_TITLE[g]}
           </h2>
-          <ul>
+          <ul className={s.evidence}>
             {CONDITION_GROUPS[g].map((c) => (
               <li key={c}>
                 <Link href={`/rules/${c}`}>{CONDITION_LABEL[c]?.label ?? c}</Link>: {CONDITION_LABEL[c]?.desc}
@@ -56,6 +55,6 @@ export default async function RulesPage() {
         Results also depend on the data: &quot;Checked against pack&quot; products were compared with the physical pack by a reviewer;
         imported and community data can be wrong, and results say so. <Link href="/browse">Back to products</Link>
       </p>
-    </main>
+    </SignedInFrame>
   );
 }

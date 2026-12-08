@@ -45,7 +45,7 @@ describe("with a machine reading", () => {
   it("an allergen the reading finds counts: Not suitable (was Not enough data)", () => {
     const a = assess(p, needs(["milk"]));
     expect(matchLabel(a)).toBe("Not suitable");
-    expect(a.evidence[0]).toEqual({ code: "allergen", text: "Contains milk powder. You declared a milk allergy." });
+    expect(a.evidence[0]).toEqual({ code: "allergen", text: "Your health profile says you have a milk allergy. This product contains milk powder, so it isn't suitable for you." });
     expect(a.evidence.some((e) => /machine translation that NutriLens staff haven't confirmed yet\. Check the pack\./.test(e.text))).toBe(true);
     expect(a.unchecked).toBe(true);
     expect(matchLabel(assess(p, needs(["peanut"])))).toBe("Not suitable");

@@ -49,6 +49,8 @@ security logs and fraud prevention. [Counsel to confirm.]
 | Audit log (staff and security actions) | `audit_log`, daily CSV export | Append-only; no health data | [period, e.g. 2 years] |
 | Rate-limit counters | `rate_limits` | Keyed by IP or identifier | Window length (minutes) |
 | Analytics | `analytics_daily` | Counters only: day, event, count. No identifiers | Not personal data |
+| Recommendation events (which options were shown, position, opened / compared / saved / logged; a feature vector that includes the person's declared conditions as flags) | `rec_events` | Separate explicit opt-in (`recommendation_training`), never pre-ticked; RLS owner only; feature vector AES-256-GCM encrypted and bound to the user; the recommender service's database roles cannot read it | Until the person withdraws either consent, deletes health data, the scan or the account: deleted at once. Training exports: pseudonymised, rare condition combinations (fewer than 5 people) dropped; deleted when the model is trained [set a maximum, e.g. 30 days] |
+| Staff judgments of options | `rec_judgments` | Staff ids and catalogue ids only; audit profiles, never a real person's | Kept as training labels |
 | On the person's phone | Cache Storage, IndexedDB | Recent results (20, 7 days) and queued logs, deleted on sign-out (decision 0003) | 7 days max |
 
 ### Recipients and processors
@@ -88,6 +90,10 @@ security logs and fraud prevention. [Counsel to confirm.]
 | Cross-border transfer without safeguards | Possible / medium | Processor list above | [Counsel to confirm safeguards] |
 | Deleted data survives in backups | Certain / low | 30-day backup retention, stated in the privacy policy; re-delete after any restore (restore-drill runbook) | Low |
 | Children using the service | Possible / medium | 18+ confirmation at onboarding | Low |
+| A ranking model offers something unsafe for the person | Unlikely / high | A model only orders products the rules engine already allowed; anything else is dropped before display; audit with `--ranker ml` before release; `RECOMMENDER=rules` switches it off | Low |
+| Recommendation events reveal a person's conditions (in the database or in a training export) | Possible / high | Separate opt-in; encrypted feature vectors; owner-only rows; allergies and avoid-words never stored as features; export drops ids, time of day and condition combinations shared by fewer than 5 people; exports kept off shared storage and deleted after training | Medium until an export retention period is set and enforced |
+| A person withdraws but stays in a model or an old export | Possible / medium | Rows deleted at once; exports are short-lived; [decide: retrain without them at the next scheduled training] | [DPO to decide] |
+| Health conditions sent to the recommender service | Certain / low | The request carries condition flags and product numbers only: no user id, email, session or allergy; the service logs no request bodies; bearer secret over TLS | Low. If the service runs with another provider, add it to the processor list |
 
 ## 5. Actions before launch
 
@@ -97,6 +103,7 @@ security logs and fraud prevention. [Counsel to confirm.]
 - [ ] Publish the privacy policy (`/privacy`, status `final` in `src/lib/legal.ts`).
 - [ ] DPO and counsel sign-off; record it on `/admin/launch`.
 - [ ] Review this DPIA again before adding new conditions, family profiles or local languages (v1.1).
+- [ ] Before `RECOMMENDER` is set to `ml` or `ab`, or anyone is asked for the recommendation opt-in: DPO to review the rows above, set the export retention period, decide what withdrawal means for a model already trained, and add the opt-in to the published privacy policy.
 
 ## 6. Sign-off
 

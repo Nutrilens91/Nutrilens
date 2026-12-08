@@ -14,7 +14,15 @@ const ERRORS: Record<string, string> = {
   invite_required: "NutriLens is invite-only during the beta. Check your invite code, or sign in if you already have an account.",
   age: "You need to be 18 or over to use NutriLens.",
   consent: "Tick the box to agree, or choose “Not now” to use general ratings only.",
+  rec_consent: "Tick the box first if you want your activity used to improve recommendations.",
   confirm_delete: "Type DELETE in capitals to confirm.",
+  // UX audit 2026-11-28.
+  bad_phone: "Enter an 11-digit Nigerian number, e.g. 0803 123 4567.",
+  diabetes_conflict: "Choose only one of type 1 diabetes, type 2 diabetes or prediabetes.",
+  bad_current_password: "Your current password isn't right. Check it and try again.",
+  no_password: "This account signs in with a phone code, so it has no password to change.",
+  phone_taken: "That number is already used by another NutriLens account. Sign in with it there, or use a different number.",
+  phone_exists: "This account already has a phone number.",
 };
 
 const NOTICES: Record<string, string> = {
@@ -23,6 +31,11 @@ const NOTICES: Record<string, string> = {
   consent_granted: "Thanks. You can now add your health needs.",
   consent_withdrawn: "Consent withdrawn. Your health data has been deleted and you'll see general ratings.",
   health_deleted: "Your health data has been deleted.",
+  rec_consent_granted: "Thanks. From now on NutriLens notes which options you're shown and which you open, save or log.",
+  rec_consent_withdrawn: "Turned off. The record of the options you were shown and picked has been deleted.",
+  password_changed: "Password changed. You've been signed out on your other devices.",
+  phone_code_sent: "If that number can receive texts, a 6-digit code is on its way. It works for 10 minutes.",
+  phone_added: "Phone number added. You can now also sign in with a code sent to it.",
 };
 
 export function errorMessage(code: string | string[] | undefined): string | null {

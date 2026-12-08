@@ -3,7 +3,7 @@
  * free text, so nothing typed is ever reflected into a page.
  */
 const NOTICES: Record<string, string> = {
-  logged: "Logged. See your totals in Insights.",
+  logged: "Logged. See your totals in your food log.",
   log_updated: "Entry updated.",
   log_deleted: "Entry deleted.",
 };

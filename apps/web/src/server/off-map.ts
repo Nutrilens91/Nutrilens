@@ -6,7 +6,7 @@
  * offered as alternatives until a reviewer verifies them.
  */
 import { normaliseLabel, parseBarcode, type ExtraNutrients, type LabelBasis, type LabelInput, type NormalisedLabel, type ProductKind } from "@nutrilens/rules";
-import { certificationsFrom, cleanCountryTags, cleanTagText, displayBrand, displayName, isJunkName, nafdacIn } from "../lib/catalogue-quality";
+import { brandFromName, certificationsFrom, cleanCountryTags, cleanIngredientText, cleanMayContain, cleanTagText, displayBrand, displayName, isJunkName, nafdacIn } from "../lib/catalogue-quality";
 import { categorise, correctionNote, CORRECTIONS, NOT_FOOD } from "./categorise";
 
 /** OFF category tags → our leaf categories. Unknown → "uncategorised" (no alternatives). */
@@ -104,6 +104,12 @@ export interface OffImport {
   extraInput?: ExtraNutrients;
   /** Facts about the product (fix plan P0-01, P1-01, P2-15…P2-17). */
   facts?: ProductFacts;
+  /** A picture of the pack on the source's own host (Foodinfo), shown with its attribution. */
+  imageUrl?: string | null;
+  /** The source's own category, as it states it (Foodinfo's subcategory): kept for the recommender. */
+  sourceCategory?: string | null;
+  /** The source's processing grade (NOVA) as it states it ("Ultra-processed"…): kept for the recommender. */
+  processingGrade?: string | null;
 }
 
 export interface ProductFacts {
@@ -186,7 +192,8 @@ export function mapOffProduct(gtin: string, body: unknown, baseUrl = "https://wo
   const renamed = NAME_FIXES.get(gtin);
   const name = renamed?.name ?? (str(p.product_name_en, 200) || str(p.product_name, 200));
   if (!name) return null;
-  const brand = renamed?.brand ?? str(p.brands, 200).split(",")[0]?.trim() ?? "";
+  // A product line filed under another company's brand (Bigi Cola under Coca-Cola, fix list 2026-11-28).
+  const brand = renamed?.brand ?? brandFromName(name) ?? str(p.brands, 200).split(",")[0]?.trim() ?? "";
 
   const tags = Array.isArray(p.categories_tags) ? (p.categories_tags as unknown[]).filter((t): t is string => typeof t === "string") : [];
   const unit = str(p.product_quantity_unit, 10).toLowerCase();
@@ -272,8 +279,10 @@ export function mapOffProduct(gtin: string, body: unknown, baseUrl = "https://wo
 
   // Allergens OFF lists as *contained* are kept as an allergy statement so they are matched
   // like ingredients (conservative). Traces become the "may contain" text.
-  const english = str(p.ingredients_text_en, 4000);
-  let ingredientsText = english || str(p.ingredients_text, 4000);
+  // Cleaned on the way in (fix list 2026-11-28 P1-6): HTML entities decoded ("&lt;0.6"), and a
+  // mineral analysis or nutrition panel in the ingredients field dropped.
+  const english = cleanIngredientText(str(p.ingredients_text_en, 4000));
+  let ingredientsText = english || cleanIngredientText(str(p.ingredients_text, 4000));
   // The language OFF records for the list (audit C1). The rules engine also detects foreign
   // lists itself (older imports and the snapshot have no language), and treats them as unchecked.
   const lc = str(p.ingredients_lc, 10).toLowerCase() || str(p.lang, 10).toLowerCase();
@@ -281,7 +290,7 @@ export function mapOffProduct(gtin: string, body: unknown, baseUrl = "https://wo
   const allergens = Array.isArray(p.allergens_tags) ? (p.allergens_tags as unknown[]).filter((t): t is string => typeof t === "string") : [];
   if (allergens.length) ingredientsText = `${ingredientsText}${ingredientsText ? ". " : ""}Allergy advice: ${allergenWords(allergens).join(", ")}`;
   const traces = Array.isArray(p.traces_tags) ? (p.traces_tags as unknown[]).filter((t): t is string => typeof t === "string") : [];
-  const mayContain = traces.length ? `May contain ${allergenWords(traces).join(", ")}` : str(p.traces, 300) ? `May contain ${str(p.traces, 300)}` : "";
+  const mayContain = cleanMayContain(traces.length ? `May contain ${allergenWords(traces).join(", ")}` : str(p.traces, 300) ? `May contain ${str(p.traces, 300)}` : "");
 
   const notes = [...normalised.notes, "From Open Food Facts; not yet checked by NutriLens."];
   if (renamed) notes.push(NAME_FIX_NOTE);

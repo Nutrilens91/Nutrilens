@@ -5,6 +5,7 @@ import f from "@/components/forms.module.css";
 import { OffAttribution } from "@/components/product-panels";
 import s from "@/components/ui.module.css";
 import { snapshotStatus } from "@/server/catalogue";
+import { catalogueCounts } from "@/server/catalogue-counts";
 import { config } from "@/server/config";
 import { searchOff } from "@/server/off-search";
 import { NIGERIA_SNAPSHOT, POPULAR_SNAPSHOT } from "@/server/popular-seed";
@@ -28,7 +29,7 @@ export default async function AdminOffPage({ searchParams }: Props) {
   // `?barcodes=` (from the dashboard's most-scanned misses) prefills the import box; digits and separators only.
   const barcodes = typeof sp.barcodes === "string" ? sp.barcodes.replace(/[^\d\s,]/g, "").slice(0, 800) : "";
 
-  const { total, inCatalogue } = await snapshotStatus();
+  const [{ total, inCatalogue }, counts] = await Promise.all([snapshotStatus(), catalogueCounts()]);
   const found = q && config.off.enabled ? await searchOff(q) : null;
 
   return (
@@ -101,7 +102,12 @@ export default async function AdminOffPage({ searchParams }: Props) {
         <p className={s.note}>
           Popular products (curated): {POPULAR_SNAPSHOT.products.length}, fetched {POPULAR_SNAPSHOT.fetchedAt}. Nigeria (tagged Nigeria,
           barcode prefix 615 and brands sold here, incomplete ones included): {NIGERIA_SNAPSHOT.products.length}, fetched{" "}
-          {NIGERIA_SNAPSHOT.fetchedAt}. In the catalogue already: {inCatalogue} of {total}.
+          {NIGERIA_SNAPSHOT.fetchedAt}.
+        </p>
+        <p className={s.note}>
+          Snapshot barcodes already imported: <strong>{inCatalogue}</strong> of {total}. This counts snapshot barcodes with any product record,
+          including rejected and merged ones; it is not the size of the catalogue. For that, see{" "}
+          <Link href="/admin/coverage">Coverage</Link> ({counts.live} live products, {counts.packChecked} checked against the pack).
         </p>
         <p className={s.note}>
           To refresh the Nigeria snapshot, run <span className={s.mono}>npm run catalogue:fetch-nigeria -w @nutrilens/web</span> and

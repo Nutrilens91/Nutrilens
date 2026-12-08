@@ -82,13 +82,16 @@ export const config = {
   proxy: proxyConfigFrom(process.env),
 
   /**
-   * Temporary direct sign-up while email delivery and Turnstile aren't set up: the sign-up form
-   * takes email + password, creates the account at once and signs in. No CAPTCHA, no emailed
-   * link. It tells people when an email is already registered (gives up W11 for sign-up) and
-   * the email stays unverified. On unless SIMPLE_AUTH=0; set SIMPLE_AUTH=0 once RESEND_API_KEY
-   * and the Turnstile keys are in place to get the full confirm-by-email flow back.
+   * How people sign up.
+   * - Confirm by email (simpleAuth false): the form takes the email only, a link is emailed and
+   *   the account is created, with the password chosen there, when the link is opened.
+   * - Direct (simpleAuth true): email + password, account created at once and signed in. No
+   *   emailed link, so the email stays unverified, and it tells people when an email is already
+   *   registered (gives up W11 for sign-up).
+   * Setting RESEND_API_KEY switches to confirm by email. SIMPLE_AUTH=0 / SIMPLE_AUTH=1 force
+   * one or the other (locally, SIMPLE_AUTH=0 sends the link to the dev outbox).
    */
-  simpleAuth: process.env.SIMPLE_AUTH !== "0",
+  simpleAuth: process.env.SIMPLE_AUTH === "1" || (process.env.SIMPLE_AUTH !== "0" && !process.env.RESEND_API_KEY),
 
   turnstile: {
     siteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "",
@@ -181,8 +184,51 @@ export const config = {
   },
   /** Reading label text from photos: "anthropic" (Claude vision), "fixture" (tests) or "none" (type it in). */
   ocrProvider: (["anthropic", "fixture"].includes(process.env.OCR_PROVIDER ?? "") ? process.env.OCR_PROVIDER : "none") as "anthropic" | "fixture" | "none",
+  /**
+   * Plain-language explanations of a result, written on request (explain.ts): "anthropic"
+   * (AI_MODEL, see ai.ts), "fixture" (tests) or "none" (no "Explain" button).
+   */
+  explainer: (["anthropic", "fixture"].includes(process.env.RESULT_EXPLAINER ?? "") ? process.env.RESULT_EXPLAINER : "none") as "anthropic" | "fixture" | "none",
+  /**
+   * What orders the options the rules engine allows (docs/recommender.md): "rules" (the rule sort,
+   * today's behaviour), "ml" (the Python service in services/recommender, with the rule sort as
+   * the fallback) or "ab" (signed-in people are split in two by a hash of their id; guests get
+   * "rules"). Whatever the value, the rules engine alone decides which products may be offered.
+   * Read at call time, so a test can switch it.
+   */
+  get recommender(): "rules" | "ml" | "ab" {
+    const v = process.env.RECOMMENDER;
+    return v === "ml" || v === "ab" ? v : "rules";
+  },
+  /** Base URL of the service, e.g. http://localhost:8100. */
+  get recommenderUrl(): string {
+    return (process.env.RECOMMENDER_URL ?? "").replace(/\/+$/, "");
+  },
+  /** Sent to the service as a bearer token (32 or more random characters). */
+  get recommenderSecret(): string {
+    return process.env.RECOMMENDER_SECRET ?? "";
+  },
+  /** After this long without an answer the rule sort is used (50 to 2000 ms; default 300). */
+  get recommenderTimeoutMs(): number {
+    const n = Number(process.env.RECOMMENDER_TIMEOUT_MS);
+    return Number.isFinite(n) && n >= 50 && n <= 2000 ? Math.round(n) : 300;
+  },
+  /**
+   * A learned neighbour from another category may be a candidate only at or above this
+   * similarity (0 to 1). Unset: none are, and candidates stay in the scanned product's category.
+   * Choose it from the staff judgments (the guide's Procedure 7, step 8) before setting it.
+   */
+  get recommenderMinSimilarity(): number | null {
+    const raw = process.env.RECOMMENDER_MIN_SIMILARITY;
+    const n = Number(raw);
+    return raw && Number.isFinite(n) && n > 0 && n <= 1 ? n : null;
+  },
+  /** Label checks from photos per account per day (each one reads up to three photos). */
+  labelChecksPerDay: Number(process.env.LABEL_CHECKS_DAILY_LIMIT ?? 20),
   /** Run the background job loop inside the web server (default). Set JOBS_INLINE=0 when a separate worker runs it. */
   jobsInline: process.env.JOBS_INLINE !== "0",
+  /** Shared secret a scheduler sends to /api/cron/jobs (Vercel Cron sends it as a bearer token). */
+  cronSecret: process.env.CRON_SECRET ?? "",
   submissions: {
     /** S1: per-day limit for a submitter in good standing; lowered for a poor approval record. */
     dailyLimit: Number(process.env.SUBMISSIONS_DAILY_LIMIT ?? 10),
@@ -194,22 +240,45 @@ export const config = {
   },
 } as const;
 
+/**
+ * With RECOMMENDER=ml or ab, the service's address and secret must be set. Health conditions
+ * travel to it, so outside this machine the address must be https.
+ */
+export function recommenderConfigProblems(env: Readonly<Record<string, string | undefined>> = process.env): string[] {
+  if (env.RECOMMENDER !== "ml" && env.RECOMMENDER !== "ab") return [];
+  const out: string[] = [];
+  let url: URL | null = null;
+  try {
+    url = new URL(env.RECOMMENDER_URL ?? "");
+  } catch {
+    /* reported below */
+  }
+  const local = !!url && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  if (!url || !(url.protocol === "https:" || (url.protocol === "http:" && local))) out.push("RECOMMENDER_URL (https address of the recommender service)");
+  if ((env.RECOMMENDER_SECRET ?? "").length < 32) out.push("RECOMMENDER_SECRET (32+ random characters)");
+  return out;
+}
+
 /** Production refuses to start without real delivery and bot protection. */
 export function assertProductionReady(): void {
   if (!isProd || config.e2e) return;
-  // Direct sign-up (SIMPLE_AUTH) runs without email delivery and Turnstile for now.
-  const needsProviders = !config.simpleAuth;
   const missing = [
-    needsProviders && !config.email.resendKey && "RESEND_API_KEY",
-    needsProviders && !config.turnstile.secretKey && "TURNSTILE_SECRET_KEY",
-    needsProviders && !config.turnstile.siteKey && "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
+    // Confirm-by-email sign-up needs real delivery; direct sign-up (config.simpleAuth) runs without.
+    !config.simpleAuth && !config.email.resendKey && "RESEND_API_KEY",
+    // Resend only sends from a domain verified with it: the placeholder address is refused.
+    !!config.email.resendKey && !process.env.EMAIL_FROM && "EMAIL_FROM (an address on the domain verified with Resend)",
+    // The bot check is optional, but half of it is a mistake: the form and the server must agree.
+    !!config.turnstile.secretKey !== !!config.turnstile.siteKey && "TURNSTILE_SECRET_KEY and NEXT_PUBLIC_TURNSTILE_SITE_KEY (set both or neither)",
     !config.databaseUrl && "DATABASE_URL",
+    // On Vercel nothing runs between requests: without the scheduled call no daily job ever runs.
+    process.env.VERCEL === "1" && config.cronSecret.length < 16 && "CRON_SECRET (16+ random characters)",
     // Server disks are temporary on most hosts: photos must go to object storage.
     config.storage.driver !== "s3" && "STORAGE_DRIVER=s3",
     config.storage.driver === "s3" && !config.storage.bucket && "S3_BUCKET",
     config.storage.driver === "s3" && !/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(config.storage.uploadOrigin) && "S3_UPLOAD_ORIGIN (https origin of the bucket)",
     // F-02: an unset value silently makes every visitor share one rate-limit bucket. Choose explicitly.
     process.env.VERCEL !== "1" && !["0", "1"].includes(process.env.TRUST_PROXY ?? "") && "TRUST_PROXY=0|1",
+    ...recommenderConfigProblems(),
   ].filter(Boolean);
   if (missing.length) throw new Error(`Missing production configuration: ${missing.join(", ")}`);
 }

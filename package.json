@@ -19,6 +19,10 @@
     "check": "npm run lint && npm run typecheck && npm run test",
     "db:migrate": "npm run migrate -w @nutrilens/db",
     "db:set-role": "npm exec -w @nutrilens/db -- tsx src/cli.ts set-role",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "rec:dev": "node scripts/dev/rec-up.mjs"
+  },
+  "devDependencies": {
+    "embedded-postgres": "17.12.0-beta.19"
   }
 }

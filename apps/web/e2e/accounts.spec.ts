@@ -105,7 +105,7 @@ test.describe("accounts", () => {
     const phone = uniquePhone();
     const e164 = `+234${phone.slice(1)}`;
     const ctx = await client(baseURL!);
-    expect((await postForm(ctx, baseURL!, "/api/auth/phone/request", { phone: "+44 7700 900123" })).headers()["location"]).toBe("/sign-in/phone?e=invalid_input");
+    expect((await postForm(ctx, baseURL!, "/api/auth/phone/request", { phone: "+44 7700 900123" })).headers()["location"]).toBe("/sign-in/phone?e=bad_phone");
     expect((await postForm(ctx, baseURL!, "/api/auth/phone/request", { phone })).headers()["location"]).toBe("/sign-in/phone/code");
     const code = /code is (\d{6})/.exec((await lastMessage(e164)).body)![1]!;
     expect((await postForm(ctx, baseURL!, "/api/auth/phone/verify", { code })).headers()["location"]).toBe("/home");

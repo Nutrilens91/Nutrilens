@@ -94,6 +94,9 @@ const NOT_ZERO: Readonly<Record<string, readonly NutrientKey[]>> = {
   pasta: ["energy_kcal"],
 };
 
+/** Fat per 100 g/ml from which 0 g of saturated fat is a blank, not a value. */
+const SATURATES_ZERO_MIN_FAT = 5;
+
 /** Names that say the sugar is gone, so 0 sugar is expected. */
 const NO_SUGAR_NAME = /\b(?:zero|diet|sugar[- ]?free|no sugar|no added sugar|unsweetened|light|lite)\b/i;
 
@@ -143,6 +146,15 @@ export function clearImplausibleZeros(p: Product): ZeroFix {
     nutr[n] = null;
     cleared.push(n);
   }
+  // Every fat has some saturated fat (audit of 2026-12-04: chin chin with 24 g of fat, margarine
+  // as its second ingredient and 0 g of saturates scored full marks for saturated fat).
+  const fat = nutr.fat_g;
+  let saturatesBlank = false;
+  if (nutr.saturates_g === 0 && typeof fat === "number" && fat >= SATURATES_ZERO_MIN_FAT) {
+    nutr.saturates_g = null;
+    saturatesBlank = true;
+    notes.push(`Saturated fat is recorded as 0 next to ${fat} g of fat, which can't be right: every fat has some. Treated as not on the label.`);
+  }
   // Sodium worked out from a blank salt is blank too (Retest 1 P0-04: "Sodium 0 mg").
   if (cleared.includes("salt_g") && extra?.sodium_mg === 0) extra = { ...extra, sodium_mg: null };
   if (cleared.length) {
@@ -151,7 +163,7 @@ export function clearImplausibleZeros(p: Product): ZeroFix {
       `${capital(joinWords(names))} ${cleared.length === 1 ? "is" : "are"} recorded as 0, which is unlikely for ${(p.categoryName ?? "").toLowerCase() || "this kind of product"}: probably a blank on the label import. Treated as not on the label.`,
     );
   }
-  return { product: cleared.length || notes.length ? { ...p, nutr, extra } : p, notes, cleared };
+  return { product: cleared.length || notes.length ? { ...p, nutr, extra } : p, notes, cleared: saturatesBlank ? [...cleared, "saturates_g"] : cleared };
 }
 
 // ---------------------------------------------------------------- plausibility
@@ -198,7 +210,8 @@ const KCAL_RANGE: Readonly<Record<string, readonly [number, number]>> = {
   "energy-drinks": [0, 75],
   "malt-drinks": [0, 90],
 };
-const CARB_RANGE: Readonly<Record<string, readonly [number, number]>> = {
+const CHOCOLATE_POWDER_KCAL: readonly [number, number] = [300, 560];
+const CARB_RANGE:Readonly<Record<string, readonly [number, number]>> = {
   "breakfast-cereals": [45, 92],
   "instant-noodles": [40, 75],
   pasta: [60, 82],
@@ -258,9 +271,18 @@ export function plausibilityIssues(p: Product, siblings: readonly Sibling[] = []
     issues.push(`Values look like a powder or concentrate (${num(sugar) ? `${sugar} g sugar` : `${kcal} kcal`} per 100 ml), but it is recorded as a ready-to-drink drink.`);
   const mass = [fat, p.carbs_g, p.protein_g, salt].reduce<number>((t, v) => t + (num(v) ? v : 0), 0);
   if (p.kind === "food" && mass > 105) issues.push(`Fat, carbohydrate, protein and salt add up to ${Math.round(mass)} g per 100 g.`);
-  const kr = KCAL_RANGE[p.categoryId];
-  if (kr && num(kcal) && (kcal < kr[0] || kcal > kr[1]))
-    issues.push(`Calories (${kcal} kcal per 100 ${unit}) are outside what ${p.categoryName.toLowerCase() || "this kind of product"} has (about ${kr[0]}–${kr[1]}).`);
+  // Chocolate drink powders (food) only: the category also holds ready-to-drink ones. An
+  // "as prepared" panel (47 kcal) among powders (about 400) made a hot chocolate the top option
+  // for every Milo and Bournvita, with "89% less sugar" (audit of 2026-12-04).
+  const kr = p.categoryId === "chocolate-drinks" ? (p.kind === "food" ? CHOCOLATE_POWDER_KCAL : undefined) : KCAL_RANGE[p.categoryId];
+  if (kr &&num(kcal) && (kcal < kr[0] || kcal > kr[1])) {
+    // Far too low usually means one serving's values were stored as per 100 g (fix list
+    // 2026-11-28 P1-6: Kellogg's Corn Flakes at 185 kcal and 42.2 g carbohydrate, 200 g serving).
+    const perServing = kr[0] > 0 && kcal < kr[0] * 0.75;
+    issues.push(
+      `Calories (${kcal} kcal per 100 ${unit}) are outside what ${p.categoryName.toLowerCase() || "this kind of product"} has (about ${kr[0]}–${kr[1]}).${perServing ? ` The values may be for one serving${num(p.servingSize) ? ` (${p.servingSize} ${unit})` : ""}, stored as per 100 ${unit}.` : ""}`,
+    );
+  }
   const cr = CARB_RANGE[p.categoryId];
   if (cr && num(p.carbs_g) && (p.carbs_g < cr[0] || p.carbs_g > cr[1]))
     issues.push(`Carbohydrate (${p.carbs_g} g per 100 ${unit}) is outside what ${p.categoryName.toLowerCase() || "this kind of product"} has (about ${cr[0]}–${cr[1]} g).`);

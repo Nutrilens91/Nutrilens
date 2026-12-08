@@ -18,11 +18,44 @@ export interface DbHandle {
  * Production: DATABASE_URL → node-postgres pool.
  * Development / tests: PGlite (Postgres in WebAssembly) in `dataDir`, or in memory if omitted.
  */
+/**
+ * Pool settings from the environment.
+ * - DATABASE_POOL_MAX: connections per server process. On a serverless host every instance has
+ *   its own pool, so the default there is small (3) and the database's own pooler does the
+ *   sharing; on a long-lived server it is 10.
+ * - DATABASE_SSL_CA: the database's CA certificate (PEM text; a literal "\n" is read as a line
+ *   break), for hosts whose certificate isn't signed by a public authority (Supabase). The
+ *   connection is then encrypted and the server verified against that certificate.
+ */
+export function poolOptions(env: Readonly<Record<string, string | undefined>> = process.env): {
+  max: number;
+  idleTimeoutMillis: number;
+  ssl?: { ca: string; rejectUnauthorized: true };
+} {
+  const asked = Number(env.DATABASE_POOL_MAX);
+  const serverless = env.VERCEL === "1";
+  const max = Number.isInteger(asked) && asked >= 1 && asked <= 100 ? asked : serverless ? 3 : 10;
+  const ca = (env.DATABASE_SSL_CA ?? "").split("\\n").join("\n").trim();
+  return { max, idleTimeoutMillis: serverless ? 10_000 : 30_000, ...(ca ? { ssl: { ca, rejectUnauthorized: true as const } } : {}) };
+}
+
+/** True when a connection string points at this machine. */
+export function isLoopbackUrl(url: string): boolean {
+  try {
+    return ["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
 export async function connect(opts: { url?: string; dataDir?: string } = {}): Promise<DbHandle> {
   if (opts.url) {
     const { Pool } = await import("pg");
     const { drizzle } = await import("drizzle-orm/node-postgres");
-    const pool = new Pool({ connectionString: opts.url, max: 10, idleTimeoutMillis: 30_000 });
+    const { ssl, ...rest } = poolOptions();
+    // DATABASE_SSL_CA belongs to the hosted database. A database on this machine (the go-live
+    // catalogue copy reads the local one and writes the hosted one) is reached without it.
+    const pool = new Pool({ connectionString: opts.url, ...rest, ...(ssl && !isLoopbackUrl(opts.url) ? { ssl } : {}) });
     return { db: drizzle(pool, { schema }) as unknown as Db, kind: "postgres", close: () => pool.end() };
   }
   const { PGlite } = await import("@electric-sql/pglite");

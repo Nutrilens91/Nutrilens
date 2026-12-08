@@ -177,7 +177,8 @@ describe("H1: a condition adds emphasis, it never hides a nutrient", () => {
         const fat = n === "saturates_g" ? high * 2 : 0;
         const p = product({ kind, nutr: { energy_kcal: 10, fat_g: fat, saturates_g: 0, sugars_g: 0, salt_g: 0, [n]: high * 2 } });
         const a = assess(p, needs(cs));
-        expect(a.score!).toBeLessThanOrEqual(DEFAULT_RULES.redCap);
+        // A sugary drink with diabetes or weight loss is Not suitable: no score at all (fix list 2026-11-28 P1-1).
+        expect(a.score ?? 0).toBeLessThanOrEqual(DEFAULT_RULES.redCap);
       }),
     );
   });
@@ -257,7 +258,7 @@ describe("H4: one red value keeps a product below Good", () => {
         const v = DEFAULT_RULES.thresholds[kind][n][1] * x;
         // Saturated fat can't exceed total fat (that record would be "Data under review").
         const p = product({ kind, nutr: { energy_kcal: 10, fat_g: n === "saturates_g" ? v : 0, saturates_g: 0, sugars_g: 0, salt_g: 0, [n]: v } });
-        expect(assess(p, needs(cs)).score!).toBeLessThan(75);
+        expect(assess(p, needs(cs)).score ?? 0).toBeLessThan(75);
       }),
     );
   });

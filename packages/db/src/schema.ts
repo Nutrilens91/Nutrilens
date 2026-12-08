@@ -1,4 +1,4 @@
-import { bigint, bigserial, boolean, date, doublePrecision, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, bigserial, boolean, date, doublePrecision, index, integer, jsonb, pgTable, primaryKey, real, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 /**
  * Keep in sync with migrations.ts (the SQL there is the source of truth for the database;
@@ -72,12 +72,15 @@ export const authTokens = pgTable(
   (t) => [index("auth_tokens_lookup_idx").on(t.kind, t.identifier)],
 );
 
+/** "recommendation_training" (migration 0022): a separate opt-in to log what options a person is shown and picks. */
+export type ConsentPurpose = "health_data" | "recommendation_training";
+
 export const consents = pgTable(
   "consents",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-    purpose: text("purpose").$type<"health_data">().notNull(),
+    purpose: text("purpose").$type<ConsentPurpose>().notNull(),
     policyVersion: text("policy_version").notNull(),
     grantedAt: ts("granted_at").notNull().defaultNow(),
     withdrawnAt: ts("withdrawn_at"),
@@ -147,6 +150,12 @@ export const products = pgTable("products", {
   /** A reviewer confirmed it is the product sold in Nigeria (migration 0015). */
   originConfirmed: boolean("origin_confirmed").notNull().default(false),
   lastCheckedAt: ts("last_checked_at"),
+  /** A picture of the pack on the source's host (migration 0021; Foodinfo only so far). */
+  imageUrl: text("image_url"),
+  /** The source's own category or subcategory, as it states it (migration 0022; Foodinfo). */
+  sourceCategory: text("source_category"),
+  /** The source's processing grade (NOVA) as it states it: "Ultra-processed"… (migration 0022; Foodinfo). */
+  processingGrade: text("processing_grade"),
 });
 
 export const productVersions = pgTable("product_versions", {
@@ -259,6 +268,28 @@ export const restoredProducts = pgTable("restored_products", {
   hadIngredients: boolean("had_ingredients").notNull().default(false),
   exportFile: text("export_file"),
   restoredAt: ts("restored_at").notNull().defaultNow(),
+});
+
+/** One finding of the re-verification script (scripts/ops/reverify-products.ts). */
+export interface RecheckFinding {
+  code: string;
+  severity: "high" | "medium" | "low";
+  source: string;
+  text: string;
+}
+
+/** Products flagged for a pack check by the re-verification script (migration 0023). */
+export const productRechecks = pgTable("product_rechecks", {
+  productId: text("product_id").primaryKey(),
+  /** The version the findings are about; a newer live version means the flag no longer applies. */
+  versionId: uuid("version_id").notNull(),
+  severity: text("severity").$type<"high" | "medium">().notNull(),
+  findings: jsonb("findings").$type<RecheckFinding[]>().notNull().default([]),
+  reportDate: date("report_date", { mode: "string" }).notNull(),
+  flaggedAt: ts("flagged_at").notNull().defaultNow(),
+  dismissedAt: ts("dismissed_at"),
+  dismissedBy: uuid("dismissed_by"),
+  dismissNote: text("dismiss_note"),
 });
 
 export const lookupMisses = pgTable("lookup_misses", {
@@ -400,6 +431,9 @@ export const consumptionLogs = pgTable(
     sugarsG: doublePrecision("sugars_g"),
     /** Migration 0016. */
     carbsG: doublePrecision("carbs_g"),
+    /** Migration 0024. */
+    fatG: doublePrecision("fat_g"),
+    saturatesG: doublePrecision("saturates_g"),
     saltG: doublePrecision("salt_g"),
     energyKcal: doublePrecision("energy_kcal"),
     hasGaps: boolean("has_gaps").notNull().default(false),
@@ -472,14 +506,80 @@ export const analyticsDaily = pgTable(
   (t) => [primaryKey({ columns: [t.day, t.event] })],
 );
 
+// ---------------------------------------------------------------- Recommender (migration 0022)
+
+/** Learned neighbours of a product, replaced every night by the Python job. Catalogue data. */
+export const productNeighbours = pgTable(
+  "product_neighbours",
+  {
+    productId: text("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+    neighbourId: text("neighbour_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+    similarity: real("similarity").notNull(),
+    rank: smallint("rank").notNull(),
+    modelVersion: text("model_version").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.productId, t.neighbourId] }), index("product_neighbours_rank_idx").on(t.productId, t.rank)],
+);
+
+export type RecModelKind = "substitutes" | "ranker" | "taste";
+
+/** Model registry: at most one live model of each kind (a partial unique index). */
+export const recModels = pgTable("rec_models", {
+  version: text("version").primaryKey(),
+  kind: text("kind").$type<RecModelKind>().notNull(),
+  status: text("status").$type<"candidate" | "live" | "retired">().notNull().default("candidate"),
+  metrics: jsonb("metrics").$type<Record<string, unknown>>().notNull().default({}),
+  trainedAt: ts("trained_at").notNull().defaultNow(),
+});
+
+/** Staff grades of a candidate for an audit profile (never a real person's profile). */
+export const recJudgments = pgTable(
+  "rec_judgments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    raterId: uuid("rater_id").notNull(),
+    profileKey: text("profile_key").notNull(),
+    productId: text("product_id").notNull(),
+    candidateId: text("candidate_id").notNull(),
+    grade: smallint("grade").notNull(),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("rec_judgments_rater_id_profile_key_product_id_candidate_id_key").on(t.raterId, t.profileKey, t.productId, t.candidateId)],
+);
+
+export type RecEventKind = "shown" | "tapped" | "compared" | "saved" | "eaten";
+
+/** What a consenting person was shown and did. Personal: row-level security, owner only. */
+export const recEvents = pgTable(
+  "rec_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    scanId: uuid("scan_id"),
+    impressionId: uuid("impression_id").notNull(),
+    productId: text("product_id").notNull(),
+    candidateId: text("candidate_id").notNull(),
+    position: smallint("position").notNull(),
+    event: text("event").$type<RecEventKind>().notNull(),
+    /** "rules" or a model version. */
+    ranker: text("ranker").notNull(),
+    shuffled: boolean("shuffled").notNull().default(false),
+    /** Encrypted feature snapshot, on "shown" rows only. */
+    featuresEnc: text("features_enc"),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("rec_events_user_idx").on(t.userId, t.createdAt)],
+);
+
 export const ALL_TABLES = [
   "users", "sessions", "auth_tokens", "consents", "health_profiles", "scans", "rate_limits", "audit_log", "outbox",
   "categories", "products", "product_versions", "lookup_stats", "lookup_misses", "label_readings", "avoid_word_meanings",
   "submissions", "reports", "photos", "jobs", "rules_versions",
   "saved_products", "consumption_logs", "notifications", "partners", "offers", "offer_clicks", "analytics_daily",
+  "product_neighbours", "rec_models", "rec_judgments", "rec_events", "product_rechecks",
 ] as const;
 
 /** Tables holding a user's personal data: protected by row-level security. */
 export const RLS_TABLES = [
-  "consents", "health_profiles", "scans", "submissions", "reports", "photos", "saved_products", "consumption_logs", "notifications",
+  "consents", "health_profiles", "scans", "submissions", "reports", "photos", "saved_products", "consumption_logs", "notifications", "rec_events",
 ] as const;

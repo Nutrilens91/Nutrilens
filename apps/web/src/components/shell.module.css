@@ -59,8 +59,8 @@
   align-items: center;
   justify-content: center;
   background: var(--nl-primary-grad);
-  box-shadow: 0 6px 16px -6px rgba(30, 107, 71, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  color: #fff;
+  box-shadow: var(--nl-action-shadow);
+  color: var(--nl-on-accent);
 }
 
 .topSearch {
@@ -91,7 +91,7 @@
   border: 1px solid var(--nl-glass-line);
   box-shadow: var(--nl-glass-shadow);
   text-decoration: none;
-  transition: background 0.15s ease, transform 0.15s ease;
+  transition: background 0.15s var(--nl-ease-out), transform 0.15s var(--nl-ease-out);
 }
 .iconLink:hover {
   color: var(--nl-ink);
@@ -129,12 +129,12 @@
   padding: 0 6px;
   border-radius: var(--nl-radius-pill);
   background: var(--nl-danger);
-  color: #fff;
-  font-size: 11px;
+  color: var(--nl-on-accent);
+  font-size: 12px;
   font-weight: 700;
   line-height: 20px;
   text-align: center;
-  box-shadow: 0 0 0 2px #fff;
+  box-shadow: 0 0 0 2px var(--nl-surface);
 }
 
 /* ---------- Main navigation ---------- */
@@ -149,7 +149,7 @@
   -webkit-backdrop-filter: var(--nl-glass-blur);
   backdrop-filter: var(--nl-glass-blur);
   border-top: 1px solid var(--nl-glass-edge);
-  box-shadow: 0 -8px 24px -16px rgba(20, 50, 35, 0.25);
+  box-shadow: 0 -8px 24px -16px rgba(40, 52, 36, 0.25);
   padding-bottom: env(safe-area-inset-bottom);
 }
 
@@ -165,7 +165,30 @@
   list-style: none;
   height: var(--nl-nav-h);
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.navIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+/* Phones: Scan is the raised button in the middle of the tab bar. */
+.navMain .navIcon {
+  width: 48px;
+  height: 48px;
+  margin-top: -18px;
+  border-radius: 50%;
+  background: var(--nl-primary-grad);
+  color: var(--nl-on-accent);
+  box-shadow: var(--nl-action-shadow);
+  transition: transform 0.15s var(--nl-ease-out);
+}
+.navMain:active .navIcon {
+  transform: scale(0.96);
+}
+.navItemActive.navMain {
+  box-shadow: none;
 }
 
 .navItem,
@@ -181,12 +204,12 @@
   font-weight: 600;
   text-decoration: none;
   color: var(--nl-muted);
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: color 0.15s var(--nl-ease-out), background 0.15s var(--nl-ease-out);
 }
 .navItemActive {
-  color: var(--nl-green-700);
+  color: var(--nl-sage-700);
   /* Not colour alone (WCAG 1.4.1): a bar marks the current tab. */
-  box-shadow: inset 0 3px 0 var(--nl-green-600);
+  box-shadow: inset 0 3px 0 var(--nl-tomato-600);
 }
 .navItem:focus-visible,
 .navItemActive:focus-visible {
@@ -222,18 +245,18 @@
     height: 44px;
     padding: 0 16px 0 42px;
     border-radius: var(--nl-radius-pill);
-    border: 1px solid rgba(23, 32, 27, 0.32);
-    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(31, 38, 29, 0.32);
+    background: rgba(255, 253, 248, 0.7);
     font-size: 15px;
-    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    transition: border-color 0.15s var(--nl-ease-out), background 0.15s var(--nl-ease-out), box-shadow 0.15s var(--nl-ease-out);
   }
   .topSearchInput:hover {
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 253, 248, 0.85);
   }
   .topSearchInput:focus {
-    background: #fff;
-    border-color: var(--nl-green-600);
-    box-shadow: 0 0 0 4px rgba(30, 107, 71, 0.14);
+    background: var(--nl-surface);
+    border-color: var(--nl-sage-600);
+    box-shadow: var(--nl-focus-halo);
   }
   .signOut {
     width: auto;
@@ -252,17 +275,17 @@
     padding: 0 18px;
     border-radius: 12px;
     background: var(--nl-primary-grad);
-    color: #fff;
+    color: var(--nl-on-accent);
     font-size: 15px;
     font-weight: 600;
     text-decoration: none;
-    box-shadow: 0 8px 20px -10px rgba(30, 107, 71, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: var(--nl-action-shadow);
+    transition: transform 0.15s var(--nl-ease-out), box-shadow 0.15s var(--nl-ease-out);
   }
   .topScan:hover {
-    color: #fff;
+    color: var(--nl-on-accent);
     transform: translateY(-1px);
-    box-shadow: 0 12px 24px -10px rgba(30, 107, 71, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    box-shadow: var(--nl-action-shadow-lift);
   }
 }
 
@@ -294,7 +317,7 @@
     width: var(--nl-side-w);
     border-top: none;
     border-right: 1px solid var(--nl-glass-edge);
-    box-shadow: 8px 0 30px -24px rgba(20, 50, 35, 0.35);
+    box-shadow: 8px 0 30px -24px rgba(40, 52, 36, 0.35);
     background: var(--nl-glass);
     padding: calc(var(--nl-top-h) + 16px) 14px 18px;
     display: flex;
@@ -304,10 +327,8 @@
     display: block;
     margin: 0 0 8px;
     padding: 0 14px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.9px;
-    text-transform: uppercase;
     color: var(--nl-muted);
   }
   .navList {
@@ -328,12 +349,24 @@
     font-size: 15px;
   }
   .navItem:hover {
-    background: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 253, 248, 0.6);
+  }
+  /* The side rail lists Scan like the others: the top bar's "New scan" is the big button here. */
+  .navMain .navIcon {
+    width: auto;
+    height: auto;
+    margin-top: 0;
+    background: none;
+    color: inherit;
+    box-shadow: none;
   }
   .navItemActive {
-    color: var(--nl-green-700);
-    background: rgba(255, 255, 255, 0.85);
-    box-shadow: inset 3px 0 0 var(--nl-green-600), 0 6px 16px -10px rgba(20, 50, 35, 0.35);
+    color: var(--nl-sage-700);
+    background: rgba(255, 253, 248, 0.85);
+    box-shadow: inset 3px 0 0 var(--nl-tomato-600), 0 6px 16px -10px rgba(40, 52, 36, 0.35);
+  }
+  .navItemActive.navMain {
+    box-shadow: inset 3px 0 0 var(--nl-tomato-600), 0 6px 16px -10px rgba(40, 52, 36, 0.35);
   }
   .navFoot {
     display: flex;
@@ -342,7 +375,7 @@
     margin-top: auto;
     padding: 14px;
     border-radius: 16px;
-    background: linear-gradient(155deg, rgba(30, 107, 71, 0.12), rgba(52, 168, 160, 0.08));
+    background: linear-gradient(155deg, rgba(79, 101, 72, 0.12), rgba(156, 175, 136, 0.08));
     border: 1px solid var(--nl-glass-line);
     font-size: 13px;
     color: var(--nl-ink-2);

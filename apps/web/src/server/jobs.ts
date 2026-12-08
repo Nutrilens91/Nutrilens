@@ -1,4 +1,5 @@
 import "server-only";
+import { after } from "next/server";
 import { schema, sql } from "@nutrilens/db";
 import { config } from "./config";
 import { getDb } from "./db";
@@ -29,7 +30,20 @@ export async function enqueue(kind: string, payload: Record<string, unknown>, de
     .insert(schema.jobs)
     .values({ kind, payload, dedupeKey: dedupeKey ?? null })
     .onConflictDoNothing();
-  if (config.jobsInline) setTimeout(() => void runPending(), 0);
+  if (config.jobsInline) soon(() => void runPending());
+}
+
+/**
+ * Runs `fn` once the current request has been answered. On a serverless host the process can be
+ * frozen as soon as the response is sent, so a bare timer may never fire: `after` keeps the
+ * function alive for it. Outside a request (the job loop, scripts, tests) a timer is right.
+ */
+function soon(fn: () => void) {
+  try {
+    after(fn);
+  } catch {
+    setTimeout(fn, 0);
+  }
 }
 
 type JobRow = { id: number; kind: string; payload: Record<string, unknown>; attempts: number };
@@ -103,6 +117,15 @@ async function scheduleDaily() {
       WHERE NOT EXISTS (SELECT 1 FROM jobs WHERE dedupe_key = ${key})
       ON CONFLICT DO NOTHING`);
   }
+}
+
+/**
+ * One pass: queue today's daily jobs if they aren't yet, then run whatever is ready. For hosts
+ * with no long-lived process, where a scheduler calls /api/cron/jobs instead of the loop below.
+ */
+export async function runDue(max = 50): Promise<number> {
+  await scheduleDaily();
+  return runPending(max);
 }
 
 const g = globalThis as unknown as { __nlJobsTimer?: ReturnType<typeof setInterval> };

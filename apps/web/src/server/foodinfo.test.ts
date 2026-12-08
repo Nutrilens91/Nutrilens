@@ -1,9 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { assess, joinPrecautions, parseIngredients } from "@nutrilens/rules";
-import { connect, eq, migrate, schema, type DbHandle } from "@nutrilens/db";
+import { connect, eq, inArray, migrate, schema, type DbHandle } from "@nutrilens/db";
 import { decryptFoodinfo, encryptFoodinfo } from "./foodinfo-crypto";
-import { foodinfoBarcodes, mapFoodinfoProduct, parseQuantity } from "./foodinfo-map";
-import { foodinfoBudget, foodinfoSettings, importFoodinfoBarcode, listFoodinfoBarcodes } from "./foodinfo";
+import { foodinfoBarcodes, foodinfoListedBarcodes, mapFoodinfoProduct, parseQuantity } from "./foodinfo-map";
+import { foodinfoBudget, foodinfoSettings, importFoodinfoBarcode, listFoodinfoBarcodes, unwrapFoodinfo } from "./foodinfo";
+import { syncFoodinfoPage } from "./foodinfo-sync";
+import { storeExternalProduct } from "./external-import";
 
 /** Shaped like https://hellofoodinfo.com/docs/response-schema (product + nutrition + labelling + scores + nafdacDetails). */
 const FIXTURE = {
@@ -48,7 +50,7 @@ const FIXTURE = {
   nafdacDetails: { nafdacNumber: "01-0673", productName: "FIXTURE CHICKEN NOODLES", expiryDate: "01/03/2025", country: "Nigeria" },
 };
 
-describe("Foodinfo envelope (AES-256-GCM, PBKDF2-SHA512)", () => {
+describe("Foodinfo envelope (AES-256-GCM, PBKDF2 root + HKDF-SHA512)", () => {
   it("round-trips and rejects a wrong key, a changed byte or another version", () => {
     const env = encryptFoodinfo({ hello: "Lagos" }, "enc-key");
     expect(decryptFoodinfo(env, "enc-key")).toEqual({ hello: "Lagos" });
@@ -59,6 +61,33 @@ describe("Foodinfo envelope (AES-256-GCM, PBKDF2-SHA512)", () => {
     const v1 = Buffer.from(env, "base64");
     v1[0] = 1;
     expect(() => decryptFoodinfo(v1.toString("base64"), "enc-key")).toThrow(/version/);
+  });
+
+  // Mirrors the WebCrypto routine in Foodinfo's own dashboard (read 2026-11-30): PBKDF2 root key
+  // over a fixed salt, then HKDF-SHA512 per message. Written independently of foodinfo-crypto.ts
+  // so a wrong derivation there fails here, which a round-trip alone cannot catch.
+  it("decrypts an envelope built the way Foodinfo builds it", async () => {
+    const subtle = globalThis.crypto.subtle;
+    const te = new TextEncoder();
+    const encKey = "test-encryption-key";
+    const rootSalt = await subtle.digest("SHA-256", te.encode("foodinfo-root-key-salt-v2"));
+    const pw = await subtle.importKey("raw", te.encode(encKey), "PBKDF2", false, ["deriveBits"]);
+    const rootBits = await subtle.deriveBits({ name: "PBKDF2", salt: rootSalt, iterations: 100_000, hash: "SHA-512" }, pw, 256);
+    const root = await subtle.importKey("raw", rootBits, "HKDF", false, ["deriveKey"]);
+    const salt = globalThis.crypto.getRandomValues(new Uint8Array(32));
+    const iv = globalThis.crypto.getRandomValues(new Uint8Array(16));
+    const key = await subtle.deriveKey(
+      { name: "HKDF", hash: "SHA-512", salt, info: te.encode("foodinfo-v2-message-key") },
+      root,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt"],
+    );
+    const sealed = new Uint8Array(await subtle.encrypt({ name: "AES-GCM", iv }, key, te.encode(JSON.stringify({ success: true, data: { name: "Indomie" } }))));
+    const ct = sealed.subarray(0, sealed.length - 16);
+    const tag = sealed.subarray(sealed.length - 16);
+    const env = Buffer.concat([Buffer.from([2]), salt, iv, tag, ct]).toString("base64");
+    expect(decryptFoodinfo(env, encKey)).toEqual({ success: true, data: { name: "Indomie" } });
   });
 });
 
@@ -133,6 +162,14 @@ describe("Foodinfo mapping", () => {
     expect(d.normalised.nutr.sugars_g).toBe(10.6);
   });
 
+  it("notes Foodinfo's A-E nutrition grade and its barcode check", () => {
+    const m = mapFoodinfoProduct({ ...FIXTURE, scores: { degreeOfProcessing: "Ultra-processed", nutritionScore: "d" } })!;
+    expect(m.normalised.notes).toContain("Foodinfo's nutrition grade: D (A best, E worst).");
+    expect(m.normalised.notes).toContain("Foodinfo checked the barcode against NAFDAC.");
+    const none = mapFoodinfoProduct({ ...FIXTURE, barcodeVerified: "No", scores: { nutritionScore: "N/A" } })!;
+    expect(none.normalised.notes.join(" ")).not.toMatch(/nutrition grade|checked the barcode/);
+  });
+
   it("refuses delisted products, bad barcodes and nameless records", () => {
     expect(mapFoodinfoProduct({ ...FIXTURE, isActive: false })).toBeNull();
     expect(mapFoodinfoProduct({ ...FIXTURE, barcode: "6151100031014" })).toBeNull();
@@ -204,6 +241,177 @@ describe("Foodinfo client", () => {
       return new Response(JSON.stringify({ success: true, data: encryptFoodinfo({ products: [FIXTURE] }, "enc") }), { status: 200 });
     });
     expect(await listFoodinfoBarcodes(h.db, "country", "Nigeria", 1, S)).toEqual(["6151100031013"]);
+  });
+
+  it("reads a product wrapped as { success, data } inside the envelope (docs › Errors › Troubleshooting)", async () => {
+    vi.stubGlobal("fetch", async () =>
+      new Response(JSON.stringify({ encrypted: true, data: encryptFoodinfo({ success: true, data: { ...FIXTURE, barcode: "4006381333931" } }, "enc"), timestamp: "2026-11-29T00:00:00Z" }), { status: 200 }),
+    );
+    const big = { ...S, monthlyLookups: 100 };
+    expect(await importFoodinfoBarcode(h.db, "4006381333931", big)).toEqual({ result: "added", productId: "fi-4006381333931" });
+  });
+
+  it("asks for a barcode in the form Foodinfo files it under (12-digit UPC, leading 0)", async () => {
+    const listed = [{ ...FIXTURE, barcode: "089686130195" }, { ...FIXTURE, barcode: "06156000216829" }];
+    expect(foodinfoListedBarcodes(listed)).toEqual([
+      { gtin: "0089686130195", listed: "089686130195" },
+      { gtin: "6156000216829", listed: "06156000216829" },
+    ]);
+    const calls: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      calls.push(url.split("/").pop()!);
+      // Like the live API: only the filed form is found.
+      if (!url.endsWith("/089686130195")) return new Response(JSON.stringify({ success: false }), { status: 404 });
+      return new Response(JSON.stringify({ success: true, data: encryptFoodinfo(listed[0], "enc") }), { status: 200 });
+    });
+    const big = { ...S, monthlyLookups: 100 };
+    expect((await importFoodinfoBarcode(h.db, "0089686130195", big)).result).toBe("absent");
+    expect(await importFoodinfoBarcode(h.db, "0089686130195", big, "089686130195")).toEqual({ result: "added", productId: "fi-0089686130195" });
+    expect(calls).toEqual(["0089686130195", "089686130195"]);
+  });
+
+  it("keeps vitamins, minerals and the pack picture, in our units, and drops unit mix-ups", () => {
+    const m = mapFoodinfoProduct({
+      ...FIXTURE,
+      imageUrl: "https://assets.hellofoodinfo.com/Product_DB/6151100031013_FRONT.webp",
+      nutrition: [
+        ...FIXTURE.nutrition,
+        { nutrient: "Vitamin A", value: 1000, unit: "IU", perBasis: "Per 100g" },
+        { nutrient: "Vitamin B₁₂", value: 0.002, unit: "mg", perBasis: "Per 100g" },
+        { nutrient: "Thiamin (B1)", value: 0.5, unit: "mg", perBasis: "Per 100g" },
+        { nutrient: "Folic Acid", value: 120, unit: "mcg", perBasis: "Per 100g" },
+        { nutrient: "Calcium", value: 0.12, unit: "g", perBasis: "Per 100g" },
+        { nutrient: "Calcium glycerophosphate", value: 50, unit: "mg", perBasis: "Per 100g" },
+        { nutrient: "Iron", value: 4, unit: null, perBasis: "Per 100g" },
+        { nutrient: "Zinc", value: 3, unit: "mg ", perBasis: "Per 100g" },
+        { nutrient: "Vitamin D", value: 5, unit: "g", perBasis: "Per 100g" },
+        { nutrient: "Energy from Fat", value: 130, unit: "kcal", perBasis: "Per 100g" },
+      ],
+    })!;
+    expect(m.normalised.extra).toMatchObject({
+      trans_fat_g: 0.1, vitamin_c_mg: 2, vitamin_a_ug: 300, vitamin_b12_ug: 2, thiamin_mg: 0.5, folate_ug: 120, calcium_mg: 120, zinc_mg: 3, sodium_mg: 1100,
+    });
+    // No unit: not guessed. 5 g of vitamin D per 100 g: a unit mix-up, left out and said so.
+    expect(m.normalised.extra.iron_mg).toBeUndefined();
+    expect(m.normalised.extra.vitamin_d_ug).toBeUndefined();
+    expect(m.normalised.notes.join(" ")).toMatch(/unit mix-up/);
+    expect(m.normalised.nutr.energy_kcal).toBe(460);
+    expect(m.imageUrl).toBe("https://assets.hellofoodinfo.com/Product_DB/6151100031013_FRONT.webp");
+    // Only Foodinfo's asset host: anything else is not stored.
+    expect(mapFoodinfoProduct({ ...FIXTURE, imageUrl: "https://example.com/x.png" })!.imageUrl).toBeNull();
+    expect(mapFoodinfoProduct({ ...FIXTURE, imageUrl: "javascript:alert(1)" })!.imageUrl).toBeNull();
+  });
+
+  it("daily sync: a page of 100 at a time adds new products and brings ours in line, leaving staff edits alone", async () => {
+    const big = { ...S, monthlyLookups: 100 };
+    const img = "https://assets.hellofoodinfo.com/Product_DB/a.webp";
+    const fresh = (barcode: string, more: Record<string, unknown> = {}) => ({ ...FIXTURE, barcode, imageUrl: img, ...more });
+    // Already ours from an earlier import (no vitamins, no picture then), one edited by staff since.
+    const old = mapFoodinfoProduct({ ...FIXTURE, barcode: "4000000000013", nutrition: FIXTURE.nutrition.filter((r) => r.nutrient !== "Vitamin C") })!;
+    await storeExternalProduct(h.db, { ...old, imageUrl: null }, "foodinfo");
+    await storeExternalProduct(h.db, mapFoodinfoProduct({ ...FIXTURE, barcode: "4000000000020" })!, "foodinfo");
+    const [staff] = await h.db.insert(schema.users).values({ email: "sync-staff@example.com", role: "admin" }).returning({ id: schema.users.id });
+    const [edited] = await h.db.select().from(schema.productVersions).where(eq(schema.productVersions.productId, "fi-4000000000020"));
+    await h.db.update(schema.productVersions).set({ status: "superseded" }).where(eq(schema.productVersions.id, edited!.id));
+    const { id: _i, createdAt: _c, ...rest } = edited!;
+    const [mine] = await h.db
+      .insert(schema.productVersions)
+      .values({ ...rest, versionNo: 2, baseVersionId: edited!.id, name: "Staff name", source: "nutrilens", createdBy: staff!.id, needsSecondReview: false })
+      .returning({ id: schema.productVersions.id });
+    await h.db.update(schema.products).set({ currentVersionId: mine!.id }).where(eq(schema.products.id, "fi-4000000000020"));
+
+    const pages: Record<string, unknown[]> = {
+      "1": [fresh("4000000000013"), fresh("4000000000020"), fresh("4000000000037"), { ...FIXTURE, barcode: "B1-8372" }, ...Array.from({ length: 96 }, () => ({ ...FIXTURE, barcode: "x" }))],
+      "2": [fresh("4000000000044")],
+    };
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      const page = new URL(url).searchParams.get("page")!;
+      asked.push(page);
+      expect(url).toBe(`https://api.hellofoodinfo.com/v1/products?page=${page}&limit=100`);
+      return new Response(JSON.stringify({ success: true, data: encryptFoodinfo(pages[page] ?? [], "enc") }), { status: 200 });
+    });
+    const before = await foodinfoBudget(h.db, big);
+
+    const first = await syncFoodinfoPage(h.db, big);
+    expect(first).toMatchObject({ result: "ok", page: 1, listed: 100, added: 1, updated: 1, kept: 1, skipped: 97, images: 2, nextPage: 2 });
+    const [p13] = await h.db.select().from(schema.products).where(eq(schema.products.id, "fi-4000000000013"));
+    expect(p13?.imageUrl).toBe(img);
+    const v13 = await h.db.select().from(schema.productVersions).where(eq(schema.productVersions.productId, "fi-4000000000013"));
+    expect(v13.map((v) => [v.versionNo, v.status]).sort()).toEqual([[1, "superseded"], [2, "live"]]);
+    expect(v13.find((v) => v.status === "live")?.extra).toMatchObject({ vitamin_c_mg: 2, trans_fat_g: 0.1 });
+    // The staff edit stands (it still gets the picture); the new product came in with everything.
+    const [p20] = await h.db.select().from(schema.products).where(eq(schema.products.id, "fi-4000000000020"));
+    expect(p20?.currentVersionId).toBe(mine!.id);
+    expect(p20?.imageUrl).toBe(img);
+    const [p37] = await h.db.select().from(schema.products).where(eq(schema.products.id, "fi-4000000000037"));
+    expect(p37).toMatchObject({ source: "foodinfo", status: "unverified", imageUrl: img });
+
+    // Next day: the next page, then back to the start. Same data again changes nothing.
+    expect(await syncFoodinfoPage(h.db, big)).toMatchObject({ result: "ok", page: 2, listed: 1, added: 1, nextPage: 1 });
+    expect(await syncFoodinfoPage(h.db, big)).toMatchObject({ result: "ok", page: 1, added: 0, updated: 0, unchanged: 2, kept: 1, images: 0 });
+    expect(asked).toEqual(["1", "2", "1"]);
+    // Three requests, no product lookups.
+    const after = await foodinfoBudget(h.db, big);
+    expect(before.requests - after.requests).toBe(3);
+    expect(after.lookups).toBe(before.lookups);
+  }, 60_000);
+
+  it("keeps Foodinfo's own category and processing grade, and the daily sync fills them on records it already has (migration 0022)", async () => {
+    const big = { ...S, monthlyLookups: 100 };
+    const item = { ...FIXTURE, barcode: "4000000000051", category: "Packaged Foods", subcategory: "Instant Noodles" };
+    const mapped = mapFoodinfoProduct(item)!;
+    expect(mapped).toMatchObject({ sourceCategory: "Instant Noodles", processingGrade: "Ultra-processed" });
+    // No subcategory: the category. Neither, and no grade: nothing is invented.
+    expect(mapFoodinfoProduct({ ...item, subcategory: "" })!.sourceCategory).toBe("Packaged Foods");
+    expect(mapFoodinfoProduct({ ...item, category: "", subcategory: "", scores: {} })).toMatchObject({ sourceCategory: null, processingGrade: null });
+
+    // An import from before the columns existed, and one a member of staff has edited since.
+    await storeExternalProduct(h.db, { ...mapped, sourceCategory: null, processingGrade: null }, "foodinfo");
+    const [before] = await h.db.select().from(schema.products).where(eq(schema.products.id, "fi-4000000000051"));
+    expect(before).toMatchObject({ sourceCategory: null, processingGrade: null });
+
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ success: true, data: encryptFoodinfo([item, { ...item, barcode: "4000000000068" }], "enc") }), { status: 200 }));
+    const budget = await foodinfoBudget(h.db, big);
+    const r = await syncFoodinfoPage(h.db, big, 1);
+    expect(r).toMatchObject({ result: "ok", added: 1 });
+    const after = await h.db.select().from(schema.products).where(inArray(schema.products.id, ["fi-4000000000051", "fi-4000000000068"]));
+    expect(after).toHaveLength(2);
+    for (const p of after) expect(p).toMatchObject({ sourceCategory: "Instant Noodles", processingGrade: "Ultra-processed" });
+    // One list request, no product lookup.
+    expect((await foodinfoBudget(h.db, big)).lookups).toBe(budget.lookups);
+  }, 60_000);
+
+  it("FOODINFO_MADE_IN: the page sync adds only products made there, and says how many it left out", async () => {
+    const nigeria = { ...foodinfoSettings({ FOODINFO_API_KEY: "test-key", FOODINFO_ENCRYPTION_KEY: "enc", FOODINFO_LICENSED: "1", FOODINFO_MADE_IN: " nigeria " }) };
+    expect(nigeria.madeIn).toBe("nigeria");
+    expect(S.madeIn).toBe("");
+    const page = [
+      { ...FIXTURE, barcode: "4000000000075", countryOfOrigin: "Nigeria" },
+      { ...FIXTURE, barcode: "4000000000082", countryOfOrigin: "United Kingdom" },
+      { ...FIXTURE, barcode: "4000000000099", countryOfOrigin: "" },
+    ];
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ success: true, data: encryptFoodinfo(page, "enc") }), { status: 200 }));
+    expect(await syncFoodinfoPage(h.db, nigeria, 1)).toMatchObject({ result: "ok", listed: 3, added: 1, leftOut: 2 });
+    const stored = await h.db.select({ id: schema.products.id }).from(schema.products).where(inArray(schema.products.id, ["fi-4000000000075", "fi-4000000000082", "fi-4000000000099"]));
+    expect(stored.map((p) => p.id)).toEqual(["fi-4000000000075"]);
+    // Without the setting the same page adds the rest.
+    expect(await syncFoodinfoPage(h.db, { ...S, monthlyLookups: 100 }, 1)).toMatchObject({ added: 2, leftOut: 0 });
+  }, 60_000);
+
+  it("treats 429 as 'busy' (per-minute limit), not as the monthly budget", async () => {
+    vi.stubGlobal("fetch", async () => new Response("", { status: 429, headers: { "Retry-After": "30" } }));
+    const big = { ...S, monthlyLookups: 100 };
+    expect((await importFoodinfoBarcode(h.db, "8710398500206", big)).result).toBe("busy");
+    expect(await listFoodinfoBarcodes(h.db, "brand", "Indomie", 1, big)).toBe("busy");
+  });
+
+  it("unwraps only the { success, data } wrapper", () => {
+    expect(unwrapFoodinfo({ success: true, data: [1] })).toEqual([1]);
+    expect(unwrapFoodinfo({ success: false, message: "Not found" })).toBe("absent");
+    expect(unwrapFoodinfo({ barcode: "1", data: "x" })).toEqual({ barcode: "1", data: "x" });
+    expect(foodinfoSettings({ FOODINFO_PER_MINUTE: "50" }).perMinute).toBe(50);
+    expect(foodinfoSettings({}).perMinute).toBe(15);
   });
 
   it("never calls the API when switched off", async () => {

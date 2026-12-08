@@ -33,7 +33,7 @@ describe("amounts and estimates (F13)", () => {
   });
 
   it("estimates from the per-100 values; missing values make it a lower bound", () => {
-    expect(estimateFor({ packSize: 70, nutr: NUTR }, 70)).toEqual({ quantity: 70, sugars_g: 2.1, salt_g: 2, energy_kcal: 322, carbs_g: null, hasGaps: false });
+    expect(estimateFor({ packSize: 70, nutr: NUTR }, 70)).toEqual({ quantity: 70, sugars_g: 2.1, salt_g: 2, energy_kcal: 322, carbs_g: null, fat_g: 12.6, saturates_g: 5.6, hasGaps: false });
     const gap = estimateFor({ packSize: 330, nutr: { ...NUTR, salt_g: null } }, 330);
     expect(gap.salt_g).toBeNull();
     expect(gap.hasGaps).toBe(true);
@@ -157,7 +157,7 @@ describe("CSV export (F14)", () => {
         scanId: null,
       },
     ]);
-    expect(csv.split("\r\n")[0]).toBe("id,eaten_at,product_id,product_name,quantity,unit,sugars_g,salt_g,energy_kcal,missing_values,scan_id,carbs_g");
+    expect(csv.split("\r\n")[0]).toBe("id,eaten_at,product_id,product_name,quantity,unit,sugars_g,salt_g,energy_kcal,missing_values,scan_id,carbs_g,fat_g,saturates_g");
     expect(csv).toContain("1,2026-11-16T08:00:00.000Z,noodles,'-cmd|' /C calc'!A0,70,g,2.1,,322,yes,");
   });
 });
@@ -250,7 +250,7 @@ describe("data layer: history, saved, log (in-memory Postgres)", () => {
     expect(week.salt.lowerBound).toBe(true); // the Zero Sugar Malt has no salt value
     const csv = await dal.myLogCsv(amaka);
     expect(csv.trim().split("\r\n")).toHaveLength(entries.length + 1);
-    expect(await dal.myLogCsv(tunde)).toBe("id,eaten_at,product_id,product_name,quantity,unit,sugars_g,salt_g,energy_kcal,missing_values,scan_id,carbs_g\r\n");
+    expect(await dal.myLogCsv(tunde)).toBe("id,eaten_at,product_id,product_name,quantity,unit,sugars_g,salt_g,energy_kcal,missing_values,scan_id,carbs_g,fat_g,saturates_g\r\n");
   });
 
   it("saves and unsaves products, privately", async () => {

@@ -7,6 +7,13 @@ const PUBLIC_EXACT = new Set(["/", "/browse", "/compare", "/rules", "/privacy", 
 /** Auth pages are "public" (no personal data in them) but are still rendered dynamically. */
 const PUBLIC_PREFIX = ["/p/", "/browse/", "/rules/", "/vendor/", "/about", "/help", "/legal/", "/sign-in", "/sign-up", "/check-email", "/verify-email", "/forgot-password", "/reset-password"];
 
+/**
+ * Request header the proxy sets to the path and query asked for, so server code can send a
+ * signed-out visitor to /sign-in?next=… (admin audit 2026-11-28). Set by the proxy on every
+ * request, overwriting anything a client sent; still validated (safeNext) before use.
+ */
+export const PATH_HEADER = "x-nl-path";
+
 export function isPublicPath(pathname: string): boolean {
   if (PUBLIC_EXACT.has(pathname)) return true;
   return PUBLIC_PREFIX.some((p) => pathname.startsWith(p));

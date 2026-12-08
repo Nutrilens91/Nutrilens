@@ -1,0 +1,2184 @@
+{
+ "what": "How the judgments entered on 2026-12-05 were graded. They were made by Claude (an AI assistant), not by a dietitian or staff rater, to test the recommender end to end. They are stored under the admin account that was signed in.",
+ "rule": "Each live product was given a class 'family.group.type'. Grade 3 (Good swap): same type. Grade 2 (Fair swap): same group. Grade 1 (Poor swap): same family. Grade 0 (Not a swap): different families. The grade does not depend on the profile.",
+ "before_release": "Replace these, or have them checked, by the named raters (docs/recommender.md, Judgments).",
+ "products": [
+  {
+   "id": "off-8410283303750",
+   "brand": "La Casera",
+   "name": "LA CASERA TINTO V. LIMON 33cl",
+   "category": "alcohol",
+   "class": "alc.winecooler.tinto"
+  },
+  {
+   "id": "off-8410283314244",
+   "brand": "La Casera",
+   "name": "Tinto de verano sabor limón",
+   "category": "alcohol",
+   "class": "alc.winecooler.tinto"
+  },
+  {
+   "id": "off-8410283346504",
+   "brand": "SCHWEPPES S.A.",
+   "name": "Tinto de verano con refresco de limón",
+   "category": "alcohol",
+   "class": "alc.winecooler.tinto"
+  },
+  {
+   "id": "off-6156000006406",
+   "brand": "",
+   "name": "Yale bread",
+   "category": "bread",
+   "class": "bakery.bread.loaf"
+  },
+  {
+   "id": "off-6153350093612",
+   "brand": "",
+   "name": "Couronne des rois aux fruits",
+   "category": "cakes-pastries",
+   "class": "bakery.cake.cake"
+  },
+  {
+   "id": "off-0603964010339",
+   "brand": "",
+   "name": "Baking powder",
+   "category": "uncategorised",
+   "class": "baking.bakingpowder.bakingpowder"
+  },
+  {
+   "id": "off-8906018998594",
+   "brand": "The symbol of taste",
+   "name": "Chak-de chocolate",
+   "category": "biscuits",
+   "class": "bis.cookie.choc"
+  },
+  {
+   "id": "off-0000766710014",
+   "brand": "Famous Amos",
+   "name": "famous amos bite size cookies",
+   "category": "biscuits",
+   "class": "bis.cookie.chocchip"
+  },
+  {
+   "id": "off-84100733",
+   "brand": "Oreo",
+   "name": "Oreo Original",
+   "category": "biscuits",
+   "class": "bis.cookie.sandwich"
+  },
+  {
+   "id": "off-7622201386757",
+   "brand": "Ritz",
+   "name": "Ritz Cheese Crackers",
+   "category": "biscuits",
+   "class": "bis.cracker.butter"
+  },
+  {
+   "id": "off-8710536300001",
+   "brand": "Hollandia",
+   "name": "Kaaswafeltjes",
+   "category": "snacks",
+   "class": "bis.cracker.butter"
+  },
+  {
+   "id": "off-8901719918537",
+   "brand": "Parle",
+   "name": "Top Delicious Buttery Crackers",
+   "category": "biscuits",
+   "class": "bis.cracker.butter"
+  },
+  {
+   "id": "fi-6154000067335",
+   "brand": "McVities",
+   "name": "McVities Crackers Original 68g",
+   "category": "biscuits",
+   "class": "bis.cracker.cream"
+  },
+  {
+   "id": "off-0608887089158",
+   "brand": "Beloxxi",
+   "name": "Cream crackers",
+   "category": "biscuits",
+   "class": "bis.cracker.cream"
+  },
+  {
+   "id": "off-6153400011207",
+   "brand": "",
+   "name": "Beloxxi",
+   "category": "biscuits",
+   "class": "bis.cracker.cream"
+  },
+  {
+   "id": "off-8710536000062",
+   "brand": "Hollandia",
+   "name": "Matze Crackers",
+   "category": "biscuits",
+   "class": "bis.cracker.matzo"
+  },
+  {
+   "id": "off-8710536100274",
+   "brand": "Hollandia",
+   "name": "Matze Crackers Volk. Hollandia",
+   "category": "biscuits",
+   "class": "bis.cracker.matzo"
+  },
+  {
+   "id": "fi-6926768319465",
+   "brand": "DE VINCHI",
+   "name": "DE VINCHI Calcium Enriched Milk Soda Cracker",
+   "category": "biscuits",
+   "class": "bis.cracker.soda"
+  },
+  {
+   "id": "off-6001224302370",
+   "brand": "Checkers",
+   "name": "Sliced Buttermilk Rusks",
+   "category": "bread",
+   "class": "bis.rusk.rusk"
+  },
+  {
+   "id": "off-0060465005828",
+   "brand": "Hollandia",
+   "name": "Ginger snaps",
+   "category": "biscuits",
+   "class": "bis.sweetbisc.ginger"
+  },
+  {
+   "id": "off-6154000058111",
+   "brand": "Pure Bliss",
+   "name": "Pure Bliss",
+   "category": "biscuits",
+   "class": "bis.sweetbisc.plain"
+  },
+  {
+   "id": "off-6154000239008",
+   "brand": "",
+   "name": "Oxford Brand Sweetened Biscuit Biscuits",
+   "category": "biscuits",
+   "class": "bis.sweetbisc.plain"
+  },
+  {
+   "id": "off-6156000121079",
+   "brand": "Ok Foods",
+   "name": "Pure Bliss",
+   "category": "biscuits",
+   "class": "bis.sweetbisc.plain"
+  },
+  {
+   "id": "fi-6156000006345",
+   "brand": "YALE FOODS",
+   "name": "Rich Shortbread Biscuits",
+   "category": "biscuits",
+   "class": "bis.sweetbisc.shortbread"
+  },
+  {
+   "id": "off-20114329",
+   "brand": "Tower Gate",
+   "name": "all butter shortbread fingers",
+   "category": "biscuits",
+   "class": "bis.sweetbisc.shortbread"
+  },
+  {
+   "id": "fi-5060482954487",
+   "brand": "McVities",
+   "name": "McVities Hobnobs",
+   "category": "biscuits",
+   "class": "bis.sweetbisc.wholemeal"
+  },
+  {
+   "id": "off-5000396015935",
+   "brand": "McVitie's",
+   "name": "Digestive Biscuits",
+   "category": "biscuits",
+   "class": "bis.sweetbisc.wholemeal"
+  },
+  {
+   "id": "off-5000396054392",
+   "brand": "McVitie's",
+   "name": "Hobnobs",
+   "category": "biscuits",
+   "class": "bis.sweetbisc.wholemeal"
+  },
+  {
+   "id": "off-6154000283001",
+   "brand": "Kellogg's",
+   "name": "Coco pops",
+   "category": "breakfast-cereals",
+   "class": "cereal.flakes.choc"
+  },
+  {
+   "id": "fi-20159917",
+   "brand": "CROWNFIELD",
+   "name": "Crownfield Corn Flakes",
+   "category": "breakfast-cereals",
+   "class": "cereal.flakes.cornflakes"
+  },
+  {
+   "id": "fi-6154000317485",
+   "brand": "Kellogs",
+   "name": "Kelloggs Corn Flakes",
+   "category": "breakfast-cereals",
+   "class": "cereal.flakes.cornflakes"
+  },
+  {
+   "id": "off-5053827206730",
+   "brand": "Kellogg's",
+   "name": "Corn Flakes",
+   "category": "breakfast-cereals",
+   "class": "cereal.flakes.cornflakes"
+  },
+  {
+   "id": "off-6154000101022",
+   "brand": "Kellogg Tolaram",
+   "name": "Kellogg’s Corn Flakes",
+   "category": "breakfast-cereals",
+   "class": "cereal.flakes.cornflakes"
+  },
+  {
+   "id": "fi-5059319036861",
+   "brand": "Kellogs",
+   "name": "Kellogs Crunchy Nut",
+   "category": "breakfast-cereals",
+   "class": "cereal.flakes.crunchynut"
+  },
+  {
+   "id": "fi-4056489462859",
+   "brand": "CROWNFIELD",
+   "name": "CROWNFIELD FRUIT & FIBRE",
+   "category": "breakfast-cereals",
+   "class": "cereal.flakes.fruitfibre"
+  },
+  {
+   "id": "off-5059319037103",
+   "brand": "Kellogg's",
+   "name": "Kellogg’s Fruit N Fibre Cereal",
+   "category": "breakfast-cereals",
+   "class": "cereal.flakes.fruitfibre"
+  },
+  {
+   "id": "off-6156000042176",
+   "brand": "infinity cereals",
+   "name": "Magic crunch",
+   "category": "breakfast-cereals",
+   "class": "cereal.flakes.kids"
+  },
+  {
+   "id": "off-0016000163928",
+   "brand": "Cheerios",
+   "name": "Cheerios",
+   "category": "breakfast-cereals",
+   "class": "cereal.flakes.oatrings"
+  },
+  {
+   "id": "off-5010029000016",
+   "brand": "Weetabix",
+   "name": "Weetabix",
+   "category": "breakfast-cereals",
+   "class": "cereal.flakes.wheatbiscuit"
+  },
+  {
+   "id": "fi-20719326",
+   "brand": "CROWNFIELD",
+   "name": "CROWNFIELD RAISINS & ALMOND GRANOLA",
+   "category": "breakfast-cereals",
+   "class": "cereal.granola.granola"
+  },
+  {
+   "id": "fi-4056489903147",
+   "brand": "CROWNFIELD",
+   "name": "CROWNFIELD HONEY GRANOLA",
+   "category": "breakfast-cereals",
+   "class": "cereal.granola.granola"
+  },
+  {
+   "id": "fi-6033000087737",
+   "brand": "Cerelac",
+   "name": "Cerelac Instant Cereals (Maize)",
+   "category": "breakfast-cereals",
+   "class": "cereal.infant.infant"
+  },
+  {
+   "id": "fi-7891331015602",
+   "brand": "Nutrilac",
+   "name": "Cereal Infantil Trigo Nutrilac 400g",
+   "category": "breakfast-cereals",
+   "class": "cereal.infant.infant"
+  },
+  {
+   "id": "fi-6033000681492",
+   "brand": "GOLDEN MORN",
+   "name": "GOLDEN MORN GOLDEN MORN GRAINSMART 300 Gram",
+   "category": "breakfast-cereals",
+   "class": "cereal.instant.maizesoy"
+  },
+  {
+   "id": "off-6151100037312",
+   "brand": "Nestle nutrition",
+   "name": "Golden Morn",
+   "category": "breakfast-cereals",
+   "class": "cereal.instant.maizesoy"
+  },
+  {
+   "id": "fi-6009710723456",
+   "brand": "QUAKER",
+   "name": "Quaker Quick Cooking White OATS",
+   "category": "breakfast-cereals",
+   "class": "cereal.instant.oats"
+  },
+  {
+   "id": "fi-6156000285320",
+   "brand": "Checkers",
+   "name": "3 in 1Refill pack Custard Powder 700G",
+   "category": "custard",
+   "class": "cereal.papcustard.custard"
+  },
+  {
+   "id": "off-6152110065968",
+   "brand": "",
+   "name": "Custard Powder",
+   "category": "custard",
+   "class": "cereal.papcustard.custard"
+  },
+  {
+   "id": "off-6152110065975",
+   "brand": "Checkers",
+   "name": "Custard Powder vanilla 400g",
+   "category": "custard",
+   "class": "cereal.papcustard.custard"
+  },
+  {
+   "id": "fi-0180201379676",
+   "brand": "Checkers",
+   "name": "Checkers Custard Powder Chocolate Flavour",
+   "category": "custard",
+   "class": "cereal.papcustard.custardchoc"
+  },
+  {
+   "id": "fi-6154000248079",
+   "brand": "Checkers",
+   "name": "Checkers Pap 3in1",
+   "category": "custard",
+   "class": "cereal.papcustard.pap"
+  },
+  {
+   "id": "fi-6156000216829",
+   "brand": "Dilish",
+   "name": "Dilish Maize Pap Powder with Tigernut Milk",
+   "category": "custard",
+   "class": "cereal.papcustard.pap"
+  },
+  {
+   "id": "fi-6156000216843",
+   "brand": "Dilish",
+   "name": "Dilish Guinea corn Pap with Tiger nut Milk",
+   "category": "custard",
+   "class": "cereal.papcustard.pap"
+  },
+  {
+   "id": "fi-6156000216850",
+   "brand": "Dilish",
+   "name": "Powder Millet Pap with Tiger nut milk 300grams",
+   "category": "custard",
+   "class": "cereal.papcustard.pap"
+  },
+  {
+   "id": "fi-6154000230470",
+   "brand": "Golden Penny (FLOUR MILLS OF NIGERIA PLC.)",
+   "name": "Golden Penny Mayonnaise",
+   "category": "sauces",
+   "class": "condiment.mayo.mayo"
+  },
+  {
+   "id": "fi-8410300363231",
+   "brand": "Bama",
+   "name": "Bama Mayosauce",
+   "category": "spreads",
+   "class": "condiment.mayo.mayo"
+  },
+  {
+   "id": "off-0921112072177",
+   "brand": "serena fine foods",
+   "name": "Extreme White Mayonnaise",
+   "category": "sauces",
+   "class": "condiment.mayo.mayo"
+  },
+  {
+   "id": "fi-6154000119287",
+   "brand": "LAZIZ",
+   "name": "LAZIZ SALAD CREAM 450g",
+   "category": "sauces",
+   "class": "condiment.mayo.saladcream"
+  },
+  {
+   "id": "fi-6925806800927",
+   "brand": "AMOYs",
+   "name": "AMOYs Sweet Chilli Sauce",
+   "category": "sauces",
+   "class": "condiment.tablesauce.chilli"
+  },
+  {
+   "id": "fi-6221033001008",
+   "brand": "HEINZ",
+   "name": "HEINZ TOMATO KETCHUP",
+   "category": "tomato-paste",
+   "class": "condiment.tablesauce.ketchup"
+  },
+  {
+   "id": "fi-6291003161889",
+   "brand": "Alfa",
+   "name": "Alfa Tomato Ketchup",
+   "category": "sauces",
+   "class": "condiment.tablesauce.ketchup"
+  },
+  {
+   "id": "fi-6925806801849",
+   "brand": "AMQY",
+   "name": "AMQY Dark Soy Sauce",
+   "category": "sauces",
+   "class": "condiment.tablesauce.soy"
+  },
+  {
+   "id": "fi-8852707200144",
+   "brand": "GEISHA",
+   "name": "GEISHA Mackerel in Tomato Sauce",
+   "category": "canned-fish",
+   "class": "fish.cannedfish.mackerel"
+  },
+  {
+   "id": "off-0034695830932",
+   "brand": "Checkers",
+   "name": "Chicken Bites",
+   "category": "uncategorised",
+   "class": "frozen.frozen.chicken"
+  },
+  {
+   "id": "off-0043301611315",
+   "brand": "Checkers Rally's",
+   "name": "Famous Seasoned Fries",
+   "category": "uncategorised",
+   "class": "frozen.frozen.fries"
+  },
+  {
+   "id": "off-0043301612022",
+   "brand": "Checkers Rally's",
+   "name": "SWEET POTATO SEASONED FRIES",
+   "category": "uncategorised",
+   "class": "frozen.frozen.fries"
+  },
+  {
+   "id": "fi-6151100034823",
+   "brand": "Nestle",
+   "name": "Nestle Milo",
+   "category": "chocolate-drinks",
+   "class": "hotbev.chocmalt.chocmalt"
+  },
+  {
+   "id": "fi-6151100034885",
+   "brand": "MILO",
+   "name": "Milo 3 in 1 Milk & Cream",
+   "category": "chocolate-drinks",
+   "class": "hotbev.chocmalt.chocmalt"
+  },
+  {
+   "id": "fi-7622202340215",
+   "brand": "Cadbury",
+   "name": "Bournvita Food Drink",
+   "category": "chocolate-drinks",
+   "class": "hotbev.chocmalt.chocmalt"
+  },
+  {
+   "id": "off-6151100031464",
+   "brand": "Nestlé",
+   "name": "Pam’s Malty Hot Cocoa",
+   "category": "chocolate-drinks",
+   "class": "hotbev.chocmalt.chocmalt"
+  },
+  {
+   "id": "off-6151100031532",
+   "brand": "Nestlé",
+   "name": "Milo the Energy Food Drink",
+   "category": "chocolate-drinks",
+   "class": "hotbev.chocmalt.chocmalt"
+  },
+  {
+   "id": "off-6151100038517",
+   "brand": "Nestlé",
+   "name": "Milo",
+   "category": "chocolate-drinks",
+   "class": "hotbev.chocmalt.chocmalt"
+  },
+  {
+   "id": "off-8901233023724",
+   "brand": "Cadbury",
+   "name": "Bournvita",
+   "category": "chocolate-drinks",
+   "class": "hotbev.chocmalt.chocmalt"
+  },
+  {
+   "id": "off-9300605126527",
+   "brand": "Nestlé",
+   "name": "Milo",
+   "category": "chocolate-drinks",
+   "class": "hotbev.chocmalt.chocmalt"
+  },
+  {
+   "id": "fi-6154000054281",
+   "brand": "Peak",
+   "name": "Peak Choco 400g",
+   "category": "confectionery",
+   "class": "hotbev.chocmalt.chocmilk"
+  },
+  {
+   "id": "fi-5057753083946",
+   "brand": "Stockwell",
+   "name": "Stockwell Instant Hot Chocolate",
+   "category": "chocolate-drinks",
+   "class": "hotbev.chocmalt.hotchoc"
+  },
+  {
+   "id": "fi-7622202017452",
+   "brand": "Cadbury",
+   "name": "Cadbury Hot Chocolate Neapolitan",
+   "category": "chocolate-drinks",
+   "class": "hotbev.chocmalt.hotchoc"
+  },
+  {
+   "id": "off-7612100005569",
+   "brand": "Ovaltine",
+   "name": "Ovaltine Original",
+   "category": "chocolate-drinks",
+   "class": "hotbev.chocmalt.malt"
+  },
+  {
+   "id": "fi-6151100039279",
+   "brand": "Nescafe",
+   "name": "Nescafe 3 in 1",
+   "category": "tea-coffee",
+   "class": "hotbev.coffee.3in1"
+  },
+  {
+   "id": "off-6151100037879",
+   "brand": "Nescafé",
+   "name": "NESCAFE 3 in 1",
+   "category": "tea-coffee",
+   "class": "hotbev.coffee.3in1"
+  },
+  {
+   "id": "off-7613037038057",
+   "brand": "Nestlé",
+   "name": "Cappuccino",
+   "category": "tea-coffee",
+   "class": "hotbev.coffee.3in1"
+  },
+  {
+   "id": "fi-6181002002095",
+   "brand": "Nescafe",
+   "name": "Nescafe Classic",
+   "category": "tea-coffee",
+   "class": "hotbev.coffee.instant"
+  },
+  {
+   "id": "fi-8720608603169",
+   "brand": "Lipton",
+   "name": "Lipton Yellow Label Tea",
+   "category": "tea-coffee",
+   "class": "hotbev.tea.blacktea"
+  },
+  {
+   "id": "off-6008155007015",
+   "brand": "",
+   "name": "Top Tea",
+   "category": "tea-coffee",
+   "class": "hotbev.tea.blacktea"
+  },
+  {
+   "id": "fi-5701215046375",
+   "brand": "EMBORG",
+   "name": "EMBORG Whipping Cream",
+   "category": "milk",
+   "class": "milk.cream.cream"
+  },
+  {
+   "id": "fi-6156000172828",
+   "brand": "Mr Frut",
+   "name": "Milky Non Dairy Creamer",
+   "category": "milk",
+   "class": "milk.creamer.creamer"
+  },
+  {
+   "id": "off-0630282996137",
+   "brand": "Good Time",
+   "name": "KIVO GOOD TIME CREAMER",
+   "category": "uncategorised",
+   "class": "milk.creamer.creamer"
+  },
+  {
+   "id": "off-6153400071188",
+   "brand": "viju milk",
+   "name": "chocolate flavour drink",
+   "category": "chocolate-drinks",
+   "class": "milk.flavmilk.choc"
+  },
+  {
+   "id": "off-6156000261812",
+   "brand": "VIJU",
+   "name": "Wheat Flavoured Milk Drink - Viju - Viju",
+   "category": "milk",
+   "class": "milk.flavmilk.wheat"
+  },
+  {
+   "id": "fi-0070074580500",
+   "brand": "PediaSure",
+   "name": "PediaSure Grow & Gain Vanilla shake",
+   "category": "uncategorised",
+   "class": "milk.nutrishake.nutrishake"
+  },
+  {
+   "id": "fi-9555764906354",
+   "brand": "Cebon",
+   "name": "Cebon Condensed milk",
+   "category": "milk",
+   "class": "milk.plainmilk.condensed"
+  },
+  {
+   "id": "fi-6156000130491",
+   "brand": "Peak",
+   "name": "Peak Filled Evaporated Milk",
+   "category": "milk",
+   "class": "milk.plainmilk.evap"
+  },
+  {
+   "id": "fi-8716200607544",
+   "brand": "Three Crowns",
+   "name": "Three Crowns Filled Evaporated Milk",
+   "category": "milk",
+   "class": "milk.plainmilk.evap"
+  },
+  {
+   "id": "off-6151100054890",
+   "brand": "Hollandia",
+   "name": "Hollandia Full Cream Evaporated Milk",
+   "category": "milk",
+   "class": "milk.plainmilk.evap"
+  },
+  {
+   "id": "off-6154000054151",
+   "brand": "Peak",
+   "name": "Filled evaporated milk",
+   "category": "milk",
+   "class": "milk.plainmilk.evap"
+  },
+  {
+   "id": "fi-6156000130446",
+   "brand": "Peak",
+   "name": "Peak 456 400g Growing Up Milk",
+   "category": "milk",
+   "class": "milk.plainmilk.growingup"
+  },
+  {
+   "id": "fi-5760466755566",
+   "brand": "Dano",
+   "name": "Arla Dano Full Cream Milk Powder",
+   "category": "milk-powder",
+   "class": "milk.plainmilk.powder"
+  },
+  {
+   "id": "fi-5760466909143",
+   "brand": "Dano",
+   "name": "Dano Cool Cow Instant Filled Milk Powder",
+   "category": "milk-powder",
+   "class": "milk.plainmilk.powder"
+  },
+  {
+   "id": "fi-6156000094489",
+   "brand": "Three Crowns",
+   "name": "Three Crowns 12g Plain Powdered Milk",
+   "category": "milk-powder",
+   "class": "milk.plainmilk.powder"
+  },
+  {
+   "id": "off-6154000054830",
+   "brand": "",
+   "name": "Instant filled milk powder",
+   "category": "milk-powder",
+   "class": "milk.plainmilk.powder"
+  },
+  {
+   "id": "off-8716200449250",
+   "brand": "Peak",
+   "name": "Full Cream Milk Powder",
+   "category": "milk-powder",
+   "class": "milk.plainmilk.powder"
+  },
+  {
+   "id": "off-8716200449304",
+   "brand": "Peak",
+   "name": "Instant Milk Powder Full Cream",
+   "category": "milk-powder",
+   "class": "milk.plainmilk.powder"
+  },
+  {
+   "id": "fi-5704310105169",
+   "brand": "Dano",
+   "name": "Arla Dano SLIM Skimmed Milk Powder",
+   "category": "milk-powder",
+   "class": "milk.plainmilk.skimpowder"
+  },
+  {
+   "id": "fi-0203020342031",
+   "brand": "BESTES",
+   "name": "Bestes Soybean Powder Plus",
+   "category": "breakfast-cereals",
+   "class": "milk.plainmilk.soypowder"
+  },
+  {
+   "id": "off-4100290002657",
+   "brand": "Arla",
+   "name": "Arla",
+   "category": "milk",
+   "class": "milk.plainmilk.uht"
+  },
+  {
+   "id": "fi-0096619274857",
+   "brand": "Kirkland Signature",
+   "name": "Kirkland Signature- ALMOND NON-DAIRY BEVERAGE UNSWEETENED",
+   "category": "milk",
+   "class": "milk.plantmilk.almond"
+  },
+  {
+   "id": "fi-8935270809812",
+   "brand": "Rita",
+   "name": "Rita Almond Milk Strawberry",
+   "category": "milk",
+   "class": "milk.plantmilk.almondflav"
+  },
+  {
+   "id": "fi-8851028000631",
+   "brand": "Vitamilk",
+   "name": "Vitamilk drink",
+   "category": "uncategorised",
+   "class": "milk.plantmilk.soy"
+  },
+  {
+   "id": "off-8594001171651",
+   "brand": "Hollandia",
+   "name": "Selský jogurt čokoládový",
+   "category": "yoghurt",
+   "class": "milk.yoghurt.choc"
+  },
+  {
+   "id": "off-8594001177837",
+   "brand": "Hollandia",
+   "name": "Selský jogurt čokoládový",
+   "category": "yoghurt",
+   "class": "milk.yoghurt.choc"
+  },
+  {
+   "id": "off-6151100052186",
+   "brand": "Hollandia",
+   "name": "Sweetened Yoghurt Drink",
+   "category": "yoghurt-drinks",
+   "class": "milk.yoghurt.drink"
+  },
+  {
+   "id": "off-6151100052339",
+   "brand": "Hollandia",
+   "name": "Hollandia Yoghurt Drink",
+   "category": "yoghurt-drinks",
+   "class": "milk.yoghurt.drink"
+  },
+  {
+   "id": "off-6154000102517",
+   "brand": "",
+   "name": "fresh yo",
+   "category": "yoghurt-drinks",
+   "class": "milk.yoghurt.drink"
+  },
+  {
+   "id": "off-8594001176267",
+   "brand": "Hollandia",
+   "name": "Bio bifi drink mango a ananas",
+   "category": "yoghurt-drinks",
+   "class": "milk.yoghurt.drink"
+  },
+  {
+   "id": "off-8594001176328",
+   "brand": "Hollandia",
+   "name": "BIO jogurtové mléko jahoda s mátou",
+   "category": "yoghurt-drinks",
+   "class": "milk.yoghurt.drink"
+  },
+  {
+   "id": "off-8594001177738",
+   "brand": "Hollandia",
+   "name": "Balance jogurtové smoothie",
+   "category": "yoghurt-drinks",
+   "class": "milk.yoghurt.drink"
+  },
+  {
+   "id": "off-8594199710472",
+   "brand": "Boni",
+   "name": "Jogurtové smoothie banán, zázvor, červená řepa",
+   "category": "yoghurt-drinks",
+   "class": "milk.yoghurt.drink"
+  },
+  {
+   "id": "off-8594001171606",
+   "brand": "Hollandia",
+   "name": "Gazdovwky jogurt višeň",
+   "category": "yoghurt",
+   "class": "milk.yoghurt.fruit"
+  },
+  {
+   "id": "off-8594001174836",
+   "brand": "Hollandia",
+   "name": "BIO selský jogurt jahody",
+   "category": "yoghurt",
+   "class": "milk.yoghurt.fruit"
+  },
+  {
+   "id": "off-8594001174843",
+   "brand": "Hollandia",
+   "name": "BIO selský jogurt borůvky",
+   "category": "yoghurt",
+   "class": "milk.yoghurt.fruit"
+  },
+  {
+   "id": "off-8594001176182",
+   "brand": "Hollandia",
+   "name": "BIO selský jogurt meruňka",
+   "category": "yoghurt",
+   "class": "milk.yoghurt.fruit"
+  },
+  {
+   "id": "off-8594001177813",
+   "brand": "Hollandia",
+   "name": "Selský jogurt jahoda",
+   "category": "yoghurt",
+   "class": "milk.yoghurt.fruit"
+  },
+  {
+   "id": "off-8594001178469",
+   "brand": "Hollandia",
+   "name": "Selský jogurt švestky se skořicí",
+   "category": "yoghurt",
+   "class": "milk.yoghurt.fruit"
+  },
+  {
+   "id": "off-5704476602120",
+   "brand": "fan milk",
+   "name": "Plain Skimmed Yoghurt",
+   "category": "yoghurt",
+   "class": "milk.yoghurt.plain"
+  },
+  {
+   "id": "off-6151100056436",
+   "brand": "Hollandia",
+   "name": "Hollandis yoghurt",
+   "category": "yoghurt",
+   "class": "milk.yoghurt.plain"
+  },
+  {
+   "id": "off-8594001170012",
+   "brand": "HOLLANDIA",
+   "name": "ORIGINÁL SELSKÝ",
+   "category": "yoghurt",
+   "class": "milk.yoghurt.plain"
+  },
+  {
+   "id": "off-8594001171576",
+   "brand": "Hollandia",
+   "name": "Selský bílý jogurt",
+   "category": "yoghurt",
+   "class": "milk.yoghurt.plain"
+  },
+  {
+   "id": "off-8594001171583",
+   "brand": "Hollandia",
+   "name": "Selsky jogurt",
+   "category": "yoghurt",
+   "class": "milk.yoghurt.plain"
+  },
+  {
+   "id": "off-8594001171590",
+   "brand": "Hollandia",
+   "name": "Selský Jogurt",
+   "category": "yoghurt",
+   "class": "milk.yoghurt.plain"
+  },
+  {
+   "id": "off-8594001172641",
+   "brand": "Hollandia",
+   "name": "jogurt krémový bílý",
+   "category": "yoghurt",
+   "class": "milk.yoghurt.plain"
+  },
+  {
+   "id": "off-8594001174485",
+   "brand": "hollandia",
+   "name": "Selský jogurt bio",
+   "category": "yoghurt",
+   "class": "milk.yoghurt.plain"
+  },
+  {
+   "id": "off-8594001177448",
+   "brand": "Hollandia",
+   "name": "Hollandia bez laktózy",
+   "category": "yoghurt",
+   "class": "milk.yoghurt.plain"
+  },
+  {
+   "id": "fi-8993379261771",
+   "brand": "GOYA",
+   "name": "Goya Extra Virgin cooking Oil",
+   "category": "cooking-oil",
+   "class": "oil.cookoil.olive"
+  },
+  {
+   "id": "fi-6154000014933",
+   "brand": "Mamador",
+   "name": "Mamador 1.5lt vegetable Oil",
+   "category": "cooking-oil",
+   "class": "oil.cookoil.vegetable"
+  },
+  {
+   "id": "fi-6154000015404",
+   "brand": "Devon King's",
+   "name": "Devon King's Pure Vegetable Oil",
+   "category": "cooking-oil",
+   "class": "oil.cookoil.vegetable"
+  },
+  {
+   "id": "fi-6154000016494",
+   "brand": "Devon King's",
+   "name": "Devon king's stick pack",
+   "category": "cooking-oil",
+   "class": "oil.cookoil.vegetable"
+  },
+  {
+   "id": "fi-6154000084455",
+   "brand": "Activa",
+   "name": "Activa Pure Vegetable Oil",
+   "category": "cooking-oil",
+   "class": "oil.cookoil.vegetable"
+  },
+  {
+   "id": "fi-6154000119195",
+   "brand": "Laziz",
+   "name": "Laziz Vegetable Oil",
+   "category": "cooking-oil",
+   "class": "oil.cookoil.vegetable"
+  },
+  {
+   "id": "fi-6156000043258",
+   "brand": "SUNOLA",
+   "name": "SUNOLA SOYA OIL 1LTRS",
+   "category": "cooking-oil",
+   "class": "oil.cookoil.vegetable"
+  },
+  {
+   "id": "off-6001001311885",
+   "brand": "checkers",
+   "name": "oil",
+   "category": "cooking-oil",
+   "class": "oil.cookoil.vegetable"
+  },
+  {
+   "id": "fi-6976500370155",
+   "brand": "AMQY",
+   "name": "AMQY Blended sesame oil",
+   "category": "cooking-oil",
+   "class": "oil.specialoil.sesame"
+  },
+  {
+   "id": "fi-6154000153748",
+   "brand": "Knorr",
+   "name": "Knorr Chicken 12X8g",
+   "category": "seasoning-cubes",
+   "class": "seasoning.cube.cube"
+  },
+  {
+   "id": "off-0028000881054",
+   "brand": "Maggi",
+   "name": "Vegetable Bouillon Cubes",
+   "category": "seasoning-cubes",
+   "class": "seasoning.cube.cube"
+  },
+  {
+   "id": "off-6151100032744",
+   "brand": "Nestlé",
+   "name": "Maggi cube",
+   "category": "seasoning-cubes",
+   "class": "seasoning.cube.cube"
+  },
+  {
+   "id": "off-6151100034786",
+   "brand": "Maggi",
+   "name": "Star Seasoning",
+   "category": "seasoning-cubes",
+   "class": "seasoning.cube.cube"
+  },
+  {
+   "id": "off-6151100039897",
+   "brand": "Nestlé",
+   "name": "100 Bouillon Cubes Maggi",
+   "category": "seasoning-cubes",
+   "class": "seasoning.cube.cube"
+  },
+  {
+   "id": "off-6154000012823",
+   "brand": "Royco",
+   "name": "royco",
+   "category": "seasoning-cubes",
+   "class": "seasoning.cube.cube"
+  },
+  {
+   "id": "fi-6156000169910",
+   "brand": "Spicity",
+   "name": "Spicity Seasoning Powder Stew & Jollof",
+   "category": "seasoning-cubes",
+   "class": "seasoning.cube.powder"
+  },
+  {
+   "id": "fi-6152110052210",
+   "brand": "Dangote",
+   "name": "Dangote Refined Iodized Salt",
+   "category": "uncategorised",
+   "class": "seasoning.salt.salt"
+  },
+  {
+   "id": "off-6156000599700",
+   "brand": "JDP GLOBAL CONCEPT",
+   "name": "BARBEQUE SPICE",
+   "category": "uncategorised",
+   "class": "seasoning.spice.bbq"
+  },
+  {
+   "id": "fi-6156000184289",
+   "brand": "Tiger",
+   "name": "Tiger Curry Masala",
+   "category": "seasoning-cubes",
+   "class": "seasoning.spice.curry"
+  },
+  {
+   "id": "off-8410300366324",
+   "brand": "A Gino foods company",
+   "name": "Curry powder",
+   "category": "uncategorised",
+   "class": "seasoning.spice.curry"
+  },
+  {
+   "id": "fi-8805509668469",
+   "brand": "Goodearth",
+   "name": "Hot Peppe Powder",
+   "category": "uncategorised",
+   "class": "seasoning.spice.pepper"
+  },
+  {
+   "id": "fi-8410300362708",
+   "brand": "Gino",
+   "name": "Gino Tomato Mix",
+   "category": "tomato-paste",
+   "class": "seasoning.tomato.tomatomix"
+  },
+  {
+   "id": "fi-8410300362715",
+   "brand": "Gino",
+   "name": "Gino Pepper & Onion Tomato Seasoning Mix",
+   "category": "tomato-paste",
+   "class": "seasoning.tomato.tomatomix"
+  },
+  {
+   "id": "fi-8410300363217",
+   "brand": "Gino",
+   "name": "Gino Party Jollof Tomato Seasoning Mix",
+   "category": "tomato-paste",
+   "class": "seasoning.tomato.tomatomix"
+  },
+  {
+   "id": "fi-8410300369721",
+   "brand": "Gino",
+   "name": "Gino Peppered Chicken Flavoured Tomato Seasoning Mix",
+   "category": "tomato-paste",
+   "class": "seasoning.tomato.tomatomix"
+  },
+  {
+   "id": "fi-8410300371076",
+   "brand": "Gino",
+   "name": "ASUN Flavoured tomato seasoning Mix",
+   "category": "tomato-paste",
+   "class": "seasoning.tomato.tomatomix"
+  },
+  {
+   "id": "off-8410300361435",
+   "brand": "Gino",
+   "name": "Tomato Seasoning Mix",
+   "category": "tomato-paste",
+   "class": "seasoning.tomato.tomatomix"
+  },
+  {
+   "id": "fi-6154000122966",
+   "brand": "Rocky Bites",
+   "name": "Rocky Bites Chin Chin",
+   "category": "snacks",
+   "class": "snack.chinchin.chinchin"
+  },
+  {
+   "id": "off-6156000147482",
+   "brand": "Minimie",
+   "name": "Chinchin",
+   "category": "snacks",
+   "class": "snack.chinchin.chinchin"
+  },
+  {
+   "id": "off-6156000316307",
+   "brand": "Grannyrosy’s",
+   "name": "Chin chinn",
+   "category": "snacks",
+   "class": "snack.chinchin.chinchin"
+  },
+  {
+   "id": "fi-5053990161607",
+   "brand": "Pringles",
+   "name": "PRINGLES HOT PAPRIKA HPR 40G",
+   "category": "snacks",
+   "class": "snack.crisps.crisps"
+  },
+  {
+   "id": "off-5053990101573",
+   "brand": "Pringles",
+   "name": "Pringles Original",
+   "category": "snacks",
+   "class": "snack.crisps.crisps"
+  },
+  {
+   "id": "off-5053990127726",
+   "brand": "Pringles",
+   "name": "ORIGINAL",
+   "category": "snacks",
+   "class": "snack.crisps.crisps"
+  },
+  {
+   "id": "fi-6152110053781",
+   "brand": "PHOCUS",
+   "name": "Phocus Crunchy Snacks",
+   "category": "snacks",
+   "class": "snack.crisps.puffs"
+  },
+  {
+   "id": "fi-6154000170035",
+   "brand": "Fun Snax",
+   "name": "Fun Snax Cheese Balls",
+   "category": "snacks",
+   "class": "snack.crisps.puffs"
+  },
+  {
+   "id": "off-0745110238539",
+   "brand": "mikano foods",
+   "name": "Mac crunchy",
+   "category": "uncategorised",
+   "class": "snack.crisps.puffs"
+  },
+  {
+   "id": "fi-0697777774533",
+   "brand": "Checkers",
+   "name": "Checkers Crunchy Peanut",
+   "category": "snacks",
+   "class": "snack.nuts.coatedpeanut"
+  },
+  {
+   "id": "off-5029788160664",
+   "brand": "Tropical sun",
+   "name": "Crunchy coconut peanuts",
+   "category": "nuts",
+   "class": "snack.nuts.coatedpeanut"
+  },
+  {
+   "id": "fi-0608887031492",
+   "brand": "Bonitas Treat",
+   "name": "Bonitas Treat Banana Coconut Sesame Crunch",
+   "category": "snacks",
+   "class": "snack.nuts.trailmix"
+  },
+  {
+   "id": "fi-0608887031522",
+   "brand": "Bonitas Treat",
+   "name": "Bonitas Treat Pineapple Coconut Cashew Mix",
+   "category": "snacks",
+   "class": "snack.nuts.trailmix"
+  },
+  {
+   "id": "fi-6156000298399",
+   "brand": "Gala",
+   "name": "Gala Classic Sausage Roll",
+   "category": "snacks",
+   "class": "snack.pastry.sausageroll"
+  },
+  {
+   "id": "off-0075024298399",
+   "brand": "Gala",
+   "name": "Gala Sausage Roll Classic",
+   "category": "cakes-pastries",
+   "class": "snack.pastry.sausageroll"
+  },
+  {
+   "id": "fi-5060626030015",
+   "brand": "La Casera",
+   "name": "La Casera Apple Drink",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.apple"
+  },
+  {
+   "id": "off-8410283006125",
+   "brand": "la casera",
+   "name": "La Casera",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.apple"
+  },
+  {
+   "id": "off-8410283387187",
+   "brand": "La Casera",
+   "name": "La casera manzana",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.apple"
+  },
+  {
+   "id": "off-5060626030022",
+   "brand": "Lacasera",
+   "name": "SMOOV",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.chapman"
+  },
+  {
+   "id": "off-6152110054481",
+   "brand": "lacasera",
+   "name": "smoov Chapman",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.chapman"
+  },
+  {
+   "id": "fi-5449000057839",
+   "brand": "Coca-Cola",
+   "name": "Coca-Cola Zero Sugar Carbonated Soft Drink",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.cola"
+  },
+  {
+   "id": "fi-6151100150226",
+   "brand": "PEPSI",
+   "name": "PEPSI DRINK 60cl",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.cola"
+  },
+  {
+   "id": "off-0414340313131",
+   "brand": "Coca-Cola",
+   "name": "Coca-cola",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.cola"
+  },
+  {
+   "id": "off-5000112594218",
+   "brand": "Coca-Cola",
+   "name": "Coca-Cola Zero Sugar",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.cola"
+  },
+  {
+   "id": "off-5449000664686",
+   "brand": "Coca-Cola",
+   "name": "Coca-Cola Original Taste",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.cola"
+  },
+  {
+   "id": "off-6154000082079",
+   "brand": "Coca-Cola",
+   "name": "Bigi cola",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.cola"
+  },
+  {
+   "id": "off-6156000103655",
+   "brand": "Oriba",
+   "name": "Oriba Cola",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.cola"
+  },
+  {
+   "id": "off-6156000144399",
+   "brand": "",
+   "name": "big cola",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.cola"
+  },
+  {
+   "id": "off-8410283303651",
+   "brand": "La Casera",
+   "name": "Cola",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.cola"
+  },
+  {
+   "id": "off-87156836",
+   "brand": "Pepsi",
+   "name": "Pepsi Cola",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.cola"
+  },
+  {
+   "id": "off-8410283001106",
+   "brand": "SCHWEPPES S.A.",
+   "name": "Gaseosa cero calorías",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.gaseosa"
+  },
+  {
+   "id": "off-8410283007009",
+   "brand": "La casera",
+   "name": "Gaseosa",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.gaseosa"
+  },
+  {
+   "id": "off-8410283008006",
+   "brand": "SCHWEPPES S.A.",
+   "name": "la casera original",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.gaseosa"
+  },
+  {
+   "id": "off-8410283018005",
+   "brand": "La Casera",
+   "name": "La cassera gants",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.gaseosa"
+  },
+  {
+   "id": "off-8410283388610",
+   "brand": "La Casera",
+   "name": "Refresco Hierbabuena",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.gaseosa"
+  },
+  {
+   "id": "off-5032619311890",
+   "brand": "Pure Heaven",
+   "name": "Sparkling Health Drink Red Grape",
+   "category": "uncategorised",
+   "class": "softdrink.csd.grape"
+  },
+  {
+   "id": "fi-6151100150233",
+   "brand": "7Up",
+   "name": "7Up 60cl",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.lemonlime"
+  },
+  {
+   "id": "fi-6152110045939",
+   "brand": "Wilson's",
+   "name": "Wilson's Old-Fashioned Lemonade",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.lemonlime"
+  },
+  {
+   "id": "off-5449000286284",
+   "brand": "Sprite",
+   "name": "Sprite",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.lemonlime"
+  },
+  {
+   "id": "off-6133275000384",
+   "brand": "La casera",
+   "name": "Boissons gazeuses au citron",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.lemonlime"
+  },
+  {
+   "id": "off-8410283028004",
+   "brand": "La Casera",
+   "name": "La Casera sabor limón",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.lemonlime"
+  },
+  {
+   "id": "off-86946070",
+   "brand": "Kula",
+   "name": "Kula Limon",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.lemonlime"
+  },
+  {
+   "id": "off-9501046001088",
+   "brand": "Caprice",
+   "name": "Bonbon Anglais",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.lemonlime"
+  },
+  {
+   "id": "fi-5449000002938",
+   "brand": "FANTA",
+   "name": "FANTA Orange Flavoured Drink",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.orange"
+  },
+  {
+   "id": "off-40822938",
+   "brand": "Fanta",
+   "name": "Fanta Orange",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.orange"
+  },
+  {
+   "id": "off-6133275000360",
+   "brand": "LA CASERA",
+   "name": "Casera agrumes",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.orange"
+  },
+  {
+   "id": "fi-5025866000167",
+   "brand": "Fayrouz",
+   "name": "Fayrouz Pineapple Flavour",
+   "category": "uncategorised",
+   "class": "softdrink.csd.pineapple"
+  },
+  {
+   "id": "off-6034000005110",
+   "brand": "Eni Stores",
+   "name": "Mirinda Pineapple",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.pineapple"
+  },
+  {
+   "id": "off-8410283312042",
+   "brand": "La Casera",
+   "name": "Tinto de verano con refresco de limón sin alcohol",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.tinto"
+  },
+  {
+   "id": "off-8410283312141",
+   "brand": "La Casera",
+   "name": "Tinto de verano",
+   "category": "soft-drinks",
+   "class": "softdrink.csd.tinto"
+  },
+  {
+   "id": "fi-9008442000320",
+   "brand": "Power Horse",
+   "name": "Power Horse Energy Drink",
+   "category": "energy-drinks",
+   "class": "softdrink.energy.energy"
+  },
+  {
+   "id": "off-6156000153513",
+   "brand": "MANCAP",
+   "name": "FEARLESS ENERGY DRINK 500mle",
+   "category": "energy-drinks",
+   "class": "softdrink.energy.energy"
+  },
+  {
+   "id": "off-5054267000162",
+   "brand": "Lucozade",
+   "name": "Lucozade Energy Original",
+   "category": "soft-drinks",
+   "class": "softdrink.energy.glucose"
+  },
+  {
+   "id": "fi-8936225842908",
+   "brand": "Healthy choice",
+   "name": "Basil Seed Health Drink",
+   "category": "uncategorised",
+   "class": "softdrink.health.basil"
+  },
+  {
+   "id": "fi-6156000226439",
+   "brand": "GINGER SHOT",
+   "name": "GINGER SHOT",
+   "category": "uncategorised",
+   "class": "softdrink.health.ginger"
+  },
+  {
+   "id": "off-61503939",
+   "brand": "Nestea",
+   "name": "Nestea Zero, Green tea Lemon",
+   "category": "soft-drinks",
+   "class": "softdrink.icetea.icetea"
+  },
+  {
+   "id": "off-6151100057075",
+   "brand": "Chivita",
+   "name": "Ice tea",
+   "category": "soft-drinks",
+   "class": "softdrink.icetea.icetea"
+  },
+  {
+   "id": "fi-6001240100011",
+   "brand": "Ceres",
+   "name": "Ceres Apple Juice",
+   "category": "juice-drinks",
+   "class": "softdrink.juice.apple"
+  },
+  {
+   "id": "fi-6009880476084",
+   "brand": "Zizou",
+   "name": "Zizou Blackcurrant Fruit Drink",
+   "category": "juice-drinks",
+   "class": "softdrink.juice.berry"
+  },
+  {
+   "id": "fi-6156000077130",
+   "brand": "Good Time",
+   "name": "Good Time BlackCurrant Flavoured Drink",
+   "category": "uncategorised",
+   "class": "softdrink.juice.berry"
+  },
+  {
+   "id": "fi-6161113670246",
+   "brand": "Ribena",
+   "name": "Ribena Blackcurrant & Strawberry Fruit Drink",
+   "category": "juice-drinks",
+   "class": "softdrink.juice.berry"
+  },
+  {
+   "id": "off-0608887013368",
+   "brand": "",
+   "name": "Tomi cranberry drink",
+   "category": "juice-drinks",
+   "class": "softdrink.juice.berry"
+  },
+  {
+   "id": "off-5054267002333",
+   "brand": "Ribena",
+   "name": "Ribena Blackcurrant",
+   "category": "juice-drinks",
+   "class": "softdrink.juice.berry"
+  },
+  {
+   "id": "fi-6009822860049",
+   "brand": "Frutta",
+   "name": "Frutta Mango Juice",
+   "category": "juice-drinks",
+   "class": "softdrink.juice.mango"
+  },
+  {
+   "id": "fi-6009880476077",
+   "brand": "Zizou",
+   "name": "Zizou Mango Fruit Drink",
+   "category": "juice-drinks",
+   "class": "softdrink.juice.mango"
+  },
+  {
+   "id": "fi-5449000228512",
+   "brand": "FIVE ALIVE",
+   "name": "5alive Orange Fruit Drink Pulpy",
+   "category": "juice-drinks",
+   "class": "softdrink.juice.orange"
+  },
+  {
+   "id": "fi-6151100051011",
+   "brand": "CAPRI-SUN",
+   "name": "CAPRI-SUN 200ML ORANGE FRUIT DRINK",
+   "category": "juice-drinks",
+   "class": "softdrink.juice.orange"
+  },
+  {
+   "id": "fi-6151100059857",
+   "brand": "Happy Hour",
+   "name": "Happy Hour Orange Safari Fruit Flavoured Drink",
+   "category": "uncategorised",
+   "class": "softdrink.juice.orange"
+  },
+  {
+   "id": "off-0059600070975",
+   "brand": "Five Alive",
+   "name": "Citrus Fruit Drink",
+   "category": "juice-drinks",
+   "class": "softdrink.juice.orange"
+  },
+  {
+   "id": "off-4000177032732",
+   "brand": "Capri-Sun",
+   "name": "Capri-Sun Orange",
+   "category": "juice-drinks",
+   "class": "softdrink.juice.orange"
+  },
+  {
+   "id": "off-42358015",
+   "brand": "5 alive",
+   "name": "Orange Fruit Drink Pulpy",
+   "category": "juice-drinks",
+   "class": "softdrink.juice.orange"
+  },
+  {
+   "id": "off-6151100050014",
+   "brand": "Chivita",
+   "name": "Orange Juice Blend 100% Fruit Juice",
+   "category": "juice-drinks",
+   "class": "softdrink.juice.orange"
+  },
+  {
+   "id": "off-6151100051219",
+   "brand": "Chi",
+   "name": "Pineapple and coconut fruit drink",
+   "category": "juice-drinks",
+   "class": "softdrink.juice.pinecoconut"
+  },
+  {
+   "id": "off-6151100056306",
+   "brand": "Chivita",
+   "name": "Pineapple & Coconut Juice Drink",
+   "category": "juice-drinks",
+   "class": "softdrink.juice.pinecoconut"
+  },
+  {
+   "id": "fi-6009822860735",
+   "brand": "MACCAW",
+   "name": "MACCAW TROPICAL FRUIT DRINK",
+   "category": "juice-drinks",
+   "class": "softdrink.juice.tropical"
+  },
+  {
+   "id": "off-8936121110422",
+   "brand": "Vinut",
+   "name": "Vinut mangosteen",
+   "category": "uncategorised",
+   "class": "softdrink.juice.tropical"
+  },
+  {
+   "id": "fi-5025866000211",
+   "brand": "Maltina",
+   "name": "Maltina Multi-vitamin Enriched",
+   "category": "malt-drinks",
+   "class": "softdrink.malt.malt"
+  },
+  {
+   "id": "off-5025866000082",
+   "brand": "Hope it's original?",
+   "name": "amstel malta",
+   "category": "malt-drinks",
+   "class": "softdrink.malt.malt"
+  },
+  {
+   "id": "off-5025866001096",
+   "brand": "Maltina",
+   "name": "Maltina",
+   "category": "malt-drinks",
+   "class": "softdrink.malt.malt"
+  },
+  {
+   "id": "off-8997035601604",
+   "brand": "Otsuka",
+   "name": "Pocari Sweat",
+   "category": "soft-drinks",
+   "class": "softdrink.sports.isotonic"
+  },
+  {
+   "id": "fi-6034000482492",
+   "brand": "Blue Band",
+   "name": "Blue Band Original Spread",
+   "category": "spreads",
+   "class": "spread.margarine.margarine"
+  },
+  {
+   "id": "fi-6034000482607",
+   "brand": "Blue Band",
+   "name": "Blue Band Low Fat Spread",
+   "category": "spreads",
+   "class": "spread.margarine.margarine"
+  },
+  {
+   "id": "fi-6154000060435",
+   "brand": "Golden Penny (FLOUR MILLS OF NIGERIA PLC.)",
+   "name": "Golden Penny Spread",
+   "category": "spreads",
+   "class": "spread.margarine.margarine"
+  },
+  {
+   "id": "off-5050020000585",
+   "brand": "Vital",
+   "name": "Vitality Margarine",
+   "category": "spreads",
+   "class": "spread.margarine.margarine"
+  },
+  {
+   "id": "off-6154000014902",
+   "brand": "Devon",
+   "name": "kings cooking margarine",
+   "category": "spreads",
+   "class": "spread.margarine.margarine"
+  },
+  {
+   "id": "off-6154000041267",
+   "brand": "Golden penny",
+   "name": "margarine",
+   "category": "spreads",
+   "class": "spread.margarine.margarine"
+  },
+  {
+   "id": "off-6154000041625",
+   "brand": "Golden penny foods",
+   "name": "spread",
+   "category": "spreads",
+   "class": "spread.margarine.margarine"
+  },
+  {
+   "id": "off-8992628508155",
+   "brand": "",
+   "name": "Baking butter",
+   "category": "spreads",
+   "class": "spread.margarine.margarine"
+  },
+  {
+   "id": "off-6154000230517",
+   "brand": "Golden Foods",
+   "name": "Choco Spread",
+   "category": "spreads",
+   "class": "spread.sweetspread.choc"
+  },
+  {
+   "id": "off-6154000127138",
+   "brand": "nutzy",
+   "name": "nutzy chocolate peanut spread",
+   "category": "spreads",
+   "class": "spread.sweetspread.chocpeanut"
+  },
+  {
+   "id": "fi-9108644994493",
+   "brand": "Bravo",
+   "name": "Bravo Strawberry Jam",
+   "category": "spreads",
+   "class": "spread.sweetspread.jam"
+  },
+  {
+   "id": "off-8710812001745",
+   "brand": "Natco",
+   "name": "Natco mixed fruit jam",
+   "category": "spreads",
+   "class": "spread.sweetspread.jam"
+  },
+  {
+   "id": "off-6154000127145",
+   "brand": "Nutzy",
+   "name": "Nutzy Honey Peanut Spread",
+   "category": "spreads",
+   "class": "spread.sweetspread.peanut"
+  },
+  {
+   "id": "off-6154000127152",
+   "brand": "Nutzy",
+   "name": "Honey peanut spread",
+   "category": "spreads",
+   "class": "spread.sweetspread.peanut"
+  },
+  {
+   "id": "fi-6156000216805",
+   "brand": "Dilish",
+   "name": "Dried bean flour 500grams",
+   "category": "flour",
+   "class": "staple.flour.bean"
+  },
+  {
+   "id": "off-0608887036084",
+   "brand": "Bio-pulse",
+   "name": "Finger Millet Cereal (Tampa)",
+   "category": "flour",
+   "class": "staple.flour.millet"
+  },
+  {
+   "id": "fi-0089686130010",
+   "brand": "Indomie",
+   "name": "Indomie Chicken Flavour Noodle",
+   "category": "instant-noodles",
+   "class": "staple.instnoodle.chicken"
+  },
+  {
+   "id": "fi-0089686130195",
+   "brand": "Indomie",
+   "name": "Indomie Onion Chicken Flavour",
+   "category": "instant-noodles",
+   "class": "staple.instnoodle.chicken"
+  },
+  {
+   "id": "fi-6154000095239",
+   "brand": "Mimee",
+   "name": "Mimee Instant Noodles Chicken Flavor",
+   "category": "instant-noodles",
+   "class": "staple.instnoodle.chicken"
+  },
+  {
+   "id": "off-0089686122015",
+   "brand": "Indomie",
+   "name": "Chicken Flavour Instant Noodles (cup)",
+   "category": "instant-noodles",
+   "class": "staple.instnoodle.chicken"
+  },
+  {
+   "id": "off-0089686130027",
+   "brand": "Indofood",
+   "name": "Indomie Instant Noodles Chicken Flavor",
+   "category": "instant-noodles",
+   "class": "staple.instnoodle.chicken"
+  },
+  {
+   "id": "fi-0089686130386",
+   "brand": "Indomie",
+   "name": "Indomie Oriental Fried Noodles",
+   "category": "instant-noodles",
+   "class": "staple.instnoodle.fried"
+  },
+  {
+   "id": "off-0089686041705",
+   "brand": "Indomie",
+   "name": "Mi Goreng Jumbo",
+   "category": "instant-noodles",
+   "class": "staple.instnoodle.fried"
+  },
+  {
+   "id": "off-8994963003876",
+   "brand": "Indomie",
+   "name": "Mi Goreng Fried Noodles",
+   "category": "instant-noodles",
+   "class": "staple.instnoodle.fried"
+  },
+  {
+   "id": "fi-6156000033563",
+   "brand": "GOLDEN PENNY",
+   "name": "GOLDEN PENNY COUSCOUS 500G",
+   "category": "pasta",
+   "class": "staple.pasta.couscous"
+  },
+  {
+   "id": "fi-6970403740213",
+   "brand": "漳州市亿林食品有限公司",
+   "name": "Vermicelle De Riz CHAO CHING Rice Stick",
+   "category": "breakfast-cereals",
+   "class": "staple.pasta.ricenoodle"
+  },
+  {
+   "id": "fi-6154000041540",
+   "brand": "Golden Penny (FLOUR MILLS OF NIGERIA PLC.)",
+   "name": "Golden Penny Pasta Twist",
+   "category": "pasta",
+   "class": "staple.pasta.shortpasta"
+  },
+  {
+   "id": "fi-5063334003623",
+   "brand": "Stamford Street Co.",
+   "name": "Stamford Street Co. Spaghetti",
+   "category": "pasta",
+   "class": "staple.pasta.spaghetti"
+  },
+  {
+   "id": "fi-6154000060695",
+   "brand": "Auntie B",
+   "name": "Auntie B Pasta Spaghetti slim",
+   "category": "pasta",
+   "class": "staple.pasta.spaghetti"
+  },
+  {
+   "id": "off-6154000060688",
+   "brand": "Golden Penny",
+   "name": "Auntie B Pasta",
+   "category": "pasta",
+   "class": "staple.pasta.spaghetti"
+  },
+  {
+   "id": "off-6156000032207",
+   "brand": "Golden Penny",
+   "name": "Spaghetti",
+   "category": "pasta",
+   "class": "staple.pasta.spaghetti"
+  },
+  {
+   "id": "off-8690579140638",
+   "brand": "Barilla",
+   "name": "Uncooked Linguine No 13",
+   "category": "pasta",
+   "class": "staple.pasta.spaghetti"
+  },
+  {
+   "id": "off-8850187409057",
+   "brand": "Royal Umbrella",
+   "name": "Riso Glutinoso",
+   "category": "rice",
+   "class": "staple.rice.glutinous"
+  },
+  {
+   "id": "off-8850187003118",
+   "brand": "Royal Umbrella",
+   "name": "Thai Jasmine Rice",
+   "category": "rice",
+   "class": "staple.rice.jasmine"
+  },
+  {
+   "id": "off-8850187400030",
+   "brand": "Royal Umbrella",
+   "name": "Royal Umbrella Thai Jasmine Rice",
+   "category": "rice",
+   "class": "staple.rice.jasmine"
+  },
+  {
+   "id": "off-0072806002229",
+   "brand": "Par Excellence",
+   "name": "Enriched Parboiled Long Grain Rice",
+   "category": "rice",
+   "class": "staple.rice.longgrain"
+  },
+  {
+   "id": "off-8852116220016",
+   "brand": "Caprice",
+   "name": "Riz long grain de Thailande",
+   "category": "rice",
+   "class": "staple.rice.longgrain"
+  },
+  {
+   "id": "fi-6154830234556",
+   "brand": "JOHN-FORT",
+   "name": "JOHN-FORT Ofada Rice",
+   "category": "rice",
+   "class": "staple.rice.ofada"
+  },
+  {
+   "id": "fi-0650655244825",
+   "brand": "OLA-OLA",
+   "name": "OLA-OLA Authentic Pounded Yam Flour (Iyan)",
+   "category": "flour",
+   "class": "staple.swallow.poundedyam"
+  },
+  {
+   "id": "fi-6156000007281",
+   "brand": "GraceCo Foods",
+   "name": "GraceCo Pounded Yam",
+   "category": "flour",
+   "class": "staple.swallow.poundedyam"
+  },
+  {
+   "id": "fi-6156000022505",
+   "brand": "HONEY WELL",
+   "name": "HONEY WELL SEMOLINA",
+   "category": "flour",
+   "class": "staple.swallow.semolina"
+  },
+  {
+   "id": "fi-8032879537112",
+   "brand": "MAMAGOLD",
+   "name": "MAMA GOLD PURE WHITE SEMOLINA",
+   "category": "flour",
+   "class": "staple.swallow.semolina"
+  },
+  {
+   "id": "off-6156000051161",
+   "brand": "Golden penny",
+   "name": "Golden Penny semovita Premium Quality Semolina",
+   "category": "flour",
+   "class": "staple.swallow.semolina"
+  },
+  {
+   "id": "fi-6890761286812",
+   "brand": "Munro",
+   "name": "Munro Glucose-D",
+   "category": "uncategorised",
+   "class": "sugar.glucose.glucose"
+  },
+  {
+   "id": "off-6156000051512",
+   "brand": "golden penny foods",
+   "name": "Golden penny White cube sugar",
+   "category": "sugar",
+   "class": "sugar.sugar.cube"
+  },
+  {
+   "id": "fi-6156000051550",
+   "brand": "GOLDEN PENNY",
+   "name": "GOLDEN PENNY SUGAR",
+   "category": "sugar",
+   "class": "sugar.sugar.granulated"
+  },
+  {
+   "id": "fi-6156000061009",
+   "brand": "Dangote",
+   "name": "Dangote Sugar",
+   "category": "sugar",
+   "class": "sugar.sugar.granulated"
+  },
+  {
+   "id": "off-47659858",
+   "brand": "",
+   "name": "Cellgevity",
+   "category": "supplements",
+   "class": "supp.supp.supp"
+  },
+  {
+   "id": "fi-5000159376655",
+   "brand": "Skittles",
+   "name": "Fruit Skittles",
+   "category": "confectionery",
+   "class": "sweets.candy.chewy"
+  },
+  {
+   "id": "fi-6154000043360",
+   "brand": "MENTOS",
+   "name": "CHEWY DRAGEES Mentos Mint",
+   "category": "confectionery",
+   "class": "sweets.candy.chewy"
+  },
+  {
+   "id": "off-8935001726197",
+   "brand": "Mentos",
+   "name": "mentos white",
+   "category": "confectionery",
+   "class": "sweets.candy.chewy"
+  },
+  {
+   "id": "off-6130742000045",
+   "brand": "Caprice",
+   "name": "حلوة كابريس",
+   "category": "confectionery",
+   "class": "sweets.candy.hard"
+  },
+  {
+   "id": "off-7702011147813",
+   "brand": "Bon Bon Bum",
+   "name": "Surtido",
+   "category": "confectionery",
+   "class": "sweets.candy.lollipop"
+  },
+  {
+   "id": "off-7702174083454",
+   "brand": "Yogueta",
+   "name": "Yogueta Fresa",
+   "category": "confectionery",
+   "class": "sweets.candy.lollipop"
+  },
+  {
+   "id": "fi-5000174823677",
+   "brand": "VICKS",
+   "name": "VICKS Lemon Plus",
+   "category": "confectionery",
+   "class": "sweets.candy.lozenge"
+  },
+  {
+   "id": "fi-6152110055921",
+   "brand": "LEMON-X",
+   "name": "SWORD LEMON-X",
+   "category": "confectionery",
+   "class": "sweets.candy.lozenge"
+  },
+  {
+   "id": "off-7622201782566",
+   "brand": "Cadbury",
+   "name": "Caramel Candy",
+   "category": "confectionery",
+   "class": "sweets.candy.toffee"
+  },
+  {
+   "id": "off-0891475002138",
+   "brand": "Fearless",
+   "name": "Organic Superchocolate",
+   "category": "confectionery",
+   "class": "sweets.chocolate.dark"
+  },
+  {
+   "id": "off-0891475002220",
+   "brand": "Fearless",
+   "name": "85% Cacao Organic+Superchocolate",
+   "category": "confectionery",
+   "class": "sweets.chocolate.dark"
+  },
+  {
+   "id": "off-8990333170179",
+   "brand": "",
+   "name": "Lotte Xylitol Strawberry Mint (Big)",
+   "category": "confectionery",
+   "class": "sweets.gum.gum"
+  },
+  {
+   "id": "off-6151100056290",
+   "brand": "",
+   "name": "Active",
+   "category": "uncategorised",
+   "class": "unk256.unk.unk"
+  },
+  {
+   "id": "off-8410300367673",
+   "brand": "Bana",
+   "name": "8410300367673",
+   "category": "uncategorised",
+   "class": "unk259.unk.unk"
+  },
+  {
+   "id": "off-6009826820346",
+   "brand": "hello products Ltd",
+   "name": "nature in",
+   "category": "uncategorised",
+   "class": "unk279.unk.unk"
+  },
+  {
+   "id": "fi-5000232904201",
+   "brand": "Farrow's",
+   "name": "Farrow's Giant Marrowfat Peas",
+   "category": "uncategorised",
+   "class": "veg.cannedveg.peas"
+  },
+  {
+   "id": "fi-3254474000005",
+   "brand": "Green Giant",
+   "name": "Green Giant Salad Crisp (sweet corn)",
+   "category": "confectionery",
+   "class": "veg.cannedveg.sweetcorn"
+  },
+  {
+   "id": "fi-61534049",
+   "brand": "NIRVANA",
+   "name": "NIRVANA table water",
+   "category": "water",
+   "class": "water.water.water"
+  },
+  {
+   "id": "off-0615600026352",
+   "brand": "Bint Refreshing Water",
+   "name": "Bottle Water",
+   "category": "water",
+   "class": "water.water.water"
+  },
+  {
+   "id": "off-6033000681379",
+   "brand": "Nestlé",
+   "name": "Pure Life",
+   "category": "uncategorised",
+   "class": "water.water.water"
+  },
+  {
+   "id": "off-6151100025517",
+   "brand": "",
+   "name": "Swan water 75ml",
+   "category": "water",
+   "class": "water.water.water"
+  },
+  {
+   "id": "off-6156000261201",
+   "brand": "Cway",
+   "name": "Cway",
+   "category": "water",
+   "class": "water.water.water"
+  },
+  {
+   "id": "off-6156000264042",
+   "brand": "mr v",
+   "name": "75cl",
+   "category": "water",
+   "class": "water.water.water"
+  },
+  {
+   "id": "off-6738038723120",
+   "brand": "Coca-Cola",
+   "name": "AQUARINA TABLE WATER",
+   "category": "water",
+   "class": "water.water.water"
+  }
+ ]
+}

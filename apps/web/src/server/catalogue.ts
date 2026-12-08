@@ -1,6 +1,7 @@
 import "server-only";
 import { joinPrecautions, normalize, originOf, parseBarcode, parseIngredients, type ExtraNutrients, type Product } from "@nutrilens/rules";
 import {
+  brandFromName,
   caffeineEstimate,
   cleanBrand,
   cleanIngredientText,
@@ -18,6 +19,7 @@ import {
 import { DEMO_PRODUCTS } from "@nutrilens/rules/fixtures";
 import { and, asc, eq, inArray, isNotNull, isNull, schema, sql, type Db } from "@nutrilens/db";
 import type { CatalogueProduct } from "@/lib/catalogue-types";
+import { searchTerms, squash } from "@/lib/search-terms";
 import { config } from "./config";
 import { getDb } from "./db";
 import { mapOffProduct, OFF_FIELDS, type OffImport } from "./off-map";
@@ -70,7 +72,8 @@ export function toProduct({ p, v, c, r }: Row): CatalogueProduct {
     testDemo || p.originConfirmed ? "nigeria" : originOf({ barcode: p.barcode, nafdac: p.nafdac, source: v.source === "submission" ? "submission" : p.source, trust });
   const countries = p.countries ?? [];
   // A brand worked out from the name goes through the same fixes ("Golden Morn" → Nestlé, Retest 3 P1-05).
-  const brand = cleanBrand(v.brand) || cleanBrand(inferBrand(v.name));
+  // Bigi Cola and Aquarina were filed under Coca-Cola (fix list 2026-11-28): the name decides.
+  const brand = brandFromName(v.name) ?? (cleanBrand(v.brand) || cleanBrand(inferBrand(v.name)));
   // Sold here (one rule for search, options and the product page): proof of origin, our own
   // records, the record's own Nigeria listing, or a brand on Nigerian shelves only when the record
   // names no other country; and a name not in another language. Retest 2 R2: a shared brand
@@ -122,6 +125,8 @@ export function toProduct({ p, v, c, r }: Row): CatalogueProduct {
     certifications: p.certifications ?? [],
     manufacturer: p.manufacturer,
     madeIn: p.madeIn,
+    imageUrl: p.imageUrl,
+    processingGrade: p.processingGrade,
     lastCheckedAt: (p.lastCheckedAt ?? v.reviewedAt ?? v.createdAt)?.toISOString() ?? null,
     unitGuessed: v.kind === "drink" && v.labelBasis === "100g",
     junkName: isJunkName(v.name, v.brand),
@@ -223,8 +228,14 @@ function dedupe(list: CatalogueProduct[]): CatalogueProduct[] {
 }
 
 const TRUST_RANK: Record<string, number> = { pack_checked: 3, auto_checked: 2, community: 1 };
-/** A pack check first, then the more complete record. */
+/**
+ * The Nigerian record first (fix list 2026-11-28 P0-3: "milo" kept the Australian Milo over the
+ * Nigerian one), then a pack check, then the more complete record.
+ */
 function betterRecord(a: CatalogueProduct, b: CatalogueProduct): boolean {
+  const na = a.origin === "nigeria" ? 1 : 0;
+  const nb = b.origin === "nigeria" ? 1 : 0;
+  if (na !== nb) return na > nb;
   const ta = TRUST_RANK[a.trust ?? ""] ?? 0;
   const tb = TRUST_RANK[b.trust ?? ""] ?? 0;
   if (ta !== tb) return ta > tb;
@@ -291,6 +302,61 @@ export async function categoryProducts(categoryId: string, opts: { verifiedOnly?
   // A record without a real name can't be offered as an option (fix plan P1-05).
   return rows.map(toProduct).filter((p) => !p.junkName);
 }
+
+/**
+ * Learned neighbours of a product (product_neighbours, written nightly by the Python job; see
+ * docs/recommender.md), at or above `minSimilarity`, nearest first. The same visibility and merge
+ * filters as categoryProducts(): a neighbour that was merged, hidden or is demo data since the
+ * job ran isn't returned. They are candidates only: the rules engine decides which may be offered.
+ */
+export async function neighbourProducts(productId: string, minSimilarity: number, limit = 50): Promise<{ product: CatalogueProduct; similarity: number }[]> {
+  const db = await getDb();
+  const near = await db
+    .select({ id: schema.productNeighbours.neighbourId, similarity: schema.productNeighbours.similarity })
+    .from(schema.productNeighbours)
+    .where(and(eq(schema.productNeighbours.productId, productId), sql`${schema.productNeighbours.similarity} >= ${minSimilarity}`))
+    .orderBy(asc(schema.productNeighbours.rank))
+    .limit(Math.min(Math.max(limit, 1), 50));
+  if (!near.length) return [];
+  const similarity = new Map(near.map((n) => [n.id, n.similarity]));
+  const rows = await liveQuery(db).where(and(inArray(schema.products.id, [...similarity.keys()]), isNull(schema.products.mergedIntoId), visible()));
+  return rows
+    .map(toProduct)
+    .filter((p) => !p.junkName)
+    .map((product) => ({ product, similarity: similarity.get(product.id) ?? 0 }))
+    .sort((a, b) => b.similarity - a.similarity || a.product.id.localeCompare(b.product.id));
+}
+
+/**
+ * Swaps for a sugary drink from any category (fix list 2026-11-28 P0-1): water, and drinks with
+ * 0.5 g sugar per 100 ml or less. The rules engine decides which pass the person's checks.
+ */
+export async function swapCandidates(limit = 120): Promise<CatalogueProduct[]> {
+  const db = await getDb();
+  const rows = await liveQuery(db)
+    .where(
+      and(
+        isNull(schema.products.mergedIntoId),
+        visible(),
+        eq(schema.productVersions.kind, "drink"),
+        sql`(${schema.products.categoryId} = 'water' OR ${schema.productVersions.sugarsG} <= 0.5)`,
+      ),
+    )
+    .orderBy(...NIGERIAN_FIRST, sql`(${schema.products.categoryId} = 'water') desc`, asc(schema.productVersions.name))
+    .limit(limit);
+  return rows.map(toProduct).filter((p) => !p.junkName);
+}
+
+/**
+ * Search order (fix list 2026-11-28 P0-3): a Nigerian barcode (615…) first, then a NAFDAC number,
+ * then a staff-checked record, then the name. "milo" showed the Australian Milo first.
+ */
+const NIGERIAN_FIRST = [
+  sql`(${schema.products.barcode} LIKE '615%' AND length(${schema.products.barcode}) = 13) desc`,
+  sql`(${schema.products.nafdac} IS NOT NULL AND ${schema.products.nafdac} <> '') desc`,
+  sql`(${schema.products.status} = 'verified') desc`,
+] as const;
+
 
 export async function listCategories() {
   const db = await getDb();
@@ -360,7 +426,7 @@ export async function searchProducts(q: string, categoryId?: string, limit = 20,
   // Over-fetch: unnamed, uncategorised, duplicate and (unless asked for) foreign records are
   // dropped after reading. "Sold in Nigeria" is decided in one place, toProduct (Retest 1 N4).
   const fetch = limit * 6;
-  const order = [sql`(${schema.products.status} = 'verified') desc`, asc(schema.productVersions.name)] as const;
+  const order = [...NIGERIAN_FIRST, asc(schema.productVersions.name)] as const;
   const split = (rows: Awaited<ReturnType<ReturnType<typeof liveQuery>["where"]>>) => {
     const all = searchable(rows.map(toProduct), fetch);
     const shown = opts.includeForeign ? all : all.filter((p) => p.soldInNigeria);
@@ -371,9 +437,19 @@ export async function searchProducts(q: string, categoryId?: string, limit = 20,
     const rows = await liveQuery(db).where(live).orderBy(...order).limit(fetch);
     return { ...split(rows), fuzzy: false };
   }
-  const like = `%${term.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
+  const esc = (s: string) => s.replace(/[\\%_]/g, (m) => `\\${m}`);
   const digits = term.replace(/\s/g, "");
-  const exact = sql`(${schema.products.searchText} LIKE ${like} OR ${schema.products.barcode} = ${digits})`;
+  // Each name it goes by ("groundnut" is peanut), with spaces and hyphens ignored ("coca cola"
+  // finds Coca-Cola), fix list 2026-11-28.
+  const names = searchTerms(term);
+  const matches = names.flatMap((t) => {
+    const flat = squash(t);
+    return [
+      sql`${schema.products.searchText} LIKE ${`%${esc(t)}%`}`,
+      ...(flat.length >= 4 ? [sql`regexp_replace(${schema.products.searchText}, '[^a-z0-9]+', '', 'g') LIKE ${`%${esc(flat)}%`}`] : []),
+    ];
+  });
+  const exact = sql`(${sql.join([...matches, sql`${schema.products.barcode} = ${digits}`], sql` OR `)})`;
   // A barcode typed in full is an exact lookup: it is shown wherever it is sold.
   const isBarcode = /^\d{8,14}$/.test(digits);
   const rows = await liveQuery(db).where(and(live, exact)).orderBy(...order).limit(fetch);

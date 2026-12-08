@@ -62,7 +62,8 @@ class S3Storage implements Storage {
       ({ S3Client }) =>
         new S3Client({
           region: config.storage.region,
-          ...(config.storage.endpoint ? { endpoint: config.storage.endpoint } : {}),
+          // A custom endpoint (R2, Supabase Storage, MinIO) addresses the bucket in the path, not the host name.
+          ...(config.storage.endpoint ? { endpoint: config.storage.endpoint, forcePathStyle: true } : {}),
           ...(config.storage.accessKeyId
             ? { credentials: { accessKeyId: config.storage.accessKeyId, secretAccessKey: config.storage.secretAccessKey } }
             : {}),

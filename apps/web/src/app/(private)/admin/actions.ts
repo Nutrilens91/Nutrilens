@@ -21,6 +21,7 @@ import {
   adminGetProduct,
   approveVersion,
   createCategory,
+  dismissRecheck,
   mergeProducts,
   proposeVersion,
   rejectProduct,
@@ -29,6 +30,7 @@ import {
   verifyAsIs,
 } from "@/server/catalogue-admin";
 import { readAndStore, reviewReading } from "@/server/label-readings";
+import { saveJudgment } from "@/server/rec-judgments";
 import { requireStaff } from "@/server/session";
 
 /**
@@ -94,6 +96,14 @@ export async function rejectFromQueue(productId: string, back: string, _prev: Si
   const r = await rejectProduct(session, productId, String(form.get("reason") ?? ""));
   if (!r.ok) return { error: r.error };
   redirect(`${safeBack(back)}${safeBack(back).includes("?") ? "&" : "?"}m=removed`);
+}
+
+/** Dismiss a re-verification flag from the queue: the record is right, the source wasn't. */
+export async function dismissRecheckFromQueue(productId: string, back: string, _prev: SimpleState, form: FormData): Promise<SimpleState> {
+  const session = await requireStaff();
+  const r = await dismissRecheck(session, productId, String(form.get("note") ?? ""));
+  if (!r.ok) return { error: r.error };
+  redirect(`${safeBack(back)}${safeBack(back).includes("?") ? "&" : "?"}m=dismissed`);
 }
 
 /** Restore a removed product (F5). */
@@ -312,4 +322,15 @@ export async function rejectReading(productId: string): Promise<SimpleState> {
   const r = await reviewReading(session, productId, "reject", { ingredientsEn: "", mayContainEn: "" });
   if (!r.ok) return { error: r.error };
   redirect(`/admin/products/${productId}?m=reading_rejected`);
+}
+
+/**
+ * Judgments page: one grade for one candidate (docs/recommender.md). The data layer refuses a
+ * candidate the rules engine doesn't allow for that product and profile.
+ */
+export async function gradeCandidate(profileKey: string, productId: string, candidateId: string, form: FormData): Promise<void> {
+  const session = await requireStaff();
+  const grade = Number(form.get("grade"));
+  const r = Number.isInteger(grade) ? await saveJudgment(session, { profileKey, productId, candidateId, grade }) : "invalid";
+  redirect(`/admin/judgments?profile=${encodeURIComponent(profileKey)}${r === "invalid" ? "&m=invalid" : ""}`);
 }

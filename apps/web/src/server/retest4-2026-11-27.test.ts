@@ -137,7 +137,8 @@ describe("against the real snapshot catalogue", () => {
   describe("B1: every search box says barcodes work", () => {
     it("guest Browse, signed-in Search, the header search and Compare", () => {
       const root = join(__dirname, "..");
-      for (const f of ["components/search-form.tsx", "app/(private)/layout.tsx", "app/(public)/compare/page.tsx", "app/(private)/home/page.tsx"])
+      // The header search lives in components/app-header.tsx since the UX audit of 2026-11-28.
+      for (const f of ["components/search-form.tsx", "components/app-header.tsx", "app/(public)/compare/page.tsx", "app/(private)/home/page.tsx"])
         expect(readFileSync(join(root, f), "utf8"), f).toContain('placeholder="Name, brand or barcode"');
     });
   });

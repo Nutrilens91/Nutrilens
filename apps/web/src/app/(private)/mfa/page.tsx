@@ -5,6 +5,7 @@ import { Notice } from "@/components/notice";
 import s from "@/components/ui.module.css";
 import { mfaStatus } from "@/server/auth";
 import { requireOnboarded } from "@/server/session";
+import { safeNext } from "@/server/validate";
 
 export const metadata: Metadata = { title: "Two-step verification", robots: { index: false } };
 
@@ -13,10 +14,12 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 /** Reviewers and admins must use an authenticator app (loophole S5). */
 export default async function MfaPage({ searchParams }: Props) {
   const session = await requireOnboarded();
-  if (session.role === "user") redirect("/home");
-  if (session.mfaFresh) redirect("/admin");
-  const status = await mfaStatus(session);
   const sp = await searchParams;
+  // The staff page you were going to (?next=, same-origin paths only; admin audit 2026-11-28).
+  const next = safeNext(sp.next, "/admin");
+  if (session.role === "user") redirect("/home");
+  if (session.mfaFresh) redirect(next);
+  const status = await mfaStatus(session);
 
   return (
     <div className={s.pageNarrow}>
@@ -36,6 +39,7 @@ export default async function MfaPage({ searchParams }: Props) {
         <p className={s.lead}>Enter the 6-digit code from your authenticator app.</p>
       )}
       <form method="post" action="/api/mfa/verify" className={f.form}>
+        {next !== "/admin" && <input type="hidden" name="next" value={next} />}
         <label className={f.field}>
           Code
           <input className={f.input} name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required />

@@ -71,3 +71,19 @@ jobs:
           HEALTH_DATA_KEY: CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk=
           DATABASE_DIR: .data/lhci
           OFF_DISABLED: "1"
+
+  recommender:
+    name: Recommender service (Python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: services/recommender
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e ".[dev,test]"
+      - run: ruff check .
+      - run: pytest

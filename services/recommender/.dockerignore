@@ -1,0 +1,8 @@
+# Only pyproject.toml and src/ go into the image.
+*
+!pyproject.toml
+!src/
+!src/**
+**/__pycache__/
+**/*.pyc
+**/*.egg-info/

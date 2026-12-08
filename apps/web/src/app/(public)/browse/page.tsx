@@ -36,14 +36,16 @@ export default async function BrowsePage({ searchParams }: Props) {
   return (
     <main id="main" className={s.page}>
       <PublicBar />
-      <h1 className={s.h1}>Browse products</h1>
+      <div className={s.pageHead}>
+        <h1 className={s.h1}>Browse products</h1>
+        <Link className={s.btnSecondary} href="/browse/scan">
+          Scan a barcode
+        </Link>
+      </div>
       <p className={s.banner}>
         Guest mode: you&apos;ll see general ratings only. <Link href="/sign-up">Create an account</Link> to check products against your
         health needs. Products you view are remembered on this device and added to your account when you sign up.
       </p>
-      <Link className={s.btnSecondary} href="/browse/scan">
-        Scan a barcode
-      </Link>
       <SearchForm q={q} category={category} foreign={foreign} categories={categories.filter((c) => c.id !== "uncategorised")} />
       <SearchResults
         q={q}

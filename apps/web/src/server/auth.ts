@@ -151,7 +151,7 @@ export async function signUp(input: { email: unknown; captcha: unknown; invite?:
 }
 
 /**
- * Direct sign-up (config.simpleAuth, temporary): creates the account from email + password and
+ * Direct sign-up (config.simpleAuth): creates the account from email + password and
  * signs in straight away. No CAPTCHA and no emailed link, so the email stays unverified, and an
  * already-registered email gets "email_taken" (people need to know to sign in instead).
  */
@@ -250,8 +250,15 @@ export async function requestPasswordReset(input: { email: unknown; captcha: unk
   const ip = await clientIp();
   if (!(await ipLimit("reset", ip, 10, 3600)) || !(await rateLimit(`reset:email:${email}`, 3, 3600))) return fail("rate_limited");
   const db = await getDb();
-  const [u] = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, email)).limit(1);
-  if (u) {
+  const [u] = await db
+    .select({ id: schema.users.id, verifiedAt: schema.users.emailVerifiedAt })
+    .from(schema.users)
+    .where(eq(schema.users.email, email))
+    .limit(1);
+  // Never to an address nobody has confirmed (fix list 2026-11-28 P1-8): with direct sign-up
+  // (SIMPLE_AUTH) anyone can register someone else's email. Same answer either way (W11).
+  if (u && !u.verifiedAt) await audit("auth.reset_refused_unverified", { target: `user:${u.id}` });
+  if (u && u.verifiedAt) {
     const raw = randomToken();
     await issueToken("reset_password", email, raw, 3600, { userId: u.id });
     await sendEmail(
@@ -282,7 +289,7 @@ export async function resetPassword(input: { token: unknown; password: unknown }
 export async function requestPhoneCode(input: { phone: unknown; captcha: unknown }): Promise<AuthResult & { phone?: string }> {
   const phone = normalizeNigerianPhone(input.phone);
   if (!phone) return fail("invalid_input");
-  if (!(await verifyCaptcha(input.captcha))) return fail("captcha");
+  if (!(await verifyCaptcha(input.captcha, { costly: true }))) return fail("captcha");
   const ip = await clientIp();
   if (!(await ipLimit("otp", ip, 5, 3600)) || !(await rateLimit(`otp:phone:${phone}`, 3, 900))) return fail("rate_limited");
   const code = randomCode();

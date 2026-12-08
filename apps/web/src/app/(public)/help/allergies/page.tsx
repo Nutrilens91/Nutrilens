@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PublicBar } from "@/components/public-bar";
+import { SignedInFrame } from "@/components/signed-in-frame";
 import s from "@/components/ui.module.css";
+import { TRUST_LABEL } from "@/lib/catalogue-quality";
 
 export const metadata: Metadata = {
   title: "Using NutriLens with a severe allergy",
@@ -11,8 +12,7 @@ export const metadata: Metadata = {
 /** Severe-allergy FAQ (loophole H18): NutriLens is a helper, not a guarantee. */
 export default function AllergyHelpPage() {
   return (
-    <main id="main" className={s.page}>
-      <PublicBar />
+    <SignedInFrame>
       <h1 className={s.h1}>Using NutriLens with a severe allergy</h1>
       <p className={s.lead}>
         NutriLens helps you spot ingredients you&apos;ve told us to avoid. It is not a guarantee that a product is safe for you.
@@ -49,8 +49,10 @@ export default function AllergyHelpPage() {
           <li>Cross-contamination in a factory that the label doesn&apos;t mention.</li>
           <li>Mistakes or missing words on the label itself.</li>
           <li>
-            Products marked <strong>Open Food Facts</strong> or <strong>Unverified</strong>: their data comes from the community and
-            NutriLens hasn&apos;t checked it.
+            {/* The same labels as every product page (fix list 2026-11-28). */}
+            Products marked <strong>{TRUST_LABEL.community}</strong> or <strong>{TRUST_LABEL.auto_checked}</strong>: their data comes from
+            the public or a product database, and nobody at NutriLens has compared it with the pack. Only{" "}
+            <strong>{TRUST_LABEL.pack_checked}</strong> means a reviewer has.
           </li>
           <li>Foods sold without a label, like market items and restaurant meals.</li>
         </ul>
@@ -67,6 +69,6 @@ export default function AllergyHelpPage() {
       <p className={s.note}>
         NutriLens gives product information, not medical advice. <Link href="/browse">Back to products</Link>
       </p>
-    </main>
+    </SignedInFrame>
   );
 }

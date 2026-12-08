@@ -55,6 +55,48 @@ export function parseNeeds(input: unknown): HealthNeeds | null {
 }
 
 /**
+ * Type 1 diabetes, type 2 diabetes (or not sure) and prediabetes describe one person's blood
+ * sugar in three different ways, so a profile holds at most one of them (UX audit 2026-11-28).
+ * The editor shows them as radios; the server refuses a save with more than one.
+ */
+export const DIABETES_CONDITIONS = ["diabetes", "diabetes_t1", "prediabetes"] as const satisfies readonly ConditionId[];
+
+export function diabetesConflict(conditions: readonly string[]): boolean {
+  return new Set(conditions.filter((c) => (DIABETES_CONDITIONS as readonly string[]).includes(c))).size > 1;
+}
+
+/**
+ * parseNeeds for SAVING: also refuses more than one diabetes option. Kept apart from parseNeeds
+ * so a profile stored before this rule still reads back as it was (readStoredNeeds), instead of
+ * being treated as unreadable.
+ */
+export function parseNeedsForSave(input: unknown): HealthNeeds | "invalid" | "conflict" {
+  const needs = parseNeeds(input);
+  if (!needs) return "invalid";
+  return diabetesConflict(needs.conditions) ? "conflict" : needs;
+}
+
+/**
+ * The health-needs editor's own fields, as an HTML form sends them without JavaScript
+ * (onboarding's Finish): "condition", "diabetes" (one radio; "" = none of these), "allergy",
+ * "intolerance", "other" and "customAvoid" (comma-separated). Returns the raw shape for
+ * parseNeeds/parseNeedsForSave to check; unknown ids are refused there, not here.
+ */
+export function needsFromFormEntries(entries: Iterable<[string, unknown]>): { conditions: string[]; sensitivities: string[]; customAvoid: string[] } {
+  const conditions: string[] = [];
+  const sensitivities: string[] = [];
+  const customAvoid: string[] = [];
+  for (const [k, v] of entries) {
+    if (typeof v !== "string") continue;
+    const value = v.slice(0, 400);
+    if (k === "condition" || (k === "diabetes" && value !== "")) conditions.push(value);
+    else if (k === "allergy" || k === "intolerance" || k === "other") sensitivities.push(value);
+    else if (k === "customAvoid") customAvoid.push(...value.split(",").map((w) => w.trim()).filter(Boolean));
+  }
+  return { conditions, sensitivities, customAvoid };
+}
+
+/**
  * Marks a stored profile (or part of one) that this code can't read. The rules engine has no word
  * list for it, so every result says the allergy checks couldn't run instead of "no conflicts".
  */
@@ -97,12 +139,30 @@ export function parseGuestHistory(input: unknown, knownIds?: ReadonlySet<string>
   return out;
 }
 
-/** Only allow redirects to our own paths (no open redirects). */
+/**
+ * Only allow redirects to our own paths (no open redirects): a relative path that starts with a
+ * single "/", with no "//" in the path, no backslash, no control character, and not too long.
+ * A scheme ("https:", "javascript:") can't appear before the leading "/", so it is refused too.
+ */
 export function safeNext(input: unknown, fallback = "/home"): string {
-  if (typeof input !== "string") return fallback;
+  if (typeof input !== "string" || input.length > 1024) return fallback;
   if (!input.startsWith("/") || input.startsWith("//") || input.startsWith("/\\")) return fallback;
   // Browsers drop tabs and newlines from URLs ("/<tab>/evil" becomes "//evil"), so refuse every
   // control character, and backslashes, which some browsers treat as "/".
   if (/[\u0000-\u001f\u007f\\]/.test(input)) return fallback;
+  // "//" anywhere in the path part (before "?" or "#"): never a path we link to.
+  if (input.split(/[?#]/, 1)[0]!.includes("//")) return fallback;
   return input;
+}
+
+/**
+ * A page that sends you on afterwards (sign-in, two-step verification) with the place you were
+ * going kept in `?next=` (admin audit 2026-11-28, item 7). An unsafe or empty `next` is dropped,
+ * and so is the page's own default destination (`/home` after sign-in, `/admin` after the
+ * two-step check), to keep the URL short.
+ */
+export function withNext(page: string, next: unknown, extra: Record<string, string> = {}, defaultNext = "/home"): string {
+  const to = safeNext(next, "");
+  const q = new URLSearchParams({ ...extra, ...(to && to !== defaultNext ? { next: to } : {}) }).toString();
+  return q ? `${page}?${q}` : page;
 }

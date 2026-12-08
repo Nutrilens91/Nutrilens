@@ -110,13 +110,13 @@ describe("the same thing under another name (was Good match)", () => {
   it("says what was found and how the word was read", () => {
     const a = assess(product(["Roasted peanuts", "Salt"]), avoid("groundnut"));
     expect(a.score).toBeNull();
-    expect(a.evidence[0]).toEqual({ code: "custom_avoid", text: 'Contains peanut. You asked to avoid "groundnut", which is checked as peanut.' });
+    expect(a.evidence[0]).toEqual({ code: "custom_avoid", text: `Your health profile says you avoid "groundnut" (checked as peanut). This product contains peanut, so it isn't suitable for you.` });
     expect(a.hits).toContain("peanut");
-    expect(assess(product(["Wheat flour", "Lard"]), avoid("pork")).evidence[0]?.text).toBe('Contains lard. You asked to avoid "pork", which is checked as pork.');
+    expect(assess(product(["Wheat flour", "Lard"]), avoid("pork")).evidence[0]?.text).toBe(`Your health profile says you avoid "pork" (checked as pork). This product contains lard, so it isn't suitable for you.`);
   });
   it("the word itself on the label is still reported once, the old way", () => {
     const a = assess(product(["Egg", "Flour"]), avoid("egg"));
-    expect(a.evidence.filter((e) => e.code === "custom_avoid").map((e) => e.text)).toEqual(["Contains egg, which you asked to avoid."]);
+    expect(a.evidence.filter((e) => e.code === "custom_avoid").map((e) => e.text)).toEqual(["Your health profile says you avoid egg. This product contains it, so it isn't suitable for you."]);
   });
   it("highlights the ingredient", () => {
     expect(ingredientConflicts("Skimmed milk powder", avoid("dairy"))).toBe(true);
@@ -142,7 +142,7 @@ describe("levels: a member, its group, and the members beside it", () => {
     expect(matchLabel(pork)).toBe("Caution");
     expect(pork.evidence[0]).toEqual({
       code: "possible",
-      text: 'Contains gelatine, which is sometimes pork, and you asked to avoid "pork". Check the pack or ask the maker.',
+      text: 'Your health profile says you avoid "pork". This product contains gelatine, which is sometimes pork: check the pack or ask the maker.',
     });
     expect(label(["pork"], ["Sausage"])).toBe("Caution");
     expect(label(["beef"], ["Stock", "Salt"])).toBe("Caution");
@@ -188,7 +188,7 @@ describe("levels: a member, its group, and the members beside it", () => {
     const a = assess(product(["Rice"], { mayContain: "May contain peanuts" }), avoid("groundnut"));
     expect(matchLabel(a)).toBe("Caution");
     expect(a.evidence[0]?.code).toBe("trace");
-    expect(a.evidence[0]?.text).toContain('you asked to avoid "groundnut"');
+    expect(a.evidence[0]?.text).toContain('you avoid "groundnut"');
     expect(label(["cashew"], ["Rice"], { mayContain: "May contain nuts" })).toBe("Caution");
     expect(label(["cashew"], ["Rice"], { mayContain: "May contain cashew nuts" })).toBe("Caution");
     expect(label(["pork"], ["Rice"], { mayContain: "May contain milk" })).toBe("Good match");
@@ -342,5 +342,6 @@ describe("recommendations follow", () => {
 });
 
 it("is rules version 2026.11.10 or later", () => {
-  expect(Number(DEFAULT_RULES.version.split(".")[2])).toBeGreaterThanOrEqual(10);
+  const [y, m, n] = DEFAULT_RULES.version.split(".").map(Number) as [number, number, number];
+  expect(y * 10000 + m * 100 + n).toBeGreaterThanOrEqual(20261100 + 10);
 });

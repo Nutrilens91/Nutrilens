@@ -59,6 +59,24 @@ export default defineConfig([
     files: ["src/server/**/*.ts"],
     rules: { "no-restricted-imports": "off" },
   },
+  {
+    // C1: what orders the options sees products only. Commercial data (offers, prices, partners,
+    // commission) must be unable to reach the feature builder, the ranker client or its reasons.
+    files: ["src/server/rec-features.ts", "src/server/rec-lookups.ts", "src/server/recommender.ts", "src/lib/rec-reasons.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "(^|/)(offers?|partners?|offers-slot|affiliate|commission|pric(e|es|ing))(\.[a-z]+)?$",
+              message: "C1: the recommender must not import offers, prices or partners. Offers are joined after ordering, by the caller.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 
   // W2: public pages may never see who is viewing them.
   {

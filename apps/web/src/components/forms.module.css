@@ -22,13 +22,13 @@
 .input {
   min-height: 50px;
   /* 3:1 against white so the field is visible (WCAG 1.4.11). */
-  border: 1.5px solid #848e86;
+  border: 1.5px solid var(--nl-field-line);
   border-radius: 12px;
   padding: 0 14px;
   font-size: 16px; /* prevents iOS zoom */
   font-weight: 400;
-  background: rgba(255, 255, 255, 0.82);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  background: rgba(255, 253, 248, 0.82);
+  transition: border-color 0.15s var(--nl-ease-out), box-shadow 0.15s var(--nl-ease-out), background 0.15s var(--nl-ease-out);
 }
 @media (min-width: 720px) {
   .input {
@@ -37,12 +37,12 @@
   }
 }
 .input:hover {
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 253, 248, 0.95);
 }
 .input:focus {
-  border-color: var(--nl-green-600);
-  background: #fff;
-  box-shadow: 0 0 0 4px rgba(30, 107, 71, 0.14);
+  border-color: var(--nl-sage-600);
+  background: var(--nl-surface);
+  box-shadow: var(--nl-focus-halo);
 }
 
 .passwordWrap {
@@ -72,10 +72,10 @@
 }
 .passwordToggle:hover {
   color: var(--nl-ink);
-  background: rgba(30, 107, 71, 0.08);
+  background: rgba(79, 101, 72, 0.08);
 }
 .passwordToggle[aria-pressed="true"] {
-  color: var(--nl-green-600);
+  color: var(--nl-sage-700);
 }
 
 .hint {
@@ -92,16 +92,16 @@
   font-size: 14px;
 }
 .notice {
-  background: var(--nl-green-100);
-  color: var(--nl-green-ink);
+  background: var(--nl-sage-100);
+  color: var(--nl-sage-ink);
 }
 .error {
   background: var(--nl-red-bg);
   color: var(--nl-red-ink);
 }
 .success {
-  background: var(--nl-green-100);
-  color: var(--nl-green-ink);
+  background: var(--nl-sage-100);
+  color: var(--nl-sage-ink);
 }
 
 .fieldset {
@@ -121,12 +121,12 @@
 
 .check {
   min-height: 56px;
-  border: 1.5px solid rgba(23, 32, 27, 0.14);
+  border: 1.5px solid rgba(31, 38, 29, 0.14);
   border-radius: var(--nl-radius);
-  background: rgba(255, 255, 255, 0.62);
+  background: rgba(255, 253, 248, 0.62);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: border-color 0.15s var(--nl-ease-out), background 0.15s var(--nl-ease-out);
   padding: 10px 14px;
   display: flex;
   align-items: center;
@@ -136,18 +136,18 @@
   cursor: pointer;
 }
 .check:hover {
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 253, 248, 0.85);
 }
 .check:has(input:checked) {
-  border-color: var(--nl-green-600);
-  background: var(--nl-green-100);
+  border-color: var(--nl-sage-600);
+  background: var(--nl-sage-100);
 }
 .check input {
   width: 22px;
   height: 22px;
   margin: 0;
   flex-shrink: 0;
-  accent-color: var(--nl-green-600);
+  accent-color: var(--nl-sage-600);
 }
 .checkText {
   display: flex;
@@ -175,7 +175,7 @@
 
 .danger {
   min-height: 48px;
-  border: 1.5px solid #e7b4ae;
+  border: 1.5px solid #e3a6b3;
   border-radius: 12px;
   background: var(--nl-surface);
   color: var(--nl-danger);
@@ -186,7 +186,7 @@
 .status {
   font-size: 13px;
   font-weight: 600;
-  color: var(--nl-green-600);
+  color: var(--nl-sage-700);
   min-height: 20px;
 }
 
@@ -205,9 +205,56 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--nl-green-600);
+  color: var(--nl-sage-700);
   font: inherit;
   font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
+}
+
+/* ---------- Health-needs editor: steps and search (UX audit 2026-11-28) ---------- */
+
+/* Hides an element whose class sets its own display (the "hidden" attribute would lose to it). */
+.gone {
+  display: none !important;
+}
+
+.stepSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stepList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stepButton,
+.stepButtonCurrent {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(31, 38, 29, 0.2);
+  background: rgba(255, 253, 248, 0.62);
+  color: var(--nl-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.stepButton:hover {
+  background: rgba(255, 253, 248, 0.9);
+}
+/* Not colour alone: the current step also gets a thicker border and an underline. */
+.stepButtonCurrent {
+  border: 2.5px solid var(--nl-sage-600);
+  background: var(--nl-sage-100);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

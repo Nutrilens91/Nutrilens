@@ -11,3 +11,10 @@ test-results/
 .DS_Store
 .data/
 apps/web/public/vendor/
+services/recommender/artifacts/
+services/recommender/data/
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/

@@ -1,3 +1,10 @@
+# Operations scripts
+
+Recommender scripts (`export-training.ts`, `recommendation-audit.ts --ranker ml`) are described
+in [docs/recommender.md](../../docs/recommender.md). A training export of events is personal
+data: it is written under `services/recommender/data/` (ignored by git) and must be deleted
+when the model is trained.
+
 # Backups and restore
 
 Drill and sign-off: [docs/runbooks/restore-drill.md](../../docs/runbooks/restore-drill.md).

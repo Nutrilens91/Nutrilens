@@ -235,7 +235,11 @@ describe("intake and compare", () => {
   const maltC = DEMO_PRODUCTS[5]!;
 
   it("uses the real pack size and per-100 values", () => {
-    expect(estimateIntake(noodles, 70)).toEqual({ quantity: 70, sugars_g: 2.1, salt_g: 2, energy_kcal: 322, carbs_g: null, hasGaps: false });
+    const e = estimateIntake(noodles, 70);
+    expect(e).toMatchObject({ quantity: 70, sugars_g: 2.1, salt_g: 2, energy_kcal: 322, carbs_g: null, hasGaps: false });
+    // Fat and saturated fat for food tracking (2026-12-05): per-100 values × 0.7.
+    expect(e.fat_g).toBe(Math.round((noodles.nutr.fat_g as number) * 0.7 * 10) / 10);
+    expect(e.saturates_g).toBe(Math.round((noodles.nutr.saturates_g as number) * 0.7 * 10) / 10);
   });
 
   it("keeps gaps as null and flags them (loophole H11)", () => {

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CONDITIONS, REVIEW, RULE_SOURCES, type ConditionId } from "@nutrilens/rules";
-import { PublicBar } from "@/components/public-bar";
+import { SignedInFrame } from "@/components/signed-in-frame";
 import s from "@/components/ui.module.css";
 import { CONDITION_LABEL } from "@/lib/messages";
 import { getActiveRules } from "@/server/rules-store";
@@ -23,8 +23,7 @@ export default async function ConditionRulesPage({ params }: Props) {
   if (!known(id)) notFound();
   const rules = await getActiveRules();
   return (
-    <main id="main" className={s.page}>
-      <PublicBar />
+    <SignedInFrame>
       <p className={s.kicker}>
         <Link href="/rules">How NutriLens rates products</Link> · rules version {rules.version}
       </p>
@@ -35,6 +34,6 @@ export default async function ConditionRulesPage({ params }: Props) {
           ? `Reviewed by ${REVIEW.reviewer}${REVIEW.date ? ` on ${REVIEW.date}` : ""}.`
           : "Dietitian review: pending. Product information, not medical advice: your doctor or dietitian's advice comes first."}
       </p>
-    </main>
+    </SignedInFrame>
   );
 }

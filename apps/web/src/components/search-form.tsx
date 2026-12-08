@@ -49,7 +49,7 @@ export function SearchForm({
   }, [value, cat, pathname, router, target, foreign]);
 
   return (
-    <form role="search" method="get" action={target} className={f.form}>
+    <form role="search" method="get" action={target} className={s.searchBar}>
       {foreign && <input type="hidden" name="foreign" value="1" />}
       <div className={s.searchRow}>
         <label className="visually-hidden" htmlFor="q">
@@ -71,17 +71,18 @@ export function SearchForm({
           Search
         </button>
       </div>
-      <label className={f.field}>
+      {/* "All categories" names the filter; the label is for screen readers. */}
+      <label className="visually-hidden" htmlFor="search-category">
         Category
-        <select name="category" className={f.input} value={cat} onChange={(e) => setCat(e.target.value)}>
-          <option value="">All categories</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
       </label>
+      <select id="search-category" name="category" className={f.input} value={cat} onChange={(e) => setCat(e.target.value)}>
+        <option value="">All categories</option>
+        {categories.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.name}
+          </option>
+        ))}
+      </select>
       <span className="visually-hidden" role="status">
         {pending ? "Searching…" : ""}
       </span>

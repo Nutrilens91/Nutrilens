@@ -1,10 +1,12 @@
 import "server-only";
 import { z } from "zod";
+import { askForJson } from "./ai";
 import { config } from "./config";
 
 /**
- * Reads label text from submission photos (F16). Providers:
- * - "anthropic": Claude vision (claude-opus-5-5) with structured JSON output.
+ * Reads label text from photos: product submissions (F16) and the label check on /scan/label.
+ * Providers:
+ * - "anthropic": Claude vision (AI_MODEL, see ai.ts) with structured JSON output.
  * - "fixture": fixed values for tests (no network).
  * - "none": nothing is prefilled; the submitter types the fields.
  * Whatever the provider says is a *suggestion*: the submitter confirms every field, low
@@ -46,34 +48,18 @@ Fields:
 confidence: 0 to 1, how sure you are that the value is exactly what's printed. Use below 0.8 for anything blurred, cut off, glared or ambiguous (for example 1.2 that could be 12).`;
 
 async function readWithClaude(photos: OcrPhoto[]): Promise<OcrResult> {
-  const Anthropic = (await import("@anthropic-ai/sdk")).default;
-  const { zodOutputFormat } = await import("@anthropic-ai/sdk/helpers/zod");
-  const client = new Anthropic({ timeout: 120_000, maxRetries: 2 });
   const content: import("@anthropic-ai/sdk").Anthropic.Beta.BetaContentBlockParam[] = [];
   for (const p of photos) {
     content.push({ type: "text", text: `Photo: ${p.slot}` });
     content.push({ type: "image", source: { type: "base64", media_type: p.mediaType, data: p.data.toString("base64") } });
   }
   content.push({ type: "text", text: PROMPT });
-
-  const response = await client.beta.messages.create({
-    model: "claude-opus-5-5",
-    max_tokens: 16000,
-    // If the safety classifier declines (very unlikely for food labels), retry on Anthropic's
-    // recommended fallback model instead of failing the submission.
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    // Transcription accuracy matters (allergens), so think carefully.
-    output_config: { effort: "high", format: zodOutputFormat(Schema) },
-    messages: [{ role: "user", content }],
-  });
-  if (response.stop_reason === "refusal" || response.stop_reason === "max_tokens") return {};
-  const text = response.content.map((b) => (b.type === "text" ? b.text : "")).join("");
-  const parsed = Schema.safeParse(JSON.parse(text));
-  if (!parsed.success) return {};
+  // Transcription accuracy matters (allergens), so think carefully.
+  const answer = await askForJson({ schema: Schema, content, effort: "high" });
+  if (!answer) return {};
   const out: OcrResult = {};
   for (const f of OCR_FIELDS) {
-    const v = parsed.data[f];
+    const v = answer.data[f];
     if (v.value !== null && v.value.trim()) out[f] = { value: v.value.trim().slice(0, 4000), confidence: Math.max(0, Math.min(1, v.confidence)) };
   }
   return out;

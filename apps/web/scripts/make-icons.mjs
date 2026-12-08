@@ -21,7 +21,7 @@ const jobs = [
 
 for (const j of jobs) {
   let img = sharp(j.src, { density: 384 }).resize(j.size, j.size);
-  if (j.flatten) img = img.flatten({ background: "#1e6b47" });
+  if (j.flatten) img = img.flatten({ background: "#4f6548" });
   await img.png({ compressionLevel: 9 }).toFile(join(dir, j.out));
   console.log(`icons/${j.out}`);
 }

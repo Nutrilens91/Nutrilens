@@ -31,6 +31,14 @@ This document covers the product assessment and recommendation algorithm in `pac
 
 The general score on public pages is the same assessment run with no needs, so a public page and a needs-free result always agree.
 
+## Ordering options with a model (2026-12-05; no rules change)
+
+`recommend()` is now three steps: `eligible()` (who may be offered), an ordering, and `present()`
+(tiers, reasons, limits). With `RECOMMENDER` unset the ordering is `rankByScore()` and results
+are byte-for-byte what they were (baseline: `docs/baselines/recommendation-audit-2026-12.json`).
+With `RECOMMENDER=ml` a service may reorder the eligible list; it cannot add to it. See
+[recommender.md](recommender.md).
+
 ## Filing uncategorised products (2026-11-23; no rules change)
 
 A product with no category gets no options at all, and 446 of the 647 products in the dev catalogue had none: 72% of the scans that needed a better option. 331 of those had no Open Food Facts tag either, so the category has to come from the name.
@@ -92,6 +100,32 @@ Words of four letters or fewer are never "corrected" (one letter turns beet into
 **Not done yet.** The interpreter has run only on test fixtures (no API credentials where this was built), so its real answers, especially for Yoruba, Hausa, Igbo and Pidgin words, haven't been checked. Suggestions appear when the field is focused or left, not on first load. Guests have no profile, so this is for signed-in people only.
 
 Tests: `test/interpret.test.ts` (rules), `src/server/word-interpreter.test.ts` (web, PGlite).
+
+## Changes in 2026.12.1 (recommendation audit, 2026-12-04)
+
+Every option the result page served was checked against the data behind it: all 293 live products on the dev catalogue, 37 profiles, through `buildResult`. The allergy checks and the arithmetic of the reasons held. What "better" meant, and the data of the products being recommended, did not: 48% of the 6,001 options served had a defect below, and 67% of the results that showed options showed at least one of them.
+
+| Finding | Before | Now |
+|---|---|---|
+| A scanned product with no score | Counted as 0, so anything in the category scoring 50 passed. Coca-Cola Zero Sugar (no panel on record) was offered Coca-Cola Original and Pepsi (70 each), with "Low fat: 0 g per 100 ml". 75% of all options went to products with no score | Only a Good match (75, `UNSCORED_MIN_SCORE`) is offered, and never a sugary drink, as an option or a near match. A scored product is still offered a Moderate match that beats it by the margin |
+| A drink with no sugar value | Left out of the score: Capri-Sun Orange (sugar is ingredient 2, 12.6 g carbohydrate) scored 100 on fat, saturates and salt and was the top juice option | No score: "No sugar value on record, and this score depends on it." Plain water, and a liquid that is nearly all fat, are unchanged |
+| 0 g saturated fat with fat present | Chin chin with 24 g fat and margarine as ingredient 2 got full marks for saturated fat (67) | With 5 g of fat or more, a 0 is a blank: left out of the score (56), and Not enough data where saturated fat decides (cholesterol). Pack-checked records keep their values |
+| "As prepared" values among powders | Stockwell Instant Hot Chocolate (47 kcal per 100 g; powders have about 400) scored 92 and was the top option for every Milo and Bournvita | A chocolate drink powder outside 300–560 kcal per 100 g is Data under review. Ready-to-drink ones (per 100 ml) aren't held to it |
+| Comparisons with values under review | "95% less sugar" than a corn flakes record whose values the engine had itself flagged as wrong (942 options) | No "% less" or "More fibre" against a record under review; the option says what is good about itself |
+| "Low fat" for a drink with no fat | The reason given for colas and squashes about 1,000 times | For a drink under 0.5 g fat, fat and saturated fat aren't reasons |
+| Not the same kind of thing | Semolina was the top option for every breakfast cereal; Gino tomato seasoning mixes, rated as a 4 g "cube" (100), were offered for stock cubes and for mayonnaise | Reviewed corrections (`CORRECTIONS` in `categorise.ts`): semolina to flour, the six Gino mixes to tomato paste. Apply with `catalogue:categorise -- --apply` |
+
+Effect on a copy of the dev catalogue: options served 6,001 → 3,550; options with one of these defects 48% → 5%; results showing one 67% → 7%. Coverage falls with it (a guest gets an option on 50% of products that need one, from 55%; diabetes 29%, from 31%): what went was not credible.
+
+**Still open, not rule changes.**
+- No product is pack-checked, so the verified tier is always empty and every option is "not yet checked".
+- 27% of options are records with no proof they are the Nigerian recipe (Lucozade Energy at 4.5 g sugar is the most-served product, Ribena at 4.3 g the top juice option). Decide whether such a record may be an option at all.
+- Most categories have one to three products that can be an option, so the same product answers everything.
+- Nine conditions (pregnancy, breastfeeding, sickle cell, G6PD, ulcer, anaemia, halal, vegetarian, vegan) have the general weights; their results differ from a guest's only through ingredient signals.
+- A seasoning cube with 21 g salt per 100 g rates 90 per 4 g cube. Whether one cube (0.84 g salt) is a Good match is a dietitian decision.
+- Cooking oils are recorded as drinks, so seven of the eight are Data under review ("looks like a powder or concentrate") and none is rated.
+
+**This needs dietitian sign-off** like every rules version. Publish a fresh version so the recorded version matches the engine. Tests: `test/recaudit-2026-12-04.test.ts`.
 
 ## Changes in 2026.11.12 (products NutriLens doesn't rate, 2026-11-23)
 

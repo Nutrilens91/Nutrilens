@@ -4,7 +4,7 @@ import { joinPrecautions, matchNodes, matchText, precautionsIn } from "./ingredi
 import { foreignIngredientLanguage } from "./language";
 import { findTerms } from "./lexicon";
 import { evaluateSignals, POSITIVE_RULES, SIGNAL_LEXICONS } from "./signals";
-import { evaluateExtended } from "./extended";
+import { evaluateExtended, SUGARY_DRINK_SUGAR } from "./extended";
 import { portionFor, portionView } from "./portion";
 import { clearImplausibleZeros, ORIGIN_WARNING, plausibilityIssues, UNDER_REVIEW_TEXT } from "./quality";
 import { abvFromName, ALCOHOL_NOT_SUITABLE, inferFromName } from "./infer";
@@ -95,7 +95,7 @@ export function weightsFor(needs: HealthNeeds, rules: RulesConfig = DEFAULT_RULE
 export const MIN_SCORED_NUTRIENTS = 3;
 
 /** Sugar per 100 ml above which a drink is at most Fair for everyone (Retest 3 S3). */
-export const SUGARY_DRINK_GENERAL = 5;
+export const SUGARY_DRINK_GENERAL = SUGARY_DRINK_SUGAR;
 
 export interface ScoreDetail {
   score: number | null;
@@ -143,7 +143,12 @@ export function scoreWith(p: Product, w: Weights, rules: RulesConfig = DEFAULT_R
         skippedSugar = weight;
         continue;
       }
-      missing.push({ n, weight });
+      // Sugar is the value a drink's score turns on (audit of 2026-12-04: a juice drink with no
+      // sugar value, sugar as its second ingredient and 12.6 g of carbohydrate scored 100 on
+      // fat, saturates and salt, and was the top option of its category). Without it a drink
+      // has no score, whatever the weights. Plain water is handled by assess().
+      const blocks = n === "sugars_g" && p.kind === "drink";
+      missing.push({ n, weight: blocks ? Math.max(weight, rules.missingWeightLimit) : weight });
       continue;
     }
     tw += weight;
@@ -262,7 +267,7 @@ export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = 
         const why = ALCOHOL_NOT_SUITABLE[c];
         if (!why) continue;
         status = "not_suitable";
-        evidence.unshift({ code: "ingredient", text: `Not suitable with ${CONDITION_TITLES[c].toLowerCase()}: ${why}` });
+        evidence.unshift({ code: "ingredient", text: `Your health profile includes ${CONDITION_TITLES[c].toLowerCase()}, so this isn't suitable for you: ${why}` });
       }
     }
     // Babies and toddlers (fix plan P3-05): what to check on baby food and formula yourself.
@@ -334,7 +339,12 @@ export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = 
       else if (status === "scored") status = "caution";
       evidence.push({
         code: lex.kind === "allergy" ? "allergen" : "intolerance",
-        text: `Contains ${found[0]}. You declared ${lex.label}.`,
+        // Starts from the person's own profile, then the product, then what it means for them
+        // (owner feedback 2026-12-05: "you have a peanut allergy; this contains peanuts, so…").
+        text:
+          lex.kind === "allergy"
+            ? `Your health profile says you have ${lex.label}. This product contains ${found[0]}, so it isn't suitable for you.`
+            : `Your health profile says you have ${lex.label}. This product contains ${found[0]}, so it may not agree with you.`,
       });
       hits.push(...found);
     } else if (p.mayContain && findTerms(p.mayContain, [...lex.terms, ...lex.possible], lex.exclusions).length) {
@@ -342,7 +352,7 @@ export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = 
       if (status === "scored") status = "caution";
       evidence.push({
         code: "trace",
-        text: `Label says "${p.mayContain}". Traces are possible and you declared ${lex.label}.`,
+        text: `Your health profile says you have ${lex.label}. The label says "${p.mayContain}", so traces are possible.`,
       });
     } else {
       const maybe = findTerms(ingredientsText, lex.possible, [...lex.exclusions, ...lex.terms]);
@@ -350,7 +360,7 @@ export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = 
         if (status === "scored") status = "caution";
         evidence.push({
           code: "possible",
-          text: `Contains ${maybe[0]}, which is sometimes made from ${lex.noun}. Check the pack or ask the maker.`,
+          text: `Your health profile says you have ${lex.label}. This product contains ${maybe[0]}, which is sometimes made from ${lex.noun}: check the pack or ask the maker.`,
         });
         hits.push(...maybe);
       }
@@ -369,11 +379,11 @@ export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = 
     let traceSaid = false;
     if (found.length) {
       status = "not_suitable";
-      evidence.push({ code: "custom_avoid", text: `Contains ${found[0]}, which you asked to avoid.` });
+      evidence.push({ code: "custom_avoid", text: `Your health profile says you avoid ${found[0]}. This product contains it, so it isn't suitable for you.` });
       hits.push(...found);
     } else if (p.mayContain && findTerms(p.mayContain, written).length) {
       if (status === "scored") status = "caution";
-      evidence.push({ code: "trace", text: `Label says "${p.mayContain}", which may include something you avoid.` });
+      evidence.push({ code: "trace", text: `The label says "${p.mayContain}", which may include something your health profile says you avoid.` });
       traceSaid = true;
     }
     const lists = wordLists(rules);
@@ -386,16 +396,18 @@ export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = 
         if (first !== undefined)
           evidence.push({
             code: "custom_avoid",
-            text: sameWord(first, word) ? `Contains ${first}, which you asked to avoid.` : `Contains ${first}. You asked to avoid "${word}", which is checked as ${concept.label}.`,
+            text: sameWord(first, word)
+              ? `Your health profile says you avoid ${first}. This product contains it, so it isn't suitable for you.`
+              : `Your health profile says you avoid "${word}" (checked as ${concept.label}). This product contains ${first}, so it isn't suitable for you.`,
           });
         hits.push(...fresh);
       } else if (r.trace) {
         if (status === "scored") status = "caution";
-        if (!traceSaid) evidence.push({ code: "trace", text: `Label says "${p.mayContain}". Traces are possible and you asked to avoid "${word}".` });
+        if (!traceSaid) evidence.push({ code: "trace", text: `Your health profile says you avoid "${word}". The label says "${p.mayContain}", so traces are possible.` });
         traceSaid = true;
       } else if (r.possible.length) {
         if (status === "scored") status = "caution";
-        evidence.push({ code: "possible", text: `Contains ${r.possible[0]}, which is sometimes ${concept.label}, and you asked to avoid "${word}". Check the pack or ask the maker.` });
+        evidence.push({ code: "possible", text: `Your health profile says you avoid "${word}". This product contains ${r.possible[0]}, which is sometimes ${concept.label}: check the pack or ask the maker.` });
         hits.push(...r.possible.filter((t) => !hits.includes(t)));
       }
     }
@@ -505,6 +517,12 @@ export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = 
   if (ext.block) status = "not_suitable";
   if (ext.caution && status === "scored") status = "caution";
   evidence.unshift(...ext.lead);
+  // A sugary drink with diabetes, prediabetes or weight loss (fix list 2026-11-28 P1-1). Values
+  // that can't be right come first: such a record is Data under review instead (below).
+  if (ext.sugaryBlock && issues.length === 0) {
+    status = "not_suitable";
+    evidence.unshift(ext.sugaryBlock);
+  }
   evidence.push(...ext.concerns);
   for (const t of ext.incomplete) evidence.push({ code: "missing", text: t });
   // Water has nothing to limit: an empty panel isn't "not enough data". A panel on record
@@ -558,7 +576,15 @@ export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = 
   if (water) {
     // Water's own lines lead; they replace the generic "no conflicts" line. Never "Recommended"
     // to someone it isn't suitable for (a water allergy or avoid word).
-    if (status !== "not_suitable") evidence.push(...waterEvidence(water, p, needs));
+    // Tonic, flavoured and coconut water keep their notes (why they aren't plain water).
+    if (status !== "not_suitable" || !plainWater) evidence.push(...waterEvidence(water, p, needs));
+    // The water exception, said out loud (fix list 2026-11-28 P1-3: Aquarina, with no list and
+    // no panel, was "Good match 100%" while any other product with a gap can't be rated Good).
+    if (plainWater && water.implied && s.score === null)
+      evidence.push({
+        code: "data",
+        text: "Rated as plain, unflavoured water: there is no ingredient list or nutrition panel on record, and plain water has nothing to limit. Check the pack says only water, with no flavour, sugar or sweetener.",
+      });
   } else if (!evidence.length) {
     evidence.push({ code: "clear", text: "No conflicts found in the data checked. This is not a guarantee of safety." });
   }
@@ -593,6 +619,9 @@ export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = 
   }
 
   const noScore = status === "not_suitable" || status === "insufficient";
+  // No score shown, so no "Score capped at…" lines either (a Not suitable sugary drink said
+  // "Score capped at 40%" next to no score).
+  if (noScore) for (let i = evidence.length - 1; i >= 0; i--) if (evidence[i]?.code === "capped") evidence.splice(i, 1);
   return {
     rulesVersion: rules.version,
     engineVersion: DEFAULT_RULES.version,

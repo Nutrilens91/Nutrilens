@@ -4,9 +4,13 @@ import { isPersonal } from "@nutrilens/rules";
 import f from "@/components/forms.module.css";
 import s from "@/components/ui.module.css";
 import { formatDay } from "@/lib/log-messages";
-import { getMyNeeds, listMyScans } from "@/server/dal";
+import { needsChips } from "@/lib/needs-view";
+import { amountText, TRACKED_NAME } from "@nutrilens/rules";
+import { getMyNeeds, listMyLogs, listMyScans } from "@/server/dal";
+import { logsFromLastHours, weekReport } from "@/server/food-tracking";
 import { unreadCount } from "@/server/notifications";
 import { requireOnboarded } from "@/server/session";
+import h from "./home.module.css";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -22,22 +26,134 @@ const METHOD_TEXT: Record<string, string> = {
 
 export default async function HomePage() {
   const session = await requireOnboarded();
-  const [needs, scans, unread] = await Promise.all([getMyNeeds(session), listMyScans(session, 8), unreadCount(session)]);
+  const [needs, scans, unread, logs, week] = await Promise.all([
+    getMyNeeds(session),
+    listMyScans(session, 8),
+    unreadCount(session),
+    listMyLogs(session, { since: new Date(0), limit: 1 }),
+    logsFromLastHours(session, 7 * 24),
+  ]);
+  // Over a daily target this week (food tracking, owner feedback 2026-12-05): said on Home too.
+  const overThisWeek = week.length ? weekReport(week, needs).nutrients.filter((r) => r.status === "over") : [];
   const personal = isPersonal(needs);
+  const chips = needsChips(needs);
+  // Getting started (owner feedback 2026-12-05: the journey didn't guide people): the three
+  // steps that make NutriLens useful, shown until each is done.
+  const latest = scans[0];
+  const steps = [
+    {
+      done: chips.length > 0,
+      href: "/profile#needs",
+      title: "Add your health needs",
+      text: "Allergies, conditions and foods you avoid, so every result is checked for you.",
+    },
+    {
+      done: scans.length > 0,
+      href: "/scan",
+      title: "Check a product",
+      text: "Scan a barcode or search by name to see if it suits you, and why.",
+    },
+    {
+      done: logs.length > 0,
+      href: latest ? `/scans/${latest.id}?log=open#log` : "/insights",
+      title: "Log what you eat",
+      text: latest
+        ? `Ate ${latest.name}? Log it to see your sugar, salt and calories add up.`
+        : 'On a result, tap "I ate this: log it" to track your sugar, salt and calories.',
+    },
+  ];
+  const todo = steps.filter((st) => !st.done).length;
 
   return (
     <div className={s.page}>
-      <div className={s.pageHead}>
-        <div className={s.pageHeadText}>
-          <p className={s.kicker}>Welcome back</p>
-          <h1 className={s.h1}>What are you buying?</h1>
+      {/* One place to start: search or scan. (The greeting line went: the question is the heading.) */}
+      <section className={h.find} aria-labelledby="find">
+        <h1 id="find" className={s.h1}>
+          What are you buying?
+        </h1>
+        <div className={s.card}>
+          <div className={h.findRow}>
+            <form role="search" method="get" action="/search" className={s.searchRow}>
+              <label className="visually-hidden" htmlFor="home-q">
+                Search products
+              </label>
+              <input id="home-q" name="q" type="search" className={f.input} placeholder="Name, brand or barcode" maxLength={80} />
+              <button className={s.btnSecondary} type="submit">
+                Search
+              </button>
+            </form>
+            <Link className={s.btn} href="/scan">
+              <svg
+                className={h.scanIcon}
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 9v6M12 9v6M16 9v6" />
+              </svg>
+              Scan a barcode
+            </Link>
+          </div>
+          <p className={s.note}>
+            Not in the catalogue? <Link href="/submit">Add a product</Link>
+          </p>
         </div>
-        <div className={s.pageActions}>
-          <Link className={s.btn} href="/scan">
-            Scan a barcode
-          </Link>
-        </div>
-      </div>
+      </section>
+
+      {overThisWeek.length > 0 && (
+        <section className={`${s.status} ${s.bad}`} aria-labelledby="week-warn">
+          <p className={s.statusKicker}>From your food log, past 7 days</p>
+          <h2 id="week-warn" className={s.cardTitle}>
+            Above your daily target: {overThisWeek.map((r) => TRACKED_NAME[r.target.nutrient]).join(", ")}
+          </h2>
+          <ul className={s.evidence}>
+            {overThisWeek.map((r) => (
+              <li key={r.target.nutrient}>
+                {`${r.overDays.length === 1 ? "1 day" : `${r.overDays.length} days`} over your target of ${amountText(r.target.nutrient, r.target.amount)} a day`}
+                {r.contributors[0] ? `, mostly from ${r.contributors[0].productName}` : ""}.
+              </li>
+            ))}
+          </ul>
+          <p>
+            <Link href="/insights#week">See what to change</Link>
+          </p>
+        </section>
+      )}
+
+      {todo > 0 && (
+        <section className={s.card} aria-labelledby="start">
+          <div className={h.cardHead}>
+            <h2 id="start" className={s.cardTitle}>
+              Getting started
+            </h2>
+            <span className={s.note}>{`${steps.length - todo} of ${steps.length} done`}</span>
+          </div>
+          <ol className={s.steps}>
+            {steps.map((st) => (
+              <li key={st.title}>
+                {st.done ? (
+                  <span className={s.stepDone}>
+                    {st.title} <span className="visually-hidden">(done)</span>
+                  </span>
+                ) : (
+                  <>
+                    <Link href={st.href}>
+                      <strong>{st.title}</strong>
+                    </Link>
+                    <br />
+                    <span className={s.note}>{st.text}</span>
+                  </>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       {!personal && (
         <p className={s.banner}>
@@ -47,22 +163,6 @@ export default async function HomePage() {
 
       <div className={s.split}>
         <div className={s.splitMain}>
-          <section className={s.card} aria-labelledby="find">
-            <h2 id="find" className={s.cardTitle}>
-              Find a product
-            </h2>
-            <p className={s.note}>Search the catalogue by product name, brand or barcode number, or scan the barcode on the pack.</p>
-            <form role="search" method="get" action="/search" className={s.searchRow}>
-              <label className="visually-hidden" htmlFor="home-q">
-                Search products
-              </label>
-              <input id="home-q" name="q" type="search" className={f.input} placeholder="Name, brand or barcode" maxLength={80} />
-              <button className={s.btn} type="submit">
-                Search
-              </button>
-            </form>
-          </section>
-
           <section className={s.stack} aria-labelledby="recent">
             <div className={s.sectionHead}>
               <h2 id="recent" className={s.cardTitle}>
@@ -92,7 +192,7 @@ export default async function HomePage() {
                         </span>
                       </span>
                       {sc.label && (
-                        <span className={s.listSub}>
+                        <span className={h.verdict}>
                           {sc.label}
                           {/* Dated when it may differ from today's result (fix plan P4-01). */}
                           {sc.outdated ? ` on ${formatDay(sc.createdAt)} (since changed)` : ""}
@@ -106,38 +206,44 @@ export default async function HomePage() {
           </section>
         </div>
 
-        <aside className={s.splitAside} aria-label="Shortcuts">
+        <aside className={s.splitAside} aria-label="Your profile">
+          <section className={s.card} aria-labelledby="needs-card">
+            <div className={h.cardHead}>
+              <h2 id="needs-card" className={s.cardTitle}>
+                Your health needs
+              </h2>
+              {chips.length > 0 && <Link href="/profile#needs">Edit</Link>}
+            </div>
+            {/* Which needs are saved, at a glance (UX audit 2026-11-28). */}
+            {chips.length > 0 ? (
+              <>
+                <p className={s.note}>Every result is checked against:</p>
+                <ul className={s.needChips} aria-label="Saved health needs">
+                  {chips.map((c) => (
+                    <li key={c} className={s.needChip}>
+                      {c}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <>
+                <p className={s.note}>No health needs saved yet. Add allergies and conditions so every result is checked for you.</p>
+                <Link className={s.btnSecondary} href="/profile#needs">
+                  Add health needs
+                </Link>
+              </>
+            )}
+          </section>
+          <Link href="/insights" className={s.listItem}>
+            <span className={s.listTitle}>Food log</span>
+            <span className={s.listSub}>{logs.length ? "See your totals" : "Nothing logged yet"}</span>
+          </Link>
           {/* No aria-label: the visible text ("Notifications · 3 new") is the accessible name (WCAG 2.5.3). */}
           <Link href="/notifications" className={s.listItem}>
             <span className={s.listTitle}>Notifications</span>
             <span className={s.listSub}>{unread ? `${unread} new` : "None new"}</span>
           </Link>
-          <section className={s.card} aria-labelledby="needs-card">
-            <h2 id="needs-card" className={s.cardTitle}>
-              Your health needs
-            </h2>
-            <p className={s.note}>
-              {personal
-                ? "Results are checked against the needs and allergies in your profile."
-                : "Add allergies and conditions so every result is checked for you."}
-            </p>
-            <Link className={s.btnSecondary} href="/profile">
-              {personal ? "Review needs" : "Add health needs"}
-            </Link>
-          </section>
-          <section className={s.card} aria-labelledby="more-card">
-            <h2 id="more-card" className={s.cardTitle}>
-              More
-            </h2>
-            <div className={s.row3}>
-              <Link className={s.btnSecondary} href="/insights">
-                Insights
-              </Link>
-              <Link className={s.btnSecondary} href="/submit">
-                Add a product
-              </Link>
-            </div>
-          </section>
         </aside>
       </div>
     </div>

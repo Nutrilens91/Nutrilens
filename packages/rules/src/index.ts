@@ -23,7 +23,11 @@ export {
   NUTRIENT_LABEL,
 } from "./assess";
 export type { MatchLabel, ScoreDetail } from "./assess";
-export { recommend, alternatives, unverifiedOptions, wantsBetterOption, passesConditionLimits, MIN_ALTERNATIVE_SCORE, UNVERIFIED_MIN_SCORE, GOOD_MATCH_SCORE } from "./alternatives";
+export { lowerIn, LOWER_SHARE } from "./alternatives";
+export type { LowerOption } from "./alternatives";
+export { dailyTargets, analyseIntake, todaySoFar, amountText, dayLabel, watDay, TRACKED, TRACKED_NAME, NEAR_SHARE } from "./targets";
+export type { DailyTarget, Targets, TrackedEntry, TrackedNutrient, Contributor, TrackStatus, NutrientReport, IntakeReport } from "./targets";
+export { recommend, eligible, rankByScore, present, alternatives, unverifiedOptions, wantsBetterOption, passesConditionLimits, conditionLimitFailures, MIN_ALTERNATIVE_SCORE, UNSCORED_MIN_SCORE, UNVERIFIED_MIN_SCORE, GOOD_MATCH_SCORE, MAX_SWAPS } from "./alternatives";
 export {
   clearImplausibleZeros,
   hasNigerianBarcode,
@@ -38,10 +42,10 @@ export {
 export type { OriginInput, Sibling, ZeroFix } from "./quality";
 export { portionFor, portionView, SMALL_PORTION, PORTION_THRESHOLDS } from "./portion";
 export type { PortionBasis, PortionRule } from "./portion";
-export { evaluateExtended, servingOf, CARB_BANDS, EXTENDED_LIMITS } from "./extended";
+export { evaluateExtended, servingOf, isSugaryDrink, CARB_BANDS, EXTENDED_LIMITS, SUGARY_DRINK_SUGAR, SUGARY_DRINK_NOT_SUITABLE } from "./extended";
 export type { ExtendedResult } from "./extended";
 export { CONDITION_TITLES } from "./names";
-export type { Recommendation, RecommendOptions, RecommendationFunnel, NoOptionsReason } from "./alternatives";
+export type { Recommendation, RecommendOptions, RecommendationFunnel, NoOptionsReason, Eligible, EligibleResult, EligibleOptions } from "./alternatives";
 export { avoidConcepts, avoidWordMeanings, checkConcept, concept, conceptsIn, coveredBy, sameWord, VOCABULARY, CONCEPT_GROUPS } from "./vocabulary";
 export type { Concept, ConceptCheck, ConceptList, ConceptWords, WordLists } from "./vocabulary";
 export { interpretAvoidWord, interpretAvoidWords, conditionLabel } from "./interpret";

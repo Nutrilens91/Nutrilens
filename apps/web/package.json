@@ -17,9 +17,12 @@
     "catalogue:fetch-nigeria": "tsx ../../scripts/ops/fetch-off-nigeria.ts",
     "catalogue:health-audit": "tsx ../../scripts/ops/health-audit.ts",
     "catalogue:recommendation-audit": "tsx ../../scripts/ops/recommendation-audit.ts",
+    "rec:export": "tsx -C react-server ../../scripts/ops/export-training.ts",
     "catalogue:read-labels": "tsx ../../scripts/ops/read-labels.ts",
     "catalogue:categorise": "tsx ../../scripts/ops/categorise.ts",
     "catalogue:import-foodinfo": "tsx ../../scripts/ops/import-foodinfo.ts",
+    "catalogue:copy": "tsx ../../scripts/ops/copy-catalogue.ts",
+    "catalogue:reverify": "tsx ../../scripts/ops/reverify-products.ts",
     "predev": "node scripts/copy-wasm.mjs",
     "prebuild": "node scripts/copy-wasm.mjs"
   },

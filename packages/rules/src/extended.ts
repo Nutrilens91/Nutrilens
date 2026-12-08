@@ -22,6 +22,23 @@ export const CARB_BANDS: Readonly<Record<"food" | "drink", readonly [number, num
 export const CARBS_PER_SERVING_HIGH = 30;
 /** Sugar in one drink above which it is a Poor match with diabetes (half the WHO 50 g limit). */
 export const SUGAR_PER_DRINK_HIGH = 25;
+/**
+ * Sugar per 100 ml above which a drink is a sugary drink: at most Fair for everyone, and Not
+ * suitable with diabetes, prediabetes or weight loss (fix list 2026-11-28 P1-1: Coca-Cola at
+ * 10.6 g per 100 ml was "Poor 45%" with "Diabetes: sugar medium").
+ */
+export const SUGARY_DRINK_SUGAR = 5;
+/** Conditions for which a sugary drink is Not suitable, not merely a poor match (P1-1). */
+export const SUGARY_DRINK_NOT_SUITABLE: readonly ConditionId[] = ["diabetes", "prediabetes", "weight"];
+
+/** True when a drink is over SUGARY_DRINK_SUGAR per 100 ml, or over SUGAR_PER_DRINK_HIGH in one serving. */
+export function isSugaryDrink(p: Pick<Product, "kind" | "nutr" | "servingSize" | "packSize" | "categoryId">): boolean {
+  const sugar = p.nutr.sugars_g;
+  if (p.kind !== "drink" || !num(sugar)) return false;
+  if (sugar > SUGARY_DRINK_SUGAR) return true;
+  const serving = servingOf(p);
+  return serving !== null && (sugar * serving.size) / 100 > SUGAR_PER_DRINK_HIGH;
+}
 
 /** Per 100 g/ml levels that raise a concern. NutriLens guidance pending dietitian review. */
 export const EXTENDED_LIMITS = {
@@ -58,6 +75,8 @@ export interface ExtendedResult {
   capText: string | null;
   caution: boolean;
   block: boolean;
+  /** A sugary drink with diabetes, prediabetes or weight loss (P1-1): Not suitable, with this reason. */
+  sugaryBlock: Evidence | null;
 }
 
 const num = (v: number | null | undefined): v is number => typeof v === "number" && Number.isFinite(v);
@@ -81,7 +100,7 @@ export function evaluateExtended(
   rules: RulesConfig,
   opts: { plainWater?: boolean; flags?: readonly SignalId[]; scored?: { product: Product; rules: RulesConfig } } = {},
 ): ExtendedResult {
-  const out: ExtendedResult = { lead: [], concerns: [], notes: [], incomplete: [], penalty: 0, bonus: 0, cap: null, capText: null, caution: false, block: false };
+  const out: ExtendedResult = { lead: [], concerns: [], notes: [], incomplete: [], penalty: 0, bonus: 0, cap: null, capText: null, caution: false, block: false, sugaryBlock: null };
   const has = (c: ConditionId) => needs.conditions.includes(c);
   const any = (...cs: ConditionId[]) => cs.some(has);
   if (!needs.conditions.length || opts.plainWater) return out;
@@ -105,6 +124,25 @@ export function evaluateExtended(
     }
   };
   const moderateCap = rules.anyRedCap ?? ANY_RED_CAP;
+
+  // ---- sugary drinks with diabetes, prediabetes or weight loss: Not suitable (fix list
+  // 2026-11-28 P1-1). Before, Coca-Cola was "Poor 45%" with the line "Diabetes: sugar medium",
+  // because 10.6 g per 100 ml sits just under the 11.25 g "high" line.
+  const sugaryBlocked = isSugaryDrink(p) && any(...SUGARY_DRINK_NOT_SUITABLE);
+  if (sugaryBlocked) {
+    const sugar = p.nutr.sugars_g as number;
+    const bottle = serving ? (sugar * serving.size) / 100 : null;
+    const conds = SUGARY_DRINK_NOT_SUITABLE.filter(has);
+    const names = conds.map((c) => CONDITION_TITLES[c].toLowerCase()).join(" and ");
+    const why = any("diabetes", "prediabetes")
+      ? "Sugary drinks raise blood sugar fast."
+      : "Sugary drinks add a lot of calories without filling you up.";
+    // assess() applies it, unless the record's values are under review: then they can't be trusted.
+    out.sugaryBlock = {
+      code: "ingredient",
+      text: `Your health profile includes ${names}, so this sugary drink isn't suitable for you: ${fmt(sugar)} g of sugar per 100 ml${bottle !== null ? `, about ${fmt(bottle)} g in ${serving?.label ?? "one drink"}` : ""}. ${why} Choose water or an unsweetened drink instead.`,
+    };
+  }
 
   // ---- carbohydrate (diabetes, prediabetes, type 1, low carb): foods; a drink's sugar covers it.
   const carbNeeds: ConditionId[] = ["diabetes", "prediabetes", "diabetes_t1", "low_carb"];
@@ -157,7 +195,7 @@ export function evaluateExtended(
     const sugar = p.nutr.sugars_g;
     // Only "medium" drinks: a "high" one is already capped and explained by the nutrient score.
     const [sLo, sHi] = rules.thresholds.drink.sugars_g;
-    if (p.kind === "drink" && num(sugar) && sugar > sLo && sugar <= sHi && any("diabetes", "prediabetes", "low_carb", "diabetes_t1")) {
+    if (!sugaryBlocked && p.kind === "drink" && num(sugar) && sugar > sLo && sugar <= sHi && any("diabetes", "prediabetes", "low_carb", "diabetes_t1")) {
       const bottle = serving ? (sugar * serving.size) / 100 : null;
       if (bottle !== null && bottle > SUGAR_PER_DRINK_HIGH) {
         out.concerns.push({ code: "high", text: `Sugary drink: about ${fmt(bottle)} g of sugar in ${serving?.label ?? "one drink"}. Sugary drinks raise blood sugar fast.` });
@@ -370,6 +408,11 @@ function summaries(p: Product, needs: HealthNeeds, rules: RulesConfig, scored?: 
       // here too, as in its concern (Retest 3 S2).
       const per100 = p.nutr[n];
       const veryHigh = sp !== p && n === "saturates_g" && (c === "cholesterol" || c === "heart") && num(per100) && per100 > 2 * rules.thresholds[p.kind].saturates_g[1];
+      // A full-sugar soft drink never reads "sugar medium" (fix list 2026-11-28 P1-1).
+      if (n === "sugars_g" && isSugaryDrink(p)) {
+        parts.push("sugar high (a sugary drink)");
+        continue;
+      }
       parts.push(`${WORD[n]} ${veryHigh ? "very high" : v <= lo ? "low" : v > hi ? "high" : "medium"}`);
     }
     if ((c === "diabetes" || c === "prediabetes" || c === "low_carb") && p.kind === "food" && num(p.carbs_g)) {

@@ -48,10 +48,24 @@ test("guest → sign up → onboarding → personal result → guest history mer
   await page.getByRole("button", { name: "Agree and continue" }).click();
   // Named, not numbered (fix plan P4-05: the first screen read "Step 3 of 3").
   await expect(page.getByText("Setting up NutriLens · Your health needs")).toBeVisible();
-  await page.getByLabel("High blood pressure").check();
-  await expect(page.getByRole("status")).toHaveText("Saved");
-  await page.getByLabel("Crustaceans (crayfish, shrimp, crab)").check();
-  await expect(page.getByRole("status")).toHaveText("Saved");
+  // Four steps (UX audit 2026-11-28); ticks are kept when moving between them.
+  await expect(page.getByRole("heading", { name: "Step 1 of 4: Health conditions" })).toBeVisible();
+  await page.getByLabel("High blood pressure", { exact: true }).check();
+  await expect(page.getByRole("status").filter({ hasText: "Saved" })).toHaveText("Saved");
+  // Type 1, type 2 and prediabetes are one choice.
+  await page.getByRole("radio", { name: "Type 1 diabetes", exact: true }).check();
+  await page.getByRole("radio", { name: "Prediabetes", exact: true }).check();
+  await expect(page.getByRole("radio", { name: "Type 1 diabetes", exact: true })).not.toBeChecked();
+  await page.getByRole("radio", { name: "None of these", exact: true }).check();
+  await page.getByRole("button", { name: /^Next: Life stage/ }).click();
+  await page.getByRole("button", { name: /^Next: Diet and faith/ }).click();
+  await page.getByRole("button", { name: /^Next: Allergies and intolerances/ }).click();
+  await page.getByLabel("Crustaceans (crayfish, shrimp, crab)", { exact: true }).check();
+  await expect(page.getByRole("status").filter({ hasText: "Saved" })).toHaveText("Saved");
+  // The search box filters by visible label.
+  await page.getByLabel("Search the list").fill("pressure");
+  await expect(page.getByLabel("High blood pressure", { exact: true })).toBeChecked();
+  await page.getByLabel("Search the list").fill("");
   await page.getByRole("button", { name: "Finish" }).click();
   await expect(page).toHaveURL(/\/home$/);
 
@@ -76,13 +90,15 @@ test("guest → sign up → onboarding → personal result → guest history mer
   await page.getByRole("button", { name: /Chicken Instant Noodles/ }).click();
   await expect(page).toHaveURL(/\/scans\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { name: "Not suitable" })).toBeVisible();
-  await expect(page.getByText("Contains crayfish. You declared a crustacean allergy.")).toBeVisible();
+  await expect(page.getByText("Your health profile says you have a crustacean allergy. This product contains crayfish").first()).toBeVisible();
 
   // Profile shows the saved needs; sign out.
   await nav.getByRole("link", { name: "Profile" }).click();
   await expect(page.getByLabel("High blood pressure")).toBeChecked();
-  // The header's sign-out button, on every signed-in page.
-  await page.getByRole("banner").getByRole("button", { name: "Sign out", exact: true }).click();
+  // Sign out is on the profile page behind a confirmation, not in the header (UX audit 2026-11-28).
+  await expect(page.getByRole("banner").getByRole("button", { name: "Sign out" })).toHaveCount(0);
+  await page.locator("summary", { hasText: /^Sign out$/ }).click();
+  await page.getByRole("button", { name: "Yes, sign out", exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
   await page.goto("/home");
   await expect(page).toHaveURL(/\/sign-in$/);
@@ -96,7 +112,8 @@ test("public product page works signed out", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Zero Sugar Malt");
   // One trust level (fix plan P1-09): maltC is unchecked community data.
   await expect(page.getByText("Community data").first()).toBeVisible();
-  await expect(page.getByText("Not on label").first()).toBeVisible();
+  await page.locator("summary", { hasText: "Full nutrition label" }).click();
+  await expect(page.locator("table").getByText("Not on label").first()).toBeVisible();
   expect(violations, violations.join("\n")).toEqual([]);
 });
 

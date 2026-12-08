@@ -1,6 +1,6 @@
 import type { ConditionId } from "./types";
 
-/** How conditions read in a sentence ("You declared {name}"). */
+/** How conditions read in a sentence ("Your health profile includes {name}"). */
 export const CONDITION_NAMES: Record<ConditionId, string> = {
   hypertension: "high blood pressure",
   diabetes: "diabetes",

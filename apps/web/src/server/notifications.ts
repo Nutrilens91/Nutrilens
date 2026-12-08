@@ -68,8 +68,13 @@ export async function notify(userId: string, n: NotifyInput): Promise<boolean> {
   }
   if (!created) return false;
 
-  const [u] = await db.select({ email: schema.users.email, on: schema.users.notifyEmail }).from(schema.users).where(eq(schema.users.id, userId)).limit(1);
-  if (u?.email && u.on) {
+  const [u] = await db
+    .select({ email: schema.users.email, on: schema.users.notifyEmail, verifiedAt: schema.users.emailVerifiedAt })
+    .from(schema.users)
+    .where(eq(schema.users.id, userId))
+    .limit(1);
+  // Email copies only to a confirmed address (fix list 2026-11-28 P1-8); the in-app notification stays.
+  if (u?.email && u.on && u.verifiedAt) {
     const link = `${config.appUrl}/notifications`;
     try {
       await sendEmail(u.email, n.kind === "safety_alert" ? "A product you saved has a new result" : title, emailTextFor({ kind: n.kind, body }, link));

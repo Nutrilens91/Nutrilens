@@ -48,4 +48,7 @@ export class Lru<V> {
   get size() {
     return this.map.size;
   }
+  clear(): void {
+    this.map.clear();
+  }
 }

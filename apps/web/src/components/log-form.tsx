@@ -26,7 +26,7 @@ export interface LogProductFacts {
 }
 
 /**
- * "Eaten" on a stored result (F13). The scan id travels with the entry (B2).
+ * "Add to my food log" on a stored result (F13). The scan id travels with the entry (B2).
  *
  * Without JavaScript it is a plain form post to /api/log (the native number stepper works on
  * its own). With JavaScript the entry goes through sendLog(), which may queue it offline.
@@ -98,7 +98,7 @@ export function LogForm({
     setClientId(newClientId());
     setStatus({
       tone: "ok",
-      text: r.status === "queued" ? "Saved on this phone. It will be added when you're back online." : "Logged. See your totals in Insights.",
+      text: r.status === "queued" ? "Saved on this phone. It will be added when you're back online." : "Logged. See your totals in your food log.",
     });
     if (r.status === "sent") router.refresh();
   }
@@ -161,6 +161,10 @@ export function LogForm({
           <dd>{formatNutrient(est.salt_g, "g", false)}</dd>
         </div>
         <div className={l.estimate}>
+          <dt>Fat</dt>
+          <dd>{formatNutrient(est.fat_g, "g", false)}</dd>
+        </div>
+        <div className={l.estimate}>
           <dt>Calories</dt>
           <dd>{formatNutrient(est.energy_kcal, "kcal", false)}</dd>
         </div>
@@ -179,10 +183,10 @@ export function LogForm({
       )}
       <div className={l.choices}>
         <button type="submit" className={s.btn} disabled={pending}>
-          {pending ? "Logging…" : "Eaten"}
+          {pending ? "Logging…" : "Add to my food log"}
         </button>
         <Link className={s.btnSecondary} href={notEatenHref} scroll={false}>
-          Not eaten
+          {product.kind === "drink" ? "I didn't have it" : "I didn't eat it"}
         </Link>
       </div>
       <OfflineStatus />

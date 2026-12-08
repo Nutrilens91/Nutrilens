@@ -5,8 +5,9 @@ import { assess, generalLabel, NO_NEEDS, notAssessed, notAssessedText, recommend
 import { GuestHistoryRecorder } from "@/components/guest-history";
 import { JsonLd } from "@/components/json-ld";
 import { OffersSlot } from "@/components/offers-slot";
-import { EvidenceGroups, FoodinfoAttribution, IngredientsPanel, NutritionPanel, OffAttribution, Pill, ProductFacts, SourceBadge } from "@/components/product-panels";
+import { EvidenceGroups, FoodinfoAttribution, IngredientsPanel, NutritionPanel, OffAttribution, Pill, ProductFacts, ProductHero, SourceBadge } from "@/components/product-panels";
 import { PublicBar } from "@/components/public-bar";
+import r from "@/components/result.module.css";
 import { SignedInSwitch } from "@/components/signed-in";
 import { StaffProductLinksClient } from "@/components/staff-links-client";
 import s from "@/components/ui.module.css";
@@ -71,7 +72,6 @@ export default async function PublicProductPage({ params }: Props) {
   }
   // Alcohol, supplements, baby food: shown, never rated or promoted.
   const outside = notAssessed(product);
-  const unit = product.kind === "drink" ? "ml" : "g";
 
   return (
     <main id="main" className={s.page}>
@@ -87,47 +87,51 @@ export default async function PublicProductPage({ params }: Props) {
           ...(product.barcode ? { gtin: product.barcode } : {}),
         }}
       />
-      <div className={s.stack}>
-        <p className={s.kicker}>
-          {product.brand} · {product.packSize ? `${product.packSize} ${unit} · ` : ""}
-          {product.categoryName}
-        </p>
-        <h1 className={s.h1}>{product.name}</h1>
+      <ProductHero product={product}>
         <p className={s.row3}>
-          <Pill tone={general.underReview ? "neutral" : toneForGeneral(score)}>General rating: {label}</Pill>
           <SourceBadge product={product} />
         </p>
-        {/* F2: staff only, decided in the browser (this page never reads the session). */}
-        <StaffProductLinksClient productId={product.id} />
-      </div>
+      </ProductHero>
+      {/* F2: staff only, decided in the browser (this page never reads the session). */}
+      <StaffProductLinksClient productId={product.id} />
+
+      {/* The general rating and what to do next, in one place. */}
+      <section className={`${s.status} ${s[outside || general.underReview ? "neutral" : toneForGeneral(score)]}`} aria-labelledby="general-rating">
+        <div>
+          <p className={s.statusKicker}>General rating</p>
+          {/* Fix list 2026-11-28 P1-2: a record that may be another country's recipe is an estimate. */}
+          <h2 id="general-rating" className={s.statusLabel}>
+            {outside ? "Not rated" : label}
+            {!outside && general.originUnconfirmed && !general.underReview && score !== null ? " (estimate)" : ""}
+          </h2>
+        </div>
+        {outside ? (
+          <p>{notAssessedText(outside)}</p>
+        ) : (
+          <>
+            <p>
+              For anyone, not personalised.{" "}
+              <SignedInSwitch
+                guest={<>Sign in to check this product against your health needs and allergies.</>}
+                user={<>See how this product fits your health needs and allergies.</>}
+              />
+            </p>
+            <div className={r.verdictActions}>
+              <Link className={s.btn} href={`/result/${product.id}`}>
+                See your match
+              </Link>
+              <Link className={s.btnSecondary} href={`/compare?a=${encodeURIComponent(product.id)}`}>
+                Compare with another product
+              </Link>
+            </div>
+          </>
+        )}
+      </section>
 
       {dataNotes.length > 0 && (
         <div className={s.card} role="note">
           <p className={s.cardTitle}>{general.underReview ? "Data under review" : "Check the pack"}</p>
           <EvidenceGroups evidence={dataNotes} />
-        </div>
-      )}
-
-      {outside ? (
-        <div className={s.card}>
-          <p className={s.cardTitle}>Not rated</p>
-          <p className={s.lead}>{notAssessedText(outside)}</p>
-        </div>
-      ) : (
-        <div className={s.card}>
-          <p className={s.cardTitle}>Is it right for you?</p>
-          <p className={s.lead}>
-            <SignedInSwitch
-              guest={<>Sign in to check this product against your health needs and allergies.</>}
-              user={<>See how this product fits your health needs and allergies.</>}
-            />
-          </p>
-          <Link className={s.btn} href={`/result/${product.id}`}>
-            See your match
-          </Link>
-          <Link className={s.note} href={`/compare?a=${encodeURIComponent(product.id)}`}>
-            Compare with another product
-          </Link>
         </div>
       )}
 
@@ -143,7 +147,7 @@ export default async function PublicProductPage({ params }: Props) {
           <ul className={s.cardGrid}>
             {optionList.map((x) => (
               <li key={x.product.id}>
-                <Link href={`/p/${x.product.id}`} className={s.listItem}>
+                <Link href={`/p/${x.product.id}`} className={s.listItemStack}>
                   <span>
                     <span className={s.listTitle}>{x.product.name}</span>
                     <br />
@@ -164,17 +168,24 @@ export default async function PublicProductPage({ params }: Props) {
         </section>
       )}
 
-      <NutritionPanel product={product} generalText={label} rules={rules} rated={!outside} />
-      <IngredientsPanel product={product} rules={rules} />
-      <ProductFacts product={product} />
+      <div className={s.cardGrid2}>
+        <NutritionPanel product={product} generalText={label} rules={rules} rated={!outside} />
+        {/* Beside the (long) label table on a wide screen; after it on a phone. */}
+        <div className={s.splitMain}>
+          <IngredientsPanel product={product} rules={rules} />
+          <ProductFacts product={product} />
+        </div>
+      </div>
       {/* Joined after the rating: offers never affect scores or alternatives (C1). */}
       {!outside && <OffersSlot product={product} />}
-      <p className={s.note}>
-        Something wrong on this page? <Link href={`/report?product=${encodeURIComponent(product.id)}`}>Report a problem</Link>
-      </p>
-      {product.source === "off" && <OffAttribution href={product.sourceRef} />}
-      {product.source === "foodinfo" && <FoodinfoAttribution />}
-      <p className={s.note}>NutriLens gives product information, not medical advice. Always check the pack.</p>
+      <footer className={r.pageFoot}>
+        <p className={s.note}>
+          Something wrong on this page? <Link href={`/report?product=${encodeURIComponent(product.id)}`}>Report a problem</Link>
+        </p>
+        {product.source === "off" && <OffAttribution href={product.sourceRef} />}
+        {product.source === "foodinfo" && <FoodinfoAttribution />}
+        <p className={s.note}>NutriLens gives product information, not medical advice. Always check the pack.</p>
+      </footer>
     </main>
   );
 }

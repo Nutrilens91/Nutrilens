@@ -52,10 +52,19 @@ export default defineConfig({
       SESSION_SECRET: "e2e-only-secret-e2e-only-secret-e2e-only",
       HEALTH_DATA_KEY: Buffer.alloc(32, 9).toString("base64"),
       DATABASE_DIR: resolve(DATA_DIR, "db"),
+      // The server also reads apps/web/.env.local. Blank whatever a developer may have there, so
+      // the tests never run against the development database or call real services.
+      DATABASE_URL: "",
+      RECOMMENDER: "rules",
+      FOODINFO_API_KEY: "",
+      RESEND_API_KEY: "",
+      TURNSTILE_SECRET_KEY: "",
       OUTBOX_FILE,
       NUTRILENS_E2E_ADMIN_EMAIL: [E2E_ADMIN_EMAIL, E2E_EDITOR_EMAIL, E2E_APPROVER_EMAIL, E2E_REVIEWER_A, E2E_REVIEWER_B, E2E_REVIEWER_C, E2E_REVIEWER_D, E2E_RULES_ADMIN_A, E2E_RULES_ADMIN_B, E2E_PARTNERS_ADMIN, E2E_USERS_ADMIN, E2E_A11Y_ADMIN, E2E_OFF_ADMIN].join(","),
       // Phase 5: fixed label-reading results, photos in the test data folder.
       OCR_PROVIDER: "fixture",
+      // Explain this result: a fixed explanation built from the result (no network).
+      RESULT_EXPLAINER: "fixture",
       UPLOAD_DIR: resolve(DATA_DIR, "uploads"),
       // Open Food Facts is replaced by a local fixture route (no network in tests).
       OFF_BASE_URL: `${baseURL}/dev/off`,

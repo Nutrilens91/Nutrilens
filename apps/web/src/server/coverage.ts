@@ -1,10 +1,11 @@
 import "server-only";
 import { assess, NO_NEEDS, normalize } from "@nutrilens/rules";
-import { and, eq, gte, inArray, isNull, schema, sql } from "@nutrilens/db";
+import { gte, schema, sql } from "@nutrilens/db";
 import type { CatalogueProduct } from "@/lib/catalogue-types";
 import { config } from "./config";
 import { getDb } from "./db";
 import { toProduct } from "./catalogue";
+import { catalogueCounts, catalogueTrust, countRowFor, loadLiveRows, type CatalogueCounts } from "./catalogue-counts";
 import { restoredIds } from "./removed-products";
 
 /**
@@ -56,6 +57,8 @@ export const TOP_N = 500;
 export const STALE_DAYS = 180;
 
 export interface CoverageReport {
+  /** The catalogue figures every admin page shows (catalogue-counts.ts). */
+  counts: CatalogueCounts;
   total: number;
   soldInNigeria: number;
   scoreable: number;
@@ -91,20 +94,12 @@ function brandMatches(p: CatalogueProduct, names: readonly string[]): boolean {
 
 export async function coverageReport(): Promise<CoverageReport> {
   const db = await getDb();
-  const rows = await db
-    .select({ p: schema.products, v: schema.productVersions, c: schema.categories })
-    .from(schema.products)
-    .innerJoin(schema.productVersions, eq(schema.productVersions.id, schema.products.currentVersionId))
-    .innerJoin(schema.categories, eq(schema.categories.id, schema.productVersions.categoryId))
-    .where(
-      and(
-        isNull(schema.products.mergedIntoId),
-        inArray(schema.products.status, ["verified", "unverified"]),
-        config.showDemo ? undefined : eq(schema.products.isDemo, false),
-      ),
-    )
-    .limit(20_000);
+  // The same live rows and definitions as every other admin page (catalogue-counts.ts).
+  const rows = await loadLiveRows(db, config.showDemo);
   const products = rows.map(toProduct);
+  const counts = await catalogueCounts({ rows: rows.map((r, i) => countRowFor(r, products[i]!)) });
+  const trust = new Map(rows.map((r) => [r.p.id, catalogueTrust({ status: r.p.status, source: r.p.source, reviewNote: r.v.reviewNote })]));
+  const packChecked = (p: CatalogueProduct) => trust.get(p.id) === "pack_checked";
   const since = new Date(Date.now() - 90 * 86_400_000).toISOString().slice(0, 10);
   const demandRows = await db
     .select({ id: schema.productDemand.productId, n: sql<number>`sum(${schema.productDemand.count})::int` })
@@ -127,28 +122,29 @@ export async function coverageReport(): Promise<CoverageReport> {
   const restored = await restoredIds(db);
 
   return {
-    total: products.length,
-    soldInNigeria: products.filter((p) => p.soldInNigeria).length,
+    counts,
+    total: counts.live,
+    soldInNigeria: counts.soldInNigeria,
     scoreable: products.filter((p) => ok.get(p.id)).length,
-    packChecked: products.filter((p) => p.trust === "pack_checked").length,
+    packChecked: counts.packChecked,
     top: { size: top.length, scoreable: topOk, share, meetsTarget: top.length > 0 && share >= COVERAGE_TARGET, byDemand: demand.size > 0 },
     brands: PRIORITY_BRANDS.map((b) => {
       const mine = products.filter((p) => brandMatches(p, b.names));
-      return { brand: b.brand, products: mine.length, scoreable: mine.filter((p) => ok.get(p.id)).length, packChecked: mine.filter((p) => p.trust === "pack_checked").length };
+      return { brand: b.brand, products: mine.length, scoreable: mine.filter((p) => ok.get(p.id)).length, packChecked: mine.filter(packChecked).length };
     }),
     lists: {
       underReview: products.filter((p) => assess(p, NO_NEEDS).underReview).slice(0, 100),
       junkNames: products.filter((p) => p.junkName).slice(0, 100),
       noBrand: products.filter((p) => !p.brand && !p.junkName && p.soldInNigeria).slice(0, 100),
       uncategorised: products.filter((p) => p.categoryId === "uncategorised" && !p.junkName).slice(0, 100),
-      unitGuessed: products.filter((p) => p.unitGuessed && p.trust !== "pack_checked").slice(0, 100),
+      unitGuessed: products.filter((p) => p.unitGuessed && !packChecked(p)).slice(0, 100),
       stale: products.filter((p) => p.lastCheckedAt && new Date(p.lastCheckedAt).getTime() < stale).slice(0, 100),
       notScoreable: top
         .filter((p) => !ok.get(p.id))
         .map((p) => ({ ...p, demand: demand.get(p.id) ?? 0 }))
         .slice(0, 100),
       packCheck: products
-        .filter((p) => p.ingredients.length === 0 && p.trust !== "pack_checked")
+        .filter((p) => p.ingredients.length === 0 && !packChecked(p))
         .map((p) => ({ ...p, demand: demand.get(p.id) ?? 0, restored: restored.has(p.id) }))
         .sort((x, y) => y.demand - x.demand || Number(y.restored) - Number(x.restored) || x.name.localeCompare(y.name))
         .slice(0, PACK_CHECK_LIMIT),

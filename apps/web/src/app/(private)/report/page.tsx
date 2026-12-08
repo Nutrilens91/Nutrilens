@@ -45,9 +45,12 @@ export default async function ReportPage({ searchParams }: Props) {
         <fieldset className={f.fieldset}>
           <legend className={f.legend}>What&apos;s wrong?</legend>
           {Object.entries(REPORT_KIND_TEXT).map(([k, label]) => (
-            <label key={k} className={f.check}>
-              <input type="radio" name="kind" value={k} required />
-              <span className={f.checkText}>{label}</span>
+            <label key={k} className={f.check} htmlFor={`kind-${k}`}>
+              {/* Named by its visible text, not its value (UX audit 2026-11-28). */}
+              <input id={`kind-${k}`} type="radio" name="kind" value={k} required aria-labelledby={`kind-${k}-name`} />
+              <span className={f.checkText} id={`kind-${k}-name`}>
+                {label}
+              </span>
             </label>
           ))}
         </fieldset>

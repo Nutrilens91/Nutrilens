@@ -12,6 +12,15 @@ export const SUBMISSION_STATUS: Record<string, { label: string; tone: "good" | "
 
 export const REPORT_STATUS: Record<string, string> = { open: "Being checked", resolved: "Fixed", dismissed: "Checked, no change needed" };
 
+/**
+ * A report's status in words (audit 2026-11-28, item 8): an open report is "Waiting for review"
+ * until a reviewer claims it, and "Being checked" only while a claim is held.
+ */
+export function reportStatusText(r: { status: string; claimedBy: string | null; claimedUntil: Date | null }, now = new Date()): string {
+  if (r.status === "open") return r.claimedBy && r.claimedUntil && r.claimedUntil > now ? "Being checked" : "Waiting for review";
+  return REPORT_STATUS[r.status] ?? r.status;
+}
+
 export const REPORT_KIND_TEXT: Record<string, string> = {
   label_differs: "The label on my pack is different",
   wrong_nutrition: "Nutrition values are wrong",

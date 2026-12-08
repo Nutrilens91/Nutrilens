@@ -75,5 +75,7 @@ export async function POST(request: NextRequest) {
     return fail("rate_limited", 429, "/scan?e=rate");
   }
   track("scan.created");
-  return reply(`/scans/${r.scanId}`);
+  // "Log what I ate" on a live result: open the new scan with its log panel open. One fixed
+  // value, never a URL, so this can't redirect anywhere else.
+  return reply(input.then === "log" ? `/scans/${r.scanId}?log=open#log` : `/scans/${r.scanId}`);
 }

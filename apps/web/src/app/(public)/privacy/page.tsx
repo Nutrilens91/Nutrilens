@@ -56,6 +56,14 @@ export default function PrivacyPage() {
             used your health needs).
           </li>
           <li>
+            <strong>Recommendation activity</strong>, only if you tick &quot;Use my activity to improve recommendations&quot; on your
+            profile (it is never ticked for you): which options a result showed you, in what order, and whether you opened, compared,
+            saved or logged one, with the numbers used to order them. Those numbers include which conditions you declared, so they are
+            stored encrypted. We use them to train and test how options are ordered. Before any of it is used for training, your account
+            and scan ids are replaced with random ones, and combinations of conditions shared by fewer than five people are left out.
+            Basis: explicit consent, separate from the consent for your health needs.
+          </li>
+          <li>
             <strong>Saved products and your food log</strong> (what you marked as eaten, the amount and time, and estimated sugar, salt and
             calories). Basis: contract.
           </li>
@@ -92,7 +100,19 @@ export default function PrivacyPage() {
           <li>Bot protection on sign-up and password reset: Cloudflare Turnstile, which checks your browser and connection.</li>
           <li>
             Reading label photos (if switched on): Anthropic ([country]) receives <strong>only the packaging photos</strong> you send, never
-            your account or health information. [Confirm Anthropic&apos;s data-retention terms for API inputs.]
+            your account or health information. Photos sent for a label check are deleted as soon as they have been read. [Confirm
+            Anthropic&apos;s data-retention terms for API inputs.]
+          </li>
+          <li>
+            Explaining a result (if switched on, and only when you press &ldquo;Explain this result&rdquo;): Anthropic receives the
+            product&apos;s label facts and the result&apos;s verdict and reasons. The reasons can name a health need you declared (for example
+            &ldquo;Your health profile says you have a peanut allergy&rdquo;). Your name, email, account and the rest of your profile are not sent.
+          </li>
+          <li>
+            Reviewing your week (if switched on, and only when you press &ldquo;Review my week&rdquo; on your food log): Anthropic receives
+            your daily targets, your totals and warnings for the week, and the names of the products you logged and of the lower options
+            suggested. A target&apos;s reason can name a health need you declared (for example high blood pressure). Your name, email,
+            account and the rest of your profile are not sent.
           </li>
           <li>
             Open Food Facts: when a barcode isn&apos;t in our catalogue we ask their public database for it. Only the barcode number is
@@ -112,6 +132,10 @@ export default function PrivacyPage() {
           <li>
             Health needs: until you delete them, withdraw consent, or delete your account. At that moment your saved results are changed
             to general ratings, and safety alerts based on your needs are deleted, so nothing worked out from your health needs is kept.
+          </li>
+          <li>
+            Recommendation activity: until you untick the box, withdraw consent for your health needs, delete your health data or delete
+            your account. It is deleted at that moment.
           </li>
           <li>Photos of rejected, withdrawn or duplicate submissions, and of closed problem reports: 30 days after the decision.</li>
           <li>Security and audit records: [N years], because they are needed to investigate abuse and prove what happened.</li>
@@ -137,7 +161,8 @@ export default function PrivacyPage() {
             in the app, including your photo files.
           </li>
           <li>
-            <strong>Withdraw consent</strong> to health data at any time; you then see general ratings only.
+            <strong>Withdraw consent</strong> to health data at any time; you then see general ratings only. You can also stop sharing
+            your recommendation activity at any time on your profile, on its own.
           </li>
           <li>
             <strong>Object or restrict</strong> processing, or ask a question: write to [dpo email address]. We answer within [30] days.

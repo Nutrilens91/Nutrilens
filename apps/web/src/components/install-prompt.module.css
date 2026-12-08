@@ -54,14 +54,14 @@
 .primary {
   border: none;
   background: var(--nl-primary-grad);
-  color: #fff;
+  color: var(--nl-on-accent);
 }
 .primary:hover {
-  background: var(--nl-green-700);
+  background: var(--nl-tomato-700);
 }
 .secondary {
-  border: 1px solid rgba(23, 32, 27, 0.24);
-  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(31, 38, 29, 0.24);
+  background: rgba(255, 253, 248, 0.6);
   color: var(--nl-ink);
 }
 

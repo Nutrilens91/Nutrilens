@@ -1,6 +1,6 @@
 import "server-only";
 import { DEFAULT_RULES, NO_NEEDS, type HealthNeeds } from "@nutrilens/rules";
-import { and, desc, eq, inArray, isNull, lt, or, schema, sql, withUser, type ScanMethod } from "@nutrilens/db";
+import { and, desc, eq, inArray, isNull, lt, or, schema, sql, withUser, type ConsentPurpose, type ScanMethod } from "@nutrilens/db";
 import type { ResultSnapshot } from "@/lib/catalogue-types";
 import { existingProductIds, getProduct } from "./catalogue";
 import { countDemand } from "./coverage";
@@ -8,14 +8,18 @@ import { config } from "./config";
 import { decrypt, encrypt } from "./crypto";
 import { getDb } from "./db";
 import { audit, rateLimit } from "./ops";
-import { buildResult, hashFor } from "./results";
+import { deleteRecEvents, logFollowUp, logShown, openFeatures, recConsentActive, recentHistory, REC_CONSENT, shouldShuffle, shuffleOptions } from "./rec-events";
+import { rankerModeFor } from "./recommender";
+import { buildResult, buildResultDetailed, hashFor } from "./results";
 import { getActiveRules } from "./rules-store";
 import { endSession, revokeAllSessions, type Session } from "./session";
 import { openSnapshot, PRODUCT_ID_RE, sealSnapshot, UUID_RE } from "./snapshots";
 import { storage } from "./storage";
-import { parseGuestHistory, parseNeeds, readStoredNeeds, UNREADABLE_NEEDS } from "./validate";
+import { parseGuestHistory, parseNeedsForSave, readStoredNeeds, UNREADABLE_NEEDS } from "./validate";
 
 export { scansToCsv } from "@/lib/csv";
+/** Sign-in settings on the profile page (UX audit 2026-11-28): see ./account-settings.ts. */
+export { accountSecurity } from "./account-settings";
 /** Consumption log (F13) and insights (F14): see ./log.ts. */
 export {
   createLog,
@@ -60,6 +64,8 @@ export interface Me {
   onboarded: boolean;
   mfaEnabled: boolean;
   consent: { active: boolean; policyVersion: string | null; grantedAt: Date | null };
+  /** The separate opt-in to recommendation events ("Use my activity to improve recommendations"). */
+  recConsent: boolean;
 }
 
 export async function getMe(session: Session): Promise<Me | null> {
@@ -76,6 +82,7 @@ export async function getMe(session: Session): Promise<Me | null> {
     onboarded: !!u.onboardedAt,
     mfaEnabled: !!u.mfaEnabledAt,
     consent: { active: !!consent, policyVersion: consent?.policyVersion ?? null, grantedAt: consent?.grantedAt ?? null },
+    recConsent: !!(await activeConsent(session, REC_CONSENT)),
   };
 }
 
@@ -102,13 +109,13 @@ export async function finishOnboarding(session: Session): Promise<boolean> {
 
 // ---------------------------------------------------------------- consent (NDPA)
 
-async function activeConsent(session: Session) {
+async function activeConsent(session: Session, purpose: ConsentPurpose = "health_data") {
   const db = await getDb();
   const [c] = await withUser(db, session.userId, (tx) =>
     tx
       .select()
       .from(schema.consents)
-      .where(and(eq(schema.consents.purpose, "health_data"), isNull(schema.consents.withdrawnAt)))
+      .where(and(eq(schema.consents.purpose, purpose), isNull(schema.consents.withdrawnAt)))
       .orderBy(desc(schema.consents.grantedAt))
       .limit(1),
   );
@@ -127,28 +134,46 @@ async function ageConfirmed(session: Session): Promise<boolean> {
   return !!u?.age;
 }
 
-/** False when the 18+ confirmation is missing (finding S-08): no consent is recorded then. */
-export async function grantConsent(session: Session): Promise<boolean> {
+/**
+ * False when the 18+ confirmation is missing (finding S-08): no consent is recorded then.
+ * `purpose`: "health_data" (the health profile) or "recommendation_training" (recommendation
+ * events, rec-events.ts). They are separate: neither is implied by the other.
+ */
+export async function grantConsent(session: Session, purpose: ConsentPurpose = "health_data"): Promise<boolean> {
   if (!(await ageConfirmed(session))) return false;
-  if (await activeConsent(session)) return true;
+  if (await activeConsent(session, purpose)) return true;
   const db = await getDb();
   await withUser(db, session.userId, (tx) =>
-    tx.insert(schema.consents).values({ userId: session.userId, purpose: "health_data", policyVersion: config.consentPolicyVersion }),
+    tx.insert(schema.consents).values({ userId: session.userId, purpose, policyVersion: config.consentPolicyVersion }),
   );
-  await audit("consent.granted", { actorId: session.userId, metadata: { policyVersion: config.consentPolicyVersion } });
+  await audit("consent.granted", { actorId: session.userId, metadata: { purpose, policyVersion: config.consentPolicyVersion } });
   return true;
 }
 
-/** Withdrawing consent deletes the health profile immediately (loophole P2). */
-export async function withdrawConsent(session: Session): Promise<void> {
+/**
+ * Withdrawing the health consent deletes the health profile immediately (loophole P2), and the
+ * person's recommendation events with it: their feature snapshots hold which conditions were
+ * declared, and health data includes what was derived from it (finding F-01).
+ * Withdrawing the recommendation consent deletes the recommendation events and nothing else.
+ */
+export async function withdrawConsent(session: Session, purpose: ConsentPurpose = "health_data"): Promise<void> {
   const db = await getDb();
-  await withUser(db, session.userId, async (tx) => {
+  if (purpose === REC_CONSENT) {
+    const deleted = await withUser(db, session.userId, async (tx) => {
+      await tx.update(schema.consents).set({ withdrawnAt: new Date() }).where(and(eq(schema.consents.purpose, REC_CONSENT), isNull(schema.consents.withdrawnAt)));
+      return deleteRecEvents(tx);
+    });
+    await audit("consent.withdrawn", { actorId: session.userId, metadata: { purpose, eventsDeleted: deleted } });
+    return;
+  }
+  const eventsDeleted = await withUser(db, session.userId, async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${HEALTH_LOCK + session.userId}))`);
-    await tx.update(schema.consents).set({ withdrawnAt: new Date() }).where(isNull(schema.consents.withdrawnAt));
+    await tx.update(schema.consents).set({ withdrawnAt: new Date() }).where(and(eq(schema.consents.purpose, "health_data"), isNull(schema.consents.withdrawnAt)));
     await tx.delete(schema.healthProfiles);
+    return deleteRecEvents(tx);
   });
   const rewritten = await depersonaliseResults(session);
-  await audit("consent.withdrawn", { actorId: session.userId, metadata: { resultsRewritten: rewritten } });
+  await audit("consent.withdrawn", { actorId: session.userId, metadata: { purpose, resultsRewritten: rewritten, eventsDeleted } });
 }
 
 /**
@@ -207,11 +232,12 @@ export async function getMyNeeds(session: Session): Promise<HealthNeeds> {
   }
 }
 
-export type SaveNeedsResult = "saved" | "no_consent" | "invalid";
+export type SaveNeedsResult = "saved" | "no_consent" | "invalid" | "conflict";
 
 export async function saveMyNeeds(session: Session, input: unknown): Promise<SaveNeedsResult> {
-  const needs = parseNeeds(input);
-  if (!needs) return "invalid";
+  // "conflict": more than one of type 1, type 2 and prediabetes (UX audit 2026-11-28).
+  const needs = parseNeedsForSave(input);
+  if (needs === "invalid" || needs === "conflict") return needs;
   if (!(await ageConfirmed(session))) return "no_consent";
   const db = await getDb();
   const dataEnc = encrypt(JSON.stringify(needs), config.dataKey, `health:${session.userId}`);
@@ -242,6 +268,8 @@ export async function deleteMyHealthData(session: Session): Promise<void> {
   await withUser(db, session.userId, async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${HEALTH_LOCK + session.userId}))`);
     await tx.delete(schema.healthProfiles);
+    // Derived from the profile too (their feature snapshots name the declared conditions).
+    await deleteRecEvents(tx);
   });
   const rewritten = await depersonaliseResults(session);
   await audit("health.deleted", { actorId: session.userId, metadata: { resultsRewritten: rewritten } });
@@ -260,7 +288,16 @@ export async function createScan(session: Session, productId: string, method: Sc
   if (!product) return "not_found";
   if (!(await rateLimit(`scan:${session.userId}`, 300, 3600))) return "rate_limited";
   const needs = await getMyNeeds(session);
-  const personal = await buildResult(product, needs, session.userId, method);
+  // Recommendation events (rec-events.ts): only with the separate opt-in, and only for a result
+  // the person is about to look at (a guest-history merge isn't one).
+  const recOptIn = method !== "guest_merge" && (await recConsentActive(session.userId));
+  const history = rankerModeFor(session.userId) === "ml" ? await recentHistory(session.userId).catch(() => []) : [];
+  const detailed = await buildResultDetailed(product, needs, session.userId, method, { history, features: recOptIn });
+  // One impression in ten shows its first options in a random order, to measure how much the
+  // position itself decides what gets tapped. After the result cache, so it is per view; every
+  // option shown is one the rules engine allowed, whatever the order.
+  const mixed = recOptIn && shouldShuffle() ? shuffleOptions(detailed.snapshot) : { snapshot: detailed.snapshot, changed: false };
+  const personal = mixed.snapshot;
   const db = await getDb();
   const store = (snap: ResultSnapshot, mustHaveProfile: boolean) =>
     withUser(db, session.userId, async (tx) => {
@@ -286,7 +323,10 @@ export async function createScan(session: Session, productId: string, method: Sc
         .returning({ id: schema.scans.id });
       return row ?? null;
     });
-  const row = (await store(personal, personal.assessment.personal)) ?? (await store(await buildResult(product, NO_NEEDS, session.userId, method), false));
+  const stored = await store(personal, personal.assessment.personal);
+  const row = stored ?? (await store(await buildResult(product, NO_NEEDS, session.userId, method), false));
+  // What was shown, written after the response. The scan id is the impression id.
+  if (stored && recOptIn) logShown(session.userId, { scanId: stored.id, snapshot: personal, features: detailed.features, shuffled: mixed.changed });
   // Demand for the coverage report (fix plan P1-04): a count per product, nothing about the person.
   void countDemand(product.id);
   return { scanId: row!.id };
@@ -421,6 +461,22 @@ export async function liveResult(session: Session, productId: string): Promise<R
   return buildResult(product, await getMyNeeds(session), session.userId, "view");
 }
 
+// ---------------------------------------------------------------- recommendation events (rec-events.ts)
+
+/** True when this person opted in to "Use my activity to improve recommendations". */
+export async function myRecConsent(session: Session): Promise<boolean> {
+  return recConsentActive(session.userId);
+}
+
+/**
+ * Notes that the person opened ("tapped") or compared an option they were shown. Written after
+ * the response; nothing is stored without the opt-in or when the impression isn't their own.
+ */
+export function recordOptionEvent(session: Session, event: "tapped" | "compared", candidateId: string, impressionId: string): void {
+  if (!UUID_RE.test(impressionId) || !PRODUCT_ID_RE.test(candidateId)) return;
+  logFollowUp(session.userId, event, candidateId, impressionId);
+}
+
 // ---------------------------------------------------------------- saved products (F15)
 
 export type SaveResult = { productId: string; saved: boolean } | "not_found" | "rate_limited";
@@ -439,6 +495,8 @@ export async function setSaved(session: Session, productId: string, saved: boole
   await withUser(db, session.userId, (tx) =>
     tx.insert(schema.savedProducts).values({ userId: session.userId, productId: product.id }).onConflictDoNothing(),
   );
+  // If it was offered to them as an option in the last 30 days (and they opted in), note the save.
+  logFollowUp(session.userId, "saved", product.id);
   return { productId: product.id, saved: true };
 }
 
@@ -542,7 +600,7 @@ export async function exportMyData(session: Session) {
   const me = await getMe(session);
   if (!me) return null;
   const db = await getDb();
-  const [consents, scans, saved, logs, notifications, submissions, reports] = await withUser(db, session.userId, async (tx) => [
+  const [consents, scans, saved, logs, notifications, submissions, reports, recEvents] = await withUser(db, session.userId, async (tx) => [
     await tx.select().from(schema.consents).orderBy(schema.consents.grantedAt),
     await tx.select().from(schema.scans).orderBy(schema.scans.createdAt),
     await tx.select().from(schema.savedProducts).orderBy(schema.savedProducts.createdAt),
@@ -551,6 +609,7 @@ export async function exportMyData(session: Session) {
     // Explicit owner filters: staff accounts must export only what they sent themselves.
     await tx.select().from(schema.submissions).where(eq(schema.submissions.userId, session.userId)).orderBy(schema.submissions.createdAt),
     await tx.select().from(schema.reports).where(eq(schema.reports.userId, session.userId)).orderBy(schema.reports.createdAt),
+    await tx.select().from(schema.recEvents).where(eq(schema.recEvents.userId, session.userId)).orderBy(schema.recEvents.createdAt),
   ] as const);
   await audit("account.exported", { actorId: session.userId });
   return {
@@ -598,9 +657,25 @@ export async function exportMyData(session: Session) {
       sugarsG: l.sugarsG,
       saltG: l.saltG,
       energyKcal: l.energyKcal,
+      carbsG: l.carbsG,
+      fatG: l.fatG,
+      saturatesG: l.saturatesG,
       missingValues: l.hasGaps,
       createdAt: l.createdAt,
       updatedAt: l.updatedAt,
+    })),
+    // What options they were shown and what they did (only with the recommendation opt-in).
+    recommendationEvents: recEvents.map((e) => ({
+      scanId: e.scanId,
+      impressionId: e.impressionId,
+      productId: e.productId,
+      optionProductId: e.candidateId,
+      position: e.position,
+      event: e.event,
+      orderedBy: e.ranker,
+      shuffled: e.shuffled,
+      features: openFeatures(session.userId, e.featuresEnc),
+      at: e.createdAt,
     })),
     notifications: notifications.map((n) => ({
       kind: n.kind,

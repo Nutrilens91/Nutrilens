@@ -3,7 +3,10 @@ import { finishOnboarding, grantConsent, withdrawConsent } from "@/server/dal";
 import { crossSite, formFields, seeOther } from "@/server/http";
 import { getSession } from "@/server/session";
 
-/** grant | skip (onboarding: general ratings only) | withdraw (deletes health data). */
+/**
+ * grant | skip (onboarding: general ratings only) | withdraw (deletes health data), and the
+ * separate recommendation opt-in: rec_grant | rec_withdraw (deletes the person's recommendation events).
+ */
 export async function POST(request: NextRequest) {
   const blocked = crossSite(request);
   if (blocked) return blocked;
@@ -21,6 +24,14 @@ export async function POST(request: NextRequest) {
     case "withdraw":
       await withdrawConsent(session);
       return seeOther("/profile?m=consent_withdrawn");
+    case "rec_grant":
+      // A second, separate tick, never pre-ticked: it is not part of the health consent.
+      if (f.agreeRec !== "yes") return seeOther("/profile?e=rec_consent#privacy");
+      if (!(await grantConsent(session, "recommendation_training"))) return seeOther("/onboarding?e=age");
+      return seeOther("/profile?m=rec_consent_granted#privacy");
+    case "rec_withdraw":
+      await withdrawConsent(session, "recommendation_training");
+      return seeOther("/profile?m=rec_consent_withdrawn#privacy");
     default:
       return seeOther("/profile");
   }

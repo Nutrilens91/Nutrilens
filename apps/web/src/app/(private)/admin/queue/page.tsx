@@ -42,9 +42,16 @@ export default async function QueuePage({ searchParams }: Props) {
             <span className={s.listTitle}>
               {i.urgent && <span className={s.urgent}>Safety</span>} {i.type === "report" ? "Report: " : "New product: "}
               {i.title}
+              {i.product && ` · ${i.product.label}`}
             </span>
             <br />
             <span className={s.listSub}>
+              {i.product && (
+                <>
+                  <span className={s.mono}>{i.product.id}</span>
+                  {i.product.exists ? "" : " (no longer in the catalogue)"} ·{" "}
+                </>
+              )}
               {i.detail} · waiting since {i.createdAt.toLocaleDateString("en-NG", { dateStyle: "medium" })}
             </span>
           </span>

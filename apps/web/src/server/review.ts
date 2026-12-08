@@ -1,11 +1,13 @@
 import "server-only";
 import { and, asc, desc, eq, isNull, lt, or, schema, sql, withStaff, type Tx } from "@nutrilens/db";
+import { previewText, productLabel } from "@/lib/admin-text";
 import { parseProductInput } from "@/lib/product-form";
 import { proposeVersion } from "./catalogue-admin";
 import { config } from "./config";
 import { getDb } from "./db";
 import { notify } from "./notifications";
 import { audit } from "./ops";
+import { productNames } from "./product-names";
 import type { Session } from "./session";
 import { storage } from "./storage";
 import { submitterRecord } from "./submissions";
@@ -25,6 +27,8 @@ export interface QueueItem {
   type: "submission" | "report";
   id: string;
   title: string;
+  /** Reports: the product reported, by name ("Coco Pops (Kellogg's)"), and its id. */
+  product?: { id: string; label: string; exists: boolean };
   detail: string;
   priority: number;
   createdAt: Date;
@@ -62,6 +66,7 @@ export async function reviewQueue(session: Session): Promise<QueueItem[]> {
       urgent: false,
     });
   }
+  const names = await productNames(reps.map((r) => r.productId));
   for (const r of reps) {
     const claimed = r.claimedBy && r.claimedUntil && r.claimedUntil > now ? r.claimedBy : null;
     const urgent = r.kind === "allergen_missing";
@@ -69,7 +74,10 @@ export async function reviewQueue(session: Session): Promise<QueueItem[]> {
       type: "report",
       id: r.id,
       title: REPORT_LABEL[r.kind],
-      detail: `Product ${r.productId}${r.note ? ` · “${r.note.slice(0, 80)}”` : ""}`,
+      // The product by name, the id as secondary text (audit 2026-11-28, item 4); the note cut
+      // at a word with "…" (item 5).
+      product: { id: r.productId, label: productLabel(r.productId, names.get(r.productId)), exists: names.has(r.productId) },
+      detail: r.note ? `“${previewText(r.note, 80)}”` : "No note",
       // Allergen reports are safety issues: always first.
       priority: urgent ? 10 : 1.2,
       createdAt: r.createdAt,

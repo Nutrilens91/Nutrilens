@@ -3,6 +3,7 @@ import Link from "next/link";
 import a from "@/components/admin.module.css";
 import s from "@/components/ui.module.css";
 import { catalogueStats, listPending } from "@/server/catalogue-admin";
+import { catalogueCounts, COUNT_LABEL } from "@/server/catalogue-counts";
 import { launchGates } from "@/server/launch-gates";
 import { audit } from "@/server/ops";
 import { reviewQueue } from "@/server/review";
@@ -49,8 +50,9 @@ const ICON = {
 export default async function AdminPage() {
   const session = await requireStaff();
   await audit("admin.accessed", { actorId: session.userId });
-  const [stats, pending, queue, gates] = await Promise.all([
+  const [stats, counts, pending, queue, gates] = await Promise.all([
     catalogueStats(),
+    catalogueCounts(),
     listPending(PENDING_LIMIT),
     reviewQueue(session),
     // Readiness is a summary here; the dashboard still works if it can't be computed.
@@ -58,9 +60,8 @@ export default async function AdminPage() {
   ]);
 
   // ---- Derived numbers
-  const verified = stats.byStatus.verified ?? 0;
-  const unverified = stats.byStatus.unverified ?? 0;
-  const awaiting = stats.byStatus.pending ?? 0;
+  // One definition of each figure (catalogue-counts.ts), as on Verify, Coverage and Launch gates.
+  const verified = counts.packChecked;
   const rate = stats.lookups.notFoundRate;
   const rateOk = rate !== null && rate < NOT_FOUND_GATE;
 
@@ -202,9 +203,9 @@ export default async function AdminPage() {
           </a>
         </li>
         <li>
-          <Link href="/admin/products" className={a.kpi}>
+          <Link href="/admin/products?status=verified" className={a.kpi}>
             <span className={a.kpiHead}>
-              <span className={a.kpiLabel}>Verified products</span>
+              <span className={a.kpiLabel}>{COUNT_LABEL.packChecked}</span>
               <span className={a.kpiIcon}>
                 <Icon d={ICON.check} />
               </span>
@@ -218,7 +219,7 @@ export default async function AdminPage() {
               <rect width={`${pct((verified / VERIFIED_GATE) * 100)}%`} height="100%" className={verified >= VERIFIED_GATE ? a.fillGood : a.fillTeal} />
             </svg>
             <span className={a.kpiSub}>
-              Unverified {unverified} · new, awaiting review {awaiting}
+              {counts.live} live · {counts.notYetChecked} not yet checked · {counts.pending} new, awaiting review
             </span>
           </Link>
         </li>

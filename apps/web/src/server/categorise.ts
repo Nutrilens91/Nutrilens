@@ -50,6 +50,18 @@ export const CORRECTIONS: ReadonlyMap<string, { to: string | null; why: string }
   ["8410283387224", { to: "alcohol", why: "it is made with wine" }],
   // Tagged "dietary supplements" (it is vitamin A fortified); the pack text reads "white cube sugar".
   ["6156000051512", { to: "sugar", why: "it is cube sugar" }],
+  // Recommendation audit of 2026-12-04. Semolina is cooked into a swallow like the other flours; filed
+  // with breakfast cereals it was the top "better option" for every corn flakes and oats.
+  ["6156000022505", { to: "flour", why: "semolina is filed with flours" }],
+  ["8032879537112", { to: "flour", why: "semolina is filed with flours" }],
+  // Gino tomato seasoning mixes are sachets of seasoned tomato paste. Filed with seasoning cubes they were
+  // rated as a 4 g "cube" (100%) and offered in place of stock cubes; filed with sauces, in place of mayonnaise.
+  ["8410300362708", { to: "tomato-paste", why: "it is a seasoned tomato paste, not a stock cube" }],
+  ["8410300369721", { to: "tomato-paste", why: "it is a seasoned tomato paste, not a stock cube" }],
+  ["8410300371076", { to: "tomato-paste", why: "it is a seasoned tomato paste, not a stock cube" }],
+  ["8410300361435", { to: "tomato-paste", why: "it is a seasoned tomato paste, not a stock cube" }],
+  ["8410300363217", { to: "tomato-paste", why: "it is a seasoned tomato paste, not a sauce" }],
+  ["8410300362715", { to: "tomato-paste", why: "it is a seasoned tomato paste, not a sauce" }],
   // Right where they are, against the name rules.
   ["8906018998594", { to: "biscuits", why: "it is a chocolate biscuit" }],
   ["61503939", { to: "soft-drinks", why: "it is a ready-to-drink iced tea" }],

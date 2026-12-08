@@ -1,0 +1,414 @@
+{
+  "rulesVersion": "2026.12.1",
+  "gaps": {
+    "products": 317,
+    "verified": 5,
+    "uncategorised": 25,
+    "categoriesWithNoUsableProduct": [
+      "alcohol",
+      "bread",
+      "cakes-pastries",
+      "supplements"
+    ]
+  },
+  "byProfile": {
+    "general": {
+      "wantBetter": 230,
+      "withVerified": 15,
+      "withAny": 135,
+      "empty": {
+        "no_candidates": 4,
+        "no_category": 17,
+        "no_usable_data": 7,
+        "none_better": 9,
+        "none_good_enough": 36,
+        "none_pass_checks": 22
+      }
+    },
+    "hypertension": {
+      "wantBetter": 243,
+      "withVerified": 15,
+      "withAny": 134,
+      "empty": {
+        "no_candidates": 4,
+        "no_category": 19,
+        "no_usable_data": 7,
+        "none_better": 9,
+        "none_good_enough": 38,
+        "none_pass_checks": 32
+      }
+    },
+    "diabetes": {
+      "wantBetter": 272,
+      "withVerified": 9,
+      "withAny": 41,
+      "empty": {
+        "no_candidates": 4,
+        "no_category": 19,
+        "no_usable_data": 7,
+        "none_better": 2,
+        "none_good_enough": 12,
+        "none_pass_checks": 187
+      }
+    },
+    "weight": {
+      "wantBetter": 240,
+      "withVerified": 15,
+      "withAny": 119,
+      "empty": {
+        "no_candidates": 4,
+        "no_category": 20,
+        "no_usable_data": 7,
+        "none_better": 1,
+        "none_good_enough": 11,
+        "none_pass_checks": 78
+      }
+    },
+    "cholesterol": {
+      "wantBetter": 235,
+      "withVerified": 15,
+      "withAny": 122,
+      "empty": {
+        "no_candidates": 4,
+        "no_category": 18,
+        "no_usable_data": 7,
+        "none_better": 11,
+        "none_good_enough": 32,
+        "none_pass_checks": 41
+      }
+    },
+    "heart": {
+      "wantBetter": 252,
+      "withVerified": 10,
+      "withAny": 67,
+      "empty": {
+        "no_candidates": 4,
+        "no_category": 20,
+        "no_usable_data": 7,
+        "none_better": 1,
+        "none_good_enough": 20,
+        "none_pass_checks": 133
+      }
+    },
+    "kidney": {
+      "wantBetter": 246,
+      "withVerified": 15,
+      "withAny": 131,
+      "empty": {
+        "no_candidates": 4,
+        "no_category": 21,
+        "no_usable_data": 7,
+        "none_better": 9,
+        "none_good_enough": 42,
+        "none_pass_checks": 32
+      }
+    },
+    "fatty_liver": {
+      "wantBetter": 247,
+      "withVerified": 10,
+      "withAny": 79,
+      "empty": {
+        "no_candidates": 4,
+        "no_category": 19,
+        "no_usable_data": 7,
+        "none_better": 1,
+        "none_good_enough": 14,
+        "none_pass_checks": 120,
+        "not_assessed": 3
+      }
+    },
+    "diabetes+hypertension": {
+      "wantBetter": 269,
+      "withVerified": 9,
+      "withAny": 31,
+      "empty": {
+        "no_candidates": 4,
+        "no_category": 21,
+        "no_usable_data": 7,
+        "none_better": 2,
+        "none_good_enough": 12,
+        "none_pass_checks": 192
+      }
+    },
+    "milk allergy": {
+      "wantBetter": 268,
+      "withVerified": 15,
+      "withAny": 138,
+      "empty": {
+        "no_candidates": 4,
+        "no_category": 20,
+        "no_usable_data": 7,
+        "none_better": 1,
+        "none_good_enough": 24,
+        "none_pass_checks": 74
+      }
+    },
+    "gluten": {
+      "wantBetter": 278,
+      "withVerified": 0,
+      "withAny": 100,
+      "empty": {
+        "no_candidates": 4,
+        "no_category": 20,
+        "no_usable_data": 7,
+        "none_better": 3,
+        "none_good_enough": 48,
+        "none_pass_checks": 96
+      }
+    },
+    "peanut+hypertension": {
+      "wantBetter": 274,
+      "withVerified": 15,
+      "withAny": 154,
+      "empty": {
+        "no_candidates": 4,
+        "no_category": 19,
+        "no_usable_data": 7,
+        "none_better": 6,
+        "none_good_enough": 44,
+        "none_pass_checks": 40
+      }
+    },
+    "lactose+diabetes": {
+      "wantBetter": 291,
+      "withVerified": 8,
+      "withAny": 30,
+      "empty": {
+        "no_candidates": 4,
+        "no_category": 20,
+        "no_usable_data": 7,
+        "none_better": 2,
+        "none_good_enough": 13,
+        "none_pass_checks": 215
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "soft-drinks",
+      "products": 37,
+      "verified": 0,
+      "usable": 13,
+      "usableVerified": 0
+    },
+    {
+      "id": "biscuits",
+      "products": 20,
+      "verified": 0,
+      "usable": 10,
+      "usableVerified": 0
+    },
+    {
+      "id": "breakfast-cereals",
+      "products": 20,
+      "verified": 0,
+      "usable": 19,
+      "usableVerified": 0
+    },
+    {
+      "id": "yoghurt",
+      "products": 17,
+      "verified": 0,
+      "usable": 3,
+      "usableVerified": 0
+    },
+    {
+      "id": "juice-drinks",
+      "products": 16,
+      "verified": 0,
+      "usable": 11,
+      "usableVerified": 0
+    },
+    {
+      "id": "spreads",
+      "products": 15,
+      "verified": 0,
+      "usable": 7,
+      "usableVerified": 0
+    },
+    {
+      "id": "confectionery",
+      "products": 14,
+      "verified": 0,
+      "usable": 9,
+      "usableVerified": 0
+    },
+    {
+      "id": "snacks",
+      "products": 13,
+      "verified": 0,
+      "usable": 10,
+      "usableVerified": 0
+    },
+    {
+      "id": "chocolate-drinks",
+      "products": 12,
+      "verified": 0,
+      "usable": 10,
+      "usableVerified": 0
+    },
+    {
+      "id": "milk",
+      "products": 12,
+      "verified": 0,
+      "usable": 9,
+      "usableVerified": 0
+    },
+    {
+      "id": "instant-noodles",
+      "products": 11,
+      "verified": 3,
+      "usable": 10,
+      "usableVerified": 3
+    },
+    {
+      "id": "cooking-oil",
+      "products": 9,
+      "verified": 0,
+      "usable": 8,
+      "usableVerified": 0
+    },
+    {
+      "id": "custard",
+      "products": 8,
+      "verified": 0,
+      "usable": 6,
+      "usableVerified": 0
+    },
+    {
+      "id": "seasoning-cubes",
+      "products": 8,
+      "verified": 0,
+      "usable": 5,
+      "usableVerified": 0
+    },
+    {
+      "id": "flour",
+      "products": 7,
+      "verified": 0,
+      "usable": 5,
+      "usableVerified": 0
+    },
+    {
+      "id": "milk-powder",
+      "products": 7,
+      "verified": 0,
+      "usable": 6,
+      "usableVerified": 0
+    },
+    {
+      "id": "pasta",
+      "products": 7,
+      "verified": 0,
+      "usable": 4,
+      "usableVerified": 0
+    },
+    {
+      "id": "tomato-paste",
+      "products": 7,
+      "verified": 0,
+      "usable": 6,
+      "usableVerified": 0
+    },
+    {
+      "id": "yoghurt-drinks",
+      "products": 7,
+      "verified": 0,
+      "usable": 2,
+      "usableVerified": 0
+    },
+    {
+      "id": "malt-drinks",
+      "products": 6,
+      "verified": 2,
+      "usable": 4,
+      "usableVerified": 2
+    },
+    {
+      "id": "rice",
+      "products": 6,
+      "verified": 0,
+      "usable": 4,
+      "usableVerified": 0
+    },
+    {
+      "id": "sauces",
+      "products": 6,
+      "verified": 0,
+      "usable": 4,
+      "usableVerified": 0
+    },
+    {
+      "id": "tea-coffee",
+      "products": 6,
+      "verified": 0,
+      "usable": 4,
+      "usableVerified": 0
+    },
+    {
+      "id": "water",
+      "products": 6,
+      "verified": 0,
+      "usable": 5,
+      "usableVerified": 0
+    },
+    {
+      "id": "alcohol",
+      "products": 3,
+      "verified": 0,
+      "usable": 0,
+      "usableVerified": 0
+    },
+    {
+      "id": "sugar",
+      "products": 3,
+      "verified": 0,
+      "usable": 2,
+      "usableVerified": 0
+    },
+    {
+      "id": "bread",
+      "products": 2,
+      "verified": 0,
+      "usable": 0,
+      "usableVerified": 0
+    },
+    {
+      "id": "cakes-pastries",
+      "products": 2,
+      "verified": 0,
+      "usable": 0,
+      "usableVerified": 0
+    },
+    {
+      "id": "energy-drinks",
+      "products": 2,
+      "verified": 0,
+      "usable": 1,
+      "usableVerified": 0
+    },
+    {
+      "id": "canned-fish",
+      "products": 1,
+      "verified": 0,
+      "usable": 1,
+      "usableVerified": 0
+    },
+    {
+      "id": "nuts",
+      "products": 1,
+      "verified": 0,
+      "usable": 1,
+      "usableVerified": 0
+    },
+    {
+      "id": "supplements",
+      "products": 1,
+      "verified": 0,
+      "usable": 0,
+      "usableVerified": 0
+    }
+  ],
+  "options": 1982,
+  "problems": []
+}

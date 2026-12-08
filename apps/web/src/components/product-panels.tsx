@@ -1,8 +1,10 @@
-import type { Assessment, Evidence, HealthNeeds, Product, RulesConfig } from "@nutrilens/rules";
+import { ORIGIN_WARNING, type Assessment, type Evidence, type HealthNeeds, type Product, type RulesConfig } from "@nutrilens/rules";
 import type { Tone } from "@nutrilens/ui";
 import { countryName, TRUST_EXPLAINED } from "@/lib/catalogue-quality";
 import { sourceBadge, trustOf, type CatalogueProduct, type IngredientChip } from "@/lib/catalogue-types";
+import { foodinfoImageUrl } from "@/lib/foodinfo-image";
 import { ingredientChips, labelLines, matchLabel, oilTypes, toneForAssessment } from "@/lib/view";
+import r from "./result.module.css";
 import s from "./ui.module.css";
 
 export function Pill({ tone, children }: { tone: Tone; children: React.ReactNode }) {
@@ -10,10 +12,21 @@ export function Pill({ tone, children }: { tone: Tone; children: React.ReactNode
 }
 
 /** The personal (or general) verdict card. Used on private result pages only. */
-export function StatusCard({ assessment }: { assessment: Assessment }) {
+export function StatusCard({ assessment, packNote = true }: { assessment: Assessment; /** `false` when the page already says "check the pack" above (the allergy stop). */ packNote?: boolean }) {
   const tone = toneForAssessment(assessment);
   const label = matchLabel(assessment);
-  const scoreName = assessment.personal ? "Match score" : "General score";
+  // No Nigerian barcode or NAFDAC number: the warning comes before the score, and the score is
+  // an estimate (fix list 2026-11-28 P1-2: UK Lucozade was "70% Moderate match" for a diabetic).
+  const foreign = !!assessment.originUnconfirmed;
+  const scoreName = `${assessment.personal ? "Match score" : "General score"}${foreign ? " (estimate)" : ""}`;
+  const dataLines = assessment.evidence.filter((e) => e.code === "data" && !(foreign && e.text === ORIGIN_WARNING));
+  // The verdict, then the reasons that decided it. Everything else is one tap away, so the
+  // first screen answers "can I have this, and why" (UI review 2026-12-04).
+  const reasons = assessment.evidence.filter((e) => e.code !== "data");
+  const against = reasons.filter((e) => CONCERN.has(e.code));
+  const lead = against.length ? against : reasons.filter((e) => e.code === "positive" || e.code === "clear");
+  const rest = reasons.filter((e) => !lead.includes(e));
+  const more = rest.length + dataLines.length;
   return (
     <section className={`${s.status} ${s[tone]}`} aria-labelledby="verdict">
       <div className={s.statusHead}>
@@ -30,21 +43,34 @@ export function StatusCard({ assessment }: { assessment: Assessment }) {
           </p>
         )}
       </div>
-      <EvidenceGroups evidence={assessment.evidence.filter((e) => e.code !== "data")} />
-      {/* About the record, apart from the health verdict (Retest 1 N4, Retest 2). */}
-      {assessment.evidence.some((e) => e.code === "data") && (
-        <div className={s.note} role="note">
-          <strong>About this record:</strong>
-          <ul>
-            {assessment.evidence
-              .filter((e) => e.code === "data")
-              .map((e) => (
-                <li key={e.text}>{e.text}</li>
-              ))}
-          </ul>
-        </div>
+      <EvidenceGroups evidence={lead} />
+      {/* No proof of the Nigerian recipe: said with the score, after the verdict it qualifies. */}
+      {foreign && (
+        <p className={r.originWarning} role="note">
+          <strong>Estimate: </strong>
+          {ORIGIN_WARNING}
+        </p>
       )}
-      {(assessment.status === "not_suitable" || assessment.status === "caution") && (
+      {more > 0 && (
+        <details className={r.fold}>
+          <summary>More about this result ({more})</summary>
+          <div className={r.foldBody}>
+            <EvidenceGroups evidence={rest} />
+            {/* About the record, apart from the health verdict (Retest 1 N4, Retest 2). */}
+            {dataLines.length > 0 && (
+              <div role="note">
+                <p className={s.note}>About this record</p>
+                <ul className={s.evidence}>
+                  {dataLines.map((e) => (
+                    <li key={e.text}>{e.text}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </details>
+      )}
+      {packNote && (assessment.status === "not_suitable" || assessment.status === "caution") && (
         <p className={s.note}>
           Always check the physical pack too: recipes change. NutriLens gives product information, not medical advice.{" "}
           <a href="/help/allergies">Living with a severe allergy</a>
@@ -88,7 +114,7 @@ export function EvidenceGroups({ evidence }: { evidence: readonly Evidence[] }) 
       )}
       {notes.length > 0 && (
         <>
-          <p className={s.note}>Also worth knowing (already counted in the verdict above, or information only)</p>
+          <p className={s.note}>Also worth knowing (no further change to the verdict)</p>
           <ul className={s.evidence}>
             {notes.map((e) => (
               <li key={e.code + e.text}>{e.text}</li>
@@ -100,12 +126,35 @@ export function EvidenceGroups({ evidence }: { evidence: readonly Evidence[] }) 
   );
 }
 
+/** Calories and the four nutrients with UK traffic-light thresholds, as they are named on the front of a pack. */
+const LIGHTS = [
+  ["energy_kcal", "Calories"],
+  ["fat_g", "Fat"],
+  ["saturates_g", "Saturated fat"],
+  ["sugars_g", "Sugars"],
+  ["salt_g", "Salt"],
+] as const;
+
 /** `rated={false}` for a kind of product NutriLens doesn't rate: the label values, without traffic lights. */
 export function NutritionPanel({ product, generalText, rules, rated = true }: { product: Product & { notes?: string[]; unitGuessed?: boolean }; generalText: string; rules?: RulesConfig; rated?: boolean }) {
   const unit = product.kind === "drink" ? "ml" : "g";
   const { lines, serving } = labelLines(product, rules);
+  const lights = LIGHTS.flatMap(([key, name]) => {
+    const l = lines.find((x) => x.key === key);
+    return l?.band ? [{ key, name, value: l.per100, perServing: l.perServing, band: l.band }] : [];
+  });
+  // "one serving (40 g)" → "per serving": packs print both columns, and people read the one
+  // nearest the front (Retest: 9.3 g sugar on the pack was per 40 g serving; we showed 23 g per 100 g).
+  const servingPer = serving ? serving.label.replace(/^one\b/, "per") : "";
+  const servingWord = servingPer.replace(/\s*\(.*$/, "");
+  const smallPrint = [
+    ...(serving && product.origin === "unconfirmed"
+      ? ["The serving size comes from a record that may be from another country; packs sold in Nigeria can differ. Check the size on your pack."]
+      : []),
+    ...(product.notes ?? []),
+  ];
   return (
-    <section className={s.card} aria-labelledby="nutrition">
+    <section className={`${s.card} ${r.sized}`} aria-labelledby="nutrition">
       <h2 id="nutrition" className={s.cardTitle}>
         Nutrition
       </h2>
@@ -123,6 +172,32 @@ export function NutritionPanel({ product, generalText, rules, rated = true }: { 
       ) : (
         <p className={s.note}>These are the values on the label. NutriLens doesn&apos;t rate this kind of product, so they are shown without traffic lights.</p>
       )}
+      {rated && lights.length > 0 && (
+        <>
+          <p className={r.lightsCaption}>
+            Per 100 {unit}
+            {serving && <>; {servingPer} underneath. Compare with the same column on the pack.</>}
+          </p>
+          <ul className={r.lights}>
+            {lights.map((l) => (
+              <li key={l.key} className={`${r.light} ${s[l.band.tone]}`}>
+                <span className={r.lightName}>{l.name}</span>
+                <span className={l.value === "Not on label" ? r.lightBlank : r.lightValue}>{l.value}</span>
+                {l.perServing && (
+                  <span className={r.lightServing}>
+                    {l.perServing} {servingWord}
+                  </span>
+                )}
+                <span className={r.lightBand}>{l.band.word}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {/* The whole label, one tap away: the tiles above carry what most people came for. */}
+      <details className={r.fold}>
+        <summary>Full nutrition label{serving ? ", with amounts per serving" : ""}</summary>
+        <div className={r.foldBody}>
       <table className={s.labelTable}>
         <thead>
           <tr>
@@ -134,25 +209,31 @@ export function NutritionPanel({ product, generalText, rules, rated = true }: { 
           </tr>
         </thead>
         <tbody>
-          {lines.map((r) => (
-            <tr key={r.key}>
-              <th scope="row" className={r.sub ? s.labelSub : undefined}>
-                {r.label}
+          {lines.map((l) => (
+            <tr key={l.key}>
+              <th scope="row" className={l.sub ? s.labelSub : undefined}>
+                {l.label}
               </th>
-              <td>
-                {r.per100} {rated && r.band && <Pill tone={r.band.tone}>{r.band.word}</Pill>}
+              {/* The four traffic-light nutrients carry their band in the tiles above, once. */}
+              <td className={l.per100 === "Not on label" ? s.labelBlank : undefined}>
+                {l.per100} {rated && l.band && !lights.some((x) => x.key === l.key) && <Pill tone={l.band.tone}>{l.band.word}</Pill>}
               </td>
-              {serving && <td>{r.perServing ?? "–"}</td>}
+              {serving && <td className={l.perServing ? undefined : s.labelBlank}>{l.perServing ?? "–"}</td>}
             </tr>
           ))}
         </tbody>
       </table>
-      <p className={s.note}>Sodium and salt: salt = sodium × 2.5 (1 g salt ≈ 400 mg sodium). &quot;Not on label&quot; means no value is on record; it is never counted as zero.</p>
-      {product.notes?.map((n) => (
-        <p key={n} className={s.note}>
-          {n}
-        </p>
-      ))}
+      <p className={s.note}>&quot;Not on label&quot; means no value is on record; it is never counted as zero.</p>
+      {/* The small print: how salt is worked out, and what the source says about this record.
+          (Fix list 2026-11-28: Coca-Cola's 449 ml and Indomie's 60 g came from foreign records.) */}
+          <p className={s.note}>Sodium and salt: salt = sodium × 2.5 (1 g salt ≈ 400 mg sodium).</p>
+          {smallPrint.map((n) => (
+            <p key={n} className={s.note}>
+              {n}
+            </p>
+          ))}
+        </div>
+      </details>
     </section>
   );
 }
@@ -183,8 +264,9 @@ export function IngredientsPanel({ product, needs, chips, rules }: { product: Pr
           <strong>Oils and fats:</strong> {oilTypes(product).join(", ")}.
         </p>
       )}
-      {product.allergyAdvice && <p className={s.note}>{product.allergyAdvice}</p>}
-      {product.mayContain && <p className={s.note}>{product.mayContain}</p>}
+      {/* Allergy wording is read, not skimmed: body size, not small print. */}
+      {product.allergyAdvice && <p className={r.advice}>{product.allergyAdvice}</p>}
+      {product.mayContain && <p className={r.advice}>{product.mayContain}</p>}
     </section>
   );
 }
@@ -210,38 +292,37 @@ export function ProductFacts({ product }: { product: CatalogueProduct }) {
   const checked = product.lastCheckedAt ? new Date(product.lastCheckedAt) : null;
   const sold = product.countries ?? [];
   return (
-    <section className={s.card} aria-labelledby="facts">
-      <h2 id="facts" className={s.cardTitle}>
-        About this product
-      </h2>
-      <details>
-        <summary>
-          <SourceBadge product={product} /> What does this mean?
-        </summary>
-        <p className={s.note}>{TRUST_EXPLAINED[t]}</p>
-      </details>
-      <dl className={s.rows}>
-        <div className={s.row}>
+    <details className={`${s.card} ${r.sized} ${r.fold} ${r.foldCard}`}>
+      <summary>
+        <h2 id="facts" className={s.cardTitle}>
+          About this product
+        </h2>
+        <SourceBadge product={product} />
+      </summary>
+      <div className={r.foldBody}>
+      <p className={s.note}>{TRUST_EXPLAINED[t]}</p>
+      <dl className={r.facts}>
+        <div className={r.fact}>
           <dt>Data last checked</dt>
           <dd>{checked && !Number.isNaN(checked.getTime()) ? checked.toLocaleDateString("en-NG", { dateStyle: "medium" }) : "Not recorded"}</dd>
         </div>
-        <div className={s.row}>
+        <div className={r.fact}>
           <dt>NAFDAC number</dt>
           <dd>{product.nafdac ?? "Not on record"}</dd>
         </div>
         {/* Always shown, so a gap is visible (Retest 1 P2-17). */}
-        <div className={s.row}>
+        <div className={r.fact}>
           <dt>Made by</dt>
           <dd>{product.manufacturer ?? "Not on record"}</dd>
         </div>
-        <div className={s.row}>
+        <div className={r.fact}>
           <dt>Made in</dt>
           <dd>{product.madeIn ?? "Not on record"}</dd>
         </div>
         {(product.certifications ?? []).length > 0 && (
-          <div className={s.row}>
+          <div className={`${r.fact} ${r.factWide}`}>
             <dt>Marks on the pack</dt>
-            <dd className={s.row3}>
+            <dd className={r.factMarks}>
               {(product.certifications ?? []).map((c) => (
                 <Pill key={c} tone="good">
                   {c === "halal" ? "Halal certified" : c.charAt(0).toUpperCase() + c.slice(1)}
@@ -250,7 +331,7 @@ export function ProductFacts({ product }: { product: CatalogueProduct }) {
             </dd>
           </div>
         )}
-        <div className={s.row}>
+        <div className={`${r.fact} ${r.factWide}`}>
           <dt>Sold in Nigeria</dt>
           {/* The same rule as search and options (Retest 2 R2). */}
           <dd>
@@ -265,7 +346,57 @@ export function ProductFacts({ product }: { product: CatalogueProduct }) {
         </div>
       </dl>
       <p className={s.note}>Label changed or something wrong? Use &quot;Report a problem&quot;: reports go to a reviewer.</p>
-    </section>
+      </div>
+    </details>
+  );
+}
+
+/**
+ * The page header: the pack picture (Foodinfo gives one for products imported from it) beside
+ * the name, with brand, pack size and category under it. `children` go under those (badges).
+ */
+export function ProductHero({
+  product,
+  children,
+}: {
+  product: Pick<CatalogueProduct, "imageUrl" | "name" | "source" | "brand" | "packSize" | "kind" | "categoryName">;
+  children?: React.ReactNode;
+}) {
+  const src = product.source === "foodinfo" ? foodinfoImageUrl(product.imageUrl) : null;
+  const unit = product.kind === "drink" ? "ml" : "g";
+  return (
+    <header className={src ? r.hero : r.heroPlain}>
+      {src && (
+        // Plain <img>: the picture stays on Foodinfo's host (allowed in the CSP), not our image optimiser.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className={r.heroPic} src={src} alt={`Pack of ${product.name}`} width={148} height={148} decoding="async" referrerPolicy="no-referrer" />
+      )}
+      <div className={r.heroText}>
+        {/* The brand reads with the name ("Coca-Cola" over "Original Taste"), not as small print under it. */}
+        <div>
+          {product.brand && <p className={r.heroBrand}>{product.brand}</p>}
+          <h1 className={s.h1}>{product.name}</h1>
+        </div>
+        <p className={r.heroMeta}>
+          {product.packSize ? `${product.packSize} ${unit} · ` : ""}
+          {product.categoryName}
+        </p>
+        {children}
+      </div>
+    </header>
+  );
+}
+
+/** The pack picture in a list of results, or the product's initial when there is none on record. */
+export function ResultThumb({ name, src }: { name: string; src: string | null }) {
+  if (src)
+    // Plain <img>: the picture stays on Foodinfo's host (allowed in the CSP). Decorative: the name is beside it.
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img className={s.thumb} src={src} alt="" width={56} height={56} loading="lazy" decoding="async" referrerPolicy="no-referrer" />;
+  return (
+    <span className={s.thumbBlank} aria-hidden="true">
+      {(name.trim()[0] ?? "?").toUpperCase()}
+    </span>
   );
 }
 
@@ -277,7 +408,8 @@ export function FoodinfoAttribution() {
       <a href="https://hellofoodinfo.com" rel="noopener noreferrer" target="_blank">
         Foodinfo
       </a>
-      , used under licence. Not yet checked by NutriLens; compare it with your pack.
+      , used under licence, pack picture included: your pack may look different. Not yet checked by NutriLens; compare it with
+      your pack.
     </p>
   );
 }

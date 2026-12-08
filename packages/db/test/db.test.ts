@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { ALL_TABLES, connect, eq, migrate, schema, sql, withStaff, withSystem, withUser, type DbHandle } from "../src";
+import { ALL_TABLES, connect, eq, migrate, MIGRATIONS, schema, sql, withStaff, withSystem, withUser, type DbHandle } from "../src";
+import { splitSql } from "../src/client";
 
 /** Drizzle wraps driver errors; assert on the database's own message. */
 async function rejectsWith(p: Promise<unknown>, re: RegExp) {
@@ -213,5 +214,140 @@ describe("submissions and review (Phase 5)", () => {
   it("one queued job per dedupe key", async () => {
     await h.db.insert(schema.jobs).values({ kind: "ocr", dedupeKey: "ocr:1" });
     await expect(h.db.insert(schema.jobs).values({ kind: "ocr", dedupeKey: "ocr:1" })).rejects.toThrow();
+  });
+});
+
+describe("recommender tables (migration 0022)", () => {
+  const event = (userId: string, impressionId: string, candidateId = "chips") => ({
+    userId,
+    impressionId,
+    productId: "noodles",
+    candidateId,
+    position: 1,
+    event: "shown" as const,
+    ranker: "rules",
+  });
+  const IMP_A = "11111111-1111-4111-8111-111111111111";
+  const IMP_B = "22222222-2222-4222-8222-222222222222";
+  const IMP_C = "33333333-3333-4333-8333-333333333333";
+
+  it("one user cannot read, write or delete another's rec_events", async () => {
+    await withUser(h.db, a, (tx) => tx.insert(schema.recEvents).values(event(a, IMP_A)));
+    await withUser(h.db, b, (tx) => tx.insert(schema.recEvents).values(event(b, IMP_B)));
+    const mine = await withUser(h.db, a, (tx) => tx.select().from(schema.recEvents));
+    expect(mine.map((e) => e.userId)).toEqual([a]);
+    expect(await withUser(h.db, a, (tx) => tx.select().from(schema.recEvents).where(eq(schema.recEvents.userId, b)))).toEqual([]);
+    await expect(withUser(h.db, a, (tx) => tx.insert(schema.recEvents).values(event(b, IMP_C)))).rejects.toThrow();
+    expect(await withUser(h.db, a, (tx) => tx.delete(schema.recEvents).where(eq(schema.recEvents.userId, b)).returning())).toEqual([]);
+    expect(await withUser(h.db, b, (tx) => tx.select().from(schema.recEvents))).toHaveLength(1);
+  });
+
+  it("the same event for the same impression and candidate is stored once", async () => {
+    await expect(withUser(h.db, a, (tx) => tx.insert(schema.recEvents).values(event(a, IMP_A)))).rejects.toThrow();
+    await withUser(h.db, a, (tx) => tx.insert(schema.recEvents).values(event(a, IMP_A)).onConflictDoNothing());
+    expect(await withUser(h.db, a, (tx) => tx.select().from(schema.recEvents))).toHaveLength(1);
+  });
+
+  it("rejects an unknown event and a position outside 1 to 10", async () => {
+    await expect(withUser(h.db, a, (tx) => tx.insert(schema.recEvents).values({ ...event(a, IMP_C), event: "bought" as never }))).rejects.toThrow();
+    await expect(withUser(h.db, a, (tx) => tx.insert(schema.recEvents).values({ ...event(a, IMP_C), position: 11 }))).rejects.toThrow();
+  });
+
+  it("a background job can read events for the export, but not write them", async () => {
+    expect((await withSystem(h.db, (tx) => tx.select().from(schema.recEvents))).length).toBeGreaterThanOrEqual(2);
+    await expect(withSystem(h.db, (tx) => tx.insert(schema.recEvents).values(event(a, IMP_C)))).rejects.toThrow();
+  });
+
+  it("deleting a user deletes their events, and deleting a scan deletes its events", async () => {
+    const [u] = await h.db.insert(schema.users).values({ email: "c@example.com" }).returning();
+    const c = u!.id;
+    const [scan] = await withUser(h.db, c, (tx) => tx.insert(schema.scans).values({ userId: c, productId: "noodles" }).returning());
+    await withUser(h.db, c, (tx) =>
+      tx.insert(schema.recEvents).values([{ ...event(c, IMP_C), scanId: scan!.id }, event(c, "44444444-4444-4444-8444-444444444444")]),
+    );
+    await withUser(h.db, c, (tx) => tx.delete(schema.scans).where(eq(schema.scans.id, scan!.id)));
+    expect(await withUser(h.db, c, (tx) => tx.select().from(schema.recEvents))).toHaveLength(1);
+    await h.db.delete(schema.users).where(eq(schema.users.id, c));
+    const left = (await h.db.execute(sql`SELECT count(*)::int AS n FROM rec_events WHERE user_id = ${c}`)) as unknown as { rows: { n: number }[] };
+    expect(left.rows[0]!.n).toBe(0);
+  });
+
+  it("a second consent purpose is accepted, and no other", async () => {
+    await withUser(h.db, a, (tx) => tx.insert(schema.consents).values({ userId: a, purpose: "recommendation_training", policyVersion: "t" }));
+    await expect(withUser(h.db, a, (tx) => tx.insert(schema.consents).values({ userId: a, purpose: "marketing" as never, policyVersion: "t" }))).rejects.toThrow();
+  });
+
+  it("a second live model of the same kind is refused", async () => {
+    await h.db.insert(schema.recModels).values([
+      { version: "ranker-2099.1.1", kind: "ranker", status: "live" },
+      { version: "ranker-2099.1.2", kind: "ranker" },
+      { version: "substitutes-2099.1.1", kind: "substitutes", status: "live" },
+    ]);
+    await rejectsWith(h.db.update(schema.recModels).set({ status: "live" }).where(eq(schema.recModels.version, "ranker-2099.1.2")), /rec_models_one_live|duplicate key/);
+    // Retiring the old one first, in one transaction, is how a model is promoted.
+    await h.db.transaction(async (tx) => {
+      await tx.update(schema.recModels).set({ status: "retired" }).where(eq(schema.recModels.version, "ranker-2099.1.1"));
+      await tx.update(schema.recModels).set({ status: "live" }).where(eq(schema.recModels.version, "ranker-2099.1.2"));
+    });
+    await expect(h.db.insert(schema.recModels).values({ version: "x", kind: "other" as never })).rejects.toThrow();
+  });
+
+  it("neighbours: no self-pairs, rank 1 to 50, and they go with the product", async () => {
+    await h.db.insert(schema.products).values([
+      { id: "nb-a", categoryId: "test-snacks" },
+      { id: "nb-b", categoryId: "test-snacks" },
+    ]);
+    const row = { productId: "nb-a", neighbourId: "nb-b", similarity: 0.5, rank: 1, modelVersion: "substitutes-2099.1.1" };
+    await h.db.insert(schema.productNeighbours).values(row);
+    await expect(h.db.insert(schema.productNeighbours).values({ ...row, productId: "nb-b", neighbourId: "nb-b" })).rejects.toThrow();
+    await expect(h.db.insert(schema.productNeighbours).values({ ...row, productId: "nb-b", neighbourId: "nb-a", rank: 51 })).rejects.toThrow();
+    await expect(h.db.insert(schema.productNeighbours).values({ ...row, productId: "nb-b", neighbourId: "nb-a", similarity: 1.5 })).rejects.toThrow();
+    await h.db.delete(schema.products).where(eq(schema.products.id, "nb-b"));
+    expect(await h.db.select().from(schema.productNeighbours).where(eq(schema.productNeighbours.productId, "nb-a"))).toEqual([]);
+  });
+
+  /** Runs `fn` as one of the Python roles, as the service and the nightly job connect. */
+  const asRole = <T>(role: "nutrilens_rec_ro" | "nutrilens_rec_jobs", fn: (tx: Parameters<Parameters<typeof h.db.transaction>[0]>[0]) => Promise<T>) =>
+    h.db.transaction(async (tx) => {
+      await tx.execute(sql.raw(`SET LOCAL ROLE ${role}`));
+      return fn(tx);
+    });
+
+  it("the read-only Python role reads the catalogue and no personal table", async () => {
+    expect((await asRole("nutrilens_rec_ro", (tx) => tx.select().from(schema.products))).length).toBeGreaterThan(0);
+    await asRole("nutrilens_rec_ro", (tx) => tx.select().from(schema.recModels));
+    for (const table of ["scans", "rec_events", "rec_judgments", "users", "health_profiles", "consents", "saved_products", "consumption_logs", "offers", "partners"])
+      await rejectsWith(asRole("nutrilens_rec_ro", (tx) => tx.execute(sql.raw(`SELECT * FROM ${table}`))), /permission denied/);
+    await rejectsWith(asRole("nutrilens_rec_ro", (tx) => tx.execute(sql`DELETE FROM product_neighbours`)), /permission denied/);
+    await rejectsWith(asRole("nutrilens_rec_ro", (tx) => tx.execute(sql`UPDATE rec_models SET status = 'live'`)), /permission denied/);
+  });
+
+  it("the jobs role writes neighbours and the model registry, and nothing else", async () => {
+    await asRole("nutrilens_rec_jobs", async (tx) => {
+      await tx.execute(sql`DELETE FROM product_neighbours`);
+      await tx.insert(schema.recModels).values({ version: "substitutes-2099.1.2", kind: "substitutes" });
+    });
+    for (const table of ["scans", "rec_events", "rec_judgments", "users", "health_profiles"])
+      await rejectsWith(asRole("nutrilens_rec_jobs", (tx) => tx.execute(sql.raw(`SELECT * FROM ${table}`))), /permission denied/);
+    await rejectsWith(asRole("nutrilens_rec_jobs", (tx) => tx.execute(sql`UPDATE products SET status = 'verified'`)), /permission denied/);
+    await rejectsWith(asRole("nutrilens_rec_jobs", (tx) => tx.execute(sql`DELETE FROM product_versions`)), /permission denied/);
+  });
+
+  it("fills the processing grade of Foodinfo records from their import note", async () => {
+    // The migration's own statement, run again: this record was made after it ran.
+    await h.db.insert(schema.products).values({ id: "fi-nova", categoryId: "test-snacks", source: "foodinfo" });
+    const [v] = await h.db
+      .insert(schema.productVersions)
+      .values({
+        productId: "fi-nova", versionNo: 1, status: "live", categoryId: "test-snacks", kind: "food", name: "Nova test", brand: "T",
+        labelBasis: "100g", completeness: 3, needsSecondReview: false, source: "foodinfo",
+        notes: ["From Foodinfo (hellofoodinfo.com); not yet checked by NutriLens.", "Foodinfo's processing grade (NOVA): Ultra-processed."],
+      })
+      .returning();
+    await h.db.update(schema.products).set({ currentVersionId: v!.id }).where(eq(schema.products.id, "fi-nova"));
+    const backfill = splitSql(MIGRATIONS.find((m) => m.name === "0022_recommender")!.sql).find((q) => q.startsWith("UPDATE products p"))!;
+    await h.db.execute(sql.raw(backfill));
+    const [p] = await h.db.select().from(schema.products).where(eq(schema.products.id, "fi-nova"));
+    expect(p!.processingGrade).toBe("Ultra-processed");
   });
 });

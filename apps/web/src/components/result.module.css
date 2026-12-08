@@ -1,0 +1,462 @@
+/* Result page additions (fix list 2026-11-28). */
+
+/* P1-7: an allergen match is a full-width hard stop above everything else. */
+.hardStop {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 16px 18px;
+  border-radius: var(--nl-radius);
+  border: 2px solid var(--nl-danger-edge);
+  background: var(--nl-danger);
+  color: var(--nl-on-accent);
+}
+
+.hardStop a {
+  color: var(--nl-on-accent);
+  text-decoration: underline;
+}
+
+.hardStopTitle {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.hardStop ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+/* P1-2: no proof of the Nigerian recipe, said before the score. */
+.originWarning {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 14px;
+  border-radius: var(--nl-radius);
+  border: 1px solid #b54708;
+  background: #fffaeb;
+  color: #7a2e0e;
+}
+
+.estimate {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Product page layout (2026-12-04): header, rating block, traffic lights, facts. */
+
+/* Header: pack picture beside the name, at every width. */
+.hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.heroPlain {
+  display: block;
+}
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.heroText h1 {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.heroMeta {
+  font-size: 14px;
+  color: var(--nl-muted);
+}
+.heroPic {
+  width: 96px;
+  height: 96px;
+  padding: 6px;
+  object-fit: contain;
+  border-radius: 16px;
+  border: 1px solid var(--nl-line);
+  background: var(--nl-surface);
+  display: block;
+}
+@media (min-width: 720px) {
+  .hero {
+    gap: 24px;
+  }
+  .heroPic {
+    width: 148px;
+    height: 148px;
+  }
+}
+
+/* Buttons under the rating: side by side when there is room, full width on a phone. */
+.verdictActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.verdictActions > * {
+  flex: 1 1 200px;
+}
+@media (min-width: 720px) {
+  .verdictActions > * {
+    flex: 0 0 auto;
+  }
+}
+
+/* Cards whose insides lay out by the card's own width (it sits in one or two columns). */
+.sized {
+  container-type: inline-size;
+}
+
+/* Front-of-pack traffic lights: fat, saturated fat, sugars, salt per 100 g/ml. */
+.lights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Two to a row on a narrow card, calories across the top; one row when there is room. */
+.light {
+  flex: 1 1 calc(50% - 4px);
+}
+.light:first-child:nth-last-child(odd) {
+  flex-basis: 100%;
+}
+@container (min-width: 480px) {
+  .lights > .light,
+  .lights > .light:first-child:nth-last-child(odd) {
+    flex: 1 1 0;
+  }
+}
+.light {
+  border-radius: var(--nl-radius);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.lightName,
+.lightBand {
+  font-size: 12px;
+  font-weight: 600;
+}
+.lightValue {
+  font-family: var(--nl-font-display);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.lightServing {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+.lightsCaption {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nl-muted);
+}
+
+/* A folded block of small print. */
+.fold > summary {
+  min-height: var(--nl-tap);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fold[open] > summary {
+  margin-bottom: 4px;
+}
+.foldBody {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Product facts: a label over its value, two to a row (four on a wide card). */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(31, 38, 29, 0.08);
+}
+@container (min-width: 640px) {
+  .facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.fact dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nl-muted);
+}
+.fact dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.factWide {
+  grid-column: 1 / -1;
+}
+.factWide dd {
+  font-weight: 500;
+}
+.factMarks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Small print at the end of the page, kept together. */
+.pageFoot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(31, 38, 29, 0.1);
+  max-width: 78ch;
+}
+
+/* The fold's own open/closed mark (a flex summary drops the browser's triangle). */
+.fold > summary {
+  list-style: none;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  margin-right: 4px;
+  border-right: 2px solid var(--nl-muted);
+  border-bottom: 2px solid var(--nl-muted);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.15s var(--nl-ease-out);
+}
+.fold[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fold > summary::after {
+    transition: none;
+  }
+}
+.lightBlank {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+/* The result's actions: an even two-by-two on a phone, one column in the side column. */
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.actions > *,
+.actions form > button {
+  width: 100%;
+}
+.actions :is(a, button) {
+  padding-left: 12px;
+  padding-right: 12px;
+  text-align: center;
+}
+@media (min-width: 1100px) {
+  .actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Two products side by side: columns share the width, so the table never pushes the page sideways. */
+.compareTable.compareTable {
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+.compareTable.compareTable th,
+.compareTable.compareTable td {
+  padding: 10px 6px;
+  overflow-wrap: anywhere;
+}
+.compareTable.compareTable th:first-child {
+  width: 36%;
+  padding-left: 0;
+  overflow-wrap: normal;
+}
+/* Product names read as names, not as shouted column labels. */
+.compareTable.compareTable thead th {
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--nl-ink);
+}
+.compareTable.compareTable thead th > span {
+  margin-top: 6px;
+  white-space: normal;
+  text-transform: none;
+  /* The label can run to two lines in a narrow column: a pill shape would balloon. */
+  border-radius: 10px;
+  padding: 3px 7px;
+}
+
+/* Result page, UI review 2026-12-04: one next step under the verdict, option cards, folded reference. */
+
+/* The brand reads with the product name. */
+.heroBrand {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--nl-muted);
+}
+
+/* The next step under the verdict: the main action first, full width on a phone. */
+.nextStep {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.nextStep > *,
+.nextStep form > button {
+  flex: 1 1 100%;
+  width: 100%;
+}
+.nextStep > form {
+  flex: 1 1 calc(50% - 5px);
+}
+@media (min-width: 720px) {
+  .nextStep > *,
+  .nextStep > form {
+    flex: 0 0 auto;
+    width: auto;
+  }
+}
+
+/* A section heading in the page's own flow (not inside a card). */
+.sectionTitle {
+  font-family: var(--nl-font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  scroll-margin-top: 84px;
+}
+
+/* Wording that must be read (allergy advice, "read the pack"): body size and colour, not small print. */
+.advice {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--nl-ink);
+}
+
+/* An option: picture, brand and name, its score; then offers and Compare, all inside one card. */
+.option {
+  border-radius: 16px;
+  border: 1px solid var(--nl-glass-line);
+  background: var(--nl-glass);
+  -webkit-backdrop-filter: var(--nl-glass-blur);
+  backdrop-filter: var(--nl-glass-blur);
+  box-shadow: var(--nl-glass-shadow);
+  padding: 14px 16px;
+  gap: 10px;
+}
+.optionMain {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  color: var(--nl-ink);
+  text-decoration: none;
+}
+.optionMain:hover {
+  color: var(--nl-ink);
+}
+.optionMain:hover .optionName {
+  text-decoration: underline;
+}
+.optionBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.optionBrand {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--nl-muted);
+  overflow-wrap: anywhere;
+}
+.optionScore {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nl-muted);
+}
+.optionScore strong {
+  font-family: var(--nl-font-display);
+  font-size: 24px;
+  line-height: 1;
+  color: var(--nl-ink);
+  font-variant-numeric: tabular-nums;
+}
+.optionFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(31, 38, 29, 0.08);
+  font-size: 13px;
+  color: var(--nl-muted);
+}
+.optionFoot > a {
+  margin-left: auto;
+  min-height: 24px;
+  font-weight: 600;
+}
+
+/* A whole card that opens on a tap: its title is the summary. */
+.foldCard > summary {
+  min-height: 28px;
+  gap: 10px;
+}
+.foldCard[open] > summary {
+  margin-bottom: 10px;
+}
+
+/* "I had this": the log form, one tap away when a better option is the first thing to show. */
+.logFold > summary {
+  min-height: var(--nl-tap);
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(31, 38, 29, 0.24);
+  background: rgba(255, 253, 248, 0.6);
+  font-size: 15px;
+}
+.logFold[open] > summary {
+  margin-bottom: 12px;
+}

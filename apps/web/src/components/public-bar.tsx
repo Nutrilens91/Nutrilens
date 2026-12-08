@@ -21,8 +21,9 @@ export function PublicBar() {
           <nav aria-label="Public" className={s.publicNav}>
             <Link href="/browse">Search</Link>
             <Link href="/browse/scan">Scan</Link>
-            <Link href="/home" className={s.publicCta}>
-              My account
+            {/* Signed out, say so (UX audit 2026-11-28: "My account" read as if you were signed in). */}
+            <Link href="/sign-in" className={s.publicCta}>
+              Sign in
             </Link>
           </nav>
         }

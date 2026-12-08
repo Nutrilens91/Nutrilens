@@ -13,8 +13,9 @@
  * - A measured gate with too little data is UNKNOWN, not met.
  */
 import { DEFAULT_RULES, upgradeRulesConfig, validateRulesConfig } from "@nutrilens/rules";
-import { and, desc, eq, gte, inArray, isNull, schema, sql, type Db } from "@nutrilens/db";
+import { and, desc, eq, gte, inArray, schema, sql, type Db } from "@nutrilens/db";
 import { LEGAL_DOCS } from "../lib/legal";
+import { countTrust } from "./catalogue-counts";
 
 export type GateStatus = "met" | "not_met" | "unknown";
 
@@ -29,7 +30,9 @@ export type GateId =
   | "ndpc_steps"
   | "restore_drill"
   | "load_test"
-  | "allergen_words";
+  | "allergen_words"
+  | "email_verification"
+  | "learned_ranking";
 
 export interface GateDef {
   id: GateId;
@@ -79,11 +82,12 @@ export const GATES: readonly GateDef[] = [
   },
   {
     id: "verified_skus",
-    title: "At least 500 verified SKUs",
+    title: "At least 500 SKUs checked against the pack",
     target: "≥ 500",
     kind: "measured",
     planGate: true,
-    howMeasured: "Products with status verified that are not merged into another product.",
+    howMeasured:
+      "Live products (not merged, not demo data) with status verified whose current version was checked against the physical pack: bulk-verified and auto-checked imports don't count (server/catalogue-counts.ts).",
   },
   {
     id: "not_found_rate",
@@ -150,7 +154,37 @@ export const GATES: readonly GateDef[] = [
     howMeasured: "Recorded by an admin with the reviewer(s) name and the rules version whose lexicons they checked (Yoruba, Hausa, Igbo, Pidgin words).",
     guide: "/admin/rules",
   },
+  {
+    id: "email_verification",
+    title: "Email verification on",
+    target: "New accounts confirm their email (RESEND_API_KEY set, or SIMPLE_AUTH=0)",
+    kind: "measured",
+    planGate: false,
+    howMeasured: "Read from the server's configuration: met when sign-up is confirm-by-email (config.simpleAuth is false), which RESEND_API_KEY switches on.",
+  },
+  {
+    id: "learned_ranking",
+    title: "Learned ordering of options checked (only when it is on)",
+    target: "RECOMMENDER is rules, or the sign-off names the ranking model that is live now",
+    kind: "signoff",
+    planGate: false,
+    howMeasured:
+      "Met while RECOMMENDER is rules (options are ordered by the published rules alone). With ml or ab: recorded by an admin once the recommendation audit is clean with --ranker ml, the model card is filed and the DPIA covers the recommendation events; the evidence must name the live ranking model version, so promoting a new model needs a new sign-off.",
+    guide: "docs/recommender.md",
+  },
 ];
+
+/** The recommender mode as config.ts reads it. */
+export const recommenderFromEnv = (env: Record<string, string | undefined> = process.env): "rules" | "ml" | "ab" => {
+  const v = (env.RECOMMENDER ?? "").trim().toLowerCase();
+  return v === "ml" || v === "ab" ? v : "rules";
+};
+
+/** Direct sign-up without email confirmation, as config.ts reads it: forced by SIMPLE_AUTH=1, or no RESEND_API_KEY and no SIMPLE_AUTH=0. */
+export const simpleAuthFromEnv = (env: Record<string, string | undefined> = process.env) => env.SIMPLE_AUTH === "1" || (env.SIMPLE_AUTH !== "0" && !env.RESEND_API_KEY);
+
+export const EMAIL_VERIFICATION_OFF =
+  "Direct sign-up creates accounts without confirming the email. Set RESEND_API_KEY and EMAIL_FROM (and remove SIMPLE_AUTH=1 if set) to switch to confirm-by-email.";
 
 export const GATE_IDS = GATES.map((g) => g.id);
 export const gateDef = (id: string) => GATES.find((g) => g.id === id);
@@ -361,18 +395,24 @@ function signoffResult(def: GateDef, s: Signoff | undefined, ctx: { activeVersio
   return { status: "met", value: `Signed off by ${who}${def.versionBound ? ` for rules ${s.version}` : ""}`, evidence: ev, updatedAt: s.recordedAt };
 }
 
-/** Computes every gate. Read-only: never writes to the database. */
-export async function evaluateGates(db: Db, now = new Date()): Promise<GateReport> {
+/**
+ * Computes every gate. Read-only: never writes to the database. `simpleAuth` is the app's
+ * config.simpleAuth (launch-gates.ts passes it); the CLI reads SIMPLE_AUTH the same way.
+ */
+export async function evaluateGates(db: Db, now = new Date(), opts: { simpleAuth?: boolean; recommender?: "rules" | "ml" | "ab" } = {}): Promise<GateReport> {
+  const simpleAuth = opts.simpleAuth ?? simpleAuthFromEnv();
+  const recommender = opts.recommender ?? recommenderFromEnv();
+  const [liveRanker] =
+    recommender === "rules"
+      ? []
+      : await db.select({ version: schema.recModels.version }).from(schema.recModels).where(and(eq(schema.recModels.kind, "ranker"), eq(schema.recModels.status, "live"))).limit(1);
   const { active } = await activeRulesVersion(db);
   const signoffs = await readSignoffs(db);
   const results: GateResult[] = [];
 
-  // Measured: verified SKUs.
-  const [sku] = await db
-    .select({ n: sql<number>`count(*)::int` })
-    .from(schema.products)
-    .where(and(eq(schema.products.status, "verified"), isNull(schema.products.mergedIntoId)));
-  const skus = Number(sku?.n ?? 0);
+  // Measured: SKUs checked against the pack (catalogue-counts.ts: bulk-verified and auto-checked
+  // imports and demo data don't count).
+  const skus = (await countTrust(db, false)).packChecked;
 
   // Measured: not-found rate (14 days including today, UTC).
   const from14 = isoDay(new Date(now.getTime() - 13 * 86_400_000));
@@ -405,10 +445,29 @@ export async function evaluateGates(db: Db, now = new Date()): Promise<GateRepor
       case "verified_skus":
         r = {
           status: skus >= SKU_TARGET ? "met" : "not_met",
-          value: `${skus} verified`,
+          value: `${skus} checked against the pack`,
           evidence: skus >= SKU_TARGET ? "Live count." : `${SKU_TARGET - skus} more needed (seeding sprint: /admin/import).`,
           updatedAt: now,
         };
+        break;
+      case "email_verification":
+        r = simpleAuth
+          ? { status: "not_met", value: "Off: direct sign-up", evidence: EMAIL_VERIFICATION_OFF, updatedAt: now }
+          : { status: "met", value: "On: confirm by email", evidence: "New accounts confirm their email address before they can sign in.", updatedAt: now };
+        break;
+      case "learned_ranking":
+        if (recommender === "rules") {
+          r = { status: "met", value: "Not in use: RECOMMENDER is rules", evidence: "Options are ordered by the published rules alone.", updatedAt: now };
+          break;
+        }
+        r = signoffResult(def, s ?? undefined, { activeVersion: active, now });
+        if (!liveRanker) {
+          r = { ...r, status: "not_met", value: `RECOMMENDER is ${recommender}, but no ranking model is live`, evidence: "Promote a model (services/recommender/README.md) or set RECOMMENDER=rules." };
+        } else if (r.status === "met" && !`${s?.evidence ?? ""} ${s?.note ?? ""}`.includes(liveRanker.version)) {
+          r = { ...r, status: "not_met", value: `Signed off, but not for the live model ${liveRanker.version}`, evidence: `Run the audit with --ranker ml against ${liveRanker.version} and record a sign-off whose evidence names it. ${r.evidence}` };
+        } else if (r.status === "met") {
+          r = { ...r, value: `${r.value}; live model ${liveRanker.version}` };
+        }
         break;
       case "not_found_rate":
         r =

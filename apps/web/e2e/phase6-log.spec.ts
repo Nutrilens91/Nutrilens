@@ -177,7 +177,7 @@ test.describe("consumption log, history, insights (HTTP)", () => {
     expect(csv.headers()["cache-control"]).toContain("no-store");
     expect(csv.headers()["content-type"]).toContain("text/csv");
     const lines = (await csv.text()).trim().split("\r\n");
-    expect(lines[0]).toBe("id,eaten_at,product_id,product_name,quantity,unit,sugars_g,salt_g,energy_kcal,missing_values,scan_id,carbs_g");
+    expect(lines[0]).toBe("id,eaten_at,product_id,product_name,quantity,unit,sugars_g,salt_g,energy_kcal,missing_values,scan_id,carbs_g,fat_g,saturates_g");
     expect(lines).toHaveLength(4);
     expect(lines.some((l) => l.includes(",maltC,Zero Sugar Malt,330,ml,") && l.includes(",yes,"))).toBe(true);
   });
@@ -191,7 +191,9 @@ test.describe("consumption log, history, insights (HTTP)", () => {
     const ids: string[] = [];
     for (let i = 0; i < 22; i++) ids.push(await scanId(u.ctx, baseURL!, i % 2 ? "malt" : "noodles"));
     // Search picks are listed under Viewed, apart from barcode scans (fix plan P4-04).
-    expect(await (await u.ctx.get("/history")).text()).toContain("No scans yet");
+    expect(await (await u.ctx.get("/history?tab=scans")).text()).toContain("No scans yet");
+    // With no tab chosen, History opens the first one with something in it (UX audit 2026-11-28).
+    expect(await (await u.ctx.get("/history")).text()).toContain(`/scans/${ids[21]}`);
     const p1 = await (await u.ctx.get("/history?tab=viewed")).text();
     expect(p1).toContain(`/scans/${ids[21]}`);
     expect(p1).not.toContain(`/scans/${ids[1]}"`);
@@ -237,13 +239,16 @@ test("browser: the stepper and 'Eaten' log through sendLog, then the entry appea
   const sc = await scanId(u.ctx, baseURL!, "noodles");
   const page = await pageFor(browser, baseURL!, u.ctx);
   await page.goto(`/scans/${sc}`);
+  // With better options on offer the log form is folded under the verdict: open it.
+  const fold = page.locator("#log-fold > summary");
+  if (await fold.count()) await fold.click();
   await expect(page.getByRole("heading", { name: "Did you eat this?" })).toBeVisible();
   await page.getByRole("button", { name: "More" }).click();
   await expect(page.getByText("1¼ packs (87.5 g)")).toBeVisible();
   await page.getByRole("button", { name: "Less" }).click();
   await page.getByRole("button", { name: "Less" }).click();
   await expect(page.getByText("¾ pack (52.5 g)")).toBeVisible();
-  await page.getByRole("button", { name: "Eaten" }).click();
+  await page.getByRole("button", { name: "Add to my food log" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Logged." })).toBeVisible();
   await expect(page.getByText("You logged this once from this scan.")).toBeVisible();
   const log = (await exportOf(u.ctx)).consumptionLog;

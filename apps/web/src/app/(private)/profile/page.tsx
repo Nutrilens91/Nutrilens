@@ -3,8 +3,10 @@ import Link from "next/link";
 import f from "@/components/forms.module.css";
 import { NeedsEditor } from "@/components/needs-editor";
 import { Notice } from "@/components/notice";
+import { PasswordField } from "@/components/password-field";
+import { SignOutConfirm } from "@/components/sign-out-confirm";
 import s from "@/components/ui.module.css";
-import { getMe, getMyNeeds } from "@/server/dal";
+import { accountSecurity, getMe, getMyNeeds } from "@/server/dal";
 import { getNotifyEmail } from "@/server/notifications";
 import { requireOnboarded } from "@/server/session";
 import { wordInterpreterProvider } from "@/server/word-interpreter";
@@ -20,6 +22,10 @@ export default async function ProfilePage({ searchParams }: Props) {
   const sp = await searchParams;
   const needs = me.consent.active ? await getMyNeeds(session) : null;
   const notifyEmail = await getNotifyEmail(session);
+  const security = await accountSecurity(session);
+  // Messages from the sign-in settings are shown in that section, where the page scrolls to.
+  const inSecurity = sp.in === "security";
+  const phoneStep = sp.phone === "code";
 
   return (
     <div className={s.page}>
@@ -29,7 +35,7 @@ export default async function ProfilePage({ searchParams }: Props) {
           <p className={s.lead}>Your health needs, notifications, data and sign-in settings.</p>
         </div>
       </div>
-      <Notice e={sp.e} m={sp.m} />
+      {!inSecurity && <Notice e={sp.e} m={sp.m} />}
 
       <div className={s.split}>
       <div className={s.splitMain}>
@@ -38,7 +44,8 @@ export default async function ProfilePage({ searchParams }: Props) {
           Your health needs
         </h2>
         {needs ? (
-          <NeedsEditor initial={needs} asksAi={wordInterpreterProvider() !== "none"} />
+          // One group at a time, as in onboarding: the whole list was several screens long.
+          <NeedsEditor initial={needs} asksAi={wordInterpreterProvider() !== "none"} stepped />
         ) : (
           <form method="post" action="/api/me/consent" className={f.form}>
             <p className={s.lead}>
@@ -46,9 +53,12 @@ export default async function ProfilePage({ searchParams }: Props) {
               never shared or used for ads).
             </p>
             <input type="hidden" name="action" value="grant" />
-            <label className={f.check}>
-              <input type="checkbox" name="agree" value="yes" />
-              <span className={f.checkText}>I agree to NutriLens storing my health and dietary information to assess products for me.</span>
+            {/* Named by its visible text, not its value (UX audit 2026-11-28). */}
+            <label className={f.check} htmlFor="agree">
+              <input id="agree" type="checkbox" name="agree" value="yes" aria-labelledby="agree-name" />
+              <span className={f.checkText} id="agree-name">
+                I agree to NutriLens storing my health and dietary information to assess products for me.
+              </span>
             </label>
             <button className={s.btn} type="submit">
               Agree and add health needs
@@ -109,6 +119,37 @@ export default async function ProfilePage({ searchParams }: Props) {
             Scan history (CSV)
           </a>
         </div>
+        {/* A second, separate opt-in (docs/recommender.md): never pre-ticked, never part of the health consent. */}
+        {me.recConsent ? (
+          <form method="post" action="/api/me/consent" className={f.form}>
+            <p className={s.note}>
+              <strong>Your activity is used to improve recommendations.</strong> NutriLens notes which options you are shown and which you
+              open, compare, save or log. It is stored with your account, encrypted, and never shared or used for ads.
+            </p>
+            <input type="hidden" name="action" value="rec_withdraw" />
+            <button className={s.btnSecondary} type="submit">
+              Stop, and delete that record
+            </button>
+          </form>
+        ) : (
+          <form method="post" action="/api/me/consent" className={f.form}>
+            <input type="hidden" name="action" value="rec_grant" />
+            <label className={f.check} htmlFor="agree-rec">
+              <input id="agree-rec" type="checkbox" name="agreeRec" value="yes" aria-labelledby="agree-rec-name" />
+              <span className={f.checkText} id="agree-rec-name">
+                Use my activity to improve recommendations.
+              </span>
+            </label>
+            <p className={s.note}>
+              Optional. NutriLens would note which options you are shown and which you open, compare, save or log, to learn which
+              suggestions are useful. Allergies and avoid-words are never part of it. You can stop at any time, which deletes the
+              record. <Link href="/privacy">Privacy policy</Link>
+            </p>
+            <button className={s.btnSecondary} type="submit">
+              Save
+            </button>
+          </form>
+        )}
         {me.consent.active && (
           <>
             <form method="post" action="/api/me/health">
@@ -126,22 +167,71 @@ export default async function ProfilePage({ searchParams }: Props) {
         )}
       </section>
 
-      <section className={s.card} aria-labelledby="security">
-        <h2 id="security" className={s.cardTitle}>
+      <section className={s.card} aria-labelledby="security-title" id="security">
+        <h2 id="security-title" className={s.cardTitle}>
           Sign-in and security
         </h2>
-        <div className={f.row}>
-          <form method="post" action="/api/auth/sign-out">
+        {inSecurity && <Notice e={sp.e} m={sp.m} />}
+
+        {security.hasPassword && (
+          <form method="post" action="/api/me/password" className={f.form} aria-labelledby="password-title">
+            <h3 id="password-title" className={f.legend}>
+              Change password
+            </h3>
+            <PasswordField label="Current password" name="current" autoComplete="current-password" />
+            <PasswordField label="New password" hint="At least 10 characters. A short phrase is easiest to remember." autoComplete="new-password" minLength={10} />
+            <p className={s.note}>You stay signed in here; other devices are signed out.</p>
             <button className={s.btnSecondary} type="submit">
-              Sign out
+              Change password
             </button>
           </form>
-          <form method="post" action="/api/auth/sign-out-all">
+        )}
+
+        {security.phone ? (
+          <p>
+            Phone number: <strong>{security.phone}</strong>. You can sign in with a code texted to it.
+          </p>
+        ) : phoneStep ? (
+          <form method="post" action="/api/me/phone" className={f.form} aria-labelledby="phone-title">
+            <h3 id="phone-title" className={f.legend}>
+              Add a phone number
+            </h3>
+            <input type="hidden" name="action" value="verify" />
+            <label className={f.field}>
+              Code from the text message
+              <span className={f.hint}>6 digits. It works for 10 minutes.</span>
+              <input className={f.input} name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required />
+            </label>
+            <div className={f.row}>
+              <button className={s.btnSecondary} type="submit">
+                Confirm number
+              </button>
+              <Link className={s.btnSecondary} href="/profile#security">
+                Use a different number
+              </Link>
+            </div>
+          </form>
+        ) : (
+          <form method="post" action="/api/me/phone" className={f.form} aria-labelledby="phone-title">
+            <h3 id="phone-title" className={f.legend}>
+              Add a phone number
+            </h3>
+            <input type="hidden" name="action" value="request" />
+            <label className={f.field}>
+              Nigerian mobile number
+              <span className={f.hint}>We&apos;ll text a 6-digit code to check it&apos;s yours. For example 0803 123 4567</span>
+              <input className={f.input} type="tel" name="phone" autoComplete="tel" inputMode="tel" required maxLength={20} />
+            </label>
             <button className={s.btnSecondary} type="submit">
-              Sign out of all devices
+              Send code
             </button>
           </form>
-        </div>
+        )}
+
+        {/* Sign out lives here, away from Notifications, behind a confirmation (UX audit 2026-11-28). */}
+        <h3 className={f.legend}>Sign out</h3>
+        <SignOutConfirm />
+        <SignOutConfirm everywhere />
       </section>
 
       <section className={s.card} aria-labelledby="delete">

@@ -829,4 +829,164 @@ BEGIN
 END $fn$;
 `,
   },
+  {
+    name: "0020_reset_bulk_verified",
+    sql: /* sql */ `
+-- Fix list 2026-11-28 P0-5: scripts/ops/refresh-verify-off.ts marked products "verified" from
+-- Open Food Facts data alone ("No pack check, no second reviewer"), so the launch gate counted 44
+-- verified while coverage counted 0 checked against a pack. Verified means a pack check and a
+-- second reviewer: those products go back to unverified. Their versions are left as they are
+-- (immutable); the review note still marks them as auto-checked, which the app shows.
+WITH reset AS (
+  UPDATE products p
+     SET status = 'unverified', updated_at = now()
+    FROM product_versions v
+   WHERE v.id = p.current_version_id
+     AND p.status = 'verified'
+     AND (v.review_note ILIKE 'Bulk-verified%' OR v.review_note ILIKE 'Auto-checked in bulk%')
+  RETURNING p.id
+)
+INSERT INTO audit_log (actor_id, action, target, metadata)
+SELECT NULL, 'catalogue.bulk_verified_reset', 'catalogue',
+       jsonb_build_object('count', count(*), 'reason', 'Bulk-verified from Open Food Facts with no pack check (fix list 2026-11-28 P0-5)')
+  FROM reset
+HAVING count(*) > 0;
+`,
+  },
+  {
+    name: "0021_product_image",
+    sql: /* sql */ `
+-- 2026-12-02: the pack picture an outside source gives (Foodinfo), as a link to its own host.
+ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url text;
+`,
+  },
+  {
+    name: "0022_recommender",
+    sql: /* sql */ `
+-- 2026-12-05: the learned recommender (docs/recommender.md). The rules engine still decides which
+-- products may be offered; these tables only feed and record the ORDER they are offered in.
+
+-- Learned neighbours, written by the Python nightly job. Catalogue data, nothing personal.
+CREATE TABLE product_neighbours (
+  product_id    text NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  neighbour_id  text NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  similarity    real NOT NULL CHECK (similarity BETWEEN -1 AND 1),
+  rank          smallint NOT NULL CHECK (rank BETWEEN 1 AND 50),
+  model_version text NOT NULL,
+  PRIMARY KEY (product_id, neighbour_id),
+  CHECK (product_id <> neighbour_id)
+);
+CREATE INDEX product_neighbours_rank_idx ON product_neighbours (product_id, rank);
+
+-- Model registry: at most one live model of each kind.
+CREATE TABLE rec_models (
+  version    text PRIMARY KEY,
+  kind       text NOT NULL CHECK (kind IN ('substitutes','ranker','taste')),
+  status     text NOT NULL DEFAULT 'candidate' CHECK (status IN ('candidate','live','retired')),
+  metrics    jsonb NOT NULL DEFAULT '{}',
+  trained_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX rec_models_one_live ON rec_models (kind) WHERE status = 'live';
+
+-- Graded judgments from staff. profile_key is an audit profile name, never a real person's
+-- profile. rater_id has no foreign key, like product_versions.created_by: a staff member who
+-- deletes their account must not be blocked by, or take with them, the judgments they made.
+CREATE TABLE rec_judgments (
+  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  rater_id     uuid NOT NULL,
+  profile_key  text NOT NULL,
+  product_id   text NOT NULL,
+  candidate_id text NOT NULL,
+  grade        smallint NOT NULL CHECK (grade BETWEEN 0 AND 3),
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (rater_id, profile_key, product_id, candidate_id)
+);
+CREATE INDEX rec_judgments_pair_idx ON rec_judgments (profile_key, product_id, candidate_id);
+
+-- What a consenting person was shown and did. Personal data: owner-only, deleted with the
+-- account, with the scan, and when the consent is withdrawn.
+CREATE TABLE rec_events (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id       uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  scan_id       uuid REFERENCES scans(id) ON DELETE CASCADE,
+  impression_id uuid NOT NULL,
+  product_id    text NOT NULL,
+  candidate_id  text NOT NULL,
+  position      smallint NOT NULL CHECK (position BETWEEN 1 AND 10),
+  event         text NOT NULL CHECK (event IN ('shown','tapped','compared','saved','eaten')),
+  ranker        text NOT NULL,
+  shuffled      boolean NOT NULL DEFAULT false,
+  features_enc  text,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (impression_id, candidate_id, event)
+);
+CREATE INDEX rec_events_user_idx ON rec_events (user_id, created_at);
+-- UPDATE is for key rotation only (rekey-core.ts re-encrypts features_enc).
+GRANT SELECT, INSERT, UPDATE, DELETE ON rec_events TO nutrilens_app;
+ALTER TABLE rec_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE rec_events FORCE ROW LEVEL SECURITY;
+CREATE POLICY rec_events_access ON rec_events
+  USING (user_id = app_user_id() OR app_is_system())
+  WITH CHECK (user_id = app_user_id());
+
+-- A second, separate consent.
+ALTER TABLE consents DROP CONSTRAINT IF EXISTS consents_purpose_check;
+ALTER TABLE consents ADD CONSTRAINT consents_purpose_check
+  CHECK (purpose IN ('health_data','recommendation_training'));
+
+-- Foodinfo fields the models use: its own subcategory, and its processing grade (NOVA) as it
+-- states it ("Ultra-processed"). The grade is already in the import note of every Foodinfo
+-- record, so existing rows are filled from there; the subcategory fills in as the daily sync
+-- walks the list.
+ALTER TABLE products ADD COLUMN IF NOT EXISTS source_category text;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS processing_grade text;
+UPDATE products p
+   SET processing_grade = g.grade
+  FROM (
+    SELECT v.id, max(substring(n.note FROM '^Foodinfo''s processing grade [(]NOVA[)]: (.+)[.]$')) AS grade
+      FROM product_versions v, jsonb_array_elements_text(v.notes) AS n(note)
+     WHERE n.note LIKE 'Foodinfo''s processing grade (NOVA): %'
+     GROUP BY v.id
+  ) g
+ WHERE g.id = p.current_version_id AND p.source = 'foodinfo' AND p.processing_grade IS NULL AND g.grade IS NOT NULL;
+
+-- Roles for the Python side. Neither can read a personal table.
+DO $$ BEGIN CREATE ROLE nutrilens_rec_ro NOLOGIN; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN CREATE ROLE nutrilens_rec_jobs NOLOGIN; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+GRANT USAGE ON SCHEMA public TO nutrilens_rec_ro, nutrilens_rec_jobs;
+GRANT SELECT ON categories, products, product_versions, product_demand, product_neighbours, rec_models
+  TO nutrilens_rec_ro, nutrilens_rec_jobs;
+GRANT INSERT, UPDATE, DELETE ON product_neighbours, rec_models TO nutrilens_rec_jobs;
+GRANT SELECT ON product_neighbours, rec_models TO nutrilens_app;
+`,
+  },
+  {
+    name: "0023_product_rechecks",
+    sql: /* sql */ `
+-- Products whose record differs from its source, or can't be right, as found by
+-- scripts/ops/reverify-products.ts. They go to the top of the verification queue with what was
+-- found. A flag belongs to one product version: a staff fix or verify makes a new version and
+-- so clears it. Staff can also dismiss it (the source was the one that was wrong). No personal data.
+CREATE TABLE IF NOT EXISTS product_rechecks (
+  product_id   text PRIMARY KEY,
+  version_id   uuid NOT NULL,
+  severity     text NOT NULL CHECK (severity IN ('high','medium')),
+  findings     jsonb NOT NULL DEFAULT '[]'::jsonb,
+  report_date  date NOT NULL,
+  flagged_at   timestamptz NOT NULL DEFAULT now(),
+  dismissed_at timestamptz,
+  dismissed_by uuid,
+  dismiss_note text
+);
+`,
+  },
+  {
+    name: "0024_log_fat",
+    sql: /* sql */ `
+-- Fat and saturated fat in what people logged (food tracking, 2026-12-05): the food log warns
+-- when they go over a daily target. Older entries are worked out from the product when shown.
+ALTER TABLE consumption_logs ADD COLUMN IF NOT EXISTS fat_g double precision;
+ALTER TABLE consumption_logs ADD COLUMN IF NOT EXISTS saturates_g double precision;
+`,
+  },
 ];

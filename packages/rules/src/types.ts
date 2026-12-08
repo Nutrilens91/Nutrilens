@@ -87,6 +87,10 @@ export type TrustLevel = "pack_checked" | "auto_checked" | "community";
 export const EXTRA_NUTRIENTS = [
   "sodium_mg", "trans_fat_g", "cholesterol_mg", "potassium_mg", "phosphorus_mg", "added_sugars_g", "caffeine_mg",
   "alcohol_abv", "iron_mg", "calcium_mg", "folate_ug",
+  // Vitamins and minerals (2026-12-02): shown on the label table, not used for verdicts.
+  "vitamin_a_ug", "vitamin_d_ug", "vitamin_e_mg", "vitamin_k_ug", "vitamin_c_mg", "thiamin_mg", "riboflavin_mg", "niacin_mg",
+  "pantothenic_acid_mg", "vitamin_b6_mg", "biotin_ug", "vitamin_b12_ug", "magnesium_mg", "zinc_mg", "iodine_ug", "selenium_ug",
+  "copper_mg", "manganese_mg",
 ] as const;
 export type ExtraNutrientKey = (typeof EXTRA_NUTRIENTS)[number];
 export type ExtraNutrients = Partial<Record<ExtraNutrientKey, number | null>>;
@@ -210,7 +214,7 @@ export interface HealthNeeds {
 export const NO_NEEDS: HealthNeeds = Object.freeze({ conditions: [], sensitivities: [], customAvoid: [] });
 
 export interface Lexicon {
-  /** Used in sentences: "You declared {label}." */
+  /** Used in sentences: "Your health profile says you have {label}." */
   label: string;
   /** Used in "sometimes made from {noun}". */
   noun: string;
@@ -326,4 +330,6 @@ export interface Alternative {
   product: Product;
   assessment: Assessment;
   reasons: string[];
+  /** A near match only (fix list 2026-11-28 P0-1): why it isn't a perfect match for this person. */
+  shortfall?: string[];
 }

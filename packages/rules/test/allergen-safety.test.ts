@@ -84,7 +84,7 @@ describe("joined spellings", () => {
   });
 
   it("names the word actually on the label", () => {
-    expect(assess(stored("Wholewheat flour"), needs("gluten")).evidence[0]!.text).toMatch(/^Contains wholewheat\./);
+    expect(assess(stored("Wholewheat flour"), needs("gluten")).evidence[0]!.text).toMatch(/This product contains wholewheat, so/);
   });
 
   it("treats oatmeal as a possible gluten source", () => {

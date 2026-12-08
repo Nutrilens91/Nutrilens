@@ -1,16 +1,21 @@
 import { randomUUID } from "node:crypto";
-import { portionFor } from "@nutrilens/rules";
+import { portionFor, wantsBetterOption } from "@nutrilens/rules";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import f from "@/components/forms.module.css";
 import { LogEntries } from "@/components/log-entries";
 import { LogForm } from "@/components/log-form";
+import r from "@/components/result.module.css";
+import { ExplainSection } from "@/components/ai-explanation";
 import { ResultView } from "@/components/result-view";
 import { SaveButton } from "@/components/save-button";
 import s from "@/components/ui.module.css";
 import { formatDay, formatWhen, logError, logNotice } from "@/lib/log-messages";
-import { getMyScan, isSaved, listLogsForScan, toLocalInput } from "@/server/dal";
+import { TodaySoFar } from "@/components/food-tracking";
+import { getMyNeeds, getMyScan, isSaved, listLogsForScan, myRecConsent, toLocalInput } from "@/server/dal";
+import { logsFromLastHours, todayTracking } from "@/server/food-tracking";
+import { explainInput } from "@/server/explain";
 import { getActiveRules } from "@/server/rules-store";
 import { requireOnboarded } from "@/server/session";
 import { StaffProductLinks } from "@/components/staff-links";
@@ -68,20 +73,35 @@ export default async function ScanPage({ params, searchParams }: Props) {
 
   const p = scan.snapshot.product;
   const self = `/scans/${scan.id}`;
-  const [saved, entries, rules] = await Promise.all([isSaved(session, p.id), listLogsForScan(session, scan.id), getActiveRules()]);
+  const [saved, entries, rules, recOptIn, needs, recent] = await Promise.all([
+    isSaved(session, p.id),
+    listLogsForScan(session, scan.id),
+    getActiveRules(),
+    myRecConsent(session),
+    getMyNeeds(session),
+    // Today's entries (Nigerian time) for "Today so far"; 36 h covers today whatever the hour.
+    logsFromLastHours(session, 36),
+  ]);
   const notEaten = sp.log === "no";
+  // "Log what I ate" on a live result lands here with the log panel open (?log=open).
+  const askedToLog = sp.log === "open";
   const notice = logNotice(sp.m);
   const error = logError(sp.e);
   const now = new Date();
 
+  // Drinks and water are "had", not "eaten" (fix list 2026-11-28).
+  const drink = p.kind === "drink";
+  const notSuitable = scan.snapshot.assessment.status === "not_suitable";
+  const logOpen = entries.length > 0 || !!notice || !!error || notEaten || askedToLog;
+  const logTitle = entries.length ? (drink ? "Had it again?" : "Eaten again?") : drink ? "Did you have this?" : "Did you eat this?";
   const logPanel = (
     <section id="log" className={s.card} aria-labelledby="log-h">
       <h2 id="log-h" className={s.cardTitle}>
-        {entries.length ? "Eaten again?" : "Did you eat this?"}
+        {logTitle}
       </h2>
       {notice && (
         <p role="status" className={f.success}>
-          {notice} <Link href="/insights">Open Insights</Link>
+          {notice} <Link href="/insights">Open your food log</Link>
         </p>
       )}
       {error && (
@@ -93,6 +113,8 @@ export default async function ScanPage({ params, searchParams }: Props) {
         <>
           <p className={s.note}>{`You logged this ${entries.length === 1 ? "once" : `${entries.length} times`} from this scan.`}</p>
           <LogEntries entries={entries} showProduct={false} next={self} />
+          {/* Right after logging: today against their targets (food tracking, 2026-12-05). */}
+          <TodaySoFar items={todayTracking(recent, needs, now)} />
         </>
       )}
       {notEaten ? (
@@ -133,7 +155,29 @@ export default async function ScanPage({ params, searchParams }: Props) {
         snap={scan.snapshot}
         live={false}
         rules={rules}
-        afterStatus={logPanel}
+        // Only for someone who opted in to recommendation events: the scan is the impression.
+        impressionId={recOptIn ? scan.id : undefined}
+        explain={
+          <ExplainSection
+            input={explainInput(p, scan.snapshot.assessment, scan.snapshot.generalScore)}
+            requested={sp.explain === "1"}
+            href={`${self}?explain=1#explain`}
+          />
+        }
+        // Logging is always straight under the verdict, whatever the verdict: what someone ate
+        // belongs in their record (owner, 2026-12-05; before, a Not suitable product's log sat at
+        // the very end). When this isn't a good fit it is one tap away, so the better options stay
+        // in view; it opens by itself once there is something in it.
+        afterStatus={
+          wantsBetterOption(scan.snapshot.assessment) || notSuitable ? (
+            <details id="log-fold" className={`${r.fold} ${r.logFold}`} open={logOpen}>
+              <summary>{notSuitable ? (drink ? "Had it anyway? Log it" : "Ate it anyway? Log it") : drink ? "I had this: log it" : "I ate this: log it"}</summary>
+              {logPanel}
+            </details>
+          ) : (
+            logPanel
+          )
+        }
         actions={scan.removed ? undefined : <SaveButton productId={p.id} saved={saved} next={self} />}
       />
       {changed.length === 0 && recheck}

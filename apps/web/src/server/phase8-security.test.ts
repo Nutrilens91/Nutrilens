@@ -64,6 +64,7 @@ const PUBLIC_ROUTES: Record<string, string> = {
   "api/auth/sign-in/route.ts": "sign in",
   "api/auth/sign-up/route.ts": "sign up",
   "api/auth/verify-email/route.ts": "confirm with an emailed token",
+  "api/cron/jobs/route.ts": "scheduled job run; needs the CRON_SECRET bearer token, 404 when none is set",
   "api/scans/route.ts": "guests look up barcodes and are sent to the public page",
   "go/[offerId]/route.ts": "outbound partner link to a stored URL only",
   "dev/off/api/v2/product/[file]/route.ts": "dev/e2e stand-in for Open Food Facts; 404 in production",
@@ -330,7 +331,29 @@ describe("launch gates and analytics against a real (embedded) database", () => 
     expect(by.verified_skus!.status).toBe("not_met");
     expect(by.not_found_rate!.status).toBe("unknown");
     expect(by.review_turnaround!.status).toBe("unknown");
-    for (const g of r.gates.filter((x) => x.kind === "signoff")) expect(g.status, g.id).toBe("not_met");
+    for (const g of r.gates.filter((x) => x.kind === "signoff" && x.id !== "learned_ranking")) expect(g.status, g.id).toBe("not_met");
+    // Nothing to sign while options are ordered by the rules alone.
+    expect(by.learned_ranking).toMatchObject({ status: "met", value: "Not in use: RECOMMENDER is rules" });
+  });
+
+  it("the learned ordering needs a live model and a sign-off that names it", async () => {
+    const db = h.db;
+    const gate = async () => (await evaluateGates(db, now, { recommender: "ml" })).gates.find((g) => g.id === "learned_ranking")!;
+    const sign = (evidence: string) =>
+      db.insert(schema.auditLog).values({ action: SIGNOFF_ACTION, target: "launch:learned_ranking", metadata: { gate: "learned_ranking", outcome: "met", signedBy: "Tester", date: day(0), evidence } });
+    expect(await gate()).toMatchObject({ status: "not_met", value: "RECOMMENDER is ml, but no ranking model is live" });
+    await db.insert(schema.recModels).values({ version: "ranker-2026.12.1", kind: "ranker", status: "live", metrics: {} });
+    expect((await gate()).status).toBe("not_met");
+    await sign("audit clean, model card filed for ranker-2026.12.1");
+    expect(await gate()).toMatchObject({ status: "met" });
+    // A promoted model is a different model: the old sign-off no longer counts.
+    await db.update(schema.recModels).set({ status: "retired" });
+    await db.insert(schema.recModels).values({ version: "ranker-2026.12.2", kind: "ranker", status: "live", metrics: {} });
+    const after = await gate();
+    expect(after.status).toBe("not_met");
+    expect(after.value).toContain("ranker-2026.12.2");
+    expect((await evaluateGates(db, now, { recommender: "ab" })).gates.find((g) => g.id === "learned_ranking")!.status).toBe("not_met");
+    expect((await evaluateGates(db, now, { recommender: "rules" })).gates.find((g) => g.id === "learned_ranking")!.status).toBe("met");
   });
 
   it("measures SKUs, not-found rate and turnaround from live data", async () => {
@@ -340,6 +363,14 @@ describe("launch gates and analytics against a real (embedded) database", () => 
       sql`INSERT INTO products (id, status, category_id) SELECT 'p-' || g, 'verified', 't-cat' FROM generate_series(1, 501) g`,
     );
     await db.execute(sql`UPDATE products SET merged_into_id = 'p-1' WHERE id = 'p-2'`); // merged: not counted
+    // Each with a live version; three more verified in bulk, which isn't a pack check (audit 2026-11-28).
+    await db.execute(sql`INSERT INTO products (id, status, category_id) SELECT 'b-' || g, 'verified', 't-cat' FROM generate_series(1, 3) g`);
+    await db.execute(
+      sql`INSERT INTO product_versions (product_id, version_no, status, category_id, kind, name, brand, label_basis, completeness, needs_second_review, source, review_note)
+          SELECT id, 1, 'live', 't-cat', 'food', 'Test ' || id, 'Test', '100g', 6, false, 'nutrilens',
+                 CASE WHEN id LIKE 'b-%' THEN 'Bulk-verified from Open Food Facts data' ELSE NULL END FROM products WHERE category_id = 't-cat'`,
+    );
+    await db.execute(sql`UPDATE products p SET current_version_id = v.id FROM product_versions v WHERE v.product_id = p.id AND p.category_id = 't-cat'`);
     await db.insert(schema.lookupStats).values([
       { day: day(0), outcome: "hit", count: 60 },
       { day: day(-3), outcome: "off_hit", count: 10 },
@@ -359,7 +390,7 @@ describe("launch gates and analytics against a real (embedded) database", () => 
     const r = await evaluateGates(db, now);
     const by = Object.fromEntries(r.gates.map((g) => [g.id, g]));
     expect(by.verified_skus!.status).toBe("met");
-    expect(by.verified_skus!.value).toBe("500 verified");
+    expect(by.verified_skus!.value).toBe("500 checked against the pack");
     expect(by.not_found_rate!.status).toBe("met"); // 30 / 100 = 30%
     expect(by.not_found_rate!.value).toContain("30.0%");
     expect(by.review_turnaround!.status).toBe("met"); // 10 h, 90 h, 4 h → median 10 h

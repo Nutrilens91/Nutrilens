@@ -3,7 +3,9 @@ import Link from "next/link";
 import f from "@/components/forms.module.css";
 import { Pill } from "@/components/product-panels";
 import s from "@/components/ui.module.css";
-import { REPORT_KIND_TEXT, REPORT_STATUS, SUBMISSION_STATUS } from "@/lib/submission-text";
+import { productLabel } from "@/lib/admin-text";
+import { REPORT_KIND_TEXT, reportStatusText, SUBMISSION_STATUS } from "@/lib/submission-text";
+import { productNames } from "@/server/product-names";
 import { requireOnboarded } from "@/server/session";
 import { listMyReports, listMySubmissions } from "@/server/submissions";
 
@@ -20,6 +22,8 @@ export default async function MySubmissionsPage({ searchParams }: Props) {
   const session = await requireOnboarded();
   const sp = await searchParams;
   const [subs, reports] = await Promise.all([listMySubmissions(session), listMyReports(session)]);
+  const names = await productNames(reports.map((r) => r.productId));
+  const now = new Date();
   const m = typeof sp.m === "string" ? MESSAGES[sp.m] : undefined;
   return (
     <div className={s.page}>
@@ -62,11 +66,17 @@ export default async function MySubmissionsPage({ searchParams }: Props) {
               <span className={s.listTitle}>{REPORT_KIND_TEXT[r.kind]}</span>
               <br />
               <span className={s.listSub}>
-                <Link href={`/p/${r.productId}`}>{r.productId}</Link> · {r.createdAt.toLocaleDateString("en-NG", { dateStyle: "medium" })}
+                {/* The product by name, the id only when it's gone (audit 2026-11-28, item 4). */}
+                {names.has(r.productId) ? (
+                  <Link href={`/p/${encodeURIComponent(r.productId)}`}>{productLabel(r.productId, names.get(r.productId))}</Link>
+                ) : (
+                  <span className={s.mono}>{r.productId}</span>
+                )}{" "}
+                · {r.createdAt.toLocaleDateString("en-NG", { dateStyle: "medium" })}
                 {r.resolution ? ` · ${r.resolution}` : ""}
               </span>
             </span>
-            <span className={s.listSub}>{REPORT_STATUS[r.status]}</span>
+            <span className={s.listSub}>{reportStatusText(r, now)}</span>
           </div>
         ))}
       </section>

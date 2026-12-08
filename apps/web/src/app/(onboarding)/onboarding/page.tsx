@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import f from "@/components/forms.module.css";
 import { NeedsEditor } from "@/components/needs-editor";
 import { Notice } from "@/components/notice";
+import { SignOutConfirm } from "@/components/sign-out-confirm";
 import s from "@/components/ui.module.css";
 import { getMe, getMyNeeds } from "@/server/dal";
 import { requireSession } from "@/server/session";
@@ -38,9 +39,12 @@ export default async function OnboardingPage({ searchParams }: Props) {
         <>
           <h1 className={s.h1}>Before we start</h1>
           <form method="post" action="/api/me/age" className={f.form}>
-            <label className={f.check}>
-              <input type="checkbox" name="adult" value="yes" required />
-              <span className={f.checkText}>I am 18 or older.</span>
+            {/* Named by its visible text, not its value (UX audit 2026-11-28). */}
+            <label className={f.check} htmlFor="adult">
+              <input id="adult" type="checkbox" name="adult" value="yes" required aria-labelledby="adult-name" />
+              <span className={f.checkText}>
+                <span id="adult-name">I am 18 or older.</span>
+              </span>
             </label>
             <button className={s.btn} type="submit">
               Continue
@@ -61,11 +65,13 @@ export default async function OnboardingPage({ searchParams }: Props) {
           </div>
           <form method="post" action="/api/me/consent" className={f.form}>
             <input type="hidden" name="action" value="grant" />
-            <label className={f.check}>
-              <input type="checkbox" name="agree" value="yes" />
+            <label className={f.check} htmlFor="agree">
+              <input id="agree" type="checkbox" name="agree" value="yes" aria-labelledby="agree-name" aria-describedby="agree-desc" />
               <span className={f.checkText}>
-                I agree to NutriLens storing my health and dietary information for this purpose.
-                <span className={f.checkDesc}>Policy version {"2026-11-v1"}</span>
+                <span id="agree-name">I agree to NutriLens storing my health and dietary information for this purpose.</span>
+                <span className={f.checkDesc} id="agree-desc">
+                  Policy version {"2026-11-v1"}
+                </span>
               </span>
             </label>
             <button className={s.btn} type="submit">
@@ -84,20 +90,21 @@ export default async function OnboardingPage({ searchParams }: Props) {
       {step === 3 && (
         <>
           <h1 className={s.h1}>Your health needs</h1>
-          <p className={s.lead}>Select everything that applies. You can change this any time in your profile.</p>
+          <p className={s.lead}>
+            Select everything that applies, in four short steps: health conditions, life stage, diet, then allergies. Skip any that
+            don&apos;t apply. You can change this any time in your profile.
+          </p>
           <NeedsEditor
             initial={await getMyNeeds(session)}
             asksAi={wordInterpreterProvider() !== "none"}
             finish={{ action: "/api/me/onboarding", label: "Finish" }}
+            stepped
           />
         </>
       )}
 
-      <form method="post" action="/api/auth/sign-out" className={f.form}>
-        <button className={s.btnSecondary} type="submit">
-          Sign out
-        </button>
-      </form>
+      {/* Asks first, without needing JavaScript (UX audit 2026-11-28). */}
+      <SignOutConfirm />
     </main>
   );
 }

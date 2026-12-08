@@ -1,9 +1,9 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { and, count, desc, eq, gte, inArray, isNull, or, schema, sql, withStaff, type Db, type Tx } from "@nutrilens/db";
-import { extraLabel, factFields, fieldsFromVersion, parseProductInput, prepare, productSlug, secondReviewReasons, type ProductInput } from "@/lib/product-form";
-import { trustLevel } from "@/lib/catalogue-quality";
-import { searchTextFor } from "./catalogue";
+import { EXTRA_FIELDS, extraLabel, factFields, fieldsFromVersion, parseProductInput, prepare, productSlug, secondReviewReasons, type ProductInput } from "@/lib/product-form";
+import { searchTextFor, toProduct } from "./catalogue";
+import { catalogueTrust, countRowFor, loadLiveRows } from "./catalogue-counts";
 import { applyRemoval, listRemoved, restoreByIds } from "./removed-products";
 import { getActiveRules } from "./rules-store";
 import { config } from "./config";
@@ -59,6 +59,13 @@ async function liveVersion(db: Db | Tx, p: ProductRow): Promise<Version | null> 
   if (!p.currentVersionId) return null;
   const [v] = await db.select().from(schema.productVersions).where(eq(schema.productVersions.id, p.currentVersionId)).limit(1);
   return v ?? null;
+}
+
+const EDITABLE_EXTRA: ReadonlySet<string> = new Set<string>(["sodium_mg", ...EXTRA_FIELDS.map(([, key]) => key)]);
+
+/** The live version's per-100 values the editor has no field for (vitamins, minerals). */
+function carriedExtra(live: Version | null): Record<string, number | null> {
+  return Object.fromEntries(Object.entries(live?.extra ?? {}).filter(([k]) => !EDITABLE_EXTRA.has(k)));
 }
 
 function versionValues(v: ProductInput, prep: ReturnType<typeof prepare>) {
@@ -185,6 +192,8 @@ export async function proposeVersion(
           createdBy: session.userId,
           ...(selfApproved ? { approvedBy: session.userId, reviewedAt: new Date(), reviewNote: `Self-approved: ${selfReason.slice(0, 480)}`, selfApproved: true } : {}),
           ...versionValues(input, prep),
+          // Vitamins and minerals from an import have no field in the editor: an edit keeps them.
+          extra: { ...carriedExtra(live), ...prep.normalised.extra },
         })
         .returning();
       if (!needsSecondReview || selfApproved) await publish(tx, product, v!, cat.name);
@@ -400,6 +409,71 @@ export async function adminListProducts(q: string, limit = 50) {
   return rows;
 }
 
+/**
+ * Products list filters (admin audit 2026-11-28, item 3). The first four use the definitions in
+ * catalogue-counts.ts, so a filter shows exactly the products its figure counts.
+ */
+export const PRODUCT_FILTERS = {
+  live: "In the catalogue",
+  verified: "Checked against the pack",
+  unverified: "Not yet checked",
+  under_review: "Data under review",
+  pending: "New, awaiting review",
+  rejected: "Rejected",
+  all: "All",
+} as const;
+export type ProductFilter = keyof typeof PRODUCT_FILTERS;
+
+export function parseProductFilter(v: unknown): ProductFilter {
+  return typeof v === "string" && Object.hasOwn(PRODUCT_FILTERS, v) ? (v as ProductFilter) : "live";
+}
+
+/** Products for the staff list: live ones by default (not rejected), newest change first. */
+export async function adminListProductsFiltered(q: string, filter: ProductFilter, limit = 50): Promise<{ rows: { p: ProductRow; v: Version }[]; total: number }> {
+  if (filter === "all") {
+    const rows = await adminListProducts(q, limit);
+    return { rows, total: rows.length };
+  }
+  const db = await getDb();
+  const term = q.trim().toLowerCase().slice(0, 80);
+  if (filter === "pending" || filter === "rejected") {
+    const latest = sql`coalesce(${schema.products.currentVersionId}, (SELECT id FROM product_versions pv WHERE pv.product_id = ${schema.products.id} ORDER BY version_no DESC LIMIT 1))`;
+    const where = and(
+      eq(schema.products.status, filter),
+      isNull(schema.products.mergedIntoId),
+      config.showDemo ? undefined : eq(schema.products.isDemo, false),
+      term
+        ? sql`(${schema.products.id} ILIKE ${`%${term}%`} OR ${schema.productVersions.name} ILIKE ${`%${term}%`} OR ${schema.productVersions.brand} ILIKE ${`%${term}%`} OR ${schema.products.barcode} = ${term})`
+        : undefined,
+    );
+    const rows = await db
+      .select({ p: schema.products, v: schema.productVersions })
+      .from(schema.products)
+      .innerJoin(schema.productVersions, sql`${schema.productVersions.id} = ${latest}`)
+      .where(where)
+      .orderBy(desc(schema.products.updatedAt))
+      .limit(limit);
+    const [n] = await db
+      .select({ n: count() })
+      .from(schema.products)
+      .innerJoin(schema.productVersions, sql`${schema.productVersions.id} = ${latest}`)
+      .where(where);
+    return { rows, total: Number(n?.n ?? 0) };
+  }
+  const live = await loadLiveRows(db, config.showDemo);
+  const matches = live.filter((row) => {
+    const { p, v } = row;
+    if (term && !(p.id.toLowerCase().includes(term) || v.name.toLowerCase().includes(term) || v.brand.toLowerCase().includes(term) || p.barcode === term)) return false;
+    if (filter === "live") return true;
+    // The same rule as the "Data under review" figure.
+    if (filter === "under_review") return countRowFor(row, toProduct(row)).underReview;
+    const checked = catalogueTrust({ status: p.status, source: p.source, reviewNote: v.reviewNote }) === "pack_checked";
+    return filter === "verified" ? checked : !checked;
+  });
+  matches.sort((a, b) => b.p.updatedAt.getTime() - a.p.updatedAt.getTime());
+  return { rows: matches.slice(0, limit).map(({ p, v }) => ({ p, v })), total: matches.length };
+}
+
 export async function adminGetProduct(id: string) {
   if (!/^[a-zA-Z0-9-]{2,80}$/.test(id)) return null;
   const db = await getDb();
@@ -497,29 +571,26 @@ export interface VerifyItem {
   demand: number;
   restored: boolean;
   pending: boolean;
+  /** What the re-verification script found (scripts/ops/reverify-products.ts), for this version. */
+  recheck: { severity: "high" | "medium"; findings: schema.RecheckFinding[]; reportDate: string } | null;
 }
 
+const RECHECK_RANK = { high: 0, medium: 1 } as const;
+
 /**
- * The verification queue (F3): Community data and Auto-checked products, most looked-up first
+ * The verification queue (F3): Community data and Auto-checked products. Products the
+ * re-verification script flagged come first (high, then medium), then the most looked-up
  * (scans and opens, all time), then restored ones, then by name. `noIngredients` narrows it to
- * products with no ingredient list: the pack-check queue for restored products (A4).
+ * products with no ingredient list: the pack-check queue for restored products (A4); `flagged`
+ * to the products the script flagged.
  */
 export async function verificationQueue(
-  opts: { noIngredients?: boolean; q?: string; limit?: number; offset?: number } = {},
-): Promise<{ items: VerifyItem[]; total: number }> {
+  opts: { noIngredients?: boolean; flagged?: boolean; q?: string; limit?: number; offset?: number } = {},
+): Promise<{ items: VerifyItem[]; total: number; flaggedTotal: number }> {
   const db = await getDb();
-  const rows = await db
-    .select({ p: schema.products, v: schema.productVersions })
-    .from(schema.products)
-    .innerJoin(schema.productVersions, eq(schema.productVersions.id, schema.products.currentVersionId))
-    .where(
-      and(
-        isNull(schema.products.mergedIntoId),
-        inArray(schema.products.status, ["verified", "unverified"]),
-        config.showDemo ? undefined : eq(schema.products.isDemo, false),
-      ),
-    )
-    .limit(20_000);
+  // The live products and trust rule every admin page counts with (catalogue-counts.ts): with no
+  // filter, `total` is the "not yet checked against a pack" figure.
+  const rows = await loadLiveRows(db, config.showDemo);
   const demandRows = await db
     .select({ id: schema.productDemand.productId, n: sql<number>`sum(${schema.productDemand.count})::int` })
     .from(schema.productDemand)
@@ -529,11 +600,20 @@ export async function verificationQueue(
   const pending = new Set(
     (await db.select({ id: schema.productVersions.productId }).from(schema.productVersions).where(eq(schema.productVersions.status, "pending"))).map((r) => r.id),
   );
+  // Open flags only: a dismissed one, or one about an older version (since fixed), is done.
+  const rechecks = new Map(
+    (await db.select().from(schema.productRechecks).where(isNull(schema.productRechecks.dismissedAt))).map((r) => [r.productId, r]),
+  );
   const term = (opts.q ?? "").trim().toLowerCase();
   const items: VerifyItem[] = [];
+  let flaggedTotal = 0;
   for (const { p, v } of rows) {
-    const trust = trustLevel({ status: p.status, source: p.source, reviewNote: v.reviewNote });
+    const trust = catalogueTrust({ status: p.status, source: p.source, reviewNote: v.reviewNote });
     if (trust === "pack_checked") continue;
+    const rc = rechecks.get(p.id);
+    const recheck = rc && rc.versionId === v.id ? { severity: rc.severity, findings: rc.findings, reportDate: rc.reportDate } : null;
+    if (recheck) flaggedTotal++;
+    if (opts.flagged && !recheck) continue;
     if (opts.noIngredients && v.ingredientsText.trim()) continue;
     if (term && !`${v.name} ${v.brand} ${p.barcode ?? ""} ${p.id}`.toLowerCase().includes(term)) continue;
     items.push({
@@ -550,11 +630,32 @@ export async function verificationQueue(
       demand: demand.get(p.id) ?? 0,
       restored: restored.has(p.id),
       pending: pending.has(p.id),
+      recheck,
     });
   }
-  items.sort((a, b) => b.demand - a.demand || Number(b.restored) - Number(a.restored) || a.name.localeCompare(b.name));
+  const rank = (i: VerifyItem) => (i.recheck ? RECHECK_RANK[i.recheck.severity] : 2);
+  items.sort((a, b) => rank(a) - rank(b) || b.demand - a.demand || Number(b.restored) - Number(a.restored) || a.name.localeCompare(b.name));
   const offset = Math.max(0, opts.offset ?? 0);
-  return { items: items.slice(offset, offset + Math.min(Math.max(opts.limit ?? 25, 1), 100)), total: items.length };
+  return { items: items.slice(offset, offset + Math.min(Math.max(opts.limit ?? 25, 1), 100)), total: items.length, flaggedTotal };
+}
+
+/**
+ * "Dismiss" a re-verification flag: staff checked and the record is right (the source was the
+ * one that was wrong). The product stays in the queue as before, just without the flag.
+ */
+export async function dismissRecheck(session: Session, productId: string, note: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!isStaff(session)) return { ok: false, error: "Staff only." };
+  const why = note.trim().slice(0, 300);
+  if (why.length < 3) return { ok: false, error: "Say why the record is right (at least 3 characters)." };
+  const db = await getDb();
+  const done = await db
+    .update(schema.productRechecks)
+    .set({ dismissedAt: new Date(), dismissedBy: session.userId, dismissNote: why })
+    .where(and(eq(schema.productRechecks.productId, productId), isNull(schema.productRechecks.dismissedAt)))
+    .returning({ id: schema.productRechecks.productId });
+  if (!done.length) return { ok: false, error: "That flag is already dealt with." };
+  await audit("catalogue.recheck_dismissed", { actorId: session.userId, target: `product:${productId}`, metadata: { note: why } });
+  return { ok: true };
 }
 
 /**

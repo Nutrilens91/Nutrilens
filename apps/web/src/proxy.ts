@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { FOODINFO_IMAGE_ORIGIN } from "./lib/foodinfo-image";
 import { SCOPE_COOKIE, SCOPE_HEADER } from "./lib/sw-policy";
 import { buildCsp, makeNonce } from "./server/csp";
-import { cacheControlFor } from "./server/route-policy";
+import { cacheControlFor, PATH_HEADER } from "./server/route-policy";
 
 /**
  * Runs before every page and API request.
@@ -41,6 +42,8 @@ export async function proxy(request: NextRequest) {
     turnstile: !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
     // Direct-to-storage photo uploads (server/uploads.ts): the bucket's origin, and only that.
     connectOrigins: uploadOrigin(process.env.S3_UPLOAD_ORIGIN),
+    // Pack pictures of products imported from Foodinfo (foodinfo-map.ts keeps only this host).
+    imgOrigins: [FOODINFO_IMAGE_ORIGIN],
   });
 
   // Signed in (a session cookie), the guest search and scan pages send you to your own (fix plan
@@ -56,6 +59,9 @@ export async function proxy(request: NextRequest) {
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
+  // The page asked for, so a sign-in or two-step check can send you back to it (?next=, admin
+  // audit 2026-11-28). Always set here, so a client can't supply it; validated where it is used.
+  requestHeaders.set(PATH_HEADER, `${path0}${request.nextUrl.search}`);
   requestHeaders.set("Content-Security-Policy", csp);
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });

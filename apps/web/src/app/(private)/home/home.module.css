@@ -1,0 +1,71 @@
+/* Home: one place to start (search or scan), then recent results, then what results are checked against. */
+
+.find {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Search and scan as one row of two ways in; stacked on a phone. */
+.findRow {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (min-width: 720px) {
+  .findRow {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+  .findRow > form {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.scanIcon {
+  flex: none;
+}
+
+/* The title of a card with its one action beside it. */
+.cardHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cardHead a {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* A recent result: what it was and when on the left, the verdict on the right. */
+.verdict {
+  flex: none;
+  max-width: 45%;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--nl-ink);
+}
+
+/* On a phone the field is narrow: keep the whole hint readable beside the button. */
+.findRow form button {
+  padding: 0 16px;
+}
+.findRow input {
+  padding: 0 12px;
+}
+.findRow input::placeholder {
+  font-size: 14px;
+}
+@media (min-width: 720px) {
+  .findRow input {
+    padding: 0 14px;
+  }
+  .findRow input::placeholder {
+    font-size: inherit;
+  }
+}

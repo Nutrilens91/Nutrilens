@@ -36,8 +36,8 @@ describe("N1, P3-03, P3-14, P2-12: alcoholic drinks", () => {
     it(`${name}: Not suitable for profile B, naming the condition`, () => {
       const a = assess(beer(name), B);
       expect(matchLabel(a)).toBe("Not suitable");
-      expect(a.evidence.map((e) => e.text).join(" ")).toMatch(/Not suitable with pregnancy/);
-      expect(a.evidence.map((e) => e.text).join(" ")).toMatch(/Not suitable with halal/);
+      expect(a.evidence.map((e) => e.text).join(" ")).toMatch(/Your health profile includes pregnancy, so this isn't suitable for you/);
+      expect(a.evidence.map((e) => e.text).join(" ")).toMatch(/Your health profile includes halal, so this isn't suitable for you/);
     });
 
   it("everyone sees an alcohol warning, with the ABV when known", () => {
@@ -61,7 +61,7 @@ describe("N2: the name and category count when there's no ingredient list", () =
     it(`${name} is Not suitable for a peanut allergy, saying why`, () => {
       const a = assess(product({ name, ingredients: [] }), C);
       expect(matchLabel(a)).toBe("Not suitable");
-      expect(a.evidence.some((e) => /^Likely contains peanut: the name says/.test(e.text))).toBe(true);
+      expect(a.evidence.some((e) => /^Your health profile says you have a peanut allergy\. This product likely contains peanut \(the name says/.test(e.text))).toBe(true);
     });
 
   it("sardines are Not suitable for a vegetarian", () => {
@@ -149,11 +149,12 @@ describe("Phase E: every condition with a product that triggers it", () => {
 });
 
 describe("Retest 1 replay: sugary drinks are never a Good match with diabetes", () => {
-  it("Coca-Cola (10.6 g per 100 ml, 330 ml) is a Poor match; Fanta (4.1 g) at most Moderate", () => {
+  it("Coca-Cola (10.6 g per 100 ml, 330 ml) is Not suitable; Fanta (4.1 g) at most Moderate", () => {
     const coke = drink({ name: "Coca-Cola Original Taste", ingredients: ["Carbonated water", "Sugar", "Caffeine"], nutr: { energy_kcal: 42, fat_g: 0, saturates_g: 0, sugars_g: 10.6, salt_g: 0.01 } });
     const c = assess(coke, A);
-    expect(matchLabel(c)).toBe("Poor match");
-    expect(c.evidence.some((e) => /Sugary drink: about 35 g of sugar in one pack \(330 ml\)/.test(e.text))).toBe(true);
+    // Fix list 2026-11-28 P1-1: Not suitable, not Poor.
+    expect(matchLabel(c)).toBe("Not suitable");
+    expect(c.evidence.some((e) => /sugary drink isn't suitable for you: 10\.6 g of sugar per 100 ml, about 35 g in one pack \(330 ml\)/.test(e.text))).toBe(true);
     const fanta = drink({ name: "Fanta Orange", nutr: { energy_kcal: 18, fat_g: 0, saturates_g: 0, sugars_g: 4.1, salt_g: 0.02 } });
     expect(assess(fanta, A).score).toBeLessThanOrEqual(70);
     // Plain water is still a Good match.

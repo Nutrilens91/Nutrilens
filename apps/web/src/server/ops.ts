@@ -46,9 +46,13 @@ export async function audit(action: string, opts: { actorId?: string | null; tar
   await db.insert(schema.auditLog).values({ action, actorId: opts.actorId ?? null, target: opts.target, metadata: opts.metadata });
 }
 
-/** Cloudflare Turnstile (loophole W10). Skipped only when no secret is configured outside production. */
-export async function verifyCaptcha(token: unknown): Promise<boolean> {
-  if (!config.turnstile.secretKey) return !config.isProd || config.e2e;
+/**
+ * Cloudflare Turnstile (loophole W10). With no secret configured the check is skipped and the
+ * rate limits alone apply, except for `costly` actions (an SMS costs money per message): in
+ * production those are refused until Turnstile is set up.
+ */
+export async function verifyCaptcha(token: unknown, opts: { costly?: boolean } = {}): Promise<boolean> {
+  if (!config.turnstile.secretKey) return !opts.costly || !config.isProd || config.e2e;
   if (typeof token !== "string" || !token || token.length > 2048) return false;
   try {
     const body = new URLSearchParams({ secret: config.turnstile.secretKey, response: token });

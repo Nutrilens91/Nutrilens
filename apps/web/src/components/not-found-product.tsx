@@ -28,7 +28,8 @@ export function NotFoundProduct({ barcode, searchHref, removed = false }: { barc
         </p>
       )}
       <p className={s.lead}>
-        Try <Link href={searchHref}>searching by name</Link>, or check the numbers and type them again.
+        Try <Link href={searchHref}>searching by name</Link>, or check the numbers and type them again. You can also{" "}
+        <Link href="/scan/label">check it now from a photo of the label</Link>.
       </p>
       {/* The next step for an unknown but valid barcode (fix plan P4-13): add it, barcode filled in. */}
       <Link className={s.btn} href={`/submit?barcode=${barcode}`}>

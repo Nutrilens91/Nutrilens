@@ -5,7 +5,9 @@ import { cache } from "react";
 import { and, eq, gt, isNull, schema } from "@nutrilens/db";
 import { config } from "./config";
 import { getDb } from "./db";
+import { PATH_HEADER } from "./route-policy";
 import { signSession, verifySession } from "./session-token";
+import { withNext } from "./validate";
 
 /**
  * Sessions are rows in the database; the cookie carries a signed session id.
@@ -46,10 +48,15 @@ export const getSession = cache(async (): Promise<Session | null> => {
   return { sessionId: row.sessionId, userId: row.userId, role: row.role, onboarded: !!row.onboardedAt, mfaFresh };
 });
 
-/** Any signed-in user (including mid-onboarding). */
+/** The page being asked for (set by the proxy), for `?next=`. Validated by withNext(). */
+async function requestedPath(): Promise<string | null> {
+  return (await headers()).get(PATH_HEADER);
+}
+
+/** Any signed-in user (including mid-onboarding). Signed out: sign-in, then back here. */
 export async function requireSession(): Promise<Session> {
   const s = await getSession();
-  if (!s) redirect("/sign-in");
+  if (!s) redirect(withNext("/sign-in", await requestedPath()));
   return s;
 }
 
@@ -64,7 +71,7 @@ export async function requireOnboarded(): Promise<Session> {
 export async function requireStaff(): Promise<Session> {
   const s = await requireOnboarded();
   if (s.role !== "admin" && s.role !== "reviewer") redirect("/home");
-  if (!s.mfaFresh) redirect("/mfa");
+  if (!s.mfaFresh) redirect(withNext("/mfa", await requestedPath(), {}, "/admin"));
   return s;
 }
 

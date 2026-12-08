@@ -4,7 +4,7 @@
  * in ordinary label format, so the rules engine can check it like any other list.
  *
  * Providers (LABEL_READER):
- * - "anthropic": Claude (claude-opus-5-5) with structured JSON output.
+ * - "anthropic": Claude (AI_MODEL, see ai.ts) with structured JSON output.
  * - "fixture": fixed readings for tests (no network).
  * - "none" (default): nothing is read.
  *
@@ -18,6 +18,7 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { foreignIngredientLanguage, parseIngredients } from "@nutrilens/rules";
+import { aiModel, askForJson } from "./ai";
 
 export interface LabelText {
   /** The product's name, for context only ("Leche condensada"). */
@@ -42,7 +43,8 @@ export interface LabelReadingResult {
   model: string;
 }
 
-export const LABEL_READER_MODEL = "claude-opus-5-5";
+/** The model readings are asked of (ai.ts); each reading records the one that answered. */
+export const labelReaderModel = aiModel;
 
 /**
  * Identifies the text a reading belongs to. A reading is kept by this hash, not by product
@@ -90,37 +92,15 @@ How to translate:
 - If the text is cut off or clearly incomplete, translate what is there, say so in notes, and use a confidence below 0.6.`;
 
 async function readWithClaude(label: LabelText): Promise<LabelReadingResult | null> {
-  const Anthropic = (await import("@anthropic-ai/sdk")).default;
-  const { zodOutputFormat } = await import("@anthropic-ai/sdk/helpers/zod");
-  const client = new Anthropic({ timeout: 120_000, maxRetries: 2 });
-  const response = await client.beta.messages.create({
-    model: LABEL_READER_MODEL,
-    max_tokens: 16000,
-    // If the safety classifier declines (very unlikely for food labels), retry on Anthropic's
-    // recommended fallback model instead of leaving the label unread.
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    // Translation accuracy matters (allergens), so think carefully.
-    output_config: { effort: "high", format: zodOutputFormat(Schema) },
+  // Translation accuracy matters (allergens), so think carefully.
+  const answer = await askForJson({
+    schema: Schema,
+    effort: "high",
     system: PROMPT,
-    messages: [
-      {
-        role: "user",
-        content: `Product name: ${label.name || "(not known)"}\n\nIngredient text:\n${label.ingredientsText}\n\n"May contain" text recorded separately:\n${label.mayContain || "(none)"}`,
-      },
-    ],
+    content: `Product name: ${label.name || "(not known)"}\n\nIngredient text:\n${label.ingredientsText}\n\n"May contain" text recorded separately:\n${label.mayContain || "(none)"}`,
   });
-  if (response.stop_reason === "refusal" || response.stop_reason === "max_tokens") return null;
-  const text = response.content.map((b) => (b.type === "text" ? b.text : "")).join("");
-  let json: unknown;
-  try {
-    json = JSON.parse(text);
-  } catch {
-    return null;
-  }
-  const parsed = Schema.safeParse(json);
-  if (!parsed.success) return null;
-  const r = parsed.data;
+  if (!answer) return null;
+  const r = answer.data;
   const advice = (r.allergyAdviceEn ?? "").trim().replace(/^allergy advice\s*:\s*/i, "");
   const list = r.ingredientsEn.trim().replace(/[.\s]+$/u, "");
   return {
@@ -131,7 +111,7 @@ async function readWithClaude(label: LabelText): Promise<LabelReadingResult | nu
     confidence: Math.max(0, Math.min(1, r.confidence)),
     notes: (r.notes ?? "").trim().slice(0, 1000),
     // The fallback model may have answered: record the one that did.
-    model: response.model,
+    model: answer.model,
   };
 }
 

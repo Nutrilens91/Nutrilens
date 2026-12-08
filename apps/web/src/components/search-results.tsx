@@ -2,12 +2,14 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { assess, barcodeProblemText, generalLabel, generalScore, isPersonal, matchLabel, type HealthNeeds, type RulesConfig } from "@nutrilens/rules";
 import type { CatalogueProduct } from "@/lib/catalogue-types";
+import { foodinfoImageUrl } from "@/lib/foodinfo-image";
 import { toneForAssessment, toneForGeneral } from "@/lib/view";
 import type { BarcodeSearch } from "@/server/catalogue";
 import { offSearchWanted } from "@/server/off-search";
 import { NotFoundProduct } from "./not-found-product";
 import { OffSearchResults } from "./off-search-results";
-import { Pill, SourceBadge } from "./product-panels";
+import { PendingForm } from "./pending-form";
+import { Pill, ResultThumb, SourceBadge } from "./product-panels";
 import s from "./ui.module.css";
 
 /**
@@ -68,7 +70,7 @@ export function SearchResults({
         </p>
       }
     >
-      <OffSearchResults q={q} exclude={results.map((p) => p.barcode).filter((b): b is string => !!b)} mode={mode} scanHref={scanHref} includeForeign={foreign} />
+      <OffSearchResults q={q} exclude={results.map((p) => p.barcode).filter((b): b is string => !!b)} mode={mode} scanHref={scanHref} includeForeign={foreign} localCount={results.length} />
     </Suspense>
   ) : null;
 
@@ -141,9 +143,9 @@ export function SearchResults({
         const fit = personal ? assess(p, personal, rules) : null;
         const body = (
           <>
-            <span>
+            <ResultThumb name={p.name} src={p.source === "foodinfo" ? foodinfoImageUrl(p.imageUrl) : null} />
+            <span className={s.resultBody}>
               <span className={s.listTitle}>{p.name}</span>
-              <br />
               <span className={s.listSub}>
                 {/* Every card names a brand, or says it isn't recorded (Retest 1 P4-14). */}
                 {p.brand ? `${p.brand} · ` : "Brand not on record · "}
@@ -151,40 +153,39 @@ export function SearchResults({
                 {p.categoryName}
               </span>
               {endsIn && p.barcode && (
-                <>
-                  <br />
-                  <span className={s.listSub}>
-                    Barcode ends in {endsIn} ({p.barcode})
-                  </span>
-                </>
+                <span className={s.listSub}>
+                  Barcode ends in {endsIn} ({p.barcode})
+                </span>
               )}
             </span>
-            <span className={s.row3}>
-              <SourceBadge product={p} />
-              {p.soldInNigeria === false && <Pill tone="neutral">Not sold in Nigeria</Pill>}
-              {fit ? (
-                <Pill tone={toneForAssessment(fit)}>
-                  <span className="visually-hidden">For you: </span>
-                  {matchLabel(fit)}
-                </Pill>
-              ) : (
-                <Pill tone={toneForGeneral(score)}>{generalLabel(score, p)}</Pill>
-              )}
+            {/* The verdict first, then how far the data was checked. */}
+            <span className={s.resultLabels}>
+                {fit ? (
+                  <Pill tone={toneForAssessment(fit)}>
+                    <span className="visually-hidden">For you: </span>
+                    {matchLabel(fit)}
+                  </Pill>
+                ) : (
+                  <Pill tone={toneForGeneral(score)}>{generalLabel(score, p)}</Pill>
+                )}
+                <SourceBadge product={p} />
+                {p.soldInNigeria === false && <Pill tone="neutral">Not sold in Nigeria</Pill>}
             </span>
           </>
         );
         return mode === "guest" ? (
-          <Link key={p.id} href={`/p/${p.id}`} className={s.listItem}>
+          <Link key={p.id} href={`/p/${p.id}`} className={s.resultItem}>
             {body}
           </Link>
         ) : (
-          <form key={p.id} method="post" action="/api/scans" className={s.listForm}>
+          // Says "Opening…" at once and ignores a second tap (fix list 2026-11-28 P1-4).
+          <PendingForm key={p.id} action="/api/scans" className={s.listForm} label={p.name} fallbackHref={`/result/${encodeURIComponent(p.id)}`}>
             <input type="hidden" name="productId" value={p.id} />
             <input type="hidden" name="method" value="search" />
-            <button type="submit" className={s.listButton}>
+            <button type="submit" className={s.resultButton}>
               {body}
             </button>
-          </form>
+          </PendingForm>
         );
       })}
       </div>

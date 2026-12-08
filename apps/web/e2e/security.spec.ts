@@ -26,7 +26,7 @@ test.describe("HTTP security", () => {
 
     const a = await (await amaka.ctx.get("/result/noodles")).text();
     const t = await (await tunde.ctx.get("/result/noodles")).text();
-    expect(a).toContain("Contains crayfish. You declared a crustacean allergy.");
+    expect(a).toContain("Your health profile says you have a crustacean allergy. This product contains crayfish");
     expect(a).toContain("Not suitable");
     expect(t).not.toContain("crustacean allergy");
     expect(t).toContain("Moderate match");

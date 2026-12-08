@@ -1,0 +1,57 @@
+"""The ordered feature list. Must equal ``feature-names.json`` exactly (a test checks it)."""
+
+NAMES: list[str] = [
+    "score_delta",
+    "cand_score",
+    "general_delta",
+    "cand_general",
+    "sugar_delta",
+    "salt_delta",
+    "saturates_delta",
+    "energy_delta",
+    "fibre_delta",
+    "flags_removed",
+    "similarity",
+    "same_category",
+    "same_brand",
+    "pack_ratio",
+    "name_likeness",
+    "verified",
+    "completeness",
+    "has_nafdac",
+    "origin_nigeria",
+    "cand_processing",
+    "processing_delta",
+    "demand_30d_log",
+    "saves_log",
+    "cond_hypertension",
+    "cond_diabetes",
+    "cond_weight",
+    "cond_cholesterol",
+    "cond_heart",
+    "cond_kidney",
+    "cond_fatty_liver",
+    "cond_prediabetes",
+    "cond_diabetes_t1",
+    "cond_pregnancy",
+    "cond_breastfeeding",
+    "cond_infant",
+    "cond_sickle_cell",
+    "cond_g6pd",
+    "cond_ulcer",
+    "cond_gerd",
+    "cond_gout",
+    "cond_ibs",
+    "cond_anaemia",
+    "cond_elderly",
+    "cond_halal",
+    "cond_vegetarian",
+    "cond_vegan",
+    "cond_low_carb",
+]
+
+# Computed inside the service, never sent by the app. The first ranker is trained without them.
+SERVICE_NAMES: list[str] = ["taste_score", "seen_before"]
+
+# Features the ranker may only respond to in the upward direction.
+MONOTONE_UP: frozenset[str] = frozenset({"score_delta", "cand_score", "general_delta", "cand_general"})

@@ -37,6 +37,14 @@ One table, `analytics_daily` (migration 0005): **(UTC day, event name, count)**.
 | `search.off.shown` / `none` / `unavailable` | Open Food Facts name search (worldwide) ran because our catalogue had few matches: it found candidates / found none / was busy or not answering. |
 | `signup.requested` / `signup.refused` / `signup.invite_refused` | Sign-up accepted / refused (validation, rate limit, CAPTCHA) / refused for a missing or wrong beta invite code |
 | `onboarding.completed` | A person finished onboarding |
+| `rec.served.ml` | A result's options were ordered by the recommender service ([recommender.md](recommender.md)). Counted when a result is computed, not on each cached view. |
+| `rec.fallback.timeout` / `invalid` / `error` | The service was asked and the rule order was used instead: it was too slow / its answer wasn't the set it was sent / it was down, refused or paused after repeated failures. |
+
+## Not analytics: recommendation events
+
+`rec_events` is a different thing and is **personal data**: what a person who opted in was shown
+as options and what they did next. It is consented, owner-only, encrypted and deletable, and is
+described in [recommender.md](recommender.md) and the DPIA. Nothing from it is counted here.
 
 ## Adding an event
 

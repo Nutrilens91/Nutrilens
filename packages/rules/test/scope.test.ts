@@ -74,6 +74,6 @@ describe("products NutriLens doesn't rate", () => {
   });
 });
 
-it("is rules version 2026.11.29", () => {
-  expect(DEFAULT_RULES.version).toBe("2026.11.29");
+it("is rules version 2026.12.1", () => {
+  expect(DEFAULT_RULES.version).toBe("2026.12.1");
 });

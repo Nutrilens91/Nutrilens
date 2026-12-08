@@ -23,6 +23,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
       { href: "/admin/pending", label: "Pending changes", icon: "M12 8v4l3 3M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" },
       { href: "/admin/verify", label: "Verify products", icon: "M9 12l2 2 4-4M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" },
       { href: "/admin/removed", label: "Removed products", icon: "M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" },
+      { href: "/admin/judgments", label: "Grade options", icon: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" },
     ],
   },
   {

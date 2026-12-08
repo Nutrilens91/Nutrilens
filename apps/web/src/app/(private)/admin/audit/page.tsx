@@ -52,7 +52,7 @@ export default async function AuditPage({ searchParams }: Props) {
               <td>{e.actorId ? (email ?? "deleted account") : "system"}</td>
               <td className={s.mono}>{e.action}</td>
               <td className={s.mono}>{e.target}</td>
-              <td className={s.mono}>{e.metadata ? JSON.stringify(e.metadata).slice(0, 160) : ""}</td>
+              <td className={`${s.mono} ${s.wrapAny}`}>{e.metadata ? JSON.stringify(e.metadata).slice(0, 160) : ""}</td>
             </tr>
           ))}
         </tbody>

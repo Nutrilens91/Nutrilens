@@ -1,0 +1,35 @@
+# Well-known Nigerian packaged foods to ask Foodinfo for, most wanted first.
+# One line each: what to search for | how many products to take at most (default 2).
+# Used by `npm run rec:dev -- import-popular` (3-import-popular-products.cmd). Each product taken
+# costs one Foodinfo lookup; the import stops when the month's lookups are used up, so the order matters.
+# Products the catalogue already has are skipped and cost nothing.
+Indomie | 3
+Peak | 3
+Milo | 2
+Golden Morn | 2
+Maggi | 3
+Cowbell | 3
+Gino | 2
+Malta Guinness | 2
+Titus | 2
+Chivita | 3
+Knorr | 2
+Dangote | 2
+Honeywell | 2
+Bigi | 2
+Hollandia | 2
+Power Oil | 2
+Nasco | 2
+Tasty Tom | 2
+Onga | 1
+Kings | 1
+Loya | 1
+Ovaltine | 1
+Sprite | 1
+Beloxxi | 1
+Mimee | 1
+Three Crowns | 1
+Lucozade | 1
+Nutri-C | 1
+Royco | 1
+Supreme | 1

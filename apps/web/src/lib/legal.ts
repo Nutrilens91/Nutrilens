@@ -22,7 +22,7 @@ export interface LegalDoc {
 }
 
 export const LEGAL_DOCS: Record<LegalDocId, LegalDoc> = {
-  privacy: { id: "privacy", path: "/privacy", title: "Privacy policy", status: "draft", version: "draft-2026-11-16", lastUpdated: "2026-11-16" },
+  privacy: { id: "privacy", path: "/privacy", title: "Privacy policy", status: "draft", version: "draft-2026-11-16", lastUpdated: "2026-12-05" },
   terms: { id: "terms", path: "/terms", title: "Terms of use", status: "draft", version: "draft-2026-11-16", lastUpdated: "2026-11-16" },
   disclosure: { id: "disclosure", path: "/disclosure", title: "Partner and affiliate disclosure", status: "draft", version: "draft-2026-11-16", lastUpdated: "2026-11-16" },
 };

@@ -116,9 +116,13 @@ describe("recommend: every option says why", () => {
   });
   it("with no low value either, it names the match", () => {
     const scanned = product({ id: "s", nutr: NO_PANEL });
-    const amber = product({ id: "a", nutr: { energy_kcal: 200, fat_g: 5, saturates_g: 2, sugars_g: 8, salt_g: 0.5 } });
-    expect(alternatives(scanned, [amber], NONE)[0]?.reasons).toEqual(["Moderate match for most people"]);
-    expect(alternatives(scanned, [amber], needs(["diabetes"]))[0]?.reasons).toEqual(["Moderate match for your needs"]);
+    // Just above every "low" level: a Good match with no low value to name.
+    const amber = product({ id: "a", nutr: { energy_kcal: 200, fat_g: 3.5, saturates_g: 1.6, sugars_g: 5.5, salt_g: 0.35 } });
+    expect(alternatives(scanned, [amber], NONE)[0]?.reasons).toEqual(["Good match for most people"]);
+    expect(alternatives(scanned, [amber], needs(["elderly"]))[0]?.reasons).toEqual(["Good match for your needs"]);
+    // Rules 2026.12.1: a Moderate match isn't offered beside a product with no score.
+    const moderate = product({ id: "m", nutr: { energy_kcal: 200, fat_g: 5, saturates_g: 2, sugars_g: 8, salt_g: 0.5 } });
+    expect(alternatives(scanned, [moderate], NONE)).toEqual([]);
   });
   it("comparisons still come first when there are any", () => {
     const [alt] = alternatives(product({ id: "s", nutr: POOR }), [product({ id: "a" })], NONE);

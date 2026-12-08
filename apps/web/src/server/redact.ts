@@ -35,3 +35,8 @@ export function redactErrorMessage(e: unknown): string {
   const msg = e instanceof Error ? e.message : String(e);
   return msg.replace(/\s*params:[\s\S]*$/i, "\nparams: [redacted]").slice(0, 2000);
 }
+
+/** One error line for the server log, with the message made safe by redactErrorMessage(). */
+export function logError(context: string, e: unknown): void {
+  console.error(JSON.stringify({ level: "error", at: new Date().toISOString(), message: `${context}: ${redactErrorMessage(e)}` }));
+}

@@ -7,8 +7,10 @@ import { LabelFieldsForm } from "@/components/label-fields-form";
 import { PhotoInput } from "@/components/photo-input";
 import { Pill } from "@/components/product-panels";
 import s from "@/components/ui.module.css";
+import { productLabel } from "@/lib/admin-text";
 import { SLOT_TEXT, SUBMISSION_STATUS } from "@/lib/submission-text";
 import { listCategories } from "@/server/catalogue";
+import { productNames } from "@/server/product-names";
 import { requireOnboarded } from "@/server/session";
 import { getMySubmission } from "@/server/submissions";
 import { confirm } from "../actions";
@@ -36,6 +38,8 @@ export default async function SubmissionPage({ params, searchParams }: Props) {
   const editable = sub.status === "needs_check" || sub.status === "needs_fix";
   const categories = editable ? await listCategories() : [];
   const m = typeof sp.m === "string" ? MESSAGES[sp.m] : undefined;
+  // The product by name, not its id (audit 2026-11-28, item 4).
+  const product = sub.productId ? (await productNames([sub.productId])).get(sub.productId) : undefined;
 
   return (
     <div className={s.page}>
@@ -71,7 +75,14 @@ export default async function SubmissionPage({ params, searchParams }: Props) {
       )}
       {sub.status === "approved" && sub.productId && (
         <p>
-          Once it&apos;s live you&apos;ll find it at <Link href={`/p/${sub.productId}`}>its product page</Link>.
+          Once it&apos;s live you&apos;ll find it at{" "}
+          <Link href={`/p/${encodeURIComponent(sub.productId)}`}>{product ? productLabel(sub.productId, product) : "its product page"}</Link>.
+        </p>
+      )}
+      {sub.status === "duplicate" && sub.productId && (
+        <p>
+          It&apos;s in NutriLens as{" "}
+          {product ? <Link href={`/p/${encodeURIComponent(sub.productId)}`}>{productLabel(sub.productId, product)}</Link> : <span className={s.mono}>{sub.productId}</span>}.
         </p>
       )}
 

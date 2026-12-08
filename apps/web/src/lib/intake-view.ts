@@ -56,9 +56,102 @@ export function amountLabel(quantity: number, packSize: number, kind: "food" | "
   return `${text} ${packs > 1 ? "packs" : "pack"} (${grams})`;
 }
 
-/** "at least 2.1 g" when the total includes an unknown; "—" when nothing is known at all. */
+/**
+ * "at least 2.1 g" when the total includes an unknown; "—" when nothing is known at all.
+ * A non-zero amount never shows as "0": 0.04 g is "less than 0.1 g" (UX audit 2026-11-28).
+ */
 export function formatNutrient(value: number | null, unit: "g" | "kcal", lowerBound: boolean): string {
   if (value === null) return lowerBound ? "not on the label" : "—";
-  const n = unit === "kcal" ? String(Math.round(value)) : String(Math.round(value * 10) / 10);
-  return `${lowerBound ? "at least " : ""}${n} ${unit}`;
+  const rounded = unit === "kcal" ? Math.round(value) : Math.round(value * 10) / 10;
+  if (rounded === 0 && value > 0) {
+    const under = unit === "kcal" ? "1 kcal" : "0.1 g";
+    return lowerBound ? `at least a trace (under ${under} on the labels that list it)` : `less than ${under}`;
+  }
+  return `${lowerBound ? "at least " : ""}${rounded} ${unit}`;
+}
+
+// ---------------------------------------------------------------- insights (F14)
+
+/** The numbers Insights needs from a log entry (a LogEntry has them). */
+export interface IntakeEntryNumbers {
+  eatenAt: Date;
+  carbsG?: number | null;
+  fatG?: number | null;
+  saturatesG?: number | null;
+  sugarsG: number | null;
+  saltG: number | null;
+  energyKcal: number | null;
+}
+
+export interface IntakeNutrientSummary {
+  /** Unrounded, so a small amount isn't shown as 0. null when no entry had this value. */
+  total: number | null;
+  /** Average per day logged; null until there are MIN_DAYS_FOR_AVERAGE days logged. */
+  perDay: number | null;
+  /** Some entry is missing this value: the total is a lower bound. */
+  lowerBound: boolean;
+}
+
+export interface IntakeSummary {
+  days: number;
+  count: number;
+  /** Different days (Nigerian time) with at least one entry in the window. */
+  daysLogged: number;
+  /** True once there are enough days logged for a daily average to mean something. */
+  averages: boolean;
+  sugars: IntakeNutrientSummary;
+  salt: IntakeNutrientSummary;
+  kcal: IntakeNutrientSummary;
+  carbs: IntakeNutrientSummary;
+  fat: IntakeNutrientSummary;
+  saturates: IntakeNutrientSummary;
+}
+
+/**
+ * Averages need this many different days logged (UX audit 2026-11-28: one day's entry was
+ * divided by 7 and by 30, which read as a tiny daily amount).
+ */
+export const MIN_DAYS_FOR_AVERAGE = 3;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const FUTURE_SLACK_MS = 5 * 60 * 1000;
+/** Nigeria is UTC+1 all year (no daylight saving), so a day is the UTC date of time + 1 h. */
+const watDay = (d: Date) => new Date(d.getTime() + 60 * 60 * 1000).toISOString().slice(0, 10);
+
+/**
+ * Totals for the last `days` days (rolling, ending now, as the server's totals), the number of
+ * days logged, and an average per day logged once there are at least MIN_DAYS_FOR_AVERAGE.
+ * The average is over the days with entries, not the whole window, and the page says so.
+ */
+export function summariseIntake(entries: readonly IntakeEntryNumbers[], days: number, now = new Date()): IntakeSummary {
+  const since = now.getTime() - days * DAY_MS;
+  const inWindow = entries.filter((e) => e.eatenAt.getTime() >= since && e.eatenAt.getTime() <= now.getTime() + FUTURE_SLACK_MS);
+  const daysLogged = new Set(inWindow.map((e) => watDay(e.eatenAt))).size;
+  const averages = daysLogged >= MIN_DAYS_FOR_AVERAGE;
+  const sum = (pick: (e: IntakeEntryNumbers) => number | null | undefined): IntakeNutrientSummary => {
+    let total = 0;
+    let known = 0;
+    let missing = 0;
+    for (const e of inWindow) {
+      const v = pick(e);
+      if (v === null || v === undefined || !Number.isFinite(v)) missing++;
+      else {
+        total += v;
+        known++;
+      }
+    }
+    if (!known) return { total: null, perDay: null, lowerBound: missing > 0 };
+    return { total, perDay: averages ? total / daysLogged : null, lowerBound: missing > 0 };
+  };
+  return {
+    days,
+    count: inWindow.length,
+    daysLogged,
+    averages,
+    sugars: sum((e) => e.sugarsG),
+    salt: sum((e) => e.saltG),
+    kcal: sum((e) => e.energyKcal),
+    carbs: sum((e) => e.carbsG),
+    fat: sum((e) => e.fatG),
+    saturates: sum((e) => e.saturatesG),
+  };
 }

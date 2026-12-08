@@ -11,6 +11,9 @@ export interface IntakeEstimate {
   energy_kcal: number | null;
   /** Carbohydrate eaten (Retest 1 N7). Not part of hasGaps: many labels don't give it. */
   carbs_g: number | null;
+  /** Fat and saturated fat (food tracking, 2026-12-05). Not part of hasGaps either. */
+  fat_g: number | null;
+  saturates_g: number | null;
   hasGaps: boolean;
 }
 
@@ -32,6 +35,8 @@ export function estimateIntake(input: Product, quantity: number): IntakeEstimate
     salt_g: hasValue(salt) ? round1(salt * f) : null,
     energy_kcal: hasValue(kcal) ? Math.round(kcal * f) : null,
     carbs_g: hasValue(p.carbs_g ?? null) ? round1((p.carbs_g as number) * f) : null,
+    fat_g: hasValue(p.nutr.fat_g) ? round1(p.nutr.fat_g * f) : null,
+    saturates_g: hasValue(p.nutr.saturates_g) ? round1(p.nutr.saturates_g * f) : null,
     hasGaps: !hasValue(sugars) || !hasValue(salt) || !hasValue(kcal),
   };
 }

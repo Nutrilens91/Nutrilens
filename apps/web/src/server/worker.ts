@@ -2,6 +2,8 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { and, asc, gte, lt, schema, sql } from "@nutrilens/db";
 import { getDb } from "./db";
+import { foodinfoSettings } from "./foodinfo";
+import { syncFoodinfoPage } from "./foodinfo-sync";
 import { registerDaily, runPending, startJobLoop } from "./jobs";
 import { audit } from "./ops";
 import { storage } from "./storage";
@@ -57,6 +59,18 @@ registerDaily("daily.auth_cleanup", async () => {
 // H15: re-check saved and recently eaten products against current rules and data every night.
 registerDaily("daily.reassess", async (payload) => {
   await runNightlyReassess(typeof payload.day === "string" ? payload.day : new Date().toISOString().slice(0, 10));
+});
+
+// One page of Foodinfo's list (100 products) a day: new products added, ours brought in line
+// with theirs (foodinfo-sync.ts). Off unless Foodinfo is set up and licensed.
+registerDaily("daily.foodinfo_sync", async () => {
+  const s = foodinfoSettings();
+  if (!s.enabled || !s.dailySync) return;
+  const r = await syncFoodinfoPage(await getDb(), s);
+  // "busy" (429) and network errors: fail the job so it is tried again with a delay.
+  if (r.result === "busy" || r.result === "error") throw new Error(`Foodinfo sync page ${r.page}: ${r.result}`);
+  const { result, ...counts } = r;
+  await audit("catalogue.foodinfo_sync", { target: "catalogue", metadata: { result, ...counts } });
 });
 
 export function startWorker() {

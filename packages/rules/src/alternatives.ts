@@ -2,10 +2,12 @@ import { notAssessed } from "./scope";
 import { assess, band, formatNutrient, hasValue, matchLabel, NUTRIENT_LABEL, unitFor, weightsFor } from "./assess";
 import { DEFAULT_RULES } from "./config";
 import { foreignIngredientLanguage } from "./language";
-import { normalize } from "./lexicon";
-import { SIGNAL_REASON } from "./signals";
-import { CARB_BANDS } from "./extended";
+import { findTerms, normalize } from "./lexicon";
+import { matchText } from "./ingredients";
+import { SIGNAL_LEXICONS, SIGNAL_REASON } from "./signals";
+import { CARB_BANDS, isSugaryDrink } from "./extended";
 import { portionFor, portionView } from "./portion";
+import { classifyWater, PLAIN_WATER } from "./water";
 import type { Alternative, Assessment, ConditionId, EvidenceCode, HealthNeeds, NutrientKey, Product, RulesConfig, Weights } from "./types";
 import { NO_NEEDS } from "./types";
 
@@ -25,7 +27,8 @@ import { NO_NEEDS } from "./types";
  * 3. Passes checks: the person's allergy, intolerance, avoid-word and condition checks
  *    (status Scored; a Caution product is never an option).
  * 4. Good enough and better (rules 2026.11.6):
- *    - at least a Moderate match (MIN_ALTERNATIVE_SCORE). Before, a Not suitable or Not enough
+ *    - at least a Moderate match (MIN_ALTERNATIVE_SCORE), or a Good match (UNSCORED_MIN_SCORE)
+ *      and not a sugary drink when the scanned product has no score to compare with (2026.12.1). Before, a Not suitable or Not enough
  *      data product counted as 0, so a Poor match (30) was shown as a "healthier option" (audit H3);
  *    - beats the scanned product's personal score by the margin;
  *    - not worse for everyone (general score at least the scanned product's), so a gain on the
@@ -36,6 +39,12 @@ import { NO_NEEDS } from "./types";
  * Verified products and products staff haven't checked yet are returned as separate tiers.
  */
 export const MIN_ALTERNATIVE_SCORE = 50;
+
+/**
+ * The bar when the scanned product has no score to improve on: a Good match. A Moderate one is
+ * only worth showing next to something it is measurably better than.
+ */
+export const UNSCORED_MIN_SCORE = 75;
 
 /** The unverified tier has the same bar; the caller must say they aren't verified. */
 export const UNVERIFIED_MIN_SCORE = MIN_ALTERNATIVE_SCORE;
@@ -88,6 +97,18 @@ export interface Recommendation {
   /** Set when both lists are empty. */
   empty: NoOptionsReason | null;
   funnel: RecommendationFunnel;
+  /**
+   * Only when both lists are empty (fix list 2026-11-28 P0-1): up to 3 products in the category
+   * that are better than the scanned one but don't pass every check. Shown as "Better, but not a
+   * perfect match", each with its `shortfall`. Never one that fails an allergy, intolerance,
+   * avoid-word or "may contain" check, and never one with values under review.
+   */
+  nearMatches: Alternative[];
+  /**
+   * For a sugary drink (P0-1): plain water and unsweetened drinks from any category that pass
+   * every check. Empty when `swapCandidates` wasn't given or the drink isn't sugary.
+   */
+  swaps: Alternative[];
 }
 
 export interface RecommendOptions {
@@ -95,7 +116,12 @@ export interface RecommendOptions {
   limit?: number;
   /** Fill the places verified products leave with unverified ones (default true). */
   includeUnverified?: boolean;
+  /** Drinks from other categories (water, unsweetened drinks) to offer as swaps for a sugary drink. */
+  swapCandidates?: readonly Product[];
 }
+
+/** Most swaps shown (water first). */
+export const MAX_SWAPS = 2;
 
 /** The category id for products nobody has filed yet (see label.ts completenessOf). */
 const UNCATEGORISED = "uncategorised";
@@ -103,32 +129,64 @@ const UNCATEGORISED = "uncategorised";
 /** Evidence that comes from the allergy, intolerance and avoid-word checks. */
 const SENSITIVITY_CODES: ReadonlySet<EvidenceCode> = new Set(["allergen", "custom_avoid", "intolerance", "trace", "possible"]);
 
-interface Ranked {
+/** A candidate that passed every stage of `eligible()`: it may be offered, in any order. */
+export interface Eligible {
   product: Product;
+  /** For this person. */
   assessment: Assessment;
+  /** Its score for someone with no declared needs. */
   general: number | null;
+  /** Share of name words it has in common with the scanned product (0–1). */
   likeness: number;
 }
 
-export function recommend(
+export interface EligibleResult {
+  /** Every candidate that passed all four stages, in no particular order. */
+  eligible: Eligible[];
+  /** The scanned product, for this person. */
+  base: Assessment;
+  /** Set when `eligible` is empty: the stage that removed the last candidate. */
+  empty: NoOptionsReason | null;
+  funnel: RecommendationFunnel;
+  /** Same-category products with usable data (stage 2), for near matches. */
+  usable: readonly Product[];
+}
+
+export interface EligibleOptions {
+  /**
+   * "category" (default): candidates must be in the scanned product's category.
+   * "wide": that one clause is dropped, so the caller may pass products from other categories
+   * (learned neighbours). Same kind, not demo, sold in Nigeria and not the scanned product itself
+   * always apply, and so does every later stage.
+   */
+  pool?: "category" | "wide";
+}
+
+/**
+ * The gate: stages 1 to 4. Decides which candidates may be offered at all. Nothing downstream
+ * (a sort, a learned ranking) can add to this list: `present()` drops anything that isn't in it.
+ */
+export function eligible(
   product: Product,
   candidates: readonly Product[],
   needs: HealthNeeds,
   rules: RulesConfig = DEFAULT_RULES,
-  options: RecommendOptions = {},
-): Recommendation {
-  const limit = Math.max(0, Math.floor(options.limit ?? 3));
-  const includeUnverified = options.includeUnverified ?? true;
+  options: EligibleOptions = {},
+): EligibleResult {
+  const wide = options.pool === "wide";
   const funnel: RecommendationFunnel = { pool: 0, usable: 0, passChecks: 0, goodEnough: 0, better: 0 };
-  const none = (empty: NoOptionsReason): Recommendation => ({ verified: [], unverified: [], empty, funnel });
-  if (!product.categoryId || product.categoryId === UNCATEGORISED) return none("no_category");
+  const base = assess(product, needs, rules);
+  let usableSoFar: readonly Product[] = [];
+  const none = (empty: NoOptionsReason): EligibleResult => ({ eligible: [], base, empty, funnel, usable: usableSoFar });
   if (notAssessed(product)) return none("not_assessed");
+  const filed = !!product.categoryId && product.categoryId !== UNCATEGORISED;
+  if (!filed && !(wide && candidates.length)) return none("no_category");
 
   // 1. Pool. A powder (per 100 g) and a ready-to-drink product (per 100 ml) can't be compared.
   // Demo and seed records are never offered (fix plan P0-06).
   // Not sold in Nigeria: never an option, however good (Retest 1 N4).
   const pool = candidates.filter(
-    (q) => q.categoryId === product.categoryId && q.kind === product.kind && q.id !== product.id && !q.demo && q.soldInNigeria !== false,
+    (q) => (wide || q.categoryId === product.categoryId) && q.kind === product.kind && q.id !== product.id && !q.demo && q.soldInNigeria !== false,
   );
   funnel.pool = pool.length;
   if (!pool.length) return none("no_candidates");
@@ -138,6 +196,8 @@ export function recommend(
     (q) => q.completeness >= rules.alternativeMinCompleteness && q.ingredients.length > 0 && !foreignIngredientLanguage(q.ingredients),
   );
   funnel.usable = usable.length;
+  // Near matches stay in the scanned product's own category, whatever the pool.
+  usableSoFar = wide ? usable.filter((q) => filed && q.categoryId === product.categoryId) : usable;
   if (!usable.length) return none("no_usable_data");
 
   // 3. Passes the person's checks: status Scored (so not Caution, not under review, not of
@@ -150,18 +210,23 @@ export function recommend(
   if (!passing.length) return none("none_pass_checks");
 
   // 4. Good enough, and better than the scanned product.
-  const good = passing.filter((x) => (x.assessment.score ?? 0) >= MIN_ALTERNATIVE_SCORE);
+  // A scanned product with no score (Not suitable, Not enough data, Data under review) gives
+  // nothing to be better than, so "better" can't be shown. Then only a Good match is offered, and
+  // never a sugary drink (audit of 2026-12-04: Coca-Cola Zero Sugar with no panel on record was
+  // offered Coca-Cola Original and Pepsi, each a 70; 75% of all options went to unscored products).
+  const unscored = base.score === null;
+  const minScore = unscored ? UNSCORED_MIN_SCORE : MIN_ALTERNATIVE_SCORE;
+  const good = passing.filter((x) => (x.assessment.score ?? 0) >= minScore && !(unscored && isSugaryDrink(x.product)));
   funnel.goodEnough = good.length;
   if (!good.length) return none("none_good_enough");
 
-  const base = assess(product, needs, rules);
   // A Caution product (a trace, a possible source, a potassium salt…) is improved on by anything
   // that passes the person's checks: asking for 10 more points left a Caution 94 with no options
   // at all (re-audit R11). The general-score rule below still keeps worse products out.
   const baseScore = base.status === "caution" ? 0 : (base.score ?? 0);
   const baseGeneral = assess(product, NO_NEEDS, rules).score;
   const words = nameWords(product);
-  const better: Ranked[] = [];
+  const better: Eligible[] = [];
   for (const x of good) {
     if ((x.assessment.score ?? 0) < baseScore + rules.alternativeMargin) continue;
     const general = assess(x.product, NO_NEEDS, rules).score;
@@ -172,22 +237,193 @@ export function recommend(
   }
   funnel.better = better.length;
   if (!better.length) return none("none_better");
+  return { eligible: better, base, empty: null, funnel, usable: usableSoFar };
+}
 
-  better.sort(
+/**
+ * The rule order: personal score, then general score, then how alike the names are, then id.
+ * Returns a new list.
+ */
+export function rankByScore(items: readonly Eligible[]): Eligible[] {
+  return [...items].sort(
     (x, y) =>
       (y.assessment.score ?? 0) - (x.assessment.score ?? 0) ||
       (y.general ?? -1) - (x.general ?? -1) ||
       y.likeness - x.likeness ||
       x.product.id.localeCompare(y.product.id),
   );
+}
+
+/**
+ * Turns an ordered list into what the person sees: the verified tier, then the unverified one,
+ * up to the limit, each option with its reasons; or the reason there are none, with near matches.
+ *
+ * `ordered` may come from anywhere (the rule sort, a learned ranker). It is never trusted: an
+ * entry that isn't in `result.eligible`, or that appears twice, is dropped here.
+ */
+export function present(
+  product: Product,
+  result: EligibleResult,
+  ordered: readonly Eligible[],
+  needs: HealthNeeds,
+  rules: RulesConfig = DEFAULT_RULES,
+  options: RecommendOptions = {},
+): Recommendation {
+  const limit = Math.max(0, Math.floor(options.limit ?? 3));
+  const includeUnverified = options.includeUnverified ?? true;
+  const { funnel, base } = result;
+  if (result.empty === "not_assessed") return { verified: [], unverified: [], empty: "not_assessed", funnel, nearMatches: [], swaps: [] };
+  // Swaps for a sugary drink don't depend on its category, so they come with every answer.
+  const swaps = swapsFor(product, options.swapCandidates ?? [], needs, rules);
+  // Nothing passes every check: the best of the category that is still better (P0-1).
+  const none = (empty: NoOptionsReason): Recommendation => ({
+    verified: [],
+    unverified: [],
+    empty,
+    funnel,
+    nearMatches: includeUnverified ? nearMatchesFor(product, result.usable, needs, rules, Math.min(limit, 3)) : [],
+    swaps,
+  });
+  if (result.empty) return none(result.empty);
+
+  const allowed = new Map(result.eligible.map((e) => [e.product.id, e]));
+  const better: Eligible[] = [];
+  for (const x of ordered) {
+    const e = allowed.get(x.product.id);
+    if (!e) continue;
+    allowed.delete(x.product.id);
+    better.push(e);
+  }
 
   const w = weightsFor(needs, rules);
-  const explain = (x: Ranked): Alternative => ({ product: x.product, assessment: x.assessment, reasons: reasonsFor(product, base, x, w, rules) });
+  const explain = (x: Eligible): Alternative => ({ product: x.product, assessment: x.assessment, reasons: reasonsFor(product, base, x, w, rules) });
   const verified = better.filter((x) => x.product.verified).slice(0, limit).map(explain);
   const unverified = includeUnverified
     ? better.filter((x) => !x.product.verified).slice(0, limit - verified.length).map(explain)
     : [];
-  return { verified, unverified, empty: verified.length + unverified.length ? null : "unverified_only", funnel };
+  if (!verified.length && !unverified.length) return none("unverified_only");
+  return { verified, unverified, empty: null, funnel, nearMatches: [], swaps };
+}
+
+/** The gate, the rule order and the presentation in a row. */
+export function recommend(
+  product: Product,
+  candidates: readonly Product[],
+  needs: HealthNeeds,
+  rules: RulesConfig = DEFAULT_RULES,
+  options: RecommendOptions = {},
+): Recommendation {
+  const r = eligible(product, candidates, needs, rules);
+  return present(product, r, rankByScore(r.eligible), needs, rules, options);
+}
+
+/**
+ * "Better, but not a perfect match" (fix list 2026-11-28 P0-1). Every logged-in person with high
+ * blood pressure, diabetes and a peanut allergy was told none of the other products in the
+ * category pass every check, for Indomie, Milo, Coca-Cola, Coco Pops, Lucozade and Nutzy.
+ *
+ * From the usable products of the category (data and an English list on record, sold here):
+ * - never one that fails an allergy, intolerance, avoid-word or "may contain" check, nor one
+ *   that is Not suitable for any reason or has values under review;
+ * - it must have a personal score, beat the scanned product's personal score by the margin when
+ *   that has one, and never be worse for everyone (general score); with no personal score to
+ *   beat (Not suitable, Not enough data), its general score must beat the scanned one's by the margin.
+ * Ranked like options. Each says what it is better at and why it isn't a perfect match.
+ */
+function nearMatchesFor(product: Product, usable: readonly Product[], needs: HealthNeeds, rules: RulesConfig, limit: number): Alternative[] {
+  if (!usable.length || limit <= 0) return [];
+  const base = assess(product, needs, rules);
+  const baseGeneral = assess(product, NO_NEEDS, rules).score;
+  const basePersonal = base.status === "scored" ? base.score : base.status === "caution" ? 0 : null;
+  if (basePersonal === null && baseGeneral === null) return [];
+  const margin = rules.alternativeMargin;
+  const words = nameWords(product);
+  const found: Eligible[] = [];
+  for (const q of usable) {
+    const a = assess(q, needs, rules);
+    if (a.underReview || a.score === null || (a.status !== "scored" && a.status !== "caution")) continue;
+    if (a.evidence.some((e) => SENSITIVITY_CODES.has(e.code))) continue;
+    const general = assess(q, NO_NEEDS, rules).score;
+    if (general === null) continue;
+    // With no personal score to beat, a sugary drink is never "better" (as for options).
+    if (basePersonal === null && isSugaryDrink(q)) continue;
+    if (basePersonal !== null) {
+      if (a.score < basePersonal + margin) continue;
+      if (baseGeneral !== null && general < baseGeneral) continue;
+    } else if (general < (baseGeneral ?? 0) + margin) continue;
+    found.push({ product: q, assessment: a, general, likeness: likeness(words, nameWords(q)) });
+  }
+  found.sort(
+    (x, y) =>
+      Number(y.product.verified) - Number(x.product.verified) ||
+      (y.assessment.score ?? 0) - (x.assessment.score ?? 0) ||
+      (y.general ?? -1) - (x.general ?? -1) ||
+      y.likeness - x.likeness ||
+      x.product.id.localeCompare(y.product.id),
+  );
+  const w = weightsFor(needs, rules);
+  return found.slice(0, limit).map((x) => ({
+    product: x.product,
+    assessment: x.assessment,
+    reasons: reasonsFor(product, base, x, w, rules),
+    shortfall: shortfallFor(x.product, x.assessment, needs, rules),
+  }));
+}
+
+/** Why a near match isn't a perfect one, most important first (at most 2). */
+function shortfallFor(q: Product, a: Assessment, needs: HealthNeeds, rules: RulesConfig): string[] {
+  const out: string[] = [];
+  if (a.status === "caution") {
+    const why = a.evidence.find((e) => e.code === "ingredient" || e.code === "high");
+    out.push(why ? why.text : "Has something to be careful about for your needs: open it to see what.");
+  }
+  out.push(...conditionLimitFailures(q, needs, rules));
+  if ((a.score ?? 0) < MIN_ALTERNATIVE_SCORE) out.push(`Still only a ${matchLabel(a).toLowerCase()} for you (${a.score}%).`);
+  // Said plainly: a 60 offered beside a product with no score isn't a good match.
+  if (!out.length && (a.score ?? 0) < GOOD_MATCH_SCORE) out.push(`Still only a ${matchLabel(a).toLowerCase()} for you (${a.score}%).`);
+  if (!out.length) out.push("Not clearly better on every check for your needs.");
+  return [...new Set(out)].slice(0, 2);
+}
+
+/**
+ * Swaps for a sugary drink (P0-1): "The result page already tells users plain water is the best
+ * swap but never links to one." Plain water first, then drinks with no sugar and no sweetener
+ * (0.5 g sugar per 100 ml or less), from any category, that pass every check.
+ */
+function swapsFor(product: Product, candidates: readonly Product[], needs: HealthNeeds, rules: RulesConfig): Alternative[] {
+  if (!candidates.length || product.kind !== "drink" || !isSugaryDrink(product) || product.categoryId === "water") return [];
+  const sugar = product.nutr.sugars_g as number;
+  const found: (Eligible & { water: boolean })[] = [];
+  for (const q of candidates) {
+    if (q.id === product.id || q.kind !== "drink" || q.demo || q.soldInNigeria === false) continue;
+    const w = classifyWater(q);
+    const water = !!w && PLAIN_WATER.has(w.type);
+    const a = assess(q, needs, rules);
+    if (a.status !== "scored" || a.score === null || a.underReview || a.score < MIN_ALTERNATIVE_SCORE) continue;
+    // Plain water has nothing to limit (an empty panel isn't a gap, as in assess()).
+    if (!water) {
+      if (!passesConditionLimits(q, needs, rules)) continue;
+      const qs = q.nutr.sugars_g;
+      if (!hasValue(qs) || qs > 0.5) continue;
+      if (!q.ingredients.length || foreignIngredientLanguage(q.ingredients)) continue;
+      // "Unsweetened" means no sweetener either, whatever the person's profile flags.
+      const sweet = (rules.signals ?? SIGNAL_LEXICONS).sweetener ?? SIGNAL_LEXICONS.sweetener;
+      if (findTerms(matchText(q.ingredients), sweet.terms, sweet.exclusions).length) continue;
+    }
+    found.push({ product: q, assessment: a, general: a.score, likeness: 0, water });
+  }
+  found.sort(
+    (x, y) =>
+      Number(y.water) - Number(x.water) ||
+      Number(y.product.verified) - Number(x.product.verified) ||
+      (y.assessment.score ?? 0) - (x.assessment.score ?? 0) ||
+      x.product.id.localeCompare(y.product.id),
+  );
+  return found.slice(0, MAX_SWAPS).map((x) => ({
+    product: x.product,
+    assessment: x.assessment,
+    reasons: [x.water ? `Plain water: no sugar and no calories (this drink has ${sugar} g of sugar per 100 ml)` : `No sugar and no sweetener (this drink has ${sugar} g of sugar per 100 ml)`],
+  }));
 }
 
 // Retest 3 S1: heart disease and gout too (Pepsi and Lucozade were offered with heart disease).
@@ -203,23 +439,37 @@ const CARB_CONDITIONS: readonly ConditionId[] = ["diabetes", "prediabetes", "low
  * Foods eaten a little at a time are judged per portion, like their score.
  */
 export function passesConditionLimits(q: Product, needs: HealthNeeds, rules: RulesConfig = DEFAULT_RULES): boolean {
-  if (!needs.conditions.length) return true;
+  return conditionLimitFailures(q, needs, rules).length === 0;
+}
+
+/** The limits of passesConditionLimits that a product fails, as sentences (empty: it passes). */
+export function conditionLimitFailures(q: Product, needs: HealthNeeds, rules: RulesConfig = DEFAULT_RULES): string[] {
+  if (!needs.conditions.length) return [];
+  const out: string[] = [];
   const portion = portionFor(q);
   const view = portion ? portionView(q, rules, portion) : { product: q, rules };
+  const unit = unitFor(q.kind);
+  const per100 = (n: NutrientKey) => `${formatNutrient(n, q.nutr[n] as number)} per 100 ${unit}`;
   const w = weightsFor(needs, rules);
   for (const n of Object.keys(w) as NutrientKey[]) {
     if ((w[n] ?? 0) < 2) continue;
     const v = view.product.nutr[n];
-    if (!hasValue(v) || band(v, q.kind, n, view.rules) === "red") return false;
+    if (!hasValue(v)) out.push(`No ${NUTRIENT_LABEL[n].toLowerCase()} value on record, and it matters for your needs.`);
+    else if (band(v, q.kind, n, view.rules) === "red") out.push(`High ${NUTRIENT_LABEL[n].toLowerCase()} for your needs: ${per100(n)}.`);
   }
   if (needs.conditions.some((c) => SUGAR_CONDITIONS.includes(c))) {
     const sugar = view.product.nutr.sugars_g;
-    if (!hasValue(sugar)) return false;
-    const b = band(sugar, q.kind, "sugars_g", view.rules);
-    if (q.kind === "drink" ? b !== "green" : b === "red") return false;
+    if (!hasValue(sugar)) out.push("No sugar value on record, and it matters for your needs.");
+    else {
+      const b = band(sugar, q.kind, "sugars_g", view.rules);
+      if (q.kind === "drink" && b !== "green")
+        out.push(`Still has sugar: ${per100("sugars_g")}. For your needs a drink should have ${view.rules.thresholds.drink.sugars_g[0]} g or less.`);
+      else if (q.kind === "food" && b === "red") out.push(`High sugar for your needs: ${per100("sugars_g")}.`);
+    }
   }
-  if (q.kind === "food" && needs.conditions.some((c) => CARB_CONDITIONS.includes(c)) && hasValue(q.carbs_g) && q.carbs_g > CARB_BANDS.food[1]) return false;
-  return true;
+  if (q.kind === "food" && needs.conditions.some((c) => CARB_CONDITIONS.includes(c)) && hasValue(q.carbs_g) && q.carbs_g > CARB_BANDS.food[1])
+    out.push(`High carbohydrate for your needs: ${q.carbs_g} g per 100 g.`);
+  return [...new Set(out)];
 }
 
 /** Verified options only (the first tier of `recommend`). */
@@ -278,12 +528,15 @@ function likeness(a: Set<string>, b: Set<string>): number {
  * the values to compare; otherwise what is good about the option itself, so an option is never
  * shown without saying why (a product with no panel on record had nothing to compare with).
  */
-function reasonsFor(product: Product, base: Assessment, x: Ranked, w: Weights, rules: RulesConfig): string[] {
+function reasonsFor(product: Product, base: Assessment, x: Eligible, w: Weights, rules: RulesConfig): string[] {
   const unit = unitFor(product.kind);
   const priority = (Object.keys(w) as NutrientKey[]).sort((a, b) => (w[b] ?? 0) - (w[a] ?? 0));
   // Most important nutrient first; among equal weights, the biggest improvement first.
+  // Values the engine itself marked "Data under review" aren't compared with: "95% less sugar"
+  // than a number that can't be right says nothing (audit of 2026-12-04).
+  const compare = !base.underReview;
   const cuts: { n: NutrientKey; pct: number }[] = [];
-  for (const n of priority) {
+  for (const n of compare ? priority : []) {
     const c = product.nutr[n];
     const v = x.product.nutr[n];
     if (hasValue(c) && hasValue(v) && c > 0 && v < c) {
@@ -297,11 +550,16 @@ function reasonsFor(product: Product, base: Assessment, x: Ranked, w: Weights, r
   for (const f of base.flags ?? []) if (!(x.assessment.flags ?? []).includes(f)) reasons.push(SIGNAL_REASON[f]);
   const cf = product.fibre_g;
   const vf = x.product.fibre_g;
-  if (hasValue(vf) && vf >= 3 && (!hasValue(cf) || vf >= cf * 1.5)) reasons.push(`More fibre: ${vf} g per 100 ${unit}`);
+  if (compare && hasValue(vf) && vf >= 3 && (!hasValue(cf) || vf >= cf * 1.5)) reasons.push(`More fibre: ${vf} g per 100 ${unit}`);
 
   if (!reasons.length) {
     // Nothing to compare: say what the option has going for it, the person's priorities first.
+    // A drink with no fat in it isn't recommended for being low in fat ("Low fat: 0 g per 100 ml"
+    // was the reason given for Coca-Cola and Pepsi).
+    const fat = x.product.nutr.fat_g;
+    const fatFree = x.product.kind === "drink" && (!hasValue(fat) || fat < 0.5);
     for (const n of priority) {
+      if (fatFree && (n === "fat_g" || n === "saturates_g")) continue;
       const v = x.product.nutr[n];
       if (hasValue(v) && band(v, x.product.kind, n, rules) === "green")
         reasons.push(`Low ${NUTRIENT_LABEL[n].toLowerCase()}: ${formatNutrient(n, v)} per 100 ${unit}`);
@@ -314,4 +572,52 @@ function reasonsFor(product: Product, base: Assessment, x: Ranked, w: Weights, r
     (base.status === "not_suitable" || base.status === "caution") && base.evidence.some((e) => SENSITIVITY_CODES.has(e.code));
   if (failedSensitivity) reasons.unshift("Passes your allergy and intolerance checks");
   return reasons.slice(0, 3);
+}
+
+// ---------------------------------------------------------------- lower in one nutrient
+
+/** A same-category product clearly lower in one nutrient, for the food log's suggestions. */
+export interface LowerOption {
+  product: Product;
+  assessment: Assessment;
+  /** Its value per 100 g or ml, and the logged product's. */
+  value: number;
+  from: number;
+}
+
+/** "Clearly lower": at most this share of the logged product's value per 100. */
+export const LOWER_SHARE = 0.75;
+
+/**
+ * Products to choose instead of one that adds a lot of `nutrient` to someone's log (owner
+ * feedback 2026-12-05: "recommend healthier choices"). Same safety as better options: the
+ * same pool (category, kind, sold in Nigeria, not demo), usable data, and the person's own
+ * checks (status Scored, not under review, every condition limit). Then it must be clearly
+ * lower in the nutrient per 100 and at least a Moderate match. Lowest first, then best match.
+ */
+export function lowerIn(
+  product: Product,
+  candidates: readonly Product[],
+  needs: HealthNeeds,
+  nutrient: "energy_kcal" | "fat_g" | "saturates_g" | "sugars_g" | "salt_g",
+  rules: RulesConfig = DEFAULT_RULES,
+  max = 2,
+): LowerOption[] {
+  const from = product.nutr[nutrient];
+  if (!hasValue(from) || from <= 0 || !product.categoryId || product.categoryId === UNCATEGORISED) return [];
+  return candidates
+    .filter((q) => q.categoryId === product.categoryId && q.kind === product.kind && q.id !== product.id && !q.demo && q.soldInNigeria !== false)
+    .filter((q) => q.completeness >= rules.alternativeMinCompleteness && q.ingredients.length > 0 && !foreignIngredientLanguage(q.ingredients))
+    .filter((q) => hasValue(q.nutr[nutrient]) && (q.nutr[nutrient] as number) <= from * LOWER_SHARE)
+    .map((q) => ({ product: q, assessment: assess(q, needs, rules), value: q.nutr[nutrient] as number, from }))
+    .filter(
+      (x) =>
+        x.assessment.status === "scored" &&
+        x.assessment.score !== null &&
+        x.assessment.score >= MIN_ALTERNATIVE_SCORE &&
+        !x.assessment.underReview &&
+        passesConditionLimits(x.product, needs, rules),
+    )
+    .sort((a, b) => a.value - b.value || (b.assessment.score ?? 0) - (a.assessment.score ?? 0) || a.product.id.localeCompare(b.product.id))
+    .slice(0, max);
 }

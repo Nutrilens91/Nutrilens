@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { compareNutrients, formatNutrient, hasValue, NUTRIENT_LABEL } from "@nutrilens/rules";
 import f from "@/components/forms.module.css";
-import { PublicBar } from "@/components/public-bar";
-import { SourceBadge } from "@/components/product-panels";
+import r from "@/components/result.module.css";
+import { SignedInFrame } from "@/components/signed-in-frame";
+import { ResultThumb, SourceBadge } from "@/components/product-panels";
 import { SignedInSwitch } from "@/components/signed-in";
 import s from "@/components/ui.module.css";
 import type { CatalogueProduct } from "@/lib/catalogue-types";
+import { foodinfoImageUrl } from "@/lib/foodinfo-image";
 import { categoryProducts, getProduct, searchProducts } from "@/server/catalogue";
 
 export const metadata: Metadata = { title: "Compare products", robots: { index: false } };
@@ -26,8 +28,7 @@ export default async function ComparePage({ searchParams }: Props) {
   const q = str(sp.q);
 
   return (
-    <main id="main" className={s.page}>
-      <PublicBar />
+    <SignedInFrame>
       <h1 className={s.h1}>Compare</h1>
       {!a ? (
         <Picker title="Pick the first product" q={q} exclude={null} params={{}} />
@@ -41,7 +42,7 @@ export default async function ComparePage({ searchParams }: Props) {
       ) : (
         <Table a={a} b={b} />
       )}
-    </main>
+    </SignedInFrame>
   );
 }
 
@@ -74,15 +75,17 @@ async function Picker({ title, q, exclude, params }: { title: string; q: string;
         </p>
       )}
       {list.map((p) => (
-        <Link key={p.id} className={s.listItem} href={`/compare?${new URLSearchParams({ ...params, [slot]: p.id })}`}>
-          <span>
+        <Link key={p.id} className={s.resultItem} href={`/compare?${new URLSearchParams({ ...params, [slot]: p.id })}`}>
+          <ResultThumb name={p.name} src={p.source === "foodinfo" ? foodinfoImageUrl(p.imageUrl) : null} />
+          <span className={s.resultBody}>
             <span className={s.listTitle}>{p.name}</span>
-            <br />
             <span className={s.listSub}>
               {p.brand} · {p.categoryName}
             </span>
           </span>
-          <SourceBadge product={p} />
+          <span className={s.resultLabels}>
+            <SourceBadge product={p} />
+          </span>
         </Link>
       ))}
     </section>
@@ -108,10 +111,12 @@ function Table({ a, b }: { a: CatalogueProduct; b: CatalogueProduct }) {
         Per 100 {unitA === unitB ? unitA : `${unitA} / ${unitB}`}
       </h2>
       {unitA !== unitB && <p className={s.note}>One is a food and one a drink, so the values are per 100 g and per 100 ml.</p>}
-      <table className={s.table}>
+      <table className={`${s.table} ${r.compareTable}`}>
         <thead>
           <tr>
-            <th scope="col">Nutrient</th>
+            <th scope="col">
+              <span className="visually-hidden">Nutrient</span>
+            </th>
             {[a, b].map((p) => (
               <th key={p.id} scope="col">
                 <Link href={`/p/${p.id}`}>{p.name}</Link>

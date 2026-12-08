@@ -3,6 +3,7 @@ import Link from "next/link";
 import f from "@/components/forms.module.css";
 import { Notice } from "@/components/notice";
 import { PasswordField } from "@/components/password-field";
+import { RememberedEmail } from "@/components/remembered-email";
 import { Turnstile } from "@/components/turnstile";
 import s from "@/components/ui.module.css";
 import { config } from "@/server/config";
@@ -15,7 +16,7 @@ export default async function SignUpPage({ searchParams }: { searchParams: Searc
   const sp = await searchParams;
   // Closed beta (docs/beta-plan.md): the server refuses new accounts without a cohort code.
   const inviteOnly = (process.env.BETA_INVITE_CODES ?? "").trim() !== "";
-  // Temporary direct sign-up (config.simpleAuth): password here, no security check, no email link.
+  // Direct sign-up (config.simpleAuth, no email provider set up): password here, no email link.
   const direct = config.simpleAuth;
   return (
     <AuthShell
@@ -30,7 +31,8 @@ export default async function SignUpPage({ searchParams }: { searchParams: Searc
       <form method="post" action="/api/auth/sign-up" className={f.form}>
         <label className={f.field}>
           Email
-          <input className={f.input} type="email" name="email" autoComplete="email" required maxLength={254} />
+          {/* Kept after an error such as a weak password (UX audit 2026-11-28); never put in the URL. */}
+          <RememberedEmail hasError={typeof sp.e === "string" && sp.e !== ""} />
         </label>
         {direct && <PasswordField label="Password" hint="At least 10 characters. A short phrase is easiest to remember." autoComplete="new-password" minLength={10} />}
         {inviteOnly && (

@@ -64,6 +64,12 @@ export async function rekeyAll(db: Db, ring: Keyring, opts: { dryRun?: boolean; 
           const v = next(s.enc!, `scan:${u.id}`);
           if (v) await tx.update(schema.scans).set({ resultEnc: v }).where(eq(schema.scans.id, s.id));
         }
+        // Feature snapshots of consented recommendation events (migration 0022).
+        const events = await tx.select({ id: schema.recEvents.id, enc: schema.recEvents.featuresEnc }).from(schema.recEvents).where(isNotNull(schema.recEvents.featuresEnc));
+        for (const e of events) {
+          const v = next(e.enc!, `rec:${u.id}`);
+          if (v) await tx.update(schema.recEvents).set({ featuresEnc: v }).where(eq(schema.recEvents.id, e.id));
+        }
       });
       // users has no row-level security (and the app role can't write it): plain connection.
       if (u.mfa) {

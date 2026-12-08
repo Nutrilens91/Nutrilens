@@ -84,6 +84,9 @@ export interface LabelLine {
 
 const fmtNum = (v: number) => (v >= 1000 ? Math.round(v).toLocaleString("en-GB") : String(Math.round(v * 100) / 100));
 
+/** A worked-out amount (per serving): no more digits than the label it came from can support. */
+const fmtWorked = (v: number) => (v >= 100 ? Math.round(v).toLocaleString("en-GB") : v >= 10 ? String(Math.round(v * 10) / 10) : String(Math.round(v * 100) / 100));
+
 /**
  * The full label as NutriLens holds it. Core lines always show ("Not on label" when missing);
  * the rest only when the label gives them. Per serving when a serving is known (P2-10).
@@ -112,7 +115,7 @@ export function labelLines(input: Product, rules: RulesConfig = DEFAULT_RULES): 
       label,
       sub: o.sub,
       per100: has ? `${o.estimate ? "about " : ""}${fmtNum(v as number)} ${unit}${o.estimate ? " (typical, not on label)" : ""}` : "Not on label",
-      perServing: has && serving && o.scale !== false ? `${o.estimate ? "about " : ""}${fmtNum(((v as number) * serving.size) / 100)} ${unit}` : null,
+      perServing: has && serving && o.scale !== false ? `${o.estimate ? "about " : ""}${fmtWorked(((v as number) * serving.size) / 100)} ${unit}` : null,
       ...(b ? { band: { word: BAND_WORD[b], tone: BAND_TONE[b] } } : {}),
     };
   };
@@ -138,6 +141,25 @@ export function labelLines(input: Product, rules: RulesConfig = DEFAULT_RULES): 
     line("iron_mg", "Iron", x.iron_mg, "mg"),
     line("calcium_mg", "Calcium", x.calcium_mg, "mg"),
     line("folate_ug", "Folate", x.folate_ug, "µg"),
+    // Vitamins and minerals: only when the label gives them.
+    line("vitamin_a_ug", "Vitamin A", x.vitamin_a_ug, "µg"),
+    line("vitamin_d_ug", "Vitamin D", x.vitamin_d_ug, "µg"),
+    line("vitamin_e_mg", "Vitamin E", x.vitamin_e_mg, "mg"),
+    line("vitamin_k_ug", "Vitamin K", x.vitamin_k_ug, "µg"),
+    line("vitamin_c_mg", "Vitamin C", x.vitamin_c_mg, "mg"),
+    line("thiamin_mg", "Thiamin (B1)", x.thiamin_mg, "mg"),
+    line("riboflavin_mg", "Riboflavin (B2)", x.riboflavin_mg, "mg"),
+    line("niacin_mg", "Niacin (B3)", x.niacin_mg, "mg"),
+    line("pantothenic_acid_mg", "Pantothenic acid (B5)", x.pantothenic_acid_mg, "mg"),
+    line("vitamin_b6_mg", "Vitamin B6", x.vitamin_b6_mg, "mg"),
+    line("biotin_ug", "Biotin", x.biotin_ug, "µg"),
+    line("vitamin_b12_ug", "Vitamin B12", x.vitamin_b12_ug, "µg"),
+    line("magnesium_mg", "Magnesium", x.magnesium_mg, "mg"),
+    line("zinc_mg", "Zinc", x.zinc_mg, "mg"),
+    line("iodine_ug", "Iodine", x.iodine_ug, "µg"),
+    line("selenium_ug", "Selenium", x.selenium_ug, "µg"),
+    line("copper_mg", "Copper", x.copper_mg, "mg"),
+    line("manganese_mg", "Manganese", x.manganese_mg, "mg"),
   ].filter((l): l is LabelLine => l !== null);
   return { lines, serving };
 }

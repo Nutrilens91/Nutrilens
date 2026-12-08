@@ -4,6 +4,20 @@ import type { RulesConfig } from "./types";
 import { ANY_RED_CAP } from "./types";
 
 /**
+ * Rules version 2026.12.1 (recommendation audit of 2026-12-04): a drink with no sugar value on
+ * record has no score (it scored up to 100 on fat, saturates and salt); 0 g of saturated fat next
+ * to 5 g of fat or more is a blank, not a value; a chocolate drink powder outside 300 to 560 kcal
+ * per 100 g is Data under review (an "as prepared" panel among powders). Options: when the scanned
+ * product has no score, only a Good match is offered and never a sugary drink; no comparisons
+ * with values that are under review; a drink with no fat isn't recommended for being low in fat.
+ *
+ * Rules version 2026.11.30 (fix list of 2026-11-28): a drink over 5 g sugar per 100 ml, or over
+ * 25 g in one serving, is Not suitable with diabetes, prediabetes or weight loss (it was a Poor
+ * match, with "Diabetes: sugar medium"); a result with no score shows no "Score capped" lines;
+ * plain water with nothing on record says it was rated as plain water. Options: when nothing
+ * passes every check, up to 3 better products as "Better, but not a perfect match", and water or
+ * unsweetened drinks as swaps for a sugary drink.
+ *
  * Rules version 2026.11.29 (after Retest 4, 2026-11-27): with no ingredient list, a diet
  * (halal, vegetarian, vegan) is "Not enough data" as allergies are (the name check still applies);
  * a Coca-Cola or Pepsi cola counts as caffeinated from its brand when the name shown leaves the
@@ -111,7 +125,7 @@ import { ANY_RED_CAP } from "./types";
  * Local-language terms (marked "(local)") must be confirmed by native speakers before launch. Clinical sign-off by a registered dietitian is a launch gate.
  */
 export const DEFAULT_RULES: Readonly<RulesConfig> = Object.freeze<RulesConfig>({
-  version: "2026.11.29",
+  version: "2026.12.1",
   thresholds: {
     food: {
       sugars_g: [5, 22.5],

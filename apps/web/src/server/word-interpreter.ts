@@ -14,6 +14,7 @@ import {
   type WordLists,
 } from "@nutrilens/rules";
 import { and, eq, inArray, schema, sql } from "@nutrilens/db";
+import { aiModel, askForJson } from "./ai";
 import { getDb } from "./db";
 import { rateLimit } from "./ops";
 import { getActiveRules } from "./rules-store";
@@ -43,7 +44,8 @@ export function wordInterpreterProvider(): WordInterpreterProvider {
   return v === "anthropic" || v === "fixture" ? v : "none";
 }
 
-export const WORD_INTERPRETER_MODEL = "claude-opus-5-5";
+/** The model words are put to (ai.ts); each stored meaning records the one that answered. */
+export const wordInterpreterModel = aiModel;
 
 /** What the interpreter says about one word, as stored. */
 export type WordMeaning =
@@ -100,35 +102,15 @@ For each word, return:
 
 async function askClaude(words: readonly string[]): Promise<Map<string, { meaning: WordMeaning; model: string }>> {
   const out = new Map<string, { meaning: WordMeaning; model: string }>();
-  const Anthropic = (await import("@anthropic-ai/sdk")).default;
-  const { zodOutputFormat } = await import("@anthropic-ai/sdk/helpers/zod");
-  const client = new Anthropic({ timeout: 60_000, maxRetries: 1 });
-  const response = await client.beta.messages.create({
-    model: WORD_INTERPRETER_MODEL,
-    max_tokens: 16000,
-    // If the safety classifier declines, retry on Anthropic's recommended fallback model.
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    output_config: { effort: "medium", format: zodOutputFormat(Schema) },
-    system: prompt(),
-    // The words and nothing else: no user, no profile.
-    messages: [{ role: "user", content: words.join("\n") }],
-  });
-  if (response.stop_reason === "refusal" || response.stop_reason === "max_tokens") return out;
-  let json: unknown;
-  try {
-    json = JSON.parse(response.content.map((b) => (b.type === "text" ? b.text : "")).join(""));
-  } catch {
-    return out;
-  }
-  const parsed = Schema.safeParse(json);
-  if (!parsed.success) return out;
+  // The words and nothing else: no user, no profile.
+  const answer = await askForJson({ schema: Schema, effort: "medium", system: prompt(), content: words.join("\n"), timeoutMs: 60_000, maxRetries: 1 });
+  if (!answer) return out;
   const asked = new Set(words.map(fold));
-  for (const w of parsed.data.words) {
+  for (const w of answer.data.words) {
     const key = fold(w.word);
     if (!asked.has(key) || out.has(key)) continue;
     const meaning = checked(w);
-    if (meaning) out.set(key, { meaning, model: response.model });
+    if (meaning) out.set(key, { meaning, model: answer.model });
   }
   return out;
 }

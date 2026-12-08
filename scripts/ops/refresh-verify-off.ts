@@ -1,14 +1,15 @@
 /**
- * DEV CATALOGUE ONLY: refresh every product from Open Food Facts and bulk-verify the ones that
- * pass NutriLens's own data checks.
+ * DEV CATALOGUE ONLY: refresh every product from Open Food Facts and mark the ones that pass
+ * NutriLens's own data checks as "Auto-checked import".
  *
  *   tsx scripts/ops/refresh-verify-off.ts fetch <pgliteDir> <cache.json>   (read-only; calls OFF)
  *   tsx scripts/ops/refresh-verify-off.ts apply <pgliteDir> <cache.json> <report.json>
  *
- * Why dev only: in production "verified" means staff checked the physical pack and a second
- * reviewer approved (four-eyes, A2). This script verifies from Open Food Facts data alone, so it
- * refuses DATABASE_URL (Postgres) and labels every version it verifies as such, in the version's
- * review note and in the notes shown on the product page.
+ * It NEVER sets a product to "verified" (fix list 2026-11-28 P0-5): verified means staff checked
+ * the physical pack and a second reviewer approved (four-eyes, A2). Products that pass the
+ * automatic checks stay unverified, with a review note starting "Auto-checked in bulk", which the
+ * app shows as "Auto-checked import". It refuses to run against Postgres (DATABASE_URL), with
+ * NODE_ENV=production, or on any data directory outside a ".data" folder.
  *
  * Sources, best first: the live OFF record (with the curated snapshot overrides for name, brand,
  * category, kind and pack size applied on top), then the local OFF snapshot, then what we already
@@ -25,7 +26,8 @@ const OFF_NOTE = "From Open Food Facts; not yet checked by NutriLens.";
 // Shown as "Auto-checked import", never "Checked against pack" (fix plan P0-07): the review note
 // below starts "Bulk-verified", which is how the app tells this apart from a staff pack check.
 const VERIFIED_NOTE = `Auto-checked in bulk from Open Food Facts data on ${TODAY}; not checked against the physical pack. Always read the pack.`;
-const REVIEW_NOTE = `Bulk-verified from Open Food Facts (${TODAY}) by scripts/ops/refresh-verify-off.ts on the dev catalogue. No pack check, no second reviewer.`;
+// Starts "Auto-checked in bulk": BULK_VERIFIED in apps/web/src/lib/catalogue-quality.ts reads it as auto-checked.
+const REVIEW_NOTE = `Auto-checked in bulk from Open Food Facts (${TODAY}) by scripts/ops/refresh-verify-off.ts on the dev catalogue. Not verified: no pack check, no second reviewer.`;
 const UA = "NutriLens/0.1 (packaged-food lookup; Nigeria)";
 const DELAY_MS = 700; // ~85 requests a minute: under OFF's 100/min limit for product reads.
 
@@ -35,6 +37,9 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function openDb(dir: string) {
   if (process.env.DATABASE_URL) throw new Error("Refusing to run with DATABASE_URL set: this script is for a local PGlite dev catalogue only.");
+  if (process.env.NODE_ENV === "production") throw new Error("Refusing to run with NODE_ENV=production: this script is for a local PGlite dev catalogue only.");
+  // A local PGlite folder (apps/web/.data/dev, or a copy in a .data folder), never anything else.
+  if (!/(?:^|[\\/])\.data[\\/]/.test(dir.replace(/[\\/]+$/, "") + "/")) throw new Error(`Refusing to run on ${dir}: give a PGlite folder inside a ".data" directory.`);
   return connect({ dataDir: dir });
 }
 
@@ -83,7 +88,7 @@ async function fetchAll(dir: string, cachePath: string) {
 }
 
 type Version = typeof schema.productVersions.$inferSelect;
-type Outcome = { id: string; barcode: string | null; source: string; action: "verified" | "updated" | "unchanged" | "kept"; completeness: number; missing: string[]; problems: string[] };
+type Outcome = { id: string; barcode: string | null; source: string; action: "auto_checked" | "updated" | "unchanged" | "kept"; completeness: number; missing: string[]; problems: string[] };
 
 function missingOf(name: string, brand: string, packSize: number | null, ingredients: string[], nutr: Record<string, number | null>, categoryId: string) {
   const out: string[] = [];
@@ -110,7 +115,7 @@ async function apply(dir: string, cachePath: string, reportPath: string) {
 
   for (const p of products) {
     const [cur] = (await db.select().from(schema.productVersions).where(eq(schema.productVersions.id, p.currentVersionId!)).limit(1)) as [Version];
-    if (p.status === "verified" && !cur.reviewNote?.startsWith("Bulk-verified")) {
+    if (p.status === "verified" && !/^(?:Bulk-verified|Auto-checked in bulk)/.test(cur.reviewNote ?? "")) {
       // Already verified by people: leave it alone.
       report.push({ id: p.id, barcode: p.barcode, source: "kept (staff-verified)", action: "kept", completeness: cur.completeness, missing: [], problems: cur.problems });
       continue;
@@ -187,7 +192,9 @@ async function apply(dir: string, cachePath: string, reportPath: string) {
       (["name", "brand", "kind", "categoryId", "packSize", "ingredientsText", "mayContain", "labelBasis", "servingSize", "energyKcal", "fatG", "saturatesG", "sugarsG", "saltG", "carbsG", "proteinG", "fibreG"] as const).every(
         (k) => (next[k] ?? null) === (cur[k] ?? null),
       ) && JSON.stringify(next.label) === JSON.stringify(cur.label);
-    if (same && verify === cur.verifies) {
+    // "verify" now means "passed the automatic checks": the review note records it, never the status.
+    const alreadyAuto = /^(?:Bulk-verified|Auto-checked in bulk)/.test(cur.reviewNote ?? "");
+    if (same && verify === alreadyAuto && p.status !== "verified") {
       report.push({ id: p.id, barcode: p.barcode, source, action: "unchanged", completeness, missing, problems: next.problems });
       continue;
     }
@@ -222,7 +229,8 @@ async function apply(dir: string, cachePath: string, reportPath: string) {
           notes,
           problems: next.problems,
           completeness,
-          verifies: verify,
+          // Never a verifying version: only a pack check and a second reviewer verify (P0-5).
+          verifies: false,
           needsSecondReview: false,
           source: "off",
           sourceRef: next.sourceRef,
@@ -238,17 +246,18 @@ async function apply(dir: string, cachePath: string, reportPath: string) {
           currentVersionId: v!.id,
           categoryId: next.categoryId,
           searchText: normalize(`${next.name} ${next.brand} ${cats.get(next.categoryId) ?? ""}`).slice(0, 500),
-          status: verify ? "verified" : p.status === "verified" ? "unverified" : p.status,
+          // Never "verified" (fix list 2026-11-28 P0-5); an earlier bulk "verified" goes back to unverified.
+          status: p.status === "verified" ? "unverified" : p.status,
           updatedAt: new Date(),
         })
         .where(eq(schema.products.id, p.id));
     });
     changedIds.push(p.id);
-    report.push({ id: p.id, barcode: p.barcode, source, action: verify ? "verified" : "updated", completeness, missing, problems: next.problems });
+    report.push({ id: p.id, barcode: p.barcode, source, action: verify ? "auto_checked" : "updated", completeness, missing, problems: next.problems });
   }
 
   const count = (a: Outcome["action"]) => report.filter((r) => r.action === a).length;
-  const summary = { verified: count("verified"), updated: count("updated"), unchanged: count("unchanged"), kept: count("kept") };
+  const summary = { autoChecked: count("auto_checked"), updated: count("updated"), unchanged: count("unchanged"), kept: count("kept") };
   await db.insert(schema.auditLog).values({
     action: "catalogue.bulk_off_refresh",
     actorId: admin?.id ?? null,

@@ -11,10 +11,14 @@
  * - keeps to a monthly budget of product lookups and requests (the free tier is 100 lookups
  *   and 1,000 requests a month), counted in the database across all processes;
  * - fetches one product at a time (never "list everything").
+ *
+ * Plans (hellofoodinfo.com/pricing and /docs/errors, read 2026-11-29): Free 15 requests a
+ * minute; Explorer 50/min, 2,500/month; Organization 100/min, 10,000/month. Going over the
+ * per-minute limit gives 429 with Retry-After; that is "busy", not the monthly "budget".
  */
 import { and, eq, schema, sql, type Db } from "@nutrilens/db";
 import { decryptFoodinfo } from "./foodinfo-crypto";
-import { foodinfoBarcodes, mapFoodinfoProduct, type FoodinfoImport } from "./foodinfo-map";
+import { foodinfoItems, foodinfoListedBarcodes, mapFoodinfoProduct, type FoodinfoImport } from "./foodinfo-map";
 import { storeExternalProduct } from "./external-import";
 
 export interface FoodinfoSettings {
@@ -28,6 +32,15 @@ export interface FoodinfoSettings {
   lookup: boolean;
   monthlyLookups: number;
   monthlyRequests: number;
+  /** Your plan's requests per minute; the import script paces itself to this. */
+  perMinute: number;
+  /** One page of 100 products a day is added or brought up to date (foodinfo-sync.ts). FOODINFO_DAILY_SYNC=0 turns it off. */
+  dailySync: boolean;
+  /**
+   * FOODINFO_MADE_IN, for example "Nigeria": the page sync only ADDS products Foodinfo says were made
+   * there. Products already in the catalogue are kept up to date as before. Unset: everything is added.
+   */
+  madeIn?: string;
 }
 
 export function foodinfoSettings(env: Readonly<Record<string, string | undefined>> = process.env): FoodinfoSettings {
@@ -49,10 +62,25 @@ export function foodinfoSettings(env: Readonly<Record<string, string | undefined
     lookup: env.FOODINFO_LOOKUP === "1",
     monthlyLookups: int(env.FOODINFO_MONTHLY_LOOKUPS, 100),
     monthlyRequests: int(env.FOODINFO_MONTHLY_REQUESTS, 1000),
+    perMinute: Math.max(1, int(env.FOODINFO_PER_MINUTE, 15)),
+    dailySync: env.FOODINFO_DAILY_SYNC !== "0",
+    madeIn: (env.FOODINFO_MADE_IN ?? "").trim().slice(0, 60),
   };
 }
 
-export type FoodinfoError = "disabled" | "budget" | "absent" | "error";
+/** "busy": over the per-minute limit (429), try again in a minute. "budget": this month's is spent. */
+export type FoodinfoError = "disabled" | "budget" | "busy" | "absent" | "error";
+
+/**
+ * The decrypted payload may itself be `{ success, data }` (docs › Errors › Troubleshooting):
+ * returns what's inside, or "absent" when it says success: false.
+ */
+export function unwrapFoodinfo(value: unknown): unknown | "absent" {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  const o = value as { success?: unknown; data?: unknown };
+  if (o.success === false) return "absent";
+  return "success" in o && "data" in o ? (o.data ?? "absent") : value;
+}
 
 function monthStart(now = new Date()): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
@@ -102,25 +130,39 @@ async function get(db: Db, s: FoodinfoSettings, path: string, lookup: boolean): 
       cache: "no-store",
     });
     if (res.status === 404) return "absent";
-    if (res.status === 429) return "budget";
+    if (res.status === 429) return "busy";
     if (!res.ok) return "error";
     const text = await res.text();
     if (text.length > 4_000_000) return "error";
     const body = JSON.parse(text) as { success?: boolean; data?: unknown };
     if (body.success === false) return "absent";
-    // Encrypted endpoints send a base64 envelope; anything else is used as it is.
-    return typeof body.data === "string" ? decryptFoodinfo(body.data, s.encryptionKey) : (body.data ?? body);
+    // Encrypted endpoints send `{ encrypted: true, data: "<base64 envelope>" }`; anything else is used as it is.
+    return unwrapFoodinfo(typeof body.data === "string" ? decryptFoodinfo(body.data, s.encryptionKey) : (body.data ?? body));
   } catch {
     return "error";
   }
 }
 
-/** Full product (label, nutrition, NAFDAC, NOVA) by barcode. Counts as one lookup. */
-export async function fetchFoodinfoProduct(db: Db, gtin: string, s = foodinfoSettings()): Promise<FoodinfoImport | FoodinfoError> {
-  if (!/^\d{8,14}$/.test(gtin)) return "absent";
-  const r = await get(db, s, `/products/${gtin}`, true);
+/**
+ * One raw GET, decrypted and unwrapped but not mapped: for `import-foodinfo --probe`, to check
+ * the live reply shapes against the docs. Spends one request (and a lookup when `lookup`).
+ */
+export function foodinfoRaw(db: Db, path: string, lookup = false, s = foodinfoSettings()): Promise<unknown | FoodinfoError> {
+  return get(db, s, path, lookup);
+}
+
+/**
+ * Full product (label, nutrition, NAFDAC, NOVA) by barcode. Counts as one lookup. `askAs` is the
+ * form Foodinfo files the barcode under when that isn't our normalised one (a 12-digit UPC, or
+ * 14 digits with a leading 0): it only answers to that exact form.
+ */
+export async function fetchFoodinfoProduct(db: Db, gtin: string, s = foodinfoSettings(), askAs = gtin): Promise<FoodinfoImport | FoodinfoError> {
+  if (!/^\d{8,14}$/.test(gtin) || !/^\d{8,14}$/.test(askAs)) return "absent";
+  const r = await get(db, s, `/products/${askAs}`, true);
   if (typeof r === "string") return r as FoodinfoError;
-  return mapFoodinfoProduct(r) ?? "absent";
+  const imp = mapFoodinfoProduct(r);
+  // A different product than the one asked for is not an answer.
+  return imp && imp.gtin === gtin ? imp : "absent";
 }
 
 export type FoodinfoFilter = "search" | "brand" | "manufacturer" | "category" | "country";
@@ -133,21 +175,47 @@ export async function listFoodinfoBarcodes(
   page = 1,
   s = foodinfoSettings(),
 ): Promise<string[] | FoodinfoError> {
+  const r = await listFoodinfoListedBarcodes(db, filter, value, page, s);
+  return typeof r === "string" ? r : r.map((o) => o.gtin);
+}
+
+/** As listFoodinfoBarcodes, with the form Foodinfo files each barcode under (see fetchFoodinfoProduct). */
+export async function listFoodinfoListedBarcodes(
+  db: Db,
+  filter: FoodinfoFilter,
+  value: string,
+  page = 1,
+  s = foodinfoSettings(),
+): Promise<{ gtin: string; listed: string }[] | FoodinfoError> {
   const q = encodeURIComponent(value.slice(0, 100));
   const path =
     filter === "search" ? `/products/search?query=${q}&page=${page}&limit=100` : `/products/filter/${filter}?${filter}=${q}&page=${page}&limit=100`;
   const r = await get(db, s, path, false);
   if (typeof r === "string") return r as FoodinfoError;
-  return foodinfoBarcodes(r);
+  return foodinfoListedBarcodes(r);
+}
+
+/** How many products one page of the daily sync holds (the API's most per page). */
+export const FOODINFO_PAGE_SIZE = 100;
+
+/**
+ * One page of Foodinfo's product list, each item with its full label data (as GET
+ * /products/:barcode gives it). One request, no lookups. Used by the daily sync
+ * (foodinfo-sync.ts), one page a day: never "everything at once".
+ */
+export async function listFoodinfoPage(db: Db, page: number, s = foodinfoSettings()): Promise<unknown[] | FoodinfoError> {
+  const r = await get(db, s, `/products?page=${Math.max(1, Math.floor(page))}&limit=${FOODINFO_PAGE_SIZE}`, false);
+  if (typeof r === "string") return r as FoodinfoError;
+  return foodinfoItems(r);
 }
 
 export type FoodinfoImportResult = { result: "added" | "exists"; productId: string } | { result: FoodinfoError };
 
 /** Imports one barcode unless the catalogue already has it (then nothing is spent). */
-export async function importFoodinfoBarcode(db: Db, gtin: string, s = foodinfoSettings()): Promise<FoodinfoImportResult> {
+export async function importFoodinfoBarcode(db: Db, gtin: string, s = foodinfoSettings(), askAs = gtin): Promise<FoodinfoImportResult> {
   const [own] = await db.select({ id: schema.products.id }).from(schema.products).where(eq(schema.products.barcode, gtin)).limit(1);
   if (own) return { result: "exists", productId: own.id };
-  const imp = await fetchFoodinfoProduct(db, gtin, s);
+  const imp = await fetchFoodinfoProduct(db, gtin, s, askAs);
   if (typeof imp === "string") return { result: imp };
   await storeExternalProduct(db, imp, "foodinfo");
   const [row] = await db.select({ id: schema.products.id }).from(schema.products).where(eq(schema.products.barcode, gtin)).limit(1);

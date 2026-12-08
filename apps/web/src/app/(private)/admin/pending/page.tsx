@@ -4,6 +4,7 @@ import { ActionForm } from "@/components/action-form";
 import f from "@/components/forms.module.css";
 import s from "@/components/ui.module.css";
 import { VersionTable } from "@/components/version-diff";
+import { decodeEntities } from "@/lib/admin-text";
 import { canSelfApprove, pendingChanges } from "@/server/catalogue-admin";
 import { requireStaff } from "@/server/session";
 import { approvePending, rejectPending } from "../actions";
@@ -51,7 +52,7 @@ export default async function PendingPage({ searchParams }: Props) {
         return (
           <section key={v.id} className={s.card} aria-labelledby={`pv-${v.id}`}>
             <h2 id={`pv-${v.id}`} className={s.cardTitle}>
-              <Link href={`/admin/products/${v.productId}`}>{v.name}</Link> · {v.brand || "no brand"} (v{v.versionNo})
+              <Link href={`/admin/products/${v.productId}`}>{decodeEntities(v.name)}</Link> · {decodeEntities(v.brand) || "no brand"} (v{v.versionNo})
             </h2>
             <p className={s.note}>
               {live ? "Change" : "New product"} by {own ? "you" : (author ?? "a former staff member")} · waiting {age(v.createdAt)}

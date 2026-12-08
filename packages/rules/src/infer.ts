@@ -78,7 +78,7 @@ export function inferFromName(
     else out.caution = true;
     out.evidence.push({
       code: lex.kind === "allergy" ? "allergen" : "intolerance",
-      text: `Likely contains ${f}: ${said(f)}. You declared ${lex.label}. Not suitable until the ingredient list is checked.`,
+      text: `Your health profile says you have ${lex.label}. This product likely contains ${f} (${said(f)}), so treat it as not suitable until the ingredient list is checked.`,
     });
     out.hits.push(f);
   }

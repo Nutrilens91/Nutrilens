@@ -41,6 +41,9 @@ export default async function ScanPage({ searchParams }: Props) {
       <p className={s.note}>
         The camera picture stays on your phone; only the barcode number is sent. <Link href="/search">Search by name instead</Link>
       </p>
+      <p className={s.note}>
+        No barcode, or not found? <Link href="/scan/label">Check it from a photo of the label</Link>
+      </p>
     </div>
   );
 }

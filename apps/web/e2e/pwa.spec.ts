@@ -45,8 +45,8 @@ test.describe("install (HTTP)", () => {
     expect(res.status()).toBe(200);
     const m = (await res.json()) as { start_url: string; scope: string; display: string; name: string; short_name: string; theme_color: string; background_color: string; icons: { src: string; sizes: string; type: string; purpose?: string }[] };
     expect(m).toMatchObject({ start_url: "/home", scope: "/", display: "standalone", short_name: "NutriLens" });
-    expect(m.theme_color).toBe("#1e6b47");
-    expect(m.background_color).toBe("#f6f7f3");
+    expect(m.theme_color).toBe("#4f6548");
+    expect(m.background_color).toBe("#b1c1a1");
     const png = m.icons.filter((i) => i.type === "image/png");
     expect(png.some((i) => i.sizes === "192x192" && i.purpose === "any")).toBe(true);
     expect(png.some((i) => i.sizes === "512x512" && i.purpose === "any")).toBe(true);
@@ -175,8 +175,9 @@ test.describe("offline (browser)", () => {
     await expect.poll(() => userCaches(page)).toHaveLength(1);
 
     await page.goto("/profile");
-    // The header's sign-out button, on every signed-in page.
-    await page.getByRole("banner").getByRole("button", { name: "Sign out", exact: true }).click();
+    // Sign out on the profile page, after its confirmation step (UX audit 2026-11-28).
+    await page.locator("summary", { hasText: /^Sign out$/ }).click();
+    await page.getByRole("button", { name: "Yes, sign out", exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect.poll(() => userCaches(page)).toEqual([]);
     expect(await page.evaluate(() => document.cookie.includes("nl_scope="))).toBe(false);

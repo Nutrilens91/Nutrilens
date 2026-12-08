@@ -29,10 +29,18 @@ const DIABETES: HealthNeeds = { conditions: ["diabetes"], sensitivities: [], cus
 
 const session = (userId: string, role: Session["role"] = "user"): Session => ({ sessionId: userId, userId, role, onboarded: true, mfaFresh: true });
 
-async function user(email: string, opts: { needs?: HealthNeeds; role?: Session["role"]; notifyEmail?: boolean } = {}) {
+async function user(email: string, opts: { needs?: HealthNeeds; role?: Session["role"]; notifyEmail?: boolean; emailVerified?: boolean } = {}) {
   const [u] = await h.db
     .insert(schema.users)
-    .values({ email, role: opts.role ?? "user", onboardedAt: new Date(), ageConfirmedAt: new Date(), notifyEmail: opts.notifyEmail ?? true })
+    .values({
+      email,
+      role: opts.role ?? "user",
+      onboardedAt: new Date(),
+      ageConfirmedAt: new Date(),
+      notifyEmail: opts.notifyEmail ?? true,
+      // Email copies only go to a confirmed address (fix list 2026-11-28 P1-8).
+      emailVerifiedAt: opts.emailVerified === false ? null : new Date(),
+    })
     .returning();
   const s = session(u!.id, opts.role);
   if (opts.needs) {
@@ -89,7 +97,8 @@ beforeAll(async () => {
   carol = await user("carol@example.com", { needs: SESAME });
   dave = await user("dave@example.com", { needs: SESAME });
   erin = await user("erin@example.com", { needs: SESAME, notifyEmail: false });
-  fola = await user("fola@example.com", { needs: SESAME });
+  // Signed up directly (SIMPLE_AUTH): the address was never confirmed.
+  fola = await user("fola@example.com", { needs: SESAME, emailVerified: false });
   adminA = await user("rules-a@example.com", { role: "admin" });
   adminB = await user("rules-b@example.com", { role: "admin" });
 
@@ -187,6 +196,9 @@ describe("H15 EXIT: a lexicon change, once published, alerts the affected people
     expect(`${mails[0]!.subject} ${mails[0]!.body}`).not.toMatch(/sesame|spice|allerg|noodle|not suitable|caution/i);
     expect(await emailsTo("erin@example.com")).toHaveLength(0);
     expect(await emailsTo("bob@example.com")).toHaveLength(0);
+    // Fola's address was never confirmed: the alert is in the app only (fix list 2026-11-28 P1-8).
+    expect(await alertsFor(fola)).toHaveLength(1);
+    expect(await emailsTo("fola@example.com")).toHaveLength(0);
   });
 
   it("tells each person once: the nightly run doesn't repeat it", async () => {

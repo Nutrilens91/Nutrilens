@@ -1,4 +1,5 @@
 import type { TrustLevel } from "@nutrilens/rules";
+import { decodeEntities } from "./admin-text";
 
 /**
  * Catalogue hygiene (fix plan 2026-11-25, Phase 1). Pure, so search, imports and admin pages
@@ -112,10 +113,16 @@ export const TRUST_EXPLAINED: Record<TrustLevel, string> = {
 };
 
 /** Bulk verification from imported data (scripts/ops/refresh-verify-off.ts) isn't a pack check. */
-export const BULK_VERIFIED = /^Bulk-verified/i;
+export const BULK_VERIFIED = /^(?:Bulk-verified|Auto-checked)/i;
 
+/**
+ * The one trust scale. A bulk-checked version is "Auto-checked import" whatever the product's
+ * status: migration 0020 sets those products back to unverified (fix list 2026-11-28 P0-5), and
+ * they still passed the automatic checks.
+ */
 export function trustLevel(o: { status: string; source: string; reviewNote?: string | null }): TrustLevel {
-  if (o.status === "verified") return BULK_VERIFIED.test(o.reviewNote ?? "") ? "auto_checked" : "pack_checked";
+  if (BULK_VERIFIED.test(o.reviewNote ?? "")) return "auto_checked";
+  if (o.status === "verified") return "pack_checked";
   if (o.source === "foodinfo") return "auto_checked";
   return "community";
 }
@@ -250,6 +257,23 @@ const BRAND_FIXES: Readonly<Record<string, string>> = {
 /** A shop, not a maker ("Eni Stores" on Mirinda Pineapple, Retest 4 C6). */
 const RETAILER = /\b(?:stores?|supermarkets?|hypermarkets?|mart|shop|shops|mall|retail)\b/i;
 
+/**
+ * Product lines filed under another company's brand on import (fix list 2026-11-28: Bigi Cola
+ * and Aquarina were listed under Coca-Cola). The name decides: a name starting with one of these
+ * gets this brand, whatever the record says.
+ */
+const BRAND_FROM_NAME: readonly [RegExp, string][] = [
+  [/^bigi\b/i, "Bigi"],
+  [/^aquarina\b/i, "Aquarina"],
+];
+
+/** The brand a product's name says it is, when that overrides the record (see BRAND_FROM_NAME). */
+export function brandFromName(name: string): string | null {
+  const n = name.trim();
+  for (const [re, brand] of BRAND_FROM_NAME) if (re.test(n)) return brand;
+  return null;
+}
+
 /** A cleaned brand: typos fixed, junk ("Hope it's original?") and shop names dropped, the first of a list kept. */
 export function cleanBrand(brand: string): string {
   let b = brand.split(",")[0]?.trim() ?? "";
@@ -285,7 +309,11 @@ export function isGenericName(name: string): boolean {
  * Label boilerplate that isn't an ingredient (Retest 1 N8): "For allergens, see ingredients in
  * bold", "May contain made in a factory…" (a "may contain" with nothing it may contain).
  */
-export function cleanIngredientText(text: string): string {
+export function cleanIngredientText(raw: string): string {
+  const text = decodeEntities(raw);
+  // A mineral analysis or a nutrition panel isn't an ingredient list (fix list 2026-11-28 P1-6:
+  // Pure Life's ingredients held "Magnesium <0.6, Sodium <8.6, …"; Aquarina's a nutrition panel).
+  if (looksLikeAnalysis(text)) return "";
   return text
     .replace(/\bfor allergens,? (?:including cereals containing gluten,? )?see (?:the )?ingredients(?: highlighted)?(?: in bold)?\.?/gi, " ")
     .replace(/\ballergy advice:? for allergens,? see [^.]*\.?/gi, " ")
@@ -294,7 +322,35 @@ export function cleanIngredientText(text: string): string {
     .trim();
 }
 
-export function cleanMayContain(text: string): string {
+const MINERAL_READING = /^(?:calcium|magnesium|sodium|potassium|sulphates?|sulfates?|bicarbonates?|hydrogen carbonate|chlorides?|nitrates?|fluorides?|silica|tds|total dissolved solids|dry residue)\s*(?:\(\w+\))?\s*[:=]?\s*[<>≤≥]?\s*\d/i;
+
+/**
+ * Text imported with HTML entities still in it ("Magnesium &lt;0.6"): shown as typed ("<0.6").
+ * One implementation (single pass, so "&amp;lt;" stays "&lt;"), shared with the admin pages.
+ */
+export { decodeEntities };
+
+/**
+ * True when "ingredients" text is really a mineral analysis or a nutrition panel: it starts like
+ * one, or most of its parts are an amount with a unit. Real ingredient lists name ingredients and
+ * only sometimes give a percentage.
+ */
+export function looksLikeAnalysis(text: string): boolean {
+  const t = text.trim();
+  if (!t) return false;
+  if (/^(?:nutrition (?:facts|information)|typical (?:analysis|values)|mineral (?:analysis|composition)|chemical analysis|analysis)\b/i.test(t)) return true;
+  const parts = t.split(/[,;\n]+/).map((p) => p.trim()).filter(Boolean);
+  if (parts.length < 3) return false;
+  // Percentages are normal in ingredient lists ("Sugar (11%)"): count mg, g, kcal, mg/l and pH
+  // only, and "Calcium 32", "Sodium <8.6" (a water's mineral analysis without units).
+  const units = parts.filter(
+    (p) => /\d\s*(?:mg\/l|mg\/litre|µg\/l|mg|kcal|kj|ppm)(?![\p{L}])|\d\s*g(?![\p{L}])|\bph\b/iu.test(p) || MINERAL_READING.test(p),
+  ).length;
+  return units >= 3 && units / parts.length >= 0.5;
+}
+
+export function cleanMayContain(raw: string): string {
+  const text = decodeEntities(raw).trim();
   // "May contain made in a factory that also…" → "Made in a factory that also…"
   const t = text.replace(/^may contain\s+(?=made in|produced in|manufactured in|packed in)/i, "").replace(/^\w/, (c) => c.toUpperCase());
   // A factory note that names nothing it may contain says nothing (Retest 3 N8: Coca-Cola's

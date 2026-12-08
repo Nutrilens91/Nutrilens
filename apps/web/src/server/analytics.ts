@@ -48,6 +48,12 @@ export const EVENTS = [
   "signup.refused",
   "signup.invite_refused",
   "onboarding.completed",
+  // results.ts: what ordered the options when the learned recommender is on (docs/recommender.md).
+  // Counted when a result is worked out (not when a cached one is reused), never per person.
+  "rec.served.ml",
+  "rec.fallback.timeout",
+  "rec.fallback.invalid",
+  "rec.fallback.error",
 ] as const;
 
 export type AnalyticsEvent = (typeof EVENTS)[number];

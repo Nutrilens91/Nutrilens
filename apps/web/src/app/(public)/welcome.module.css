@@ -39,14 +39,14 @@
   box-shadow: var(--nl-glass-shadow);
   font-size: 13px;
   font-weight: 600;
-  color: var(--nl-green-ink);
+  color: var(--nl-sage-ink);
 }
 .eyebrowDot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--nl-green-600);
-  box-shadow: 0 0 0 4px rgba(30, 107, 71, 0.15);
+  background: var(--nl-sage-600);
+  box-shadow: 0 0 0 4px rgba(79, 101, 72, 0.15);
 }
 
 .title {
@@ -55,10 +55,8 @@
   letter-spacing: -1px;
 }
 .titleAccent {
-  background: linear-gradient(120deg, #14492f, #1e6b47 55%, #1f7a6f);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--nl-sage-700);
+  font-style: normal;
 }
 
 .heroLead {
@@ -101,8 +99,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(30, 107, 71, 0.12);
-  color: var(--nl-green-700);
+  background: rgba(79, 101, 72, 0.12);
+  color: var(--nl-sage-700);
 }
 
 /* Decorative preview of a result (aria-hidden: the copy beside it says the same thing). */
@@ -145,7 +143,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: rgba(253, 236, 234, 0.92);
+  background: rgba(251, 233, 236, 0.92);
   border: 1px solid var(--nl-red-line);
   color: var(--nl-red-ink);
 }
@@ -169,7 +167,7 @@
   justify-content: space-between;
   align-items: center;
   min-height: 40px;
-  border-top: 1px solid rgba(23, 32, 27, 0.08);
+  border-top: 1px solid rgba(31, 38, 29, 0.08);
   font-size: 14px;
 }
 .previewPill {
@@ -180,7 +178,7 @@
 }
 .pillBad { background: var(--nl-red-bg); color: var(--nl-red-ink); }
 .pillWarn { background: var(--nl-amber-bg); color: var(--nl-amber-ink); }
-.pillGood { background: var(--nl-green-100); color: var(--nl-green-ink); }
+.pillGood { background: var(--nl-sage-100); color: var(--nl-sage-ink); }
 .previewAlt {
   position: absolute;
   right: -18px;
@@ -207,7 +205,7 @@
   font-family: var(--nl-font-display);
   font-size: 22px;
   font-weight: 700;
-  color: var(--nl-green-700);
+  color: var(--nl-sage-700);
 }
 .orb {
   position: absolute;
@@ -220,14 +218,14 @@
   height: 180px;
   top: -50px;
   left: -40px;
-  background: radial-gradient(circle at 30% 30%, rgba(46, 160, 103, 0.55), rgba(46, 160, 103, 0));
+  background: radial-gradient(circle at 30% 30%, rgba(255, 253, 248, 0.55), rgba(255, 253, 248, 0));
 }
 .orbB {
   width: 220px;
   height: 220px;
   bottom: -70px;
   right: 30px;
-  background: radial-gradient(circle at 60% 40%, rgba(242, 178, 92, 0.5), rgba(242, 178, 92, 0));
+  background: radial-gradient(circle at 60% 40%, rgba(255, 99, 71, 0.22), rgba(255, 99, 71, 0));
 }
 
 .legal {
@@ -335,11 +333,11 @@
     justify-content: space-between;
     gap: 24px;
     padding: 44px;
-    color: #fff;
+    color: var(--nl-on-accent);
     background:
-      radial-gradient(28rem 20rem at 100% 0%, rgba(52, 168, 160, 0.5), transparent 60%),
-      radial-gradient(24rem 18rem at 0% 100%, rgba(242, 178, 92, 0.35), transparent 60%),
-      linear-gradient(150deg, #1e6b47 0%, #14492f 100%);
+      radial-gradient(28rem 20rem at 100% 0%, rgba(156, 175, 136, 0.45), transparent 60%),
+      radial-gradient(24rem 18rem at 0% 100%, rgba(255, 99, 71, 0.2), transparent 60%),
+      linear-gradient(150deg, var(--nl-sage-600) 0%, var(--nl-sage-700) 100%);
   }
   .authAsideTitle {
     font-family: var(--nl-font-display);
@@ -349,16 +347,16 @@
     letter-spacing: -0.5px;
   }
   .authAsideText {
-    color: rgba(255, 255, 255, 0.88);
+    color: rgba(255, 253, 248, 0.88);
     font-size: 15px;
   }
   .authQuote {
     border-radius: 18px;
     padding: 18px;
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 253, 248, 0.12);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    border: 1px solid rgba(255, 253, 248, 0.25);
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -391,5 +389,5 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: rgba(23, 32, 27, 0.12);
+  background: rgba(31, 38, 29, 0.12);
 }

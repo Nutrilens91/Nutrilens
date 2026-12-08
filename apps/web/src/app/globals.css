@@ -20,6 +20,10 @@ body {
   font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  font-optical-sizing: auto;
+  font-synthesis: none;
+  caret-color: var(--nl-tomato-600);
+  scrollbar-color: var(--nl-sage-400) transparent;
   isolation: isolate;
 }
 
@@ -31,35 +35,43 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  /* A sage page with two still off-white glows, so the glass above has light to pick up.
+     The darkest stop keeps muted text at 4.5:1 where it sits straight on the page. */
   background:
-    radial-gradient(42rem 32rem at 8% -6%, rgba(46, 160, 103, 0.24), transparent 62%),
-    radial-gradient(36rem 30rem at 96% 4%, rgba(52, 168, 160, 0.18), transparent 60%),
-    radial-gradient(40rem 34rem at 78% 104%, rgba(242, 178, 92, 0.16), transparent 62%),
-    radial-gradient(34rem 28rem at 2% 96%, rgba(120, 190, 120, 0.16), transparent 60%),
-    linear-gradient(180deg, #f3f7f1 0%, #eef3ec 100%);
+    radial-gradient(46rem 34rem at 6% -8%, rgba(255, 253, 248, 0.34), transparent 64%),
+    radial-gradient(44rem 36rem at 98% 102%, rgba(255, 253, 248, 0.2), transparent 62%),
+    linear-gradient(180deg, #b9c8aa 0%, #a9ba98 100%);
 }
 
 ::selection {
-  background: rgba(30, 107, 71, 0.2);
+  background: rgba(255, 253, 248, 0.7);
+  color: var(--nl-ink);
 }
 
 h1,
 h2,
 h3 {
   font-family: var(--nl-font-display);
-  line-height: 1.15;
+  font-weight: 600;
+  font-optical-sizing: auto;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
   margin: 0;
 }
 
 p {
   margin: 0;
+  text-wrap: pretty;
 }
 
 a {
-  color: var(--nl-green-600);
+  color: var(--nl-sage-700);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
 }
 a:hover {
-  color: var(--nl-green-700);
+  color: var(--nl-ink);
 }
 button,
 input,
@@ -74,7 +86,7 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--nl-green-600);
+  outline: 3px solid var(--nl-sage-700);
   outline-offset: 2px;
 }
 
@@ -98,14 +110,14 @@ button {
   padding: 10px 14px;
   border-radius: var(--nl-radius-sm);
   background: var(--nl-ink);
-  color: #fff;
+  color: var(--nl-on-accent);
 }
 .skip-link:focus {
   top: 8px;
-  color: #fff;
+  color: var(--nl-on-accent);
 }
 .skip-link:focus-visible {
-  outline-color: #fff;
+  outline-color: var(--nl-on-accent);
   outline-offset: -5px;
 }
 
@@ -130,18 +142,18 @@ html:has(nav[aria-label="Admin"]) {
 /* Browsers without backdrop-filter get solid surfaces instead of see-through ones. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
-    --nl-glass: rgba(255, 255, 255, 0.94);
-    --nl-glass-strong: #fff;
-    --nl-glass-soft: rgba(255, 255, 255, 0.86);
+    --nl-glass: rgba(255, 253, 248, 0.94);
+    --nl-glass-strong: var(--nl-surface);
+    --nl-glass-soft: rgba(255, 253, 248, 0.86);
   }
 }
 
 /* Users who ask for less transparency get the same layout on solid surfaces. */
 @media (prefers-reduced-transparency: reduce) {
   :root {
-    --nl-glass: #fff;
-    --nl-glass-strong: #fff;
-    --nl-glass-soft: #fbfcfa;
+    --nl-glass: var(--nl-surface);
+    --nl-glass-strong: var(--nl-surface);
+    --nl-glass-soft: var(--nl-surface);
     --nl-glass-blur: none;
   }
 }
@@ -240,6 +252,6 @@ textarea:disabled {
   font-weight: 600;
   border: none;
   background: var(--nl-primary-grad);
-  color: #fff;
+  color: var(--nl-on-accent);
   cursor: pointer;
 }

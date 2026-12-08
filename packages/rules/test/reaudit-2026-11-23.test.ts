@@ -201,5 +201,6 @@ describe("R12: avoid words match '-ies' plurals", () => {
 });
 
 it("is rules version 2026.11.8 or later", () => {
-  expect(Number(DEFAULT_RULES.version.split(".")[2])).toBeGreaterThanOrEqual(8);
+  const [y, m, n] = DEFAULT_RULES.version.split(".").map(Number) as [number, number, number];
+  expect(y * 10000 + m * 100 + n).toBeGreaterThanOrEqual(20261100 + 8);
 });
