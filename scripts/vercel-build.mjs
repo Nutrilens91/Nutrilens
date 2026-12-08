@@ -19,12 +19,15 @@ function run(args, env = process.env) {
 const production = process.env.VERCEL_ENV === "production";
 if (production && process.env.MIGRATE_ON_BUILD !== "0") {
   const url = process.env.DIRECT_DATABASE_URL || process.env.DATABASE_URL;
-  if (!url) {
-    console.error("vercel-build: DATABASE_URL is not set for Production; refusing to build an app that cannot start.");
-    process.exit(1);
+  if (url) {
+    console.log("vercel-build: applying database migrations");
+    run(["run", "db:migrate"], { ...process.env, DATABASE_URL: url });
+  } else {
+    // A first deployment before the database exists: the start page, the legal and help pages
+    // and the sign-in forms are served; everything that reads data answers with an error until
+    // DATABASE_URL and the other required settings are added (README > Environment variables).
+    console.warn("vercel-build: WARNING: DATABASE_URL is not set for Production. Building anyway; the catalogue, search, scanning and accounts will not work until it is set.");
   }
-  console.log("vercel-build: applying database migrations");
-  run(["run", "db:migrate"], { ...process.env, DATABASE_URL: url });
 } else {
   console.log(`vercel-build: skipping migrations (${production ? "MIGRATE_ON_BUILD=0" : `VERCEL_ENV=${process.env.VERCEL_ENV ?? "unset"}`})`);
 }
