@@ -36,5 +36,10 @@ async function main() {
 
 main().catch((e) => {
   console.error(e instanceof Error ? e.message : e);
+  // The driver's own reason (wrong password, certificate, host not found) sits in `cause`;
+  // without it a failed connection only shows the query that was attempted.
+  for (let c = e instanceof Error ? e.cause : undefined; c; c = c instanceof Error ? c.cause : undefined) {
+    console.error(`Cause: ${c instanceof Error ? `${c.message}${"code" in c && c.code ? ` (${String(c.code)})` : ""}` : String(c)}`);
+  }
   process.exit(1);
 });
