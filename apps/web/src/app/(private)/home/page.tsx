@@ -3,6 +3,7 @@ import Link from "next/link";
 import { isPersonal } from "@nutrilens/rules";
 import f from "@/components/forms.module.css";
 import s from "@/components/ui.module.css";
+import { SignOutConfirm } from "@/components/sign-out-confirm";
 import { formatDay } from "@/lib/log-messages";
 import { needsChips } from "@/lib/needs-view";
 import { amountText, TRACKED_NAME } from "@nutrilens/rules";
@@ -244,6 +245,8 @@ export default async function HomePage() {
             <span className={s.listTitle}>Notifications</span>
             <span className={s.listSub}>{unread ? `${unread} new` : "None new"}</span>
           </Link>
+          {/* Sign out on Home too (owner request 2026-12-09), still behind its confirmation step. */}
+          <SignOutConfirm />
         </aside>
       </div>
     </div>
