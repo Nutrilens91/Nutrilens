@@ -318,6 +318,8 @@ export function cleanIngredientText(raw: string): string {
     .replace(/\bfor allergens,? (?:including cereals containing gluten,? )?see (?:the )?ingredients(?: highlighted)?(?: in bold)?\.?/gi, " ")
     .replace(/\ballergy advice:? for allergens,? see [^.]*\.?/gi, " ")
     .replace(/\bnutrition facts\b[\s\S]*$/i, " ")
+    // A barcode printed beside the list and read in with it ("… Salt 6 154000 127152").
+    .replace(/[\s,;:.\-]*(?<![\d.,%])\d(?:[ \-]?\d){7,13}\s*\.?\s*$/, "")
     .replace(/\s{2,}/g, " ")
     .trim();
 }

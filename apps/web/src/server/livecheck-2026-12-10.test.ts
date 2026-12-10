@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { guestPageFor } from "./route-policy";
-import { safeNext } from "./validate";
+import { safeNext, withNext } from "./validate";
+import { matchConfidence } from "@/lib/catalogue-types";
+import { cleanIngredientText } from "@/lib/catalogue-quality";
 
 /** Live site check of 10 Dec 2026: the app side. Pure functions only. */
 
@@ -43,5 +45,25 @@ describe("a guest who opens Scan or Search gets the guest page, not sign-in", ()
       const to = guestPageFor(p)!;
       expect(safeNext(to, "")).toBe(to);
     }
+  });
+});
+
+describe("re-audit of 10 Dec 2026", () => {
+  it("the Product match card agrees with the footer on a pack-checked record", () => {
+    expect(matchConfidence("scan", "off").text).toMatch(/hasn't checked this data yet/);
+    const checked = matchConfidence("scan", "off", true);
+    expect(checked.text).not.toMatch(/hasn't checked/);
+    expect(checked.text).toMatch(/checked it against the pack/);
+    expect(matchConfidence("search", "foodinfo", true).text).not.toMatch(/hasn't checked/);
+  });
+  it("a barcode read in with the ingredients is dropped; amounts and E-numbers stay", () => {
+    expect(cleanIngredientText("Peanuts, Honey, Sugar, Salt 6 154000 127152")).toBe("Peanuts, Honey, Sugar, Salt");
+    expect(cleanIngredientText("Peanuts, Salt. 6154000127152")).toBe("Peanuts, Salt");
+    expect(cleanIngredientText("Sugar (11%), Colour (E150d), Vitamin B12")).toBe("Sugar (11%), Colour (E150d), Vitamin B12");
+    expect(cleanIngredientText("Wheat flour, Salt 1.5%")).toBe("Wheat flour, Salt 1.5%");
+  });
+  it("signed out, /home goes to sign-in with its return path like any other page", () => {
+    expect(withNext("/sign-in", "/home", {}, "")).toBe("/sign-in?next=%2Fhome");
+    expect(withNext("/sign-in", null, {}, "")).toBe("/sign-in");
   });
 });

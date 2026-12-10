@@ -4,6 +4,14 @@ import type { RulesConfig } from "./types";
 import { ANY_RED_CAP } from "./types";
 
 /**
+ * Rules version 2026.12.3 (re-audit of 2026-12-10): two or more values High per 100 g, on a
+ * record rated per portion or with a missing value, is at most Poor (45): the mayonnaise still
+ * read "Fair" at 70. Seasoning cubes have a salt floor (30 g per 100 g) and no score without a salt value, and salt as the first
+ * ingredient with under 1 g on record is "Data under review" (a Maggi cube at 0.8 g salt
+ * per 100 g was rated Good). "Better, but not a perfect match" also shows, when no score in the
+ * category is clearly higher, a product a quarter lower in something the scanned one has too much
+ * of and no worse in anything that matters as much to the person. Needs dietitian sign-off.
+ *
  * Rules version 2026.12.2 (live check of 2026-12-10): a score that left out a missing value, or a
  * per-portion score for a food with two or more values High per 100 g, is at most Fair (a
  * mayonnaise with no salt value and 81.5 g of fat was "Good"). "Better, but not a perfect match"
@@ -131,7 +139,7 @@ import { ANY_RED_CAP } from "./types";
  * Local-language terms (marked "(local)") must be confirmed by native speakers before launch. Clinical sign-off by a registered dietitian is a launch gate.
  */
 export const DEFAULT_RULES: Readonly<RulesConfig> = Object.freeze<RulesConfig>({
-  version: "2026.12.2",
+  version: "2026.12.3",
   thresholds: {
     food: {
       sugars_g: [5, 22.5],

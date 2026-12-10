@@ -27,6 +27,8 @@ import { ANY_RED_CAP, NUTRIENTS } from "./types";
 
 /** Diets checked against the ingredient list (low carb is a nutrition check). */
 const LIST_DIETS = ["halal", "vegetarian", "vegan"] as const;
+/** The most a record with two or more values High per 100 g can score: below Fair (50). */
+const HIGH_PER_100_CAP = 45;
 type DietId = (typeof LIST_DIETS)[number];
 
 export const NUTRIENT_LABEL: Record<NutrientKey, string> = {
@@ -147,7 +149,9 @@ export function scoreWith(p: Product, w: Weights, rules: RulesConfig = DEFAULT_R
       // sugar value, sugar as its second ingredient and 12.6 g of carbohydrate scored 100 on
       // fat, saturates and salt, and was the top option of its category). Without it a drink
       // has no score, whatever the weights. Plain water is handled by assess().
-      const blocks = n === "sugars_g" && p.kind === "drink";
+      // Salt is that value for a seasoning cube, which is about half salt (re-audit of
+      // 2026-12-10: "Stock Cubes" with no salt value on record was rated Fair).
+      const blocks = (n === "sugars_g" && p.kind === "drink") || (n === "salt_g" && p.categoryId === "seasoning-cubes");
       missing.push({ n, weight: blocks ? Math.max(weight, rules.missingWeightLimit) : weight });
       continue;
     }
@@ -561,18 +565,24 @@ export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = 
   // - a value the score depends on is missing and was left out (a gap isn't a pass);
   // - it is rated per portion, where a spoonful looks fine, while two or more of its values are
   //   High per 100 g, which is what the traffic lights beside the rating show.
+  //
+  // Re-audit of 2026-12-10 (rules 2026.12.3): at the cap of 70 the same mayonnaise read "Fair".
+  // Two or more values High per 100 g, on a record rated per portion or with a gap in it, is
+  // Poor: the rating can't say better than the traffic lights beside it.
   const gapCap = rules.anyRedCap ?? ANY_RED_CAP;
-  if (!plainWater && score !== null && score > gapCap) {
-    const highPer100 = portion ? NUTRIENTS.filter((n) => hasValue(p.nutr[n]) && band(p.nutr[n] as number, p.kind, n, rules) === "red") : [];
-    const why = s.missing.length
-      ? `there is no ${joinNames(s.missing.map((m) => m.n))} value on record: a product with a gap in its label isn't rated Good`
-      : highPer100.length >= 2
-        ? `${joinNames(highPer100)} are high per 100 ${unit}, even though one portion is small`
-        : null;
-    if (why) {
-      score = gapCap;
+  if (!plainWater && score !== null) {
+    const highPer100 = NUTRIENTS.filter((n) => hasValue(p.nutr[n]) && band(p.nutr[n] as number, p.kind, n, rules) === "red");
+    const gap = s.missing.length ? `there is no ${joinNames(s.missing.map((m) => m.n))} value on record` : null;
+    const [limit, why] =
+      highPer100.length >= 2 && (portion || gap)
+        ? [HIGH_PER_100_CAP, `${joinNames(highPer100)} are high per 100 ${unit}${gap ? `, and ${gap}` : ", even though one portion is small"}`]
+        : gap
+          ? [gapCap, `${gap}: a product with a gap in its label isn't rated Good`]
+          : [null, null];
+    if (limit !== null && score > limit) {
+      score = limit;
       capped = true;
-      evidence.push({ code: "capped", text: `Score capped at ${gapCap}% because ${why}.` });
+      evidence.push({ code: "capped", text: `Score capped at ${limit}% because ${why}.` });
     }
   }
   // No proof this is the Nigerian recipe (fix plan P0-01): a note about the data, shown first,

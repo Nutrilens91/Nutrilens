@@ -5,6 +5,10 @@ in [docs/recommender.md](../../docs/recommender.md). A training export of events
 data: it is written under `services/recommender/data/` (ignored by git) and must be deleted
 when the model is trained.
 
+`why-no-options.ts` answers "why does this product get no better option?" for one set of health
+needs: what the result page would offer, and the stage that removed every other product in the
+category. Read-only: `DATABASE_URL=<db> npm run catalogue:why-no-options -w @nutrilens/web -- indomie milo`.
+
 # Backups and restore
 
 Drill and sign-off: [docs/runbooks/restore-drill.md](../../docs/runbooks/restore-drill.md).

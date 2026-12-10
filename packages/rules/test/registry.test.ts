@@ -83,7 +83,7 @@ describe("new allergens", () => {
     ["maize", "Corned beef"],
     ["caffeine", "Decaffeinated coffee"],
     ["mustard", "Water"],
-    ["sulphites", "Salt"],
+    ["sulphites", "Salted butter"],
   ];
   it.each(clear)("%s: %s does not match", (id, ing) => {
     expect(assess(product([ing], { nutr: DEMO_PRODUCTS[2]!.nutr }), only(id)).status).toBe("scored");

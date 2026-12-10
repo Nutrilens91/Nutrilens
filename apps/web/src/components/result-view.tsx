@@ -41,7 +41,7 @@ export function ResultView({
   impressionId?: string;
 }) {
   const { product: p, assessment: a } = snap;
-  const conf = matchConfidence(snap.method, p.source);
+  const conf = matchConfidence(snap.method, p.source, trustOf(p) === "pack_checked");
   const done = completenessView(p);
   // An allergy, intolerance or avoid-word match that decides the verdict (fix list 2026-11-28 P1-7).
   const allergyStop = a.status === "not_suitable" ? a.evidence.filter((e) => HARD_STOP.has(e.code)) : [];

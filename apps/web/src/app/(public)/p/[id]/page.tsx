@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { assess, generalLabel, NO_NEEDS, notAssessed, notAssessedText, recommend, wantsBetterOption } from "@nutrilens/rules";
+import { assess, generalLabel, NO_NEEDS, notAssessed, notAssessedText, recommend, RELATED_CATEGORIES, relatedOptions, wantsBetterOption } from "@nutrilens/rules";
 import { GuestHistoryRecorder } from "@/components/guest-history";
 import { JsonLd } from "@/components/json-ld";
 import { OffersSlot } from "@/components/offers-slot";
@@ -71,6 +71,19 @@ export default async function PublicProductPage({ params }: Props) {
       .sort((x, y) => (y.assessment.score ?? 0) - (x.assessment.score ?? 0))
       .slice(0, 3);
   }
+  // Still nothing: what is clearly lower in something this product is high in, then the closest
+  // thing from a related category, said to be a different kind of product (re-audit of
+  // 2026-12-10: the signed-in result had this fallback and the guest page didn't).
+  let otherKind = false;
+  if (!optionList.length && options) {
+    optionList = options.nearMatches;
+    const relatedIds = optionList.length ? [] : (RELATED_CATEGORIES[product.categoryId] ?? []);
+    if (relatedIds.length) {
+      const related = (await Promise.all(relatedIds.map((id) => categoryProducts(id).catch(() => [])))).flat();
+      optionList = relatedOptions(product, related, NO_NEEDS, rules, 3);
+      otherKind = optionList.length > 0;
+    }
+  }
   // Alcohol, supplements, baby food: shown, never rated or promoted.
   const outside = notAssessed(product);
 
@@ -139,10 +152,12 @@ export default async function PublicProductPage({ params }: Props) {
       {optionList.length > 0 && (
         <section className={s.stack} aria-labelledby="guest-options">
           <h2 id="guest-options" className={s.cardTitle}>
-            Healthier options in {product.categoryName.toLowerCase()}
+            {otherKind ? "Healthier options of another kind" : `Healthier options in ${product.categoryName.toLowerCase()}`}
           </h2>
           <p className={s.note}>
-            General ratings for anyone, from the same category.{" "}
+            {otherKind
+              ? `Nothing in ${product.categoryName.toLowerCase()} rates clearly better. These are a different kind of product, not a like-for-like swap.`
+              : "General ratings for anyone, from the same category."}{" "}
             <SignedInSwitch guest={<>Sign in to see options that pass your own health needs and allergies.</>} user={<>Open &quot;See your match&quot; for options that pass your own checks.</>} />
           </p>
           <ul className={s.cardGrid}>

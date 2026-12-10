@@ -17,6 +17,7 @@
     "catalogue:fetch-nigeria": "tsx ../../scripts/ops/fetch-off-nigeria.ts",
     "catalogue:health-audit": "tsx ../../scripts/ops/health-audit.ts",
     "catalogue:recommendation-audit": "tsx ../../scripts/ops/recommendation-audit.ts",
+    "catalogue:why-no-options": "tsx -C react-server ../../scripts/ops/why-no-options.ts",
     "rec:export": "tsx -C react-server ../../scripts/ops/export-training.ts",
     "catalogue:read-labels": "tsx ../../scripts/ops/read-labels.ts",
     "catalogue:categorise": "tsx ../../scripts/ops/categorise.ts",

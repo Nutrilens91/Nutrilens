@@ -273,7 +273,7 @@ describe("H4: one red value keeps a product below Good", () => {
 });
 
 describe("H5: the allergy reason only when an allergy check failed", () => {
-  const ok = product({ id: "ok", ingredients: ["Salt", "Herbs"], nutr: { energy_kcal: 0, fat_g: 0, saturates_g: 0, sugars_g: 0, salt_g: 0.2 } });
+  const ok = product({ id: "ok", ingredients: ["Herbs", "Salt"], nutr: { energy_kcal: 0, fat_g: 0, saturates_g: 0, sugars_g: 0, salt_g: 0.2 } });
 
   it("not after a kidney Caution from potassium salt", () => {
     const kcl = product({ id: "kcl", ingredients: ["Potassium chloride", "Salt"], nutr: { energy_kcal: 0, fat_g: 0, saturates_g: 0, sugars_g: 0, salt_g: 40 } });

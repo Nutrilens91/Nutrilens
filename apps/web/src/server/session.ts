@@ -59,7 +59,8 @@ export async function requireSession(): Promise<Session> {
   if (!s) {
     const path = await requestedPath();
     // Search and scan work without an account: their guest pages, not sign-in (route-policy.ts).
-    redirect(guestPageFor(path) ?? withNext("/sign-in", path));
+    // "/home" is where sign-in lands anyway, but it is kept in ?next= like every other page.
+    redirect(guestPageFor(path) ?? withNext("/sign-in", path, {}, ""));
   }
   return s;
 }
@@ -105,7 +106,10 @@ export async function endSession(): Promise<void> {
     const db = await getDb();
     await db.update(schema.sessions).set({ revokedAt: new Date() }).where(eq(schema.sessions.id, s.sessionId));
   }
-  (await cookies()).delete(config.sessionCookie);
+  // Not cookies().delete(): that sends no "Secure", and a browser ignores any Set-Cookie for a
+  // "__Host-" name without it. On the live site the cookie outlived sign-out, so the header went
+  // on showing "Home" to someone signed out (re-audit of 2026-12-10).
+  (await cookies()).set(config.sessionCookie, "", { httpOnly: true, secure: config.cookieSecure, sameSite: "lax", path: "/", maxAge: 0 });
 }
 
 /** Sign out of all devices. */
