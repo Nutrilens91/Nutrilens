@@ -320,6 +320,9 @@ export function cleanIngredientText(raw: string): string {
     .replace(/\bnutrition facts\b[\s\S]*$/i, " ")
     // A barcode printed beside the list and read in with it ("… Salt 6 154000 127152").
     .replace(/[\s,;:.\-]*(?<![\d.,%])\d(?:[ \-]?\d){7,13}\s*\.?\s*$/, "")
+    // The same in the middle of the text ("… Salt 6 154000 127152. Allergy advice: peanuts"):
+    // twelve to fourteen digits in a row are a barcode, never an amount.
+    .replace(/\s*(?<![\d.,%])\d(?:[ \-]?\d){11,13}(?![\d%]|[ \-]?\d)/g, "")
     .replace(/\s{2,}/g, " ")
     .trim();
 }

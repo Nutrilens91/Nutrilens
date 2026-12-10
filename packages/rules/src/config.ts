@@ -4,6 +4,11 @@ import type { RulesConfig } from "./types";
 import { ANY_RED_CAP } from "./types";
 
 /**
+ * Rules version 2026.12.4 (priority fix list of 2026-12-10, item 4): a product with no salt or
+ * no sugar value on record has no score ("Not enough data"), for a guest as for a profile; the
+ * fat-dominant case (a margarine with no sugar on its label) is unchanged. Before, the gap was
+ * left out and the score capped at Fair. Needs dietitian sign-off.
+ *
  * Rules version 2026.12.3 (re-audit of 2026-12-10): two or more values High per 100 g, on a
  * record rated per portion or with a missing value, is at most Poor (45): the mayonnaise still
  * read "Fair" at 70. Seasoning cubes have a salt floor (30 g per 100 g) and no score without a salt value, and salt as the first
@@ -139,7 +144,7 @@ import { ANY_RED_CAP } from "./types";
  * Local-language terms (marked "(local)") must be confirmed by native speakers before launch. Clinical sign-off by a registered dietitian is a launch gate.
  */
 export const DEFAULT_RULES: Readonly<RulesConfig> = Object.freeze<RulesConfig>({
-  version: "2026.12.3",
+  version: "2026.12.4",
   thresholds: {
     food: {
       sugars_g: [5, 22.5],

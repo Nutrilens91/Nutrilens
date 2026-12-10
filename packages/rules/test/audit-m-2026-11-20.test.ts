@@ -163,12 +163,12 @@ describe("M6: one or two nutrients can't make a Good match", () => {
     );
   });
 
-  it("whatever the rules: a looser missing-data limit still caps a 1-nutrient score below Good", () => {
+  it("whatever the rules: a looser missing-data limit still caps a 2-nutrient score below Good", () => {
     const loose = { ...DEFAULT_RULES, missingWeightLimit: 10 } as RulesConfig;
-    const p = product({ nutr: { energy_kcal: null, fat_g: null, saturates_g: null, sugars_g: null, salt_g: 0.1 } });
+    const p = product({ nutr: { energy_kcal: null, fat_g: null, saturates_g: null, sugars_g: 0.5, salt_g: 0.1 } });
     const a = assess(p, needs(["hypertension"]), loose);
     expect(a.score).toBe(DEFAULT_RULES.anyRedCap);
-    expect(a.evidence.find((e) => e.code === "capped")?.text).toMatch(/only 1 of the nutrients/);
+    expect(a.evidence.find((e) => e.code === "capped")?.text).toMatch(/only 2 of the nutrients/);
   });
 
   it("plain water with a partial panel is still 100, not capped", () => {

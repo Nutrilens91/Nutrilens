@@ -52,11 +52,11 @@ const TABLE: [string, HealthNeeds, Row[]][] = [
   ["diabetes", DIAB, [
     ["noodles", "scored", 54, "noodlesC:70,noodlesB:70"],
     ["malt", "not_suitable", null, ""],
-    ["maltC", "scored", 70, ""],
+    ["maltC", "insufficient", null, ""],
   ]],
   ["lactose intolerance", LACT, [
     ["malt", "caution", 70, "maltB:92"],
-    ["maltC", "scored", 70, "maltB:92"],
+    ["maltC", "insufficient", null, "maltB:92"],
   ]],
   ["no needs (general)", NONE, [
     ["noodles", "scored", 37, "noodlesC:85,noodlesB:63"],
@@ -66,7 +66,7 @@ const TABLE: [string, HealthNeeds, Row[]][] = [
     ["noodles", "scored", 43, "noodlesC:76"],
     ["noodlesB", "scored", 45, "noodlesC:76"],
     ["malt", "not_suitable", null, "maltB:85"],
-    ["maltC", "scored", 70, "maltB:85"],
+    ["maltC", "insufficient", null, "maltB:85"],
   ]],
 ];
 
@@ -150,8 +150,8 @@ describe("evidence wording", () => {
 describe("general score", () => {
   it("is independent of personal needs", () => {
     expect(generalScore(P("noodles"))).toBe(37);
-    // No salt value on record: a gap in the label is at most Fair (rules 2026.12.2).
-    expect(generalScore(P("maltC"))).toBe(70);
+    // No salt value on record: no rating at all (rules 2026.12.4; at most Fair in 2026.12.2).
+    expect(generalScore(P("maltC"))).toBeNull();
   });
 });
 

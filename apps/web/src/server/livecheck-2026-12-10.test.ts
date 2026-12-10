@@ -12,7 +12,8 @@ describe("'Checked against pack' needs a confirmed unit and proof of the Nigeria
     const { packCheckProblems } = await import("./catalogue-admin");
     expect(packCheckProblems(ok)).toHaveLength(1);
     expect(packCheckProblems(ok)[0]).toMatch(/no proof it is the product sold in Nigeria/);
-  });
+    // The first import of the admin module is slow on a cold run.
+  }, 30_000);
   it("a 615 barcode, a NAFDAC number or the reviewer's confirmation is proof", async () => {
     const { packCheckProblems } = await import("./catalogue-admin");
     expect(packCheckProblems({ ...ok, barcode: "6151100038517" })).toEqual([]);
@@ -59,6 +60,7 @@ describe("re-audit of 10 Dec 2026", () => {
   it("a barcode read in with the ingredients is dropped; amounts and E-numbers stay", () => {
     expect(cleanIngredientText("Peanuts, Honey, Sugar, Salt 6 154000 127152")).toBe("Peanuts, Honey, Sugar, Salt");
     expect(cleanIngredientText("Peanuts, Salt. 6154000127152")).toBe("Peanuts, Salt");
+    expect(cleanIngredientText("Molasses, Salt 6 154000 127152. Allergy advice: peanuts")).toBe("Molasses, Salt. Allergy advice: peanuts");
     expect(cleanIngredientText("Sugar (11%), Colour (E150d), Vitamin B12")).toBe("Sugar (11%), Colour (E150d), Vitamin B12");
     expect(cleanIngredientText("Wheat flour, Salt 1.5%")).toBe("Wheat flour, Salt 1.5%");
   });

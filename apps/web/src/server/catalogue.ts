@@ -136,7 +136,11 @@ export function toProduct({ p, v: asStored, c, r }: Row): CatalogueProduct {
     imageUrl: p.imageUrl,
     processingGrade: p.processingGrade,
     lastCheckedAt: (p.lastCheckedAt ?? v.reviewedAt ?? v.createdAt)?.toISOString() ?? null,
-    unitGuessed: v.kind === "drink" && v.labelBasis === "100g",
+    // A drink labelled per 100 g. In a drink category the product is a ready-to-drink liquid,
+    // where 100 g and 100 ml are within a few per cent: nothing to warn a shopper about
+    // (priority fix list 2026-12-10, item 9). A drink filed under a food category (a
+    // ready-to-drink product among powders) keeps the notice until staff confirm the unit.
+    unitGuessed: v.kind === "drink" && v.labelBasis === "100g" && c.kind !== "drink",
     junkName: isJunkName(v.name, v.brand),
     completeness: v.completeness,
     ingredients,

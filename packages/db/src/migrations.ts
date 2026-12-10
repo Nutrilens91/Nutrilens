@@ -1000,4 +1000,40 @@ ALTER TABLE consumption_logs ADD COLUMN IF NOT EXISTS saturates_g double precisi
 UPDATE categories SET kind = 'food' WHERE id = 'chocolate-drinks' AND kind = 'drink';
 `,
   },
+  {
+    name: "0026_reset_unproven_verified",
+    sql: /* sql */ `
+-- Priority fix list 2026-12-10, item 5: "Checked against pack" stood on Open Food Facts records
+-- with foreign barcodes (Coca-Cola 5449000664686, Indomie Cup 0089686122015) and on drinks whose
+-- pages still said "Unit assumed". Those marks were set before the pack check refused them
+-- (packCheckProblems in apps/web/src/server/catalogue-admin.ts). The same two tests, on what
+-- is already marked: such a product goes back to unverified, until someone checks a pack bought
+-- in Nigeria. Versions are left as they are (immutable). The same query, as a dry run with the
+-- list of records: scripts/ops/reset-unproven-verified.ts.
+WITH reset AS (
+  UPDATE products p
+     SET status = 'unverified', updated_at = now()
+    FROM product_versions v
+   WHERE v.id = p.current_version_id
+     AND p.status = 'verified'
+     AND p.merged_into_id IS NULL
+     AND NOT p.is_demo
+     AND (
+       (v.kind = 'drink' AND v.label_basis = '100g')
+       OR (
+         p.source = 'off'
+         AND NOT (p.barcode LIKE '615%' AND length(p.barcode) = 13)
+         AND NOT (coalesce(p.nafdac, '') ~* '^[A-Z0-9]{2}\\s?-\\s?[0-9]{3,6}[A-Z]?$')
+         AND NOT p.origin_confirmed
+       )
+     )
+  RETURNING p.id
+)
+INSERT INTO audit_log (actor_id, action, target, metadata)
+SELECT NULL, 'catalogue.unproven_verified_reset', 'catalogue',
+       jsonb_build_object('count', count(*), 'ids', jsonb_agg(id), 'reason', 'Marked as checked against the pack with an assumed unit or no proof of the Nigerian product (priority fix list 2026-12-10, item 5)')
+  FROM reset
+HAVING count(*) > 0;
+`,
+  },
 ];

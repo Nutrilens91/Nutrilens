@@ -151,7 +151,10 @@ export function scoreWith(p: Product, w: Weights, rules: RulesConfig = DEFAULT_R
       // has no score, whatever the weights. Plain water is handled by assess().
       // Salt is that value for a seasoning cube, which is about half salt (re-audit of
       // 2026-12-10: "Stock Cubes" with no salt value on record was rated Fair).
-      const blocks = (n === "sugars_g" && p.kind === "drink") || (n === "salt_g" && p.categoryId === "seasoning-cubes");
+      // Priority fix list of 2026-12-10, item 4 (rules 2026.12.4): for any product, a rating
+      // that leaves out salt or sugar says more than the record knows. No salt or sugar value
+      // means "Not enough data" (the fat-dominant case above aside).
+      const blocks = n === "sugars_g" || n === "salt_g";
       missing.push({ n, weight: blocks ? Math.max(weight, rules.missingWeightLimit) : weight });
       continue;
     }
