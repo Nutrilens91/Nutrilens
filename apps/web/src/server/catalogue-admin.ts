@@ -2,6 +2,8 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { and, count, desc, eq, gte, inArray, isNull, or, schema, sql, withStaff, type Db, type Tx } from "@nutrilens/db";
 import { EXTRA_FIELDS, extraLabel, factFields, fieldsFromVersion, parseProductInput, prepare, productSlug, secondReviewReasons, type ProductInput } from "@/lib/product-form";
+import { hasNigerianBarcode, isNafdacNumber } from "@nutrilens/rules";
+import { brandFromName } from "@/lib/catalogue-quality";
 import { searchTextFor, toProduct } from "./catalogue";
 import { catalogueTrust, countRowFor, loadLiveRows } from "./catalogue-counts";
 import { applyRemoval, listRemoved, restoreByIds } from "./removed-products";
@@ -53,6 +55,31 @@ function selfApproveProblem(s: Session, reason: string): string | null {
       : "Another reviewer has to approve this change. Only an admin can approve their own change.";
   if (reason.trim().length < MIN_SELF_APPROVE_REASON) return "Say why you are approving your own change (at least 5 characters).";
   return null;
+}
+
+/**
+ * What still stands between a record and "Checked against pack" (live check 2026-12-10: Coca-Cola
+ * 5449000664686, Indomie Cup and Milo from Open Food Facts were marked as checked while their
+ * pages still said "Unit assumed", and the mark alone removed "may not be the Nigerian recipe").
+ * - A drink whose label is per 100 g has a unit nobody confirmed: the pack says which it is.
+ * - A record imported from Open Food Facts needs its own proof of the Nigerian product: a 615
+ *   barcode, a NAFDAC number from the pack, or the reviewer's "sold in Nigeria" confirmation.
+ */
+export function packCheckProblems(o: {
+  source: string;
+  barcode: string | null;
+  nafdac: string | null;
+  originConfirmed: boolean;
+  unitGuessed: boolean;
+}): string[] {
+  const out: string[] = [];
+  if (o.unitGuessed)
+    out.push("Confirm the unit from the pack first: this is a drink with values per 100 g. Set the label to per 100 ml (or per serving), or the product to a food.");
+  if (o.source === "off" && !hasNigerianBarcode(o.barcode) && !isNafdacNumber(o.nafdac) && !o.originConfirmed)
+    out.push(
+      "This record came from Open Food Facts and has no proof it is the product sold in Nigeria. Enter the NAFDAC number from the pack, or tick “sold in Nigeria” after checking a pack bought here.",
+    );
+  return out;
 }
 
 async function liveVersion(db: Db | Tx, p: ProductRow): Promise<Version | null> {
@@ -160,6 +187,16 @@ export async function proposeVersion(
           .limit(1);
         if (pending) return { ok: false as const, errors: ["A change to this product is already waiting for approval. Approve or reject it first."] };
         live = await liveVersion(tx, p);
+      }
+      if (input.verify) {
+        const problems = packCheckProblems({
+          source: product.source,
+          barcode: input.barcode ?? product.barcode,
+          nafdac: input.facts ? input.facts.nafdac : product.nafdac,
+          originConfirmed: input.facts ? input.facts.originConfirmed : product.originConfirmed,
+          unitGuessed: prep.normalised.unitGuessed,
+        });
+        if (problems.length) return { ok: false as const, errors: ["Open Fix: this record can't be marked as checked against the pack yet.", ...problems] };
       }
 
       const liveValues = live
@@ -620,7 +657,8 @@ export async function verificationQueue(
       id: p.id,
       barcode: p.barcode,
       name: v.name,
-      brand: v.brand,
+      // The brand shoppers see: the name decides (Aquarina and Bigi are stored under Coca-Cola).
+      brand: brandFromName(v.name) ?? v.brand,
       categoryId: v.categoryId,
       trust,
       ingredientsText: v.ingredientsText,

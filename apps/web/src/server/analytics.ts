@@ -54,6 +54,7 @@ export const EVENTS = [
   "rec.fallback.timeout",
   "rec.fallback.invalid",
   "rec.fallback.error",
+  "rec.related_category",
 ] as const;
 
 export type AnalyticsEvent = (typeof EVENTS)[number];

@@ -989,4 +989,15 @@ ALTER TABLE consumption_logs ADD COLUMN IF NOT EXISTS fat_g double precision;
 ALTER TABLE consumption_logs ADD COLUMN IF NOT EXISTS saturates_g double precision;
 `,
   },
+  {
+    name: "0025_powders_are_food",
+    sql: /* sql */ `
+-- Fix list 2026-11-28 P1-6: "Chocolate and malted drink powders" was created as a drink
+-- category (per 100 ml), so a product filed there by hand started as a drink and a powder's
+-- 52.7 g of sugar looked impossible (the Nigerian Milo stayed "Data under review"). Powders are
+-- labelled per 100 g. Existing versions are immutable: the app reads a powder's panel in this
+-- category as a food (toProduct), and the next staff edit stores it that way.
+UPDATE categories SET kind = 'food' WHERE id = 'chocolate-drinks' AND kind = 'drink';
+`,
+  },
 ];

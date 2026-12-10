@@ -43,7 +43,15 @@ type Row = {
   r?: typeof schema.labelReadings.$inferSelect | null;
 };
 
-export function toProduct({ p, v, c, r }: Row): CatalogueProduct {
+/** Calories per 100 no ready-to-drink product reaches: a panel above it is a powder's, per 100 g. */
+const POWDER_MIN_KCAL = 250;
+
+export function toProduct({ p, v: asStored, c, r }: Row): CatalogueProduct {
+  // A powder filed as a drink (fix list 2026-11-28 P1-6): the chocolate and malted drink powders
+  // category was a drink category until migration 0025, so the Nigerian Milo (per 100 g: 52.7 g
+  // sugar) was read per 100 ml and stayed "Data under review". Versions can't be edited: the
+  // panel says what it is.
+  const v = asStored.categoryId === "chocolate-drinks" && asStored.kind === "drink" && (asStored.energyKcal ?? 0) >= POWDER_MIN_KCAL ? { ...asStored, kind: "food" as const } : asStored;
   // A reading staff confirmed against the pack replaces the stored text: the product is read
   // from the English list like any other. One they haven't confirmed yet only rides along
   // (Product.reading): the engine uses it to find allergens in a list it can't read itself.
@@ -434,7 +442,11 @@ export async function searchProducts(q: string, categoryId?: string, limit = 20,
   };
 
   if (!term) {
-    const rows = await liveQuery(db).where(live).orderBy(...order).limit(fetch);
+    // Nothing typed (the first page a guest sees): products with a rating first. Live check
+    // 2026-12-10: Browse opened with 20 products and 16 of them said "Not enough data". A full
+    // panel and an ingredient list is what a rating needs; among those, Nigerian records first.
+    const scoreable = sql`(${schema.productVersions.energyKcal} IS NOT NULL AND ${schema.productVersions.fatG} IS NOT NULL AND ${schema.productVersions.saturatesG} IS NOT NULL AND ${schema.productVersions.sugarsG} IS NOT NULL AND ${schema.productVersions.saltG} IS NOT NULL AND ${schema.productVersions.ingredientsText} <> '') desc`;
+    const rows = await liveQuery(db).where(live).orderBy(scoreable, ...order).limit(fetch);
     return { ...split(rows), fuzzy: false };
   }
   const esc = (s: string) => s.replace(/[\\%_]/g, (m) => `\\${m}`);

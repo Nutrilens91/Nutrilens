@@ -555,6 +555,26 @@ export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = 
     capped = true;
     evidence.push({ code: "capped", text: `Score capped at ${sugaryCap}% because a drink with more than ${SUGARY_DRINK_GENERAL} g sugar per 100 ml isn't rated Good.` });
   }
+  // Live check 2026-12-10 (rules 2026.12.2): Golden Penny Mayonnaise (750 kcal, 81.5 g fat and
+  // 12.23 g saturated fat per 100 g, all shown as High, and no salt value) had a "Good" general
+  // rating. Two things let it through, and neither may lift a product to Good:
+  // - a value the score depends on is missing and was left out (a gap isn't a pass);
+  // - it is rated per portion, where a spoonful looks fine, while two or more of its values are
+  //   High per 100 g, which is what the traffic lights beside the rating show.
+  const gapCap = rules.anyRedCap ?? ANY_RED_CAP;
+  if (!plainWater && score !== null && score > gapCap) {
+    const highPer100 = portion ? NUTRIENTS.filter((n) => hasValue(p.nutr[n]) && band(p.nutr[n] as number, p.kind, n, rules) === "red") : [];
+    const why = s.missing.length
+      ? `there is no ${joinNames(s.missing.map((m) => m.n))} value on record: a product with a gap in its label isn't rated Good`
+      : highPer100.length >= 2
+        ? `${joinNames(highPer100)} are high per 100 ${unit}, even though one portion is small`
+        : null;
+    if (why) {
+      score = gapCap;
+      capped = true;
+      evidence.push({ code: "capped", text: `Score capped at ${gapCap}% because ${why}.` });
+    }
+  }
   // No proof this is the Nigerian recipe (fix plan P0-01): a note about the data, shown first,
   // apart from the health verdict (Retest 1 N4: "Caution" is kept for health reasons, so plain
   // water isn't "Caution 70%").

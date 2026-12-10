@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { generalLabel, type Evidence, type RulesConfig } from "@nutrilens/rules";
-import { matchConfidence, type ResultSnapshot } from "@/lib/catalogue-types";
+import { matchConfidence, trustOf, type ResultSnapshot } from "@/lib/catalogue-types";
 import { completenessView } from "@/lib/completeness";
 import r from "./result.module.css";
 import { BetterOptions, optionCount } from "./better-options";
@@ -102,8 +102,8 @@ export function ResultView({
           <IngredientsPanel product={p} chips={snap.chips} />
           <BetterOptions snap={snap} show="tips" />
           <ProductFacts product={p} />
-          {p.source === "off" && <OffAttribution href={p.sourceRef} />}
-          {p.source === "foodinfo" && <FoodinfoAttribution />}
+          {p.source === "off" && <OffAttribution href={p.sourceRef} checked={trustOf(p) === "pack_checked"} />}
+          {p.source === "foodinfo" && <FoodinfoAttribution checked={trustOf(p) === "pack_checked"} />}
         </div>
 
         <aside className={s.splitAside} aria-label="About this result">

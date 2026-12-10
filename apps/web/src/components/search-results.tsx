@@ -182,7 +182,8 @@ export function SearchResults({
           <PendingForm key={p.id} action="/api/scans" className={s.listForm} label={p.name} fallbackHref={`/result/${encodeURIComponent(p.id)}`}>
             <input type="hidden" name="productId" value={p.id} />
             <input type="hidden" name="method" value="search" />
-            <button type="submit" className={s.resultButton}>
+            {/* Named for screen readers (round 2: the row was a submit button with no accessible name). */}
+            <button type="submit" className={s.resultButton} aria-label={`${p.name}${p.brand ? `, ${p.brand}` : ""}: ${fit ? matchLabel(fit) : generalLabel(score, p)}. Open the result`}>
               {body}
             </button>
           </PendingForm>

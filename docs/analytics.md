@@ -38,6 +38,7 @@ One table, `analytics_daily` (migration 0005): **(UTC day, event name, count)**.
 | `signup.requested` / `signup.refused` / `signup.invite_refused` | Sign-up accepted / refused (validation, rate limit, CAPTCHA) / refused for a missing or wrong beta invite code |
 | `onboarding.completed` | A person finished onboarding |
 | `rec.served.ml` | A result's options were ordered by the recommender service ([recommender.md](recommender.md)). Counted when a result is computed, not on each cached view. |
+| `rec.related_category` | A product with no option, near match or swap in its own category was shown the closest products from a related category. Counted when a result is computed. |
 | `rec.fallback.timeout` / `invalid` / `error` | The service was asked and the rule order was used instead: it was too slow / its answer wasn't the set it was sent / it was down, refused or paused after repeated failures. |
 
 ## Not analytics: recommendation events

@@ -5,7 +5,7 @@ import { cache } from "react";
 import { and, eq, gt, isNull, schema } from "@nutrilens/db";
 import { config } from "./config";
 import { getDb } from "./db";
-import { PATH_HEADER } from "./route-policy";
+import { guestPageFor, PATH_HEADER } from "./route-policy";
 import { signSession, verifySession } from "./session-token";
 import { withNext } from "./validate";
 
@@ -56,7 +56,11 @@ async function requestedPath(): Promise<string | null> {
 /** Any signed-in user (including mid-onboarding). Signed out: sign-in, then back here. */
 export async function requireSession(): Promise<Session> {
   const s = await getSession();
-  if (!s) redirect(withNext("/sign-in", await requestedPath()));
+  if (!s) {
+    const path = await requestedPath();
+    // Search and scan work without an account: their guest pages, not sign-in (route-policy.ts).
+    redirect(guestPageFor(path) ?? withNext("/sign-in", path));
+  }
   return s;
 }
 

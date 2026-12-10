@@ -27,6 +27,7 @@ export { lowerIn, LOWER_SHARE } from "./alternatives";
 export type { LowerOption } from "./alternatives";
 export { dailyTargets, analyseIntake, todaySoFar, amountText, dayLabel, watDay, TRACKED, TRACKED_NAME, NEAR_SHARE } from "./targets";
 export type { DailyTarget, Targets, TrackedEntry, TrackedNutrient, Contributor, TrackStatus, NutrientReport, IntakeReport } from "./targets";
+export { relatedOptions, RELATED_CATEGORIES } from "./alternatives";
 export { recommend, eligible, rankByScore, present, alternatives, unverifiedOptions, wantsBetterOption, passesConditionLimits, conditionLimitFailures, MIN_ALTERNATIVE_SCORE, UNSCORED_MIN_SCORE, UNVERIFIED_MIN_SCORE, GOOD_MATCH_SCORE, MAX_SWAPS } from "./alternatives";
 export {
   clearImplausibleZeros,

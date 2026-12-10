@@ -172,7 +172,7 @@ export function LogForm({
       {est.hasGaps && <p className={s.note}>Some values aren&apos;t on the label, so your totals will show &quot;at least&quot;.</p>}
 
       <label className={f.field} htmlFor="log-time">
-        When did you eat it? <span className={f.hint}>Leave empty for now. Nigerian time.</span>
+        {product.kind === "drink" ? "When did you have it?" : "When did you eat it?"} <span className={f.hint}>Leave empty for now. Nigerian time.</span>
         <input id="log-time" name="eatenAt" type="datetime-local" className={f.input} min={minTime} max={maxTime} />
       </label>
 

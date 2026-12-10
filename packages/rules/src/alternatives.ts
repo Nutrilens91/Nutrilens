@@ -338,8 +338,15 @@ function nearMatchesFor(product: Product, usable: readonly Product[], needs: Hea
   if (basePersonal === null && baseGeneral === null) return [];
   const margin = rules.alternativeMargin;
   const words = nameWords(product);
+  // Live check 2026-12-10 (rules 2026.12.2): Coca-Cola's only "better" option for someone with
+  // type 2 diabetes was Lucozade Energy, the UK reduced-sugar recipe (sweeteners, caffeine) on a
+  // record with no proof it is what Nigeria sells. Beside a sugary drink, for someone watching
+  // sugar, a "better" drink has no sweetener and is known to be the Nigerian product.
+  const strictDrink = product.kind === "drink" && isSugaryDrink(product) && needs.conditions.some((c) => SUGAR_CONDITIONS.includes(c));
+  const sweet = (rules.signals ?? SIGNAL_LEXICONS).sweetener ?? SIGNAL_LEXICONS.sweetener;
   const found: Eligible[] = [];
   for (const q of usable) {
+    if (strictDrink && (q.origin === "unconfirmed" || findTerms(matchText(q.ingredients), sweet.terms, sweet.exclusions).length)) continue;
     const a = assess(q, needs, rules);
     if (a.underReview || a.score === null || (a.status !== "scored" && a.status !== "caution")) continue;
     if (a.evidence.some((e) => SENSITIVITY_CODES.has(e.code))) continue;
@@ -368,6 +375,59 @@ function nearMatchesFor(product: Product, usable: readonly Product[], needs: Hea
     reasons: reasonsFor(product, base, x, w, rules),
     shortfall: shortfallFor(x.product, x.assessment, needs, rules),
   }));
+}
+
+/**
+ * Categories close enough to stand in for one another when a category has nothing better to
+ * offer (live check 2026-12-10: Indomie, the Indomie cup and a mayonnaise got no alternative and
+ * no closest match, because instant noodles are all alike). Same kind (food or drink) always.
+ */
+export const RELATED_CATEGORIES: Readonly<Record<string, readonly string[]>> = {
+  "instant-noodles": ["pasta", "rice"],
+  pasta: ["rice", "instant-noodles"],
+  rice: ["pasta"],
+  biscuits: ["snacks", "nuts", "cakes-pastries"],
+  snacks: ["nuts", "biscuits"],
+  "cakes-pastries": ["biscuits", "bread"],
+  confectionery: ["nuts", "biscuits"],
+  bread: ["breakfast-cereals"],
+  "breakfast-cereals": ["custard", "bread"],
+  custard: ["breakfast-cereals"],
+  sauces: ["tomato-paste", "spreads"],
+  spreads: ["sauces"],
+  "tomato-paste": ["sauces"],
+  "soft-drinks": ["juice-drinks", "malt-drinks", "tea-coffee"],
+  "juice-drinks": ["soft-drinks", "yoghurt-drinks"],
+  "malt-drinks": ["soft-drinks", "chocolate-drinks"],
+  "energy-drinks": ["soft-drinks", "tea-coffee"],
+  "chocolate-drinks": ["malt-drinks", "milk-powder", "tea-coffee"],
+  "milk-powder": ["chocolate-drinks"],
+  yoghurt: ["yoghurt-drinks", "milk"],
+  "yoghurt-drinks": ["yoghurt", "milk", "juice-drinks"],
+  milk: ["yoghurt-drinks", "milk-powder"],
+};
+
+/**
+ * The closest thing from a related category, for when the product's own category gives no
+ * option, near match or swap. The bar is the full gate (`eligible` with the wide pool): same
+ * kind, sold in Nigeria, usable data, every allergy and condition check passed, at least a
+ * Moderate match and better than the scanned product. Each says it is a different kind of
+ * product, so it is never read as a like-for-like swap.
+ */
+export function relatedOptions(product: Product, candidates: readonly Product[], needs: HealthNeeds, rules: RulesConfig = DEFAULT_RULES, limit = 3): Alternative[] {
+  const related = RELATED_CATEGORIES[product.categoryId];
+  if (!related || limit <= 0) return [];
+  const r = eligible(product, candidates.filter((q) => related.includes(q.categoryId)), needs, rules, { pool: "wide" });
+  if (!r.eligible.length) return [];
+  const w = weightsFor(needs, rules);
+  return rankByScore(r.eligible)
+    .slice(0, limit)
+    .map((x) => ({
+      product: x.product,
+      assessment: x.assessment,
+      reasons: reasonsFor(product, r.base, x, w, rules),
+      shortfall: [`A different kind of product (${x.product.categoryName.toLowerCase()}), not a like-for-like swap.`],
+    }));
 }
 
 /** Why a near match isn't a perfect one, most important first (at most 2). */
