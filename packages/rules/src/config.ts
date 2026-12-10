@@ -4,6 +4,12 @@ import type { RulesConfig } from "./types";
 import { ANY_RED_CAP } from "./types";
 
 /**
+ * Rules version 2026.12.2 (live check of 2026-12-10): a score that left out a missing value, or a
+ * per-portion score for a food with two or more values High per 100 g, is at most Fair (a
+ * mayonnaise with no salt value and 81.5 g of fat was "Good"). "Better, but not a perfect match"
+ * never offers a drink with sweeteners to someone watching sugar, nor a record with no proof it
+ * is the Nigerian recipe when the scanned product is a sugary drink.
+ *
  * Rules version 2026.12.1 (recommendation audit of 2026-12-04): a drink with no sugar value on
  * record has no score (it scored up to 100 on fat, saturates and salt); 0 g of saturated fat next
  * to 5 g of fat or more is a blank, not a value; a chocolate drink powder outside 300 to 560 kcal
@@ -125,7 +131,7 @@ import { ANY_RED_CAP } from "./types";
  * Local-language terms (marked "(local)") must be confirmed by native speakers before launch. Clinical sign-off by a registered dietitian is a launch gate.
  */
 export const DEFAULT_RULES: Readonly<RulesConfig> = Object.freeze<RulesConfig>({
-  version: "2026.12.1",
+  version: "2026.12.2",
   thresholds: {
     food: {
       sugars_g: [5, 22.5],

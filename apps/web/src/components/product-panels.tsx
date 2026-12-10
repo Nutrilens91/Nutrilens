@@ -400,22 +400,28 @@ export function ResultThumb({ name, src }: { name: string; src: string | null })
   );
 }
 
+/**
+ * The last sentence of an attribution. It follows the trust badge (live check 2026-12-10: pages
+ * badged "Checked against pack" still ended "Not yet checked by NutriLens").
+ */
+const checkedLine = (checked: boolean) =>
+  checked ? "Checked against the pack by NutriLens. Recipes change, so still compare it with your pack." : "Not yet checked by NutriLens; compare it with your pack.";
+
 /** Foodinfo attribution: shown wherever data imported from Foodinfo appears (licence terms). */
-export function FoodinfoAttribution() {
+export function FoodinfoAttribution({ checked = false }: { checked?: boolean }) {
   return (
     <p className={s.note}>
       Product data from{" "}
       <a href="https://hellofoodinfo.com" rel="noopener noreferrer" target="_blank">
         Foodinfo
       </a>
-      , used under licence, pack picture included: your pack may look different. Not yet checked by NutriLens; compare it with
-      your pack.
+      , used under licence, pack picture included: your pack may look different. {checkedLine(checked)}
     </p>
   );
 }
 
 /** Open Food Facts licence attribution (loophole D5). Shown wherever OFF data appears. */
-export function OffAttribution({ href }: { href: string | null }) {
+export function OffAttribution({ href, checked = false }: { href: string | null; checked?: boolean }) {
   return (
     <p className={s.note}>
       Product data from{" "}
@@ -426,7 +432,7 @@ export function OffAttribution({ href }: { href: string | null }) {
       <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener noreferrer" target="_blank">
         Open Database Licence
       </a>
-      . Not yet checked by NutriLens; compare it with your pack.
+      . {checkedLine(checked)}
     </p>
   );
 }

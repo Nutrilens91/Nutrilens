@@ -14,6 +14,33 @@ const PUBLIC_PREFIX = ["/p/", "/browse/", "/rules/", "/vendor/", "/about", "/hel
  */
 export const PATH_HEADER = "x-nl-path";
 
+/**
+ * The guest page for a signed-in page that has one, or null (live check 2026-12-10: a guest who
+ * tapped "Scan" was sent to sign-in, although Browse offers "Scan a barcode"). /scan and /search
+ * have guest twins; a signed-out visitor, or one whose session cookie has gone stale and was sent
+ * on from /browse by the proxy, goes there with the query kept. "guest=1" stops the proxy sending
+ * a stale cookie straight back.
+ */
+const GUEST_TWIN: Readonly<Record<string, { to: string; keep: readonly string[] }>> = {
+  "/scan": { to: "/browse/scan", keep: ["barcode", "missing"] },
+  "/search": { to: "/browse", keep: ["q", "category", "foreign"] },
+};
+
+export function guestPageFor(pathAndQuery: string | null | undefined): string | null {
+  if (!pathAndQuery || !pathAndQuery.startsWith("/")) return null;
+  const [path, query = ""] = pathAndQuery.split("#", 1)[0]!.split("?", 2) as [string, string?];
+  const twin = GUEST_TWIN[path];
+  if (!twin) return null;
+  const from = new URLSearchParams(query);
+  const q = new URLSearchParams();
+  for (const k of twin.keep) {
+    const v = from.get(k);
+    if (v) q.set(k, v.slice(0, 80));
+  }
+  q.set("guest", "1");
+  return `${twin.to}?${q.toString()}`;
+}
+
 export function isPublicPath(pathname: string): boolean {
   if (PUBLIC_EXACT.has(pathname)) return true;
   return PUBLIC_PREFIX.some((p) => pathname.startsWith(p));

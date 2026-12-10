@@ -9,6 +9,8 @@ import {
   lookFor,
   plausibilityIssues,
   present,
+  RELATED_CATEGORIES,
+  relatedOptions,
   wantsBetterOption,
   type Alternative,
   type Eligible,
@@ -173,6 +175,16 @@ export async function buildResultDetailed(
     // One pass: verified options first, then (only when a better option is wanted) products
     // staff haven't checked yet, and the reason when there are none.
     const rec = present(product, gate, ord.ordered, needs, rules, { includeUnverified: wantsBetter, swapCandidates: swapCandidatesList });
+    // Nothing at all from its own category (no option, near match or swap): the closest thing
+    // from a related category, through the same gate, said to be a different kind of product
+    // (live check 2026-12-10: Indomie and a mayonnaise were left with nothing).
+    let nearMatches = rec.nearMatches;
+    if (wantsBetter && !rec.verified.length && !rec.unverified.length && !nearMatches.length && !rec.swaps.length) {
+      const relatedIds = RELATED_CATEGORIES[product.categoryId] ?? [];
+      const related = (await Promise.all(relatedIds.map((id) => categoryProducts(id).catch(() => [])))).flat();
+      nearMatches = relatedOptions(product, related, needs, rules, 3);
+      if (nearMatches.length) track("rec.related_category");
+    }
     const brief = (a: Alternative): OptionBrief => ({
       id: a.product.id,
       name: a.product.name,
@@ -217,7 +229,7 @@ export async function buildResultDetailed(
         unverifiedOptions: rec.unverified.map(option),
         ...(rec.empty ? { noOptions: rec.empty } : {}),
         // Near matches and swaps stay on the rule order.
-        nearMatches: wantsBetter ? rec.nearMatches.map(brief) : [],
+        nearMatches: wantsBetter ? nearMatches.map(brief) : [],
         swaps: rec.swaps.map(brief),
         lookFor: wantsBetter ? lookFor(product, needs, rules).map((x) => x.text) : [],
         advice: wantsBetter ? adviceFor(needs) : [],

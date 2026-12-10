@@ -11,6 +11,7 @@ import r from "@/components/result.module.css";
 import { SignedInSwitch } from "@/components/signed-in";
 import { StaffProductLinksClient } from "@/components/staff-links-client";
 import s from "@/components/ui.module.css";
+import { trustOf } from "@/lib/catalogue-types";
 import { toneForGeneral } from "@/lib/view";
 import { categoryProducts, getProductById } from "@/server/catalogue";
 import { withCategoryChecks } from "@/server/results";
@@ -182,8 +183,8 @@ export default async function PublicProductPage({ params }: Props) {
         <p className={s.note}>
           Something wrong on this page? <Link href={`/report?product=${encodeURIComponent(product.id)}`}>Report a problem</Link>
         </p>
-        {product.source === "off" && <OffAttribution href={product.sourceRef} />}
-        {product.source === "foodinfo" && <FoodinfoAttribution />}
+        {product.source === "off" && <OffAttribution href={product.sourceRef} checked={trustOf(product) === "pack_checked"} />}
+        {product.source === "foodinfo" && <FoodinfoAttribution checked={trustOf(product) === "pack_checked"} />}
         <p className={s.note}>NutriLens gives product information, not medical advice. Always check the pack.</p>
       </footer>
     </main>
