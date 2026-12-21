@@ -101,6 +101,8 @@ export const config = {
     /** Resend when RESEND_API_KEY is set; otherwise messages go to the outbox (dev). */
     resendKey: process.env.RESEND_API_KEY ?? "",
     from: process.env.EMAIL_FROM ?? "NutriLens <no-reply@nutrilens.example>",
+    /** Where replies go (e.g. a support inbox), since EMAIL_FROM is usually a no-reply address. Optional. */
+    replyTo: process.env.EMAIL_REPLY_TO ?? "",
   },
   sms: {
     termiiKey: process.env.TERMII_API_KEY ?? "",

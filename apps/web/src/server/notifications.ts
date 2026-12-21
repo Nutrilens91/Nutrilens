@@ -2,6 +2,7 @@ import "server-only";
 import { and, count, desc, eq, isNull, schema, withSystem, withUser, type NotificationKind } from "@nutrilens/db";
 import { config } from "./config";
 import { getDb } from "./db";
+import { notificationEmail, type EmailMessage } from "./email-templates";
 import { redactErrorMessage } from "./redact";
 import { audit, rateLimit, sendEmail } from "./ops";
 import type { Session } from "./session";
@@ -36,9 +37,11 @@ export function safeHref(href: string | null | undefined): string | null {
   return href;
 }
 
-export function emailTextFor(n: Pick<NotifyInput, "kind" | "body">, link: string): string {
-  const first = n.kind === "safety_alert" ? SAFETY_EMAIL_TEXT : n.body;
-  return `${first}\n\nOpen NutriLens: ${link}\n\nYou can turn these emails off in your NutriLens profile.`;
+/** The email copy of a notification. A safety alert's says nothing about the person's health. */
+export function emailFor(n: Pick<NotifyInput, "kind" | "body">, title: string): EmailMessage {
+  return n.kind === "safety_alert"
+    ? notificationEmail(config.appUrl, "A product you saved has a new result", SAFETY_EMAIL_TEXT)
+    : notificationEmail(config.appUrl, title, n.body);
 }
 
 /**
@@ -75,9 +78,8 @@ export async function notify(userId: string, n: NotifyInput): Promise<boolean> {
     .limit(1);
   // Email copies only to a confirmed address (fix list 2026-11-28 P1-8); the in-app notification stays.
   if (u?.email && u.on && u.verifiedAt) {
-    const link = `${config.appUrl}/notifications`;
     try {
-      await sendEmail(u.email, n.kind === "safety_alert" ? "A product you saved has a new result" : title, emailTextFor({ kind: n.kind, body }, link));
+      await sendEmail(u.email, emailFor({ kind: n.kind, body }, title));
     } catch (e) {
       // The in-app notification is the record; a failed email copy doesn't undo it.
       console.error(JSON.stringify({ level: "error", at: new Date().toISOString(), message: `notification email failed: ${redactErrorMessage(e)}` }));

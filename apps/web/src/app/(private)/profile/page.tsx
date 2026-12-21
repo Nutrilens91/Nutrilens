@@ -173,6 +173,25 @@ export default async function ProfilePage({ searchParams }: Props) {
         </h2>
         {inSecurity && <Notice e={sp.e} m={sp.m} />}
 
+        {security.email &&
+          (security.emailConfirmed ? (
+            <p>
+              Email: <strong>{security.email}</strong> (confirmed).
+            </p>
+          ) : (
+            <form method="post" action="/api/me/email-confirm" className={f.form} aria-labelledby="email-confirm-title">
+              <h3 id="email-confirm-title" className={f.legend}>
+                Confirm your email
+              </h3>
+              <p>
+                <strong>{security.email}</strong> isn&apos;t confirmed yet. Until it is, we can&apos;t send you a password reset link or alerts by email.
+              </p>
+              <button className={s.btnSecondary} type="submit">
+                Email me a confirm link
+              </button>
+            </form>
+          ))}
+
         {security.hasPassword && (
           <form method="post" action="/api/me/password" className={f.form} aria-labelledby="password-title">
             <h3 id="password-title" className={f.legend}>

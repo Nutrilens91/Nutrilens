@@ -50,7 +50,8 @@ export const sessions = pgTable(
   (t) => [index("sessions_user_idx").on(t.userId)],
 );
 
-export type TokenKind = "verify_email" | "reset_password" | "phone_otp";
+/** confirm_email (migration 0027): confirms the email of an account that already exists. */
+export type TokenKind = "verify_email" | "reset_password" | "phone_otp" | "confirm_email";
 
 export const authTokens = pgTable(
   "auth_tokens",

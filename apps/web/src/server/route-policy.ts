@@ -5,7 +5,7 @@
 
 const PUBLIC_EXACT = new Set(["/", "/browse", "/compare", "/rules", "/privacy", "/terms", "/disclosure", "/manifest.webmanifest", "/robots.txt", "/sitemap.xml"]);
 /** Auth pages are "public" (no personal data in them) but are still rendered dynamically. */
-const PUBLIC_PREFIX = ["/p/", "/browse/", "/rules/", "/vendor/", "/about", "/help", "/legal/", "/sign-in", "/sign-up", "/check-email", "/verify-email", "/forgot-password", "/reset-password"];
+const PUBLIC_PREFIX = ["/p/", "/browse/", "/rules/", "/vendor/", "/about", "/help", "/legal/", "/sign-in", "/sign-up", "/check-email", "/verify-email", "/confirm-email", "/forgot-password", "/reset-password"];
 
 /**
  * Request header the proxy sets to the path and query asked for, so server code can send a

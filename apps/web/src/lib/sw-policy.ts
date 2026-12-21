@@ -57,7 +57,7 @@ export interface RequestInfo {
 }
 
 /** Navigations that are never stored, even though some are "public" (auth pages). */
-const NEVER_STORE_PREFIX = ["/api/", "/admin", "/dev", "/sign-in", "/sign-up", "/check-email", "/verify-email", "/forgot-password", "/reset-password", "/mfa", "/onboarding", "/offline"];
+const NEVER_STORE_PREFIX = ["/api/", "/admin", "/dev", "/sign-in", "/sign-up", "/check-email", "/verify-email", "/confirm-email", "/forgot-password", "/reset-password", "/mfa", "/onboarding", "/offline"];
 /** Public pages worth keeping a copy of (a subset of route-policy's public paths). */
 const PUBLIC_STORE_EXACT = ["/", "/browse", "/compare", "/privacy", "/terms", "/disclosure"];
 const PUBLIC_STORE_PREFIX = ["/p/", "/browse/", "/help", "/about", "/legal/"];

@@ -1036,4 +1036,16 @@ SELECT NULL, 'catalogue.unproven_verified_reset', 'catalogue',
 HAVING count(*) > 0;
 `,
   },
+  {
+    name: "0027_confirm_email_tokens",
+    sql: /* sql */ `
+-- Registration emails (2026-12-21): accounts made by direct sign-up (SIMPLE_AUTH) have an email
+-- nobody confirmed, so they can't get a reset link or alert emails. 'confirm_email' is the link
+-- that confirms the address of an account that already exists (user_id set); 'verify_email'
+-- stays the link that creates an account.
+ALTER TABLE auth_tokens DROP CONSTRAINT IF EXISTS auth_tokens_kind_check;
+ALTER TABLE auth_tokens ADD CONSTRAINT auth_tokens_kind_check
+  CHECK (kind IN ('verify_email','reset_password','phone_otp','confirm_email'));
+`,
+  },
 ];

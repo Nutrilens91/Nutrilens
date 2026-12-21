@@ -36,6 +36,9 @@ const NOTICES: Record<string, string> = {
   password_changed: "Password changed. You've been signed out on your other devices.",
   phone_code_sent: "If that number can receive texts, a 6-digit code is on its way. It works for 10 minutes.",
   phone_added: "Phone number added. You can now also sign in with a code sent to it.",
+  // Registration emails, 2026-12-21.
+  email_confirm_sent: "We've emailed you a link. Open it to confirm your address. It works for 3 days; check spam if it doesn't arrive.",
+  email_confirmed: "Your email is confirmed.",
 };
 
 export function errorMessage(code: string | string[] | undefined): string | null {
