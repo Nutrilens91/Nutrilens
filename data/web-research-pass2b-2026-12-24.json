@@ -1,0 +1,31 @@
+{
+ "products": [
+  {
+   "id": "fi-6976500370155",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 828,
+    "energy_kj": 3404,
+    "fat_g": 91,
+    "saturates_g": 14,
+    "sugars_g": 0,
+    "salt_g": 0,
+    "sodium_mg": null,
+    "carbs_g": 0,
+    "protein_g": 0,
+    "fibre_g": null
+   },
+   "ingredientsText": "Sesame Oil (60%), Soyabean Oil (Contains Antioxidants E330, E304i)",
+   "mayContain": "Contains Sesame and Soyabean.",
+   "sources": [
+    "https://tuktukmart.co.uk/products/amoy-blended-sesame-oil-150ml",
+    "https://asiamarket.ie/special-days-of-the-year/amoy-blended-sesame-oil-150ml.html"
+   ],
+   "match": "other_market",
+   "market": "UK",
+   "evidence": "page",
+   "note": "Amoy 150 ml blended sesame oil; Irish retailer gives 818 kcal, fat 91, carbs 0.7. Record figures (sugar 26.5, salt 14.8) look like a soy sauce."
+  }
+ ]
+}
