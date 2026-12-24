@@ -5,10 +5,11 @@ import { completenessView } from "@/lib/completeness";
 import r from "./result.module.css";
 import type { Advice } from "@/server/ai-advice";
 import type { DayContext } from "@/server/personal-context";
+import { AiReview } from "./ai-advice";
 import { BetterOptions, optionCount } from "./better-options";
 import { DayFitCard } from "./day-fit";
 import { OffersSlot } from "./offers-slot";
-import { FoodinfoAttribution, IngredientsPanel, NutritionPanel, OffAttribution, ProductFacts, ProductHero, SourceBadge, StatusCard } from "./product-panels";
+import { FoodinfoAttribution, IngredientsPanel, NutritionPanel, OffAttribution, ProductFacts, ProductHero, StatusCard } from "./product-panels";
 import { ShareButton } from "./share-button";
 import s from "./ui.module.css";
 
@@ -115,10 +116,11 @@ export function ResultView({
         </section>
       )}
       <ProductHero product={p}>
-        <p className={s.row3}>
-          <SourceBadge product={p} />
-          {p.barcode && <span className={`${s.note} ${s.mono}`}>Barcode {p.barcode}</span>}
-        </p>
+        {p.barcode && (
+          <p className={s.row3}>
+            <span className={`${s.note} ${s.mono}`}>Barcode {p.barcode}</span>
+          </p>
+        )}
       </ProductHero>
 
       <div className={s.split}>
@@ -158,6 +160,8 @@ export function ResultView({
               {(better > 0 || nextStep || actions) && <div className={r.nextStep}>{steps}</div>}
             </>
           )}
+          {/* The AI's own review, when it raised something the rules did not (ai-advice.tsx). */}
+          {why && <AiReview advice={why} who={who} />}
           {/* The log sits with the buttons it belongs to, before the optional explanation
               (tester feedback 2026-12-23: the button for logging food was hard to find). */}
           {afterStatus}

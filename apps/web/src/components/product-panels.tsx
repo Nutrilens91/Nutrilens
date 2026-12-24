@@ -1,7 +1,7 @@
 import { ORIGIN_WARNING, type Assessment, type Evidence, type HealthNeeds, type Product, type RulesConfig } from "@nutrilens/rules";
 import type { Tone } from "@nutrilens/ui";
 import { countryName, TRUST_EXPLAINED } from "@/lib/catalogue-quality";
-import { sourceBadge, trustOf, type CatalogueProduct, type IngredientChip } from "@/lib/catalogue-types";
+import { trustOf, type CatalogueProduct, type IngredientChip } from "@/lib/catalogue-types";
 import { foodinfoImageUrl } from "@/lib/foodinfo-image";
 import { ingredientChips, labelLines, matchLabel, oilTypes, toneForAssessment } from "@/lib/view";
 import r from "./result.module.css";
@@ -329,18 +329,9 @@ export function IngredientsPanel({ product, needs, chips, rules }: { product: Pr
   );
 }
 
-/** The one trust level every product shows (fix plan P0-07, P1-09). Hover or focus explains it. */
-export function SourceBadge({ product }: { product: Pick<CatalogueProduct, "status" | "source" | "trust"> }) {
-  const t = trustOf(product);
-  const cls = t === "pack_checked" ? s.badgeVerified : t === "auto_checked" ? s.badgeOff : s.badgeUnverified;
-  return (
-    <span className={cls} title={TRUST_EXPLAINED[t]}>
-      {sourceBadge(product)}
-    </span>
-  );
-}
-
 /**
+ * No badges on products (owner's decision, 2026-12-24): where the data comes from is said once, in
+ * a sentence, inside this fold.
  * Where the data comes from and how far to trust it, in one place (fix plan P0-07, P1-09,
  * P1-10, P2-15…P2-17): the trust level explained, the last-checked date, NAFDAC number, maker,
  * country of manufacture, marks on the pack and where it is sold.
@@ -355,7 +346,6 @@ export function ProductFacts({ product }: { product: CatalogueProduct }) {
         <h2 id="facts" className={s.cardTitle}>
           About this product
         </h2>
-        <SourceBadge product={product} />
       </summary>
       <div className={r.foldBody}>
       <p className={s.note}>{TRUST_EXPLAINED[t]}</p>

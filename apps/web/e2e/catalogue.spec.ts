@@ -318,7 +318,7 @@ test.describe("browser", () => {
 
     const pub = await (await anon.get(`/p/${productId}`)).text();
     expect(pub).toContain("Plantain Chips");
-    expect(pub).toContain("Checked against pack");
+    expect(pub).toContain("compared this record with the physical pack");
     expect(pub).toContain("0.5 g"); // salt from 0.2 g sodium
 
     // A name-only fix goes live without a second reviewer.

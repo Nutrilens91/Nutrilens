@@ -15,13 +15,21 @@ import { Lru } from "./result-cache";
  * Shown under the day verdict on every personal result, for people who ticked "Write advice for
  * me with AI" (the separate "ai_advice" consent, dal.ts).
  *
- * The model advises; it never decides. The limits, what is left of them today, the verdict, the
- * allergy checks and which products may be offered all come from the rules engine and are on the
- * page with or without this. What the model writes is checked before anyone sees it:
+ * The rules decide, and the AI may add caution (owner's decision, 2026-12-24). The limits, what is
+ * left of them today, the verdict, the allergy checks and which products may be offered all come
+ * from the rules engine and are on the page with or without this. On top of that the model reviews
+ * the label against the person's profile and may raise a concern the rules did not ("concerns",
+ * shown as "AI review" under the verdict). It can only add: nothing it writes can upgrade a
+ * verdict, remove a reason or clear an allergy stop, so a wrong answer can make a result more
+ * careful and never less. What the model writes is checked before anyone sees it:
+ * - a concern must name something that is on the label (an ingredient, the allergy advice or the
+ *   "may contain" line), something the rules' own reasons don't already mention, and which of
+ *   this person's own needs it clashes with (one of their conditions or avoids, their age or
+ *   their goal): a warning about an allergen they never listed is dropped;
  * - every number must be one that is in the data it was given (no invented or re-worked values);
  * - an option it writes about must be one the rules engine offered, by id;
  * - an ingredient it explains must be on the product's ingredient list;
- * - no tip that passes means no advice at all, and the page shows its fixed tips instead.
+ * - no tip and no concern that passes means no advice at all, and the page shows its fixed tips instead.
  *
  * What is sent, and only with that consent: the product's label facts, the result and its
  * reasons, the person's health needs, age, sex, height, weight, goal and activity, their daily
@@ -59,7 +67,18 @@ export interface AdviceInput {
   options: { id: string; name: string; brand: string; score: number; reasons: string[]; kind: "checked" | "unchecked" | "near_match" | "swap" }[];
 }
 
+/** Something on the label the AI thinks clashes with this person's profile, beyond what the rules said. */
+export interface AiConcern {
+  /** The ingredient or label words it is about, as written on the label. */
+  about: string;
+  text: string;
+  /** "avoid": the AI thinks this person should not have it. "caution": take care. */
+  level: "caution" | "avoid";
+}
+
 export interface Advice {
+  /** The AI's own review: concerns the rules did not raise. Usually empty. */
+  concerns: AiConcern[];
   tips: { title: string; text: string }[];
   /** One sentence per option on why it suits this person, by product id. */
   options: Record<string, string>;
@@ -133,10 +152,12 @@ const Schema = z.object({
   tips: z.array(z.object({ title: z.string(), text: z.string() })),
   options: z.array(z.object({ id: z.string(), text: z.string() })),
   ingredients: z.array(z.object({ name: z.string(), text: z.string() })),
+  concerns: z.array(z.object({ about: z.string(), clashesWith: z.string(), text: z.string(), level: z.enum(["caution", "avoid"]) })),
 });
+type Raw = z.infer<typeof Schema>;
 
 export const ADVICE_RULES = `Rules:
-- NutriLens's published rules decided the rating, the daily limits, what is left of them today and every allergy check. Never change, soften or argue with any of them. You add practical advice on top.
+- NutriLens's published rules decided the rating, the daily limits, what is left of them today and every allergy check. Never change, soften or argue with any of them. You add practical advice on top, and you may add a concern they did not raise. You can never remove one.
 - Use only the facts in the JSON. Never write a number that isn't in the JSON, and never work out a new one. Don't guess values that are null.
 - Never call a product safe, healthy or harmless, and never say an allergy check means it is safe.
 - No diagnosis and no advice about medicines, doses, symptoms or treatment. Food and shopping only.
@@ -151,7 +172,8 @@ ${ADVICE_RULES}
 Write:
 - tips: exactly 3 things this person can do, the most useful first. Each has a title (a short instruction ending in a full stop, like "Use half the seasoning sachet.") and a text (one sentence on why it helps THIS person, tied to their limits, goal, conditions or week). Think about: how to prepare or portion this product, what to eat with it, and what to go easy on for the rest of today. If portion.verdict is "over", the first tip is about having less of it or choosing something else. Don't repeat the verdict.
 - options: for each product in "options", one sentence on why it would suit this person better than the scanned product, from its reasons and their needs. Use its id. Leave an option out if you have nothing true to add.
-- ingredients: up to 4 ingredients from the product's list that a shopper may not recognise (additives, E-numbers, unfamiliar names): the name as written and one sentence on what it is. Leave out everyday foods.`;
+- ingredients: up to 4 ingredients from the product's list that a shopper may not recognise (additives, E-numbers, unfamiliar names): the name as written and one sentence on what it is. Leave out everyday foods.
+- concerns: your own review of the label against this person. Read product.ingredients, product.allergyAdvice and product.mayContain against person.conditions, person.avoids, their age and their goal. List only what NutriLens's reasons (rating.reasons) did NOT already raise: an ingredient that is another name for, or is made from, something in "avoids"; an ingredient that plainly clashes with one of their conditions; something unsuitable for their age. "about" is the ingredient or label words exactly as written on the label. "clashesWith" is the one entry of person.conditions or person.avoids it clashes with, copied exactly, or "age" or "goal". If you can't name one, there is no concern: an allergen on the label that this person did not list is NOT a concern for them. "text" is one sentence on why it matters for THIS person. "level" is "avoid" when you think they should not have it (an allergen source, for example) and "caution" otherwise. You can only add a concern: never say a reason of NutriLens's is wrong, and never say something is fine. Most products need none: an empty list is the usual answer. Be sure before you add one.`;
 
 /** Every number written in `text` (E621 → 621, 0.5 g → 0.5). */
 function numbersIn(text: string): string[] {
@@ -169,8 +191,11 @@ export function numbersGrounded(source: string, text: string): boolean {
 
 const tidy = (t: string, max: number) => t.replace(/\s+/g, " ").trim().slice(0, max);
 
-/** Keeps only what the data supports; null when no tip survives. */
-export function groundedAdvice(input: AdviceInput, raw: z.infer<typeof Schema>, model: string): Advice | null {
+/** At most this many AI concerns on a result. */
+const MAX_CONCERNS = 3;
+
+/** Keeps only what the data supports; null when no tip and no concern survives. */
+export function groundedAdvice(input: AdviceInput, raw: Omit<Raw, "concerns"> & { concerns?: Raw["concerns"] }, model: string): Advice | null {
   const source = JSON.stringify(input);
   const ok = (t: string) => numbersGrounded(source, t);
   // A tip that names something the person avoids is dropped, whatever else it says.
@@ -180,12 +205,30 @@ export function groundedAdvice(input: AdviceInput, raw: z.infer<typeof Schema>, 
     .filter((t) => ok(t.title + " " + t.text) && clean(t.title + " " + t.text))
     .slice(0, 3)
     .map((t) => ({ title: tidy(t.title, 120), text: tidy(t.text, 320) }));
-  if (!tips.length) return null;
+  // A concern must point at words that are on the label, and add to the rules' reasons, not repeat them.
+  const label = [...input.product.ingredients, input.product.allergyAdvice, input.product.mayContain].join(" | ").toLowerCase();
+  const said = input.rating.reasons.map((x) => x.text).join(" | ").toLowerCase();
+  const concerns: AiConcern[] = [];
+  // It must be about THIS person: one of their own needs, their age or their goal.
+  const needs = new Set([...input.person.conditions, ...input.person.avoids].map((x) => x.toLowerCase()));
+  if (input.person.age !== null) needs.add("age");
+  if (input.person.goal !== null) needs.add("goal");
+  for (const c of raw.concerns ?? []) {
+    const about = c.about.replace(/\s+/g, " ").trim();
+    const key = about.toLowerCase();
+    if (key.length < 3 || !label.includes(key) || said.includes(key)) continue;
+    if (!needs.has(c.clashesWith.trim().toLowerCase())) continue;
+    if (!ok(c.text) || concerns.some((x) => x.about.toLowerCase() === key)) continue;
+    concerns.push({ about: tidy(about, 80), text: tidy(c.text, 300), level: c.level === "avoid" ? "avoid" : "caution" });
+    if (concerns.length === MAX_CONCERNS) break;
+  }
+  if (!tips.length && !concerns.length) return null;
   const ids = new Set(input.options.map((o) => o.id));
   const options: Record<string, string> = {};
   for (const o of raw.options) if (ids.has(o.id) && ok(o.text) && clean(o.text) && !options[o.id]) options[o.id] = tidy(o.text, 280);
   const listed = input.product.ingredients.join(" | ").toLowerCase();
   return {
+    concerns,
     tips,
     options,
     ingredients: raw.ingredients
@@ -197,7 +240,7 @@ export function groundedAdvice(input: AdviceInput, raw: z.infer<typeof Schema>, 
 }
 
 /** Fixed advice for tests (no network): built from the input, with things the checks must drop. */
-function fixture(input: AdviceInput): z.infer<typeof Schema> {
+function fixture(input: AdviceInput): Raw {
   return {
     tips: [
       { title: "Have a smaller amount.", text: input.portion ? `NutriLens says: ${input.portion.headline}.` : "It leaves more of your day for other meals." },
@@ -207,6 +250,11 @@ function fixture(input: AdviceInput): z.infer<typeof Schema> {
     ],
     options: [...input.options.slice(0, 1).map((o) => ({ id: o.id, text: `${o.name} suits ${input.person.name ?? "you"} better.` })), { id: "not-offered", text: "A product the rules engine never offered." }],
     ingredients: input.product.ingredients.slice(0, 1).map((name) => ({ name, text: "A listed ingredient." })),
+    concerns: [
+      ...input.product.ingredients.slice(-1).map((about) => ({ about, clashesWith: input.person.conditions[0] ?? input.person.avoids[0] ?? "age", text: "A concern about something on the label.", level: "caution" as const })),
+      { about: "unicorn dust", clashesWith: input.person.conditions[0] ?? "age", text: "A concern about something that isn't on the label.", level: "avoid" as const },
+      ...input.product.ingredients.slice(0, 1).map((about) => ({ about, clashesWith: "an allergy they never listed", text: "A concern that isn't about this person.", level: "avoid" as const })),
+    ],
   };
 }
 

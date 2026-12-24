@@ -4,7 +4,7 @@ import { compareNutrients, formatNutrient, hasValue, NUTRIENT_LABEL } from "@nut
 import f from "@/components/forms.module.css";
 import r from "@/components/result.module.css";
 import { SignedInFrame } from "@/components/signed-in-frame";
-import { ResultThumb, SourceBadge } from "@/components/product-panels";
+import { ResultThumb } from "@/components/product-panels";
 import { SignedInSwitch } from "@/components/signed-in";
 import s from "@/components/ui.module.css";
 import type { CatalogueProduct } from "@/lib/catalogue-types";
@@ -83,9 +83,6 @@ async function Picker({ title, q, exclude, params }: { title: string; q: string;
               {p.brand} · {p.categoryName}
             </span>
           </span>
-          <span className={s.resultLabels}>
-            <SourceBadge product={p} />
-          </span>
         </Link>
       ))}
     </section>
@@ -120,8 +117,6 @@ function Table({ a, b }: { a: CatalogueProduct; b: CatalogueProduct }) {
             {[a, b].map((p) => (
               <th key={p.id} scope="col">
                 <Link href={`/p/${p.id}`}>{p.name}</Link>
-                <br />
-                <SourceBadge product={p} />
               </th>
             ))}
           </tr>

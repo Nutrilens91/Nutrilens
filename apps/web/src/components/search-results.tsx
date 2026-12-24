@@ -9,7 +9,7 @@ import { offSearchWanted } from "@/server/off-search";
 import { NotFoundProduct } from "./not-found-product";
 import { OffSearchResults } from "./off-search-results";
 import { PendingForm } from "./pending-form";
-import { Pill, ResultThumb, SourceBadge } from "./product-panels";
+import { Pill, ResultThumb } from "./product-panels";
 import s from "./ui.module.css";
 
 /**
@@ -168,7 +168,6 @@ export function SearchResults({
                 ) : (
                   <Pill tone={toneForGeneral(score)}>{generalLabel(score, p)}</Pill>
                 )}
-                <SourceBadge product={p} />
                 {p.soldInNigeria === false && <Pill tone="neutral">Not sold in Nigeria</Pill>}
             </span>
           </>

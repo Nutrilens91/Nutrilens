@@ -115,6 +115,32 @@ describe("advice written for a person", () => {
     expect(a.ingredients).toEqual([{ name: "Wheat flour", text: "A listed ingredient." }]);
   });
 
+  it("lets the AI add a concern about something on the label, and only that (owner's decision 2026-12-24)", async () => {
+    const { s, snap, needs, ctx } = await setup("concerns@example.com");
+    const r = await ra.resultAdvice(s, { snap, ctx, needs, who: null, recent: [] });
+    if (r.state !== "on") throw new Error("expected advice");
+    // The fixture raises one concern about the last listed ingredient, one about "unicorn dust", and
+    // one about a listed ingredient that clashes with nothing this person declared.
+    const a = (await r.advice)!;
+    expect(a.concerns).toHaveLength(1);
+    expect(r.input.product.ingredients.map((i) => i.toLowerCase())).toContain(a.concerns[0]!.about.toLowerCase());
+    expect(JSON.stringify(a.concerns)).not.toMatch(/unicorn|isn't about this person/);
+    const base = { tips: [], options: [], ingredients: [] };
+    const on = r.input.product.ingredients[0]!;
+    const mine = r.input.person.conditions[0]!;
+    // The real model warned someone with a peanut allergy about apple, banana and gluten (2026-12-24).
+    expect(advice.groundedAdvice(r.input, { ...base, concerns: [{ about: on, clashesWith: "gluten", text: "Not one of their needs.", level: "avoid" }] }, "m")).toBeNull();
+    // Not on the label, an invented number, or something the rules already said: dropped.
+    expect(advice.groundedAdvice(r.input, { ...base, concerns: [{ about: "caffeine anhydrous", clashesWith: mine, text: "Not on this label.", level: "avoid" }] }, "m")).toBeNull();
+    expect(advice.groundedAdvice(r.input, { ...base, concerns: [{ about: on, clashesWith: mine, text: "It has 987 mg of something.", level: "caution" }] }, "m")).toBeNull();
+    const said = { ...r.input, rating: { ...r.input.rating, reasons: [{ kind: "note", text: `Contains ${on}.` }] } };
+    expect(advice.groundedAdvice(said, { ...base, concerns: [{ about: on, clashesWith: mine, text: "Already raised by the rules.", level: "caution" }] }, "m")).toBeNull();
+    // A concern alone is still worth showing, with no tips.
+    const alone = advice.groundedAdvice(r.input, { ...base, concerns: [{ about: on, clashesWith: mine, text: "Made from something you avoid.", level: "avoid" }] }, "m")!;
+    expect(alone.concerns).toEqual([{ about: on, text: "Made from something you avoid.", level: "avoid" }]);
+    expect(alone.tips).toEqual([]);
+  });
+
   it("gives nothing rather than advice where every tip fails", async () => {
     const { s, snap, needs, ctx } = await setup("none@example.com");
     const r = await ra.resultAdvice(s, { snap, ctx, needs, who: null, recent: [] });

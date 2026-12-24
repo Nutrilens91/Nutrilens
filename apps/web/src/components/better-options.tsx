@@ -5,7 +5,7 @@ import type { Advice } from "@/server/ai-advice";
 import { OptionWhy } from "./ai-advice";
 import { CompareLink } from "./compare-link";
 import { OptionOffers } from "./offers-slot";
-import { Pill, ResultThumb } from "./product-panels";
+import { ResultThumb } from "./product-panels";
 import r from "./result.module.css";
 import s from "./ui.module.css";
 
@@ -83,7 +83,6 @@ export function BetterOptions({ snap, show, impressionId, why, who }: { snap: Re
   const list = (items: Option[], checked: boolean | "own", imp?: string) => (
     <ul className={s.cardGrid}>
       {items.map((x) => {
-        const isChecked = checked === "own" ? !!x.verified : checked;
         return (
           <li key={x.id} className={r.option}>
             {/* With an impression id the page records the tap when it is opened: never prefetched. */}
@@ -109,8 +108,6 @@ export function BetterOptions({ snap, show, impressionId, why, who }: { snap: Re
             <OptionOffers productId={x.id} name={x.name} />
             <p className={r.optionFoot}>
               {a.score !== null && <span>This product: {a.score}%</span>}
-              {/* Said once above the list when none of it is checked; on the card only in a mixed list. */}
-              {checked === "own" && !isChecked && <Pill tone="neutral">Not yet checked against pack</Pill>}
               <CompareLink href={`/compare?a=${encodeURIComponent(p.id)}&b=${encodeURIComponent(x.id)}`} impressionId={imp} candidateId={x.id}>
                 Compare the two
               </CompareLink>

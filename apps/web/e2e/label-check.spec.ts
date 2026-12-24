@@ -41,7 +41,6 @@ test.describe("check from a label photo", () => {
     q.delete("low");
     const page = await (await u.ctx.get(`/scan/label/check?${q}`)).text();
     expect(page).toContain('id="verdict"');
-    expect(page).toContain("Read from your photo by AI");
     // "May contain milk" against a declared milk allergy: a trace, not a pass.
     expect(page).toMatch(/id="verdict"[^>]*>Caution</);
     expect(page).toMatch(/May contain milk/);

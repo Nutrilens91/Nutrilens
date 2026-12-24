@@ -78,11 +78,6 @@ export default async function LabelCheckResultPage({ searchParams }: Props) {
       <p className={s.kicker}>Label check</p>
       <h1 className={s.h1}>{fields.name || (empty ? "Type the label" : "Product from your photo")}</h1>
 
-      {aiRead && (
-        <p className={s.banner} role="note">
-          Read from your photo by AI. NutriLens staff haven&apos;t checked it, so compare it with the pack before you rely on it.
-        </p>
-      )}
       {nothingRead && config.ocrProvider !== "none" && (
         <p className={f.notice} role="status">
           We couldn&apos;t read the label in those photos. Type what it says below, or <Link href="/scan/label">try clearer photos</Link>.
