@@ -15,6 +15,19 @@ const SEARCH_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   gari: ["garri"],
   "tin tomato": ["tomato paste"],
   "tinned tomato": ["tomato paste"],
+  // Everyday names that found nothing (Nigerian food recognition, 2026-12-24).
+  yogurt: ["yoghurt"],
+  yoghurt: ["yogurt"],
+  coke: ["coca cola"],
+  "tin milk": ["evaporated milk"],
+  "tinned milk": ["evaporated milk"],
+  "liquid milk": ["evaporated milk"],
+  "pure water": ["table water"],
+  "sachet water": ["table water"],
+  poundo: ["pounded yam"],
+  ogi: ["pap"],
+  akamu: ["pap"],
+  spag: ["spaghetti"],
 };
 
 const wordAt = (word: string) => new RegExp(`(^|\\s)${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=$|\\s)`);

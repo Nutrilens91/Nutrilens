@@ -22,6 +22,7 @@ import type { CatalogueProduct } from "@/lib/catalogue-types";
 import { searchTerms, squash } from "@/lib/search-terms";
 import { config } from "./config";
 import { getDb } from "./db";
+import { categorise } from "./categorise";
 import { mapOffProduct, OFF_FIELDS, type OffImport } from "./off-map";
 import { storeExternalProduct } from "./external-import";
 import { isRemovedBarcode } from "./removed-products";
@@ -412,6 +413,11 @@ export interface SearchResult {
   fuzzy: boolean;
   /** Matches that aren't sold in Nigeria, left out because the person didn't ask for them (P1-01). */
   foreignHidden?: number;
+  /**
+   * Set when nothing matched the name, but the words name a kind of food we file ("macaroni",
+   * "dangote spaghetti"): these are the other products of that kind, not matches.
+   */
+  related?: { categoryId: string; categoryName: string };
 }
 
 export interface SearchOptions {
@@ -422,6 +428,21 @@ export interface SearchOptions {
    * when this allows it (the caller's rate limit). Without it, it is reported missing (B4).
    */
   lookupOutside?: () => Promise<boolean>;
+  /**
+   * When no name matches, show the other products of the kind of food searched for (the search
+   * pages). Off by default: a caller looking for the same product mustn't get a different one.
+   */
+  related?: boolean;
+}
+
+/**
+ * The category a search names when it names a kind of food ("macaroni" is pasta, "sardines" is
+ * canned fish), by the same name rules that file an import (categorise.ts). Null for a search
+ * that names none, or a kind NutriLens doesn't file.
+ */
+export function kindOfFood(term: string): string | null {
+  const guess = categorise({ name: term });
+  return guess && guess.categoryId && guess.categoryId !== "uncategorised" ? guess.categoryId : null;
 }
 
 /**
@@ -493,7 +514,22 @@ export async function searchProducts(q: string, categoryId?: string, limit = 20,
     .where(and(live, ...each))
     .orderBy(sql`${score} DESC`, asc(schema.productVersions.name))
     .limit(fetch);
-  return { ...split(fuzzy), fuzzy: true };
+  const close = split(fuzzy);
+  if (close.products.length || close.foreignHidden || !opts.related || cat) return { ...close, fuzzy: true };
+
+  // No such name at all (Nigerian food recognition, 2026-12-24: "macaroni" found nothing, with
+  // ten kinds of pasta in the catalogue). The search still names a kind of food: show that kind,
+  // said to be other products and not matches.
+  const kind = kindOfFood(term);
+  if (!kind) return { ...close, fuzzy: true };
+  const others = await liveQuery(db)
+    .where(and(live, eq(schema.products.categoryId, kind)))
+    .orderBy(...order)
+    .limit(fetch);
+  const shown = split(others);
+  const categoryName = others[0]?.c.name;
+  if (!shown.products.length || !categoryName) return { ...close, fuzzy: true };
+  return { ...shown, fuzzy: false, related: { categoryId: kind, categoryName } };
 }
 
 /**

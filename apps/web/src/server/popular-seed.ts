@@ -28,6 +28,8 @@ export interface PopularEntry {
   /** e.g. "food" for drink powders: their label values are per 100 g of powder. */
   kind?: ProductKind;
   packSize?: number;
+  /** The day this entry was read, when it joined the snapshot after it was built (fetch-off-nigeria.ts --add). */
+  fetchedAt?: string;
   product: Record<string, unknown>;
 }
 
@@ -133,7 +135,7 @@ export function snapshotEntries(snapshots: Snapshot[] = SNAPSHOTS): { e: Popular
     for (const e of s.products) {
       if (seen.has(e.gtin)) continue;
       seen.add(e.gtin);
-      out.push({ e, fetchedAt: s.fetchedAt });
+      out.push({ e, fetchedAt: e.fetchedAt ?? s.fetchedAt });
     }
   return out;
 }

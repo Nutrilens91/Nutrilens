@@ -2,6 +2,7 @@ import "server-only";
 import { assess, NO_NEEDS, normalize } from "@nutrilens/rules";
 import { gte, schema, sql } from "@nutrilens/db";
 import type { CatalogueProduct } from "@/lib/catalogue-types";
+import { EVERYDAY_FOODS, foldWords, isLineText } from "@/lib/everyday-foods";
 import { config } from "./config";
 import { getDb } from "./db";
 import { toProduct } from "./catalogue";
@@ -65,6 +66,8 @@ export interface CoverageReport {
   packChecked: number;
   top: { size: number; scoreable: number; share: number; meetsTarget: boolean; byDemand: boolean };
   brands: { brand: string; products: number; scoreable: number; packChecked: number }[];
+  /** The everyday-foods checklist (lib/everyday-foods.ts): what the catalogue holds of each line. */
+  everyday: { group: string; lines: { name: string; products: number; scoreable: number }[] }[];
   lists: {
     underReview: CatalogueProduct[];
     junkNames: CatalogueProduct[];
@@ -121,6 +124,9 @@ export async function coverageReport(): Promise<CoverageReport> {
   const stale = Date.now() - STALE_DAYS * 86_400_000;
   const restored = await restoredIds(db);
 
+  // Products a shopper can find (named, and sold in Nigeria), with brand and name folded once.
+  const findable = products.filter((p) => !p.junkName && p.soldInNigeria).map((p) => ({ p, text: foldWords(`${p.brand} ${p.storedName ?? p.name}`) }));
+
   return {
     counts,
     total: counts.live,
@@ -132,6 +138,13 @@ export async function coverageReport(): Promise<CoverageReport> {
       const mine = products.filter((p) => brandMatches(p, b.names));
       return { brand: b.brand, products: mine.length, scoreable: mine.filter((p) => ok.get(p.id)).length, packChecked: mine.filter(packChecked).length };
     }),
+    everyday: EVERYDAY_FOODS.map((g) => ({
+      group: g.group,
+      lines: g.lines.map((line) => {
+        const mine = findable.filter((x) => isLineText(line, x.text)).map((x) => x.p);
+        return { name: line.name, products: mine.length, scoreable: mine.filter((p) => ok.get(p.id)).length };
+      }),
+    })),
     lists: {
       underReview: products.filter((p) => assess(p, NO_NEEDS).underReview).slice(0, 100),
       junkNames: products.filter((p) => p.junkName).slice(0, 100),
