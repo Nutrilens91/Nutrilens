@@ -118,12 +118,13 @@ const FUTURE_SLACK_MS = 5 * 60 * 1000;
 const watDay = (d: Date) => new Date(d.getTime() + 60 * 60 * 1000).toISOString().slice(0, 10);
 
 /**
- * Totals for the last `days` days (rolling, ending now, as the server's totals), the number of
- * days logged, and an average per day logged once there are at least MIN_DAYS_FOR_AVERAGE.
+ * Totals for the last `days` days (whole Nigerian calendar days, today and the ones before it,
+ * the same days as the week's chart from analyseIntake), the number of days logged, and an
+ * average per day logged once there are at least MIN_DAYS_FOR_AVERAGE.
  * The average is over the days with entries, not the whole window, and the page says so.
  */
 export function summariseIntake(entries: readonly IntakeEntryNumbers[], days: number, now = new Date()): IntakeSummary {
-  const since = now.getTime() - days * DAY_MS;
+  const since = Date.parse(`${watDay(now)}T00:00:00+01:00`) - (days - 1) * DAY_MS;
   const inWindow = entries.filter((e) => e.eatenAt.getTime() >= since && e.eatenAt.getTime() <= now.getTime() + FUTURE_SLACK_MS);
   const daysLogged = new Set(inWindow.map((e) => watDay(e.eatenAt))).size;
   const averages = daysLogged >= MIN_DAYS_FOR_AVERAGE;

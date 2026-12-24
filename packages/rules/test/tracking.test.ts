@@ -75,6 +75,20 @@ describe("warnings over the past 7 days", () => {
     expect(salt.message).toContain("You've had at least 11.5 g of salt");
     expect(salt.message).toContain("On 2 of the 2 days you logged it went over, reaching 6 g");
   });
+  it("gives the week's chart its days: seven Nigerian calendar days ending today, and each day's amount", () => {
+    // 23:30 UTC on 28 Nov is 00:30 on 29 Nov in Lagos: the first of the seven days, so it counts.
+    const first = { ...entry(6, { fat_g: 10 }), eatenAt: new Date("2026-11-28T23:30:00Z") };
+    // Earlier the same evening is still 28 Nov in Lagos: an eighth day, left out.
+    const eighth = { ...entry(7, { fat_g: 99 }), eatenAt: new Date("2026-11-28T20:00:00Z") };
+    const r = analyseIntake([first, eighth, entry(1, { fat_g: 60 }), entry(1, { fat_g: 40 }), entry(0, { fat_g: 5 })], dailyTargets(needs()), { now: NOW });
+    expect(r.dayKeys).toEqual(["2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05"]);
+    expect(r.count).toBe(4);
+    expect(r.nutrients.find((n) => n.target.nutrient === "fat_g")?.daily).toEqual([
+      { day: "2026-11-29", amount: 10 },
+      { day: "2026-12-04", amount: 100 },
+      { day: "2026-12-05", amount: 5 },
+    ]);
+  });
   it("leaves out entries older than the period and from the future", () => {
     const r = analyseIntake([entry(9, { sugars_g: 90 }), { ...entry(0, { sugars_g: 90 }), eatenAt: new Date(NOW.getTime() + 3600_000) }], dailyTargets(needs()), { now: NOW });
     expect(r.count).toBe(0);

@@ -5,6 +5,7 @@ import type { FoodTracking, Swap } from "@/server/food-tracking";
 import { reviewInput, reviewOn, reviewWeek, type ReviewInput } from "@/server/food-review";
 import l from "./log.module.css";
 import s from "./ui.module.css";
+import { WeekChart, WeekLegend } from "./week-chart";
 
 /**
  * The food log's personal tracking (owner feedback 2026-12-05): warnings against the person's
@@ -15,6 +16,9 @@ export function FoodTrackingSection({ tracking, reviewRequested, reviewHref }: {
   const { targets, report, swaps } = tracking;
   const flagged = report.nutrients.filter((r) => r.status === "over" || r.status === "near");
   const fine = report.nutrients.filter((r) => r.status === "ok");
+  const unknown = report.nutrients.filter((r) => r.status === "no_data");
+  const over = flagged.filter((r) => r.status === "over");
+  const names = (list: NutrientReport[]) => joinNames(list.map((r) => TRACKED_NAME[r.target.nutrient]));
   return (
     <section className={s.stack} aria-labelledby="week">
       <h2 id="week" className={s.cardTitle}>
@@ -22,28 +26,59 @@ export function FoodTrackingSection({ tracking, reviewRequested, reviewHref }: {
       </h2>
       {!targets.applies ? (
         <p className={s.banner}>{targets.note}</p>
+      ) : report.count === 0 ? (
+        <div className={s.card}>
+          <p className={s.cardTitle}>Nothing logged in the past {report.days} days</p>
+          <p className={s.note}>Log what you eat this week to see it here against your daily targets.</p>
+        </div>
       ) : (
         <>
+          {/* The week in one line, then a chart for each nutrient: the ones to act on first. */}
+          <div className={`${s.status} ${over.length ? s.bad : flagged.length ? s.warn : s.good}`}>
+            <p className={s.statusKicker}>
+              {report.count === 1 ? "1 entry" : `${report.count} entries`} on {report.daysLogged} of the past {report.days} days
+            </p>
+            <p className={l.weekTitle}>
+              {over.length
+                ? `Above your daily target: ${names(over)}`
+                : flagged.length
+                  ? `Close to your daily target: ${names(flagged)}`
+                  : "Within your daily targets on every day you logged"}
+            </p>
+            {over.length > 0 && over.length < flagged.length && <p>Close to it: {names(flagged.filter((r) => r.status === "near"))}.</p>}
+            <p className={s.note}>From the packaged foods you logged only: meals you didn&apos;t log aren&apos;t counted.</p>
+          </div>
           {flagged.map((r) => (
-            <Warning key={r.target.nutrient} r={r} swap={swaps.find((w) => w.nutrient === r.target.nutrient)} />
+            <Warning key={r.target.nutrient} r={r} dayKeys={report.dayKeys} swap={swaps.find((w) => w.nutrient === r.target.nutrient)} />
           ))}
-          {flagged.length === 0 && fine.length > 0 && (
-            <div className={`${s.status} ${s.good}`}>
-              <p className={s.statusKicker}>Against your daily targets</p>
-              <p className={s.cardTitle}>Within your targets on every day you logged</p>
-              <p className={s.note}>From the packaged foods you logged only: meals you didn&apos;t log aren&apos;t counted.</p>
-            </div>
-          )}
-          {fine.length > 0 && (
+          {(fine.length > 0 || unknown.length > 0) && (
             <div className={s.card}>
-              <p className={s.cardTitle}>On track</p>
-              <ul className={s.evidence}>
-                {fine.map((r) => (
-                  <li key={r.target.nutrient}>
-                    <strong>{cap(TRACKED_NAME[r.target.nutrient])}:</strong> {r.message}
-                  </li>
-                ))}
-              </ul>
+              <p className={s.cardTitle}>{flagged.length ? "Within your targets" : "Day by day"}</p>
+              {fine.length > 0 && (
+                <>
+                  <ul className={l.weekGrid}>
+                    {fine.map((r) => (
+                      <li key={r.target.nutrient}>
+                        <p>
+                          <strong>{cap(TRACKED_NAME[r.target.nutrient])}</strong>
+                        </p>
+                        <p className={s.note}>
+                          {r.peak ? `Highest day ${amountText(r.target.nutrient, r.peak.amount)}` : "Within"} of your{" "}
+                          {amountText(r.target.nutrient, r.target.amount)} target
+                          {r.lowerBound ? " (at least: a label is missing this value)" : ""}
+                        </p>
+                        <WeekChart report={r} dayKeys={report.dayKeys} compact />
+                      </li>
+                    ))}
+                  </ul>
+                  <p className={s.note}>One bar for each day you logged. The dashed line is your daily target.</p>
+                </>
+              )}
+              {unknown.map((r) => (
+                <p key={r.target.nutrient} className={s.note}>
+                  <strong>{cap(TRACKED_NAME[r.target.nutrient])}:</strong> {r.message}
+                </p>
+              ))}
             </div>
           )}
         </>
@@ -89,25 +124,37 @@ export function FoodTrackingSection({ tracking, reviewRequested, reviewHref }: {
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-function Warning({ r, swap }: { r: NutrientReport; swap?: Swap }) {
+/** "fat", "fat and salt", "fat, salt and sugar". */
+const joinNames = (n: string[]) => (n.length <= 1 ? (n[0] ?? "") : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`);
+
+function Warning({ r, dayKeys, swap }: { r: NutrientReport; dayKeys: readonly string[]; swap?: Swap }) {
   const over = r.status === "over";
   const name = TRACKED_NAME[r.target.nutrient];
   const main = r.contributors[0];
   return (
-    <article className={`${s.status} ${over ? s.bad : s.warn}`} aria-labelledby={`warn-${r.target.nutrient}`}>
-      <div>
-        <p className={s.statusKicker}>{over ? "Above your daily target" : "Close to your daily target"}</p>
+    <article className={s.card} aria-labelledby={`warn-${r.target.nutrient}`}>
+      <div className={l.weekHead}>
         <h3 id={`warn-${r.target.nutrient}`} className={s.cardTitle}>
           {cap(name)}
-          {r.target.personal ? " (target set for your health profile)" : ""}
         </h3>
+        <span className={`${s.pill} ${over ? s.bad : s.warn}`}>{over ? "Above your daily target" : "Close to your daily target"}</span>
       </div>
-      <p>{r.message}</p>
-      {r.tip && (
-        <p>
-          <strong>{r.tip}</strong>
-        </p>
-      )}
+      <div className={l.weekBody}>
+        {/* The chart first on a phone (the week at a glance), beside the words on a wide screen. */}
+        <div className={l.weekFigure}>
+          <WeekChart report={r} dayKeys={dayKeys} />
+          <WeekLegend report={r} />
+        </div>
+        <div className={l.weekText}>
+          <p>{r.message}</p>
+          {r.tip && (
+            <p>
+              <strong>{r.tip}</strong>
+            </p>
+          )}
+          {r.target.personal && <p className={s.note}>This target is set for your health profile.</p>}
+        </div>
+      </div>
       {swap && swap.options.length > 0 && (
         <div>
           <p className={s.note}>
