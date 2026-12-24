@@ -93,6 +93,18 @@ export function weightsFor(needs: HealthNeeds, rules: RulesConfig = DEFAULT_RULE
   return w;
 }
 
+/**
+ * The person's conditions that give any of these nutrients more weight than it has for
+ * everyone, by name ("diabetes and high blood pressure"); "" when none does.
+ */
+function conditionsWeighing(nutrients: readonly NutrientKey[], needs: HealthNeeds, rules: RulesConfig): string {
+  const names = needs.conditions
+    .filter((c) => nutrients.some((n) => (rules.conditionWeights[c]?.[n] ?? 0) > (rules.generalWeights[n] ?? 0)))
+    .map((c) => (CONDITION_TITLES[c] ?? c).toLowerCase());
+  const unique = [...new Set(names)];
+  return unique.length <= 1 ? (unique[0] ?? "") : `${unique.slice(0, -1).join(", ")} and ${unique[unique.length - 1]}`;
+}
+
 /** A Good match needs at least this many nutrients on record (audit M6). */
 export const MIN_SCORED_NUTRIENTS = 3;
 
@@ -480,14 +492,22 @@ export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = 
   for (const r of s.rows) {
     if (r.band !== "red") continue;
     const v = view.product.nutr[r.n] as number;
+    // Tied to the person (tester feedback 2026-12-23: a reason should say what in their health
+    // profile makes it matter, not only "High sugar").
+    const because = conditionsWeighing([r.n], needs, rules);
     evidence.push({
       code: "high",
-      text: portion
-        ? `High ${NUTRIENT_LABEL[r.n].toLowerCase()}: about ${formatNutrient(r.n, v)} in ${portion.label} (${formatNutrient(r.n, p.nutr[r.n] as number)} per 100 ${unit}).`
-        : `High ${NUTRIENT_LABEL[r.n].toLowerCase()}: ${formatNutrient(r.n, v)} per 100 ${unit}.`,
+      text:
+        (portion
+          ? `High ${NUTRIENT_LABEL[r.n].toLowerCase()}: about ${formatNutrient(r.n, v)} in ${portion.label} (${formatNutrient(r.n, p.nutr[r.n] as number)} per 100 ${unit}).`
+          : `High ${NUTRIENT_LABEL[r.n].toLowerCase()}: ${formatNutrient(r.n, v)} per 100 ${unit}.`) +
+        (because ? ` Your health profile includes ${because}, which is why this counts more for you.` : ""),
     });
   }
   if (s.capped) {
+    // "priority": which nutrient, and which of the person's conditions makes it count most.
+    const top = s.rows.filter((r) => r.band === "red" && r.weight >= 2).map((r) => r.n);
+    const topWhy = conditionsWeighing(top, needs, rules);
     evidence.push({
       code: "capped",
       text:
@@ -497,7 +517,9 @@ export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = 
             ? `Score capped at ${s.cap}% because ${joinNames(s.red)} is high: a product with a red value isn't rated a good match.`
             : s.capReason === "coverage"
               ? `Score capped at ${s.cap}% because only ${s.rows.length} of the nutrients it depends on ${s.rows.length === 1 ? "is" : "are"} on record.`
-            : `Score capped at ${s.cap}% because a nutrient that matters most for you is high.`,
+            : top.length && topWhy
+              ? `Score capped at ${s.cap}% because ${joinNames(top)} ${top.length === 1 ? "is" : "are"} high, and your health profile (${topWhy}) makes ${top.length === 1 ? "it" : "them"} count most.`
+              : `Score capped at ${s.cap}% because a nutrient that matters most for you is high.`,
     });
   }
   if (!hasValue(p.nutr.sugars_g) && fatDominant(p) && !s.missing.some((m) => m.n === "sugars_g"))

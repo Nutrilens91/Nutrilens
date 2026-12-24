@@ -7,7 +7,8 @@ import l from "@/components/log.module.css";
 import s from "@/components/ui.module.css";
 import { formatNutrient, MIN_DAYS_FOR_AVERAGE, summariseIntake, type IntakeNutrientSummary, type IntakeSummary } from "@/lib/intake-view";
 import { logError, logNotice } from "@/lib/log-messages";
-import { getMyNeeds, listMyLogs } from "@/server/dal";
+import { PersonSwitch } from "@/components/person-switch";
+import { listMyLogs, listMyScans, needsOf } from "@/server/dal";
 import { foodTracking } from "@/server/food-tracking";
 import { requireOnboarded } from "@/server/session";
 
@@ -24,7 +25,12 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 export default async function InsightsPage({ searchParams }: Props) {
   const session = await requireOnboarded();
   const sp = await searchParams;
-  const [entries, needs] = await Promise.all([listMyLogs(session), getMyNeeds(session)]);
+  // "Who is this for?": the account holder's log, or that of one of the people they shop for (?for=).
+  const who = await needsOf(session, typeof sp.for === "string" ? sp.for : null);
+  const needs = who.needs;
+  const [entries, scans] = await Promise.all([listMyLogs(session, { owner: who.personId }), listMyScans(session, 12)]);
+  // The last few different products checked, each one tap from its log form.
+  const recent = scans.filter((sc, i) => !sc.removed && scans.findIndex((x) => x.productId === sc.productId) === i).slice(0, 4);
   // Carbohydrate for the profiles that count it (Retest 1 N7).
   const withCarbs = needs.conditions.some((c) => c === "diabetes" || c === "diabetes_t1" || c === "prediabetes" || c === "low_carb");
   const now = new Date();
@@ -37,10 +43,13 @@ export default async function InsightsPage({ searchParams }: Props) {
   return (
     <div className={s.page}>
       <div className={s.stack}>
-        <h1 className={s.h1}>Food log</h1>
+        <h1 className={s.h1}>{who.who ? `${who.who}'s food log` : "Food log"}</h1>
         <p className={s.lead}>
-          What you ate and drank, checked against your daily targets for salt, sugar, fat and calories. Only packaged foods you log are counted.
+          {who.who
+            ? `What was logged for ${who.who}, checked against their own daily targets. Only packaged foods you log are counted.`
+            : "What you ate and drank, checked against your daily targets for salt, sugar, fat and calories. Only packaged foods you log are counted."}
         </p>
+        <PersonSwitch base="/insights" people={who.people} current={who.personId} />
       </div>
       {/* How to add to it, always in view (owner feedback 2026-12-05: logging was hard to find):
           the steps while the log is empty, then just the two ways in, so the totals stay on top. */}
@@ -48,9 +57,35 @@ export default async function InsightsPage({ searchParams }: Props) {
         <h2 id="how-log" className={s.cardTitle}>
           {entries.length ? "Log something else" : "Log something you ate"}
         </h2>
-        {entries.length === 0 && (
+        {/* Straight to the log form of something already checked: no hunting through a result
+            for the button (tester feedback 2026-12-23). */}
+        {recent.length > 0 && (
+          <>
+            <p className={s.note}>Tap a product you checked recently to say how much you had:</p>
+            <ul className={s.cardGrid}>
+              {recent.map((sc) => (
+                <li key={sc.id}>
+                  <Link href={`/scans/${sc.id}?log=open${who.personId ? `&for=${who.personId}` : ""}#log`} className={s.listItem}>
+                    <span>
+                      <span className={s.listTitle}>{sc.name}</span>
+                      {sc.brand && (
+                        <>
+                          <br />
+                          <span className={s.listSub}>{sc.brand}</span>
+                        </>
+                      )}
+                    </span>
+                    <span className={l.logIt}>Log it</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className={s.note}>Something else?</p>
+          </>
+        )}
+        {entries.length === 0 && recent.length === 0 && (
           <ol className={s.steps}>
-            <li>Scan the barcode, or find the product in search or your history.</li>
+            <li>Scan the barcode, or find the product in search.</li>
             <li>
               On its result, tap <strong>I ate this: log it</strong>.
             </li>
@@ -60,12 +95,17 @@ export default async function InsightsPage({ searchParams }: Props) {
           </ol>
         )}
         <div className={s.row3}>
-          <Link className={s.btn} href="/scan">
+          <Link className={recent.length ? s.btnSecondary : s.btn} href="/scan">
             Scan a product
           </Link>
-          <Link className={s.btnSecondary} href="/history">
-            Pick from my history
+          <Link className={s.btnSecondary} href="/search">
+            Search by name
           </Link>
+          {recent.length > 0 && (
+            <Link className={s.btnSecondary} href="/history">
+              All my history
+            </Link>
+          )}
         </div>
       </section>
       {notice && (

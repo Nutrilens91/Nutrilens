@@ -27,6 +27,8 @@ export interface LogEntryInput {
   scanId: string;
   quantity: number;
   eatenAt?: string;
+  /** One of the people the account shops for; left out for the account holder. */
+  personId?: string;
 }
 
 export type SendResult = { status: "sent"; id: string } | { status: "queued" } | { status: "error"; error: string };

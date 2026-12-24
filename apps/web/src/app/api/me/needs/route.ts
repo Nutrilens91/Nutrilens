@@ -11,7 +11,9 @@ export async function POST(request: NextRequest) {
   if (body instanceof Response) return body;
   const session = await getSession();
   if (!session) return json({ error: "unauthenticated" }, 401);
-  const r = await saveMyNeeds(session, body);
+  // `personId`: one of the people the account shops for; left out for the account holder.
+  const personId = body && typeof body === "object" && typeof (body as { personId?: unknown }).personId === "string" ? (body as { personId: string }).personId : null;
+  const r = await saveMyNeeds(session, body, personId);
   if (r === "saved") return json({ ok: true });
   return json({ error: r }, r === "no_consent" ? 403 : 400);
 }

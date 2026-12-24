@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { AdviceOffer, AdviceSection } from "@/components/ai-advice";
+import { AskCard } from "@/components/ask-card";
 import { ExplainSection } from "@/components/ai-explanation";
 import { optionCount } from "@/components/better-options";
+import { SENSITIVITY_NAMES } from "@nutrilens/rules";
+import { PersonSwitch } from "@/components/person-switch";
 import { ResultView } from "@/components/result-view";
 import { SaveButton } from "@/components/save-button";
 import s from "@/components/ui.module.css";
-import { getProductById, isSaved, liveResult, recordOptionEvent } from "@/server/dal";
+import { getProductById, isSaved, liveResult, needsOf, recordOptionEvent } from "@/server/dal";
+import { logsFromLastHours } from "@/server/food-tracking";
+import { dayContext } from "@/server/personal-context";
+import { MAX_QUESTION, suggestedQuestions } from "@/server/ask";
+import { resultAdvice } from "@/server/result-advice";
 import { explainInput } from "@/server/explain";
 import { getActiveRules } from "@/server/rules-store";
 import { requireOnboarded } from "@/server/session";
@@ -35,8 +43,24 @@ export default async function ResultPage({ params, searchParams }: Props) {
   // Opened from an option of a stored result (?imp=): recorded only for someone who opted in to
   // recommendation events, and only when that impression is their own (docs/recommender.md).
   if (typeof sp.imp === "string") recordOptionEvent(session, "tapped", found.product.id, sp.imp);
-  const [snap, saved, rules] = await Promise.all([liveResult(session, found.product.id), isSaved(session, found.product.id), getActiveRules()]);
+  // "Who is this for?": the account holder, or one of the people they shop for (?for=).
+  const who = await needsOf(session, typeof sp.for === "string" ? sp.for : null);
+  const [snap, saved, rules, recent] = await Promise.all([
+    liveResult(session, found.product.id, who.needs),
+    isSaved(session, found.product.id),
+    getActiveRules(),
+    // The past week's entries: today's (Nigerian time) for "For you, today", the rest for the adviser.
+    logsFromLastHours(session, 8 * 24, who.personId),
+  ]);
   if (!snap) notFound();
+  const self = `/result/${snap.product.id}`;
+  const forQuery = who.personId ? `for=${who.personId}` : "";
+  const ctx = dayContext(snap.product, who.needs, recent, { who: who.who, personId: who.personId });
+  const advice = await resultAdvice(session, { snap, ctx, needs: who.needs, who: who.who, recent });
+  const explainSection = (
+    <ExplainSection input={explainInput(snap.product, snap.assessment, snap.generalScore)} requested={explain} href={`${self}?explain=1${forQuery ? `&${forQuery}` : ""}#explain`} />
+  );
+
   // With better options on offer, those are the main step; keeping this result is the second.
   const hasBetter = optionCount(snap) > 0;
   const drink = snap.product.kind === "drink";
@@ -47,7 +71,31 @@ export default async function ResultPage({ params, searchParams }: Props) {
         snap={snap}
         live
         rules={rules}
-        explain={<ExplainSection input={explainInput(snap.product, snap.assessment, snap.generalScore)} requested={explain} href={`/result/${snap.product.id}?explain=1#explain`} />}
+        day={ctx ? { ctx } : null}
+        why={advice.state === "on" ? advice.advice : undefined}
+        ask={
+          advice.ask ? (
+            <AskCard
+              target={{ product: snap.product.id, for: who.personId ?? undefined }}
+              suggestions={suggestedQuestions({ kind: snap.product.kind, who: who.who, others: who.people.filter((x) => x.id !== who.personId).map((x) => x.name) })}
+              maxLength={MAX_QUESTION}
+            />
+          ) : undefined
+        }
+        checkedFor={[...who.needs.sensitivities.map((x) => SENSITIVITY_NAMES[x] ?? x), ...(who.needs.customAvoid ?? [])]}
+        who={who.who}
+        forPerson={<PersonSwitch base={self} people={who.people} current={who.personId} />}
+        // Advice written for them replaces the on-request explanation; without the tick, both are offered.
+        explain={
+          advice.state === "on" ? (
+            <AdviceSection advice={advice.advice} who={who.who} />
+          ) : (
+            <>
+              {advice.state === "offer" && <AdviceOffer />}
+              {explainSection}
+            </>
+          )
+        }
         actions={<SaveButton productId={snap.product.id} saved={saved} next={`/result/${snap.product.id}`} />}
         // Keeps the result in History and opens its log panel (B2).
         nextStep={
@@ -55,6 +103,7 @@ export default async function ResultPage({ params, searchParams }: Props) {
             <input type="hidden" name="productId" value={snap.product.id} />
             <input type="hidden" name="method" value="search" />
             <input type="hidden" name="then" value="log" />
+            {who.personId && <input type="hidden" name="for" value={who.personId} />}
             <button type="submit" className={hasBetter || notSuitable ? s.btnSecondary : s.btn} title="Adds this product to your history and your food log.">
               {notSuitable ? (drink ? "Had it anyway? Log it" : "Ate it anyway? Log it") : drink ? "I had this: log it" : "I ate this: log it"}
             </button>

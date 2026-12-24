@@ -182,8 +182,9 @@ export function SearchResults({
           <PendingForm key={p.id} action="/api/scans" className={s.listForm} label={p.name} fallbackHref={`/result/${encodeURIComponent(p.id)}`}>
             <input type="hidden" name="productId" value={p.id} />
             <input type="hidden" name="method" value="search" />
-            {/* Named for screen readers (round 2: the row was a submit button with no accessible name). */}
-            <button type="submit" className={s.resultButton} aria-label={`${p.name}${p.brand ? `, ${p.brand}` : ""}: ${fit ? matchLabel(fit) : generalLabel(score, p)}. Open the result`}>
+            {/* Its name for screen readers is what it shows: name, brand, category and the labels.
+                (A separate aria-label left out part of the visible text, WCAG 2.5.3.) */}
+            <button type="submit" className={s.resultButton}>
               {body}
             </button>
           </PendingForm>

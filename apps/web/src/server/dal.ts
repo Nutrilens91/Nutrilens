@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { DEFAULT_RULES, NO_NEEDS, type HealthNeeds } from "@nutrilens/rules";
 import { and, desc, eq, inArray, isNull, lt, or, schema, sql, withUser, type ConsentPurpose, type ScanMethod } from "@nutrilens/db";
 import type { ResultSnapshot } from "@/lib/catalogue-types";
@@ -13,9 +14,10 @@ import { rankerModeFor } from "./recommender";
 import { buildResult, buildResultDetailed, hashFor } from "./results";
 import { getActiveRules } from "./rules-store";
 import { endSession, revokeAllSessions, type Session } from "./session";
+import { deleteLogsOfPerson } from "./log";
 import { openSnapshot, PRODUCT_ID_RE, sealSnapshot, UUID_RE } from "./snapshots";
 import { storage } from "./storage";
-import { parseGuestHistory, parseNeedsForSave, readStoredNeeds, UNREADABLE_NEEDS } from "./validate";
+import { parseAbout, parseGuestHistory, parseNeedsForSave, parsePersonName, readStoredNeeds, UNREADABLE_NEEDS } from "./validate";
 
 export { scansToCsv } from "@/lib/csv";
 /** Sign-in settings on the profile page (UX audit 2026-11-28): see ./account-settings.ts. */
@@ -24,6 +26,7 @@ export { accountSecurity } from "./account-settings";
 export {
   createLog,
   deleteLog,
+  deleteLogsOfPerson,
   getMyLog,
   listLogsForScan,
   listMyLogs,
@@ -66,6 +69,8 @@ export interface Me {
   consent: { active: boolean; policyVersion: string | null; grantedAt: Date | null };
   /** The separate opt-in to recommendation events ("Use my activity to improve recommendations"). */
   recConsent: boolean;
+  /** The separate opt-in to advice written by AI from the profile and food log ("ai_advice"). */
+  aiConsent: boolean;
 }
 
 export async function getMe(session: Session): Promise<Me | null> {
@@ -83,6 +88,7 @@ export async function getMe(session: Session): Promise<Me | null> {
     mfaEnabled: !!u.mfaEnabledAt,
     consent: { active: !!consent, policyVersion: consent?.policyVersion ?? null, grantedAt: consent?.grantedAt ?? null },
     recConsent: !!(await activeConsent(session, REC_CONSENT)),
+    aiConsent: !!(await activeConsent(session, AI_CONSENT)),
   };
 }
 
@@ -108,6 +114,18 @@ export async function finishOnboarding(session: Session): Promise<boolean> {
 }
 
 // ---------------------------------------------------------------- consent (NDPA)
+
+/**
+ * Advice written by AI for this person (ai-advice.ts, ask.ts): their profile, daily limits and
+ * food log go to the AI provider only with this opt-in. Without it they still get every rule-based
+ * part of a result.
+ */
+export const AI_CONSENT = "ai_advice" as const satisfies ConsentPurpose;
+
+/** True when this person opted in to advice written by AI from their profile and food log. */
+export async function myAiConsent(session: Session): Promise<boolean> {
+  return !!(await activeConsent(session, AI_CONSENT));
+}
 
 async function activeConsent(session: Session, purpose: ConsentPurpose = "health_data") {
   const db = await getDb();
@@ -158,6 +176,14 @@ export async function grantConsent(session: Session, purpose: ConsentPurpose = "
  */
 export async function withdrawConsent(session: Session, purpose: ConsentPurpose = "health_data"): Promise<void> {
   const db = await getDb();
+  if (purpose === AI_CONSENT) {
+    // Nothing is stored from AI advice (answers are kept in memory only), so there is nothing to delete.
+    await withUser(db, session.userId, (tx) =>
+      tx.update(schema.consents).set({ withdrawnAt: new Date() }).where(and(eq(schema.consents.purpose, AI_CONSENT), isNull(schema.consents.withdrawnAt))),
+    );
+    await audit("consent.withdrawn", { actorId: session.userId, metadata: { purpose } });
+    return;
+  }
   if (purpose === REC_CONSENT) {
     const deleted = await withUser(db, session.userId, async (tx) => {
       await tx.update(schema.consents).set({ withdrawnAt: new Date() }).where(and(eq(schema.consents.purpose, REC_CONSENT), isNull(schema.consents.withdrawnAt)));
@@ -218,49 +244,182 @@ async function depersonaliseResults(session: Session): Promise<number> {
 
 // ---------------------------------------------------------------- health needs
 
-/** The user's needs, or NO_NEEDS (general ratings) without active consent. */
-export async function getMyNeeds(session: Session): Promise<HealthNeeds> {
-  if (!(await activeConsent(session))) return NO_NEEDS;
+/**
+ * Someone the account holder shops for ("Who do you shop for?"): their own health needs, age and
+ * limits. Kept inside the account holder's encrypted health profile, so it is covered by the same
+ * consent and deleted with it.
+ */
+export interface Person {
+  id: string;
+  name: string;
+  needs: HealthNeeds;
+}
+
+export const MAX_PEOPLE = 6;
+
+interface StoredProfile {
+  needs: HealthNeeds;
+  people: Person[];
+}
+
+const EMPTY_PROFILE: StoredProfile = { needs: NO_NEEDS, people: [] };
+
+/** The stored profile: the account holder's needs with `people` beside them. Throws when it can't be decrypted. */
+function openProfile(userId: string, dataEnc: string): StoredProfile {
+  const raw = JSON.parse(decrypt(dataEnc, config.dataKey, `health:${userId}`)) as unknown;
+  const list = raw && typeof raw === "object" && Array.isArray((raw as { people?: unknown }).people) ? ((raw as { people: unknown[] }).people) : [];
+  const people: Person[] = [];
+  for (const x of list.slice(0, MAX_PEOPLE)) {
+    if (!x || typeof x !== "object") continue;
+    const o = x as Record<string, unknown>;
+    const name = parsePersonName(o.name);
+    if (typeof o.id !== "string" || !UUID_RE.test(o.id) || !name) continue;
+    people.push({ id: o.id, name, needs: readStoredNeeds(o.needs) });
+  }
+  return { needs: readStoredNeeds(raw), people };
+}
+
+async function readProfile(session: Session): Promise<StoredProfile> {
+  if (!(await activeConsent(session))) return EMPTY_PROFILE;
   const db = await getDb();
   const [row] = await withUser(db, session.userId, (tx) => tx.select().from(schema.healthProfiles).limit(1));
-  if (!row) return NO_NEEDS;
+  if (!row) return EMPTY_PROFILE;
   try {
-    return readStoredNeeds(JSON.parse(decrypt(row.dataEnc, config.dataKey, `health:${session.userId}`)));
+    return openProfile(session.userId, row.dataEnc);
   } catch {
     // A profile exists but can't be decrypted: never fall back to "no needs" (re-audit H1).
-    return UNREADABLE_NEEDS;
+    return { needs: UNREADABLE_NEEDS, people: [] };
   }
+}
+
+/** The user's needs, or NO_NEEDS (general ratings) without active consent. */
+export async function getMyNeeds(session: Session): Promise<HealthNeeds> {
+  return (await readProfile(session)).needs;
+}
+
+/** The people this account shops for, besides the account holder. Empty without consent. */
+export async function getMyPeople(session: Session): Promise<Person[]> {
+  return (await readProfile(session)).people;
+}
+
+/**
+ * Whose result this is: the account holder (`personId` empty or unknown) or one of their people.
+ * `who` is the person's name, for sentences ("Tobi's salt limit"); null for the account holder.
+ */
+export async function needsOf(session: Session, personId?: string | null): Promise<{ needs: HealthNeeds; who: string | null; personId: string | null; people: Person[] }> {
+  const profile = await readProfile(session);
+  const person = personId ? profile.people.find((p) => p.id === personId) : undefined;
+  return person ? { needs: person.needs, who: person.name, personId: person.id, people: profile.people } : { needs: profile.needs, who: null, personId: null, people: profile.people };
 }
 
 export type SaveNeedsResult = "saved" | "no_consent" | "invalid" | "conflict";
 
-export async function saveMyNeeds(session: Session, input: unknown): Promise<SaveNeedsResult> {
-  // "conflict": more than one of type 1, type 2 and prediabetes (UX audit 2026-11-28).
-  const needs = parseNeedsForSave(input);
-  if (needs === "invalid" || needs === "conflict") return needs;
+/**
+ * Reads the stored profile, changes it and writes it back, all under the per-person lock and in
+ * the transaction that checks consent: a save that started before a withdrawal can't land after
+ * it (finding S-04), and two autosaves (health needs, About you) can't overwrite each other.
+ * `change` returns null to refuse.
+ */
+async function updateProfile(session: Session, change: (current: StoredProfile) => StoredProfile | null): Promise<"saved" | "no_consent" | "invalid"> {
   if (!(await ageConfirmed(session))) return "no_consent";
   const db = await getDb();
-  const dataEnc = encrypt(JSON.stringify(needs), config.dataKey, `health:${session.userId}`);
-  // Consent is checked in the same transaction as the write, under the per-person lock: a save
-  // that started before a withdrawal can't land after it (finding S-04).
-  const saved = await withUser(db, session.userId, async (tx) => {
+  const result = await withUser(db, session.userId, async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${HEALTH_LOCK + session.userId}))`);
     const [consent] = await tx
       .select({ id: schema.consents.id })
       .from(schema.consents)
       .where(and(eq(schema.consents.purpose, "health_data"), isNull(schema.consents.withdrawnAt)))
       .limit(1);
-    if (!consent) return false;
+    if (!consent) return "no_consent" as const;
+    const [row] = await tx.select().from(schema.healthProfiles).limit(1);
+    let current = EMPTY_PROFILE;
+    if (row) {
+      try {
+        current = openProfile(session.userId, row.dataEnc);
+      } catch {
+        // Unreadable: what is being saved now replaces it, as before.
+      }
+    }
+    const next = change(current);
+    if (!next) return "invalid" as const;
+    const dataEnc = encrypt(JSON.stringify({ ...next.needs, people: next.people }), config.dataKey, `health:${session.userId}`);
     await tx
       .insert(schema.healthProfiles)
       .values({ userId: session.userId, dataEnc })
       .onConflictDoUpdate({ target: schema.healthProfiles.userId, set: { dataEnc, updatedAt: new Date() } });
-    return true;
+    return "saved" as const;
   });
-  if (!saved) return "no_consent";
   // Log that it changed, never what it contains (loophole P8).
-  await audit("health.updated", { actorId: session.userId });
-  return "saved";
+  if (result === "saved") await audit("health.updated", { actorId: session.userId });
+  return result;
+}
+
+/** Replaces one person's needs in the profile; null when `personId` isn't one of theirs. */
+function withNeeds(current: StoredProfile, personId: string | null | undefined, make: (old: HealthNeeds) => HealthNeeds): StoredProfile | null {
+  if (!personId) return { ...current, needs: make(current.needs) };
+  if (!current.people.some((p) => p.id === personId)) return null;
+  return { ...current, people: current.people.map((p) => (p.id === personId ? { ...p, needs: make(p.needs) } : p)) };
+}
+
+/**
+ * Saves the health needs (the tick boxes and avoid words) of the account holder, or of one of
+ * their people. "About you" is kept as it was unless the input carries its own.
+ */
+export async function saveMyNeeds(session: Session, input: unknown, personId?: string | null): Promise<SaveNeedsResult> {
+  // "conflict": more than one of type 1, type 2 and prediabetes (UX audit 2026-11-28).
+  const needs = parseNeedsForSave(input);
+  if (needs === "invalid" || needs === "conflict") return needs;
+  const ownAbout = !!input && typeof input === "object" && "about" in input;
+  return updateProfile(session, (current) =>
+    withNeeds(current, personId, (old) => (ownAbout || !old.about ? needs : { ...needs, about: old.about })),
+  );
+}
+
+/** Saves "About you" (age, sex, height, weight, goal, activity) and leaves the health needs alone. */
+export async function saveMyAbout(session: Session, input: unknown, personId?: string | null): Promise<SaveNeedsResult> {
+  const about = parseAbout(input);
+  if (!about) return "invalid";
+  // The account holder confirmed they are 18 or older; a child is added as a person instead.
+  if (!personId && typeof about.age === "number" && about.age < 18) return "invalid";
+  return updateProfile(session, (current) =>
+    withNeeds(current, personId, (old) => {
+      const rest: HealthNeeds = { conditions: old.conditions, sensitivities: old.sensitivities, customAvoid: old.customAvoid ?? [] };
+      return Object.keys(about).length ? { ...rest, about } : rest;
+    }),
+  );
+}
+
+export type AddPersonResult = { id: string } | "no_consent" | "invalid" | "full";
+
+/** Adds someone to shop for, by name and (optionally) age. Their health needs are added after. */
+export async function addPerson(session: Session, nameInput: unknown, aboutInput: unknown): Promise<AddPersonResult> {
+  const name = parsePersonName(nameInput);
+  const about = parseAbout(aboutInput);
+  if (!name || !about) return "invalid";
+  const id = randomUUID();
+  let full = false;
+  const r = await updateProfile(session, (current) => {
+    if (current.people.length >= MAX_PEOPLE) {
+      full = true;
+      return null;
+    }
+    if (current.people.some((p) => p.name.toLowerCase() === name.toLowerCase())) return null;
+    return { ...current, people: [...current.people, { id, name, needs: { conditions: [], sensitivities: [], customAvoid: [], ...(Object.keys(about).length ? { about } : {}) } }] };
+  });
+  if (r === "saved") return { id };
+  return full ? "full" : r;
+}
+
+/** Removes a person and what was logged for them. */
+export async function removePerson(session: Session, personId: string): Promise<boolean> {
+  let found = false;
+  const r = await updateProfile(session, (current) => {
+    found = current.people.some((p) => p.id === personId);
+    return found ? { ...current, people: current.people.filter((p) => p.id !== personId) } : null;
+  });
+  if (r !== "saved") return false;
+  await deleteLogsOfPerson(session, personId);
+  return true;
 }
 
 export async function deleteMyHealthData(session: Session): Promise<void> {
@@ -454,11 +613,22 @@ export async function getMyScan(session: Session, scanId: string): Promise<MySca
   };
 }
 
-/** A live (not stored) result, e.g. for "See your match" from a public page. */
-export async function liveResult(session: Session, productId: string): Promise<ResultSnapshot | null> {
+/**
+ * A live (not stored) result, e.g. for "See your match" from a public page. `needs`: those of one
+ * of the people the account shops for (needsOf); left out, the account holder's.
+ */
+export async function liveResult(session: Session, productId: string, needs?: HealthNeeds): Promise<ResultSnapshot | null> {
   const product = await getProduct(productId);
   if (!product) return null;
-  return buildResult(product, await getMyNeeds(session), session.userId, "view");
+  return buildResult(product, needs ?? (await getMyNeeds(session)), session.userId, "view");
+}
+
+/**
+ * A stored result worked out again for one of the people the account shops for: the product data
+ * as it was scanned, their needs as they are now. Never stored: History keeps one result per scan.
+ */
+export async function resultForPerson(session: Session, snapshot: ResultSnapshot, needs: HealthNeeds): Promise<ResultSnapshot> {
+  return { ...(await buildResult(snapshot.product, needs, session.userId, snapshot.method)), createdAt: snapshot.createdAt };
 }
 
 // ---------------------------------------------------------------- recommendation events (rec-events.ts)
@@ -617,6 +787,8 @@ export async function exportMyData(session: Session) {
     account: { id: me.id, email: me.email, phone: me.phone, role: me.role, ageConfirmed: me.ageConfirmed },
     consents: consents.map((c) => ({ purpose: c.purpose, policyVersion: c.policyVersion, grantedAt: c.grantedAt, withdrawnAt: c.withdrawnAt })),
     healthNeeds: await getMyNeeds(session),
+    // The people this account shops for, with their own needs.
+    people: await getMyPeople(session),
     scans: scans.map((s) => ({
       id: s.id,
       productId: s.productId,

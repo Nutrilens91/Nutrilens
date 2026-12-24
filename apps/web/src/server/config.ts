@@ -227,6 +227,8 @@ export const config = {
   },
   /** Label checks from photos per account per day (each one reads up to three photos). */
   labelChecksPerDay: Number(process.env.LABEL_CHECKS_DAILY_LIMIT ?? 20),
+  /** Follow-up questions about a result ("Ask about this product", ask.ts) per account per day. */
+  asksPerDay: Number(process.env.ASKS_DAILY_LIMIT ?? 30),
   /** Run the background job loop inside the web server (default). Set JOBS_INLINE=0 when a separate worker runs it. */
   jobsInline: process.env.JOBS_INLINE !== "0",
   /** Shared secret a scheduler sends to /api/cron/jobs (Vercel Cron sends it as a bearer token). */

@@ -77,5 +77,9 @@ export async function POST(request: NextRequest) {
   track("scan.created");
   // "Log what I ate" on a live result: open the new scan with its log panel open. One fixed
   // value, never a URL, so this can't redirect anywhere else.
-  return reply(input.then === "log" ? `/scans/${r.scanId}?log=open#log` : `/scans/${r.scanId}`);
+  // `for`: one of the people the account shops for. Only an id, and the result page checks it
+  // is theirs; anything else shows the account holder's result.
+  const who = typeof input.for === "string" && /^[0-9a-f-]{36}$/i.test(input.for) ? input.for.toLowerCase() : "";
+  if (input.then === "log") return reply(`/scans/${r.scanId}?log=open${who ? `&for=${who}` : ""}#log`);
+  return reply(`/scans/${r.scanId}${who ? `?for=${who}` : ""}`);
 }

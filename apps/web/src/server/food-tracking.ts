@@ -106,6 +106,7 @@ export function weekReport(entries: readonly LogEntry[], needs: HealthNeeds, now
 }
 
 /** This person's entries from the last `hours` hours, newest first. */
-export function logsFromLastHours(session: Session, hours: number): Promise<LogEntry[]> {
-  return listMyLogs(session, { since: new Date(Date.now() - hours * 60 * 60 * 1000) });
+export function logsFromLastHours(session: Session, hours: number, owner?: string | null): Promise<LogEntry[]> {
+  // The account holder's, or one of the people they shop for.
+  return listMyLogs(session, { since: new Date(Date.now() - hours * 60 * 60 * 1000), owner: owner ?? null });
 }

@@ -70,8 +70,15 @@ test.describe("check from a label photo", () => {
 
   test("the scan page and a barcode miss offer the label check", async ({ baseURL }) => {
     const u = await createUser(baseURL!, { needs: MILK });
-    expect(await (await u.ctx.get("/scan")).text()).toContain('href="/scan/label"');
-    expect(await (await u.ctx.get("/scan?missing=6151234567892")).text()).toContain("check it now from a photo of the label");
+    // One screen for the barcode and the label (2026-12-23): the label photos are taken on the
+    // scan page itself, and a barcode miss leads with them, the barcode carried along.
+    const scan = await (await u.ctx.get("/scan")).text();
+    expect(scan).toContain("No barcode? Use the label");
+    expect(scan).toContain("Read the label");
+    const miss = await (await u.ctx.get("/scan?missing=6151234567892")).text();
+    expect(miss).toContain("The label is enough");
+    expect(miss).toMatch(/name="barcode"[^>]*value="6151234567892"/);
+    expect(miss).toContain("check it now from a photo of the label");
   });
 });
 

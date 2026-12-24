@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import f from "@/components/forms.module.css";
+import { AboutEditor } from "@/components/about-editor";
 import { NeedsEditor } from "@/components/needs-editor";
 import { Notice } from "@/components/notice";
 import { SignOutConfirm } from "@/components/sign-out-confirm";
@@ -26,6 +27,7 @@ export default async function OnboardingPage({ searchParams }: Props) {
   if (!me) redirect("/sign-in");
   const sp = await searchParams;
   const step = !me.ageConfirmed ? 1 : !me.consent.active ? 2 : 3;
+  const needs = await getMyNeeds(session);
   // Named, not numbered: people often arrive with the first steps already done, and "Step 3 of 3"
   // as the first screen read as broken (fix plan P4-05).
   const STEP_NAME = { 1: "Age check", 2: "Your consent", 3: "Your health needs" } as const;
@@ -94,8 +96,15 @@ export default async function OnboardingPage({ searchParams }: Props) {
             Select everything that applies, in four short steps: health conditions, life stage, diet, then allergies. Skip any that
             don&apos;t apply. You can change this any time in your profile.
           </p>
+          {/* Optional, and saved as it is filled in: age, size, goal and activity set the daily limits. */}
+          <section className={s.card} aria-labelledby="about">
+            <h2 id="about" className={s.cardTitle}>
+              About you (optional)
+            </h2>
+            <AboutEditor initial={needs.about ?? {}} />
+          </section>
           <NeedsEditor
-            initial={await getMyNeeds(session)}
+            initial={needs}
             asksAi={wordInterpreterProvider() !== "none"}
             finish={{ action: "/api/me/onboarding", label: "Finish" }}
             stepped

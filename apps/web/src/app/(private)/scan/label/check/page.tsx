@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { generalLabel } from "@nutrilens/rules";
+import { matchLabel } from "@nutrilens/rules";
 import { ExplainSection } from "@/components/ai-explanation";
+import { DayFitCard } from "@/components/day-fit";
+import r from "@/components/result.module.css";
 import f from "@/components/forms.module.css";
 import { IngredientsPanel, NutritionPanel, StatusCard } from "@/components/product-panels";
 import s from "@/components/ui.module.css";
 import { config } from "@/server/config";
 import { getMyNeeds } from "@/server/dal";
 import { explainInput } from "@/server/explain";
+import { logsFromLastHours } from "@/server/food-tracking";
+import { dayContext } from "@/server/personal-context";
 import { assessLabel, checkHref, fieldsFrom, lowFrom, possibleMatches, provisionalProduct, type CheckField, type CheckFields } from "@/server/label-check";
 import { getActiveRules } from "@/server/rules-store";
 import { requireOnboarded } from "@/server/session";
@@ -58,9 +63,14 @@ export default async function LabelCheckResultPage({ searchParams }: Props) {
 
   const [needs, rules, matches] = await Promise.all([getMyNeeds(session), getActiveRules(), possibleMatches(fields)]);
   const check = built?.ok && showResult ? await assessLabel(built.product, needs) : null;
+  // The barcode that wasn't found, when this check started from a scan: kept for "Add this product".
+  const barcode = typeof sp.barcode === "string" && /^\d{8,14}$/.test(sp.barcode) ? sp.barcode : "";
+  // "For you, today", as on every other result. A label check isn't stored, so it can't be logged from here.
+  const rated = !!check && (check.assessment.status === "scored" || check.assessment.status === "caution") && !check.assessment.underReview;
+  const day = check && rated ? dayContext(check.product, needs, await logsFromLastHours(session, 36)) : null;
 
   const form = (
-    <CheckForm fields={fields} low={low} aiRead={aiRead} errors={built && !built.ok ? built.errors : []} />
+    <CheckForm fields={fields} low={low} aiRead={aiRead} barcode={barcode} errors={built && !built.ok ? built.errors : []} />
   );
 
   return (
@@ -100,11 +110,27 @@ export default async function LabelCheckResultPage({ searchParams }: Props) {
 
       {check ? (
         <>
-          <StatusCard assessment={check.assessment} />
+          {day ? (
+            <>
+              {check.assessment.status === "caution" && <StatusCard assessment={check.assessment} />}
+              <DayFitCard ctx={day} poor={matchLabel(check.assessment) === "Poor match"} />
+              {check.assessment.status === "scored" && (
+                <details className={r.fold} open={(check.assessment.flags?.length ?? 0) > 0}>
+                  <summary>
+                    How it rates per 100 {check.product.kind === "drink" ? "ml" : "g"}: {matchLabel(check.assessment)}
+                    {check.assessment.score !== null ? ` (${check.assessment.score}%)` : ""}
+                  </summary>
+                  <StatusCard assessment={check.assessment} packNote={false} />
+                </details>
+              )}
+            </>
+          ) : (
+            <StatusCard assessment={check.assessment} />
+          )}
           <ExplainSection
             input={explainInput(check.product, check.assessment, check.generalScore)}
             requested={sp.explain === "1"}
-            href={`${checkHref(fields, [], { read: aiRead ? "1" : "0", explain: "1" })}#explain`}
+            href={`${checkHref(fields, [], { read: aiRead ? "1" : "0", explain: "1", ...(barcode ? { barcode } : {}) })}#explain`}
           />
           <div className={s.cardGrid2}>
             <NutritionPanel
@@ -128,7 +154,7 @@ export default async function LabelCheckResultPage({ searchParams }: Props) {
               asked for the photos again, because the ones you used here were deleted.
             </p>
             <p>
-              <Link className={s.btnSecondary} href="/submit">
+              <Link className={s.btnSecondary} href={barcode ? `/submit?barcode=${barcode}` : "/submit"}>
                 Add this product
               </Link>
             </p>
@@ -155,14 +181,65 @@ export default async function LabelCheckResultPage({ searchParams }: Props) {
   );
 }
 
-function CheckForm({ fields, low, aiRead, errors }: { fields: CheckFields; low: readonly string[]; aiRead: boolean; errors: string[] }) {
+function CheckForm({ fields, low, aiRead, errors, barcode }: { fields: CheckFields; low: readonly string[]; aiRead: boolean; errors: string[]; barcode: string }) {
   const unsure = (k: CheckField) => low.includes(k);
+  // With values the AI wasn't sure of, only those are asked about; the rest of what was read is
+  // one tap away and is sent along as it is (personal nutrition AI plan, 2026-12-23).
+  const focus = low.length > 0 && errors.length === 0;
+  const basisUnsure = unsure("basis");
+  const field = (x: (typeof TEXT)[number]) => (
+    <Field key={x.field} field={x.field} label={x.label} hint={x.hint} long={x.long} numeric={x.numeric} value={fields[x.field] ?? ""} unsure={unsure(x.field)} />
+  );
+  const nutrient = (x: (typeof NUTRIENTS)[number]) => <Field key={x.field} field={x.field} label={x.label} numeric value={fields[x.field] ?? ""} unsure={unsure(x.field)} />;
+  const kindSelect = (
+    <label className={f.field}>
+      Food or drink
+      <select className={f.input} name="kind" defaultValue={fields.kind === "drink" || (!fields.kind && fields.basis === "100ml") ? "drink" : "food"}>
+        <option value="food">Food</option>
+        <option value="drink">Drink</option>
+      </select>
+    </label>
+  );
+  const basisSelect = (
+    <label className={f.field}>
+      The nutrition values are per
+      <select className={f.input} name="basis" defaultValue={fields.basis === "100ml" || fields.basis === "serving" ? fields.basis : "100g"}>
+        <option value="100g">100 g</option>
+        <option value="100ml">100 ml</option>
+        <option value="serving">serving</option>
+      </select>
+      {basisUnsure && <span className={f.hint}>Check this against the pack: the AI wasn&apos;t sure.</span>}
+    </label>
+  );
+  if (focus)
+    return (
+      <form className={f.form} method="get" action="/scan/label/check">
+        {aiRead && <input type="hidden" name="read" value="1" />}
+        {barcode && <input type="hidden" name="barcode" value={barcode} />}
+        {TEXT.filter((x) => unsure(x.field)).map(field)}
+        {basisUnsure && basisSelect}
+        {NUTRIENTS.filter((x) => unsure(x.field)).map(nutrient)}
+        <details className={s.card}>
+          <summary>Everything else that was read</summary>
+          <div className={f.form}>
+            {kindSelect}
+            {TEXT.filter((x) => !unsure(x.field)).map(field)}
+            {!basisUnsure && basisSelect}
+            {NUTRIENTS.filter((x) => !unsure(x.field)).map(nutrient)}
+          </div>
+        </details>
+        <button className={s.btn} type="submit">
+          See my result
+        </button>
+      </form>
+    );
   const basis = fields.basis === "100ml" || fields.basis === "serving" ? fields.basis : "100g";
   const kind = fields.kind === "drink" || (!fields.kind && fields.basis === "100ml") ? "drink" : "food";
   return (
     // GET: the corrected fields become the page's address; nothing is stored.
     <form className={f.form} method="get" action="/scan/label/check">
       {aiRead && <input type="hidden" name="read" value="1" />}
+      {barcode && <input type="hidden" name="barcode" value={barcode} />}
       {errors.length > 0 && (
         <div role="alert" className={f.error}>
           <ul>

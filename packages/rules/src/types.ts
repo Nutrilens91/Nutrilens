@@ -204,11 +204,39 @@ export const CONDITION_GROUPS: Readonly<Record<"health" | "life_stage" | "diet",
   diet: ["halal", "vegetarian", "vegan", "low_carb"],
 };
 
+export const SEXES = ["female", "male"] as const;
+export type Sex = (typeof SEXES)[number];
+export const GOALS = ["lose", "maintain", "gain", "muscle"] as const;
+export type Goal = (typeof GOALS)[number];
+export const ACTIVITY_LEVELS = ["low", "moderate", "high"] as const;
+export type ActivityLevel = (typeof ACTIVITY_LEVELS)[number];
+
+/**
+ * What a person told NutriLens about themselves besides their health needs (personal nutrition
+ * AI plan, 2026-12-23). Every field is optional. Used for the daily limits (targets.ts) and
+ * the advice written for them; never for the allergy, intolerance or condition checks.
+ */
+export interface AboutYou {
+  /** Whole years. */
+  age?: number;
+  /** Not given = not said: the calorie estimate then sits between the two formulas. */
+  sex?: Sex;
+  heightCm?: number;
+  weightKg?: number;
+  goal?: Goal;
+  activity?: ActivityLevel;
+}
+
+/** Bounds a saved value must be inside (validate.ts) and the forms use. */
+export const ABOUT_LIMITS = { age: [1, 110], heightCm: [50, 250], weightKg: [5, 300] } as const;
+
 export interface HealthNeeds {
   conditions: readonly ConditionId[];
   sensitivities: readonly SensitivityId[];
   /** User-supplied words to avoid (e.g. an allergy not in our list). Treated like an allergy. */
   customAvoid?: readonly string[];
+  /** Age, size, goal and activity. Optional: profiles saved before 2026-12-23 don't have it. */
+  about?: AboutYou;
 }
 
 export const NO_NEEDS: HealthNeeds = Object.freeze({ conditions: [], sensitivities: [], customAvoid: [] });

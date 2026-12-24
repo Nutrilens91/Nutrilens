@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { wantsBetterOption, type NoOptionsReason } from "@nutrilens/rules";
 import type { OptionBrief, ResultSnapshot } from "@/lib/catalogue-types";
+import type { Advice } from "@/server/ai-advice";
+import { OptionWhy } from "./ai-advice";
 import { CompareLink } from "./compare-link";
 import { OptionOffers } from "./offers-slot";
 import { Pill, ResultThumb } from "./product-panels";
@@ -48,10 +50,16 @@ export function optionCount(snap: ResultSnapshot): number {
  * `impressionId`: set only on a stored result of someone who opted in to recommendation events
  * (docs/recommender.md). It rides on the links of the options (not near matches or swaps), so the
  * server can record which one was opened.
+ *
+ * `why`: advice written by AI for this person (ai-advice.ts), still on its way. Each option it
+ * has a sentence for gets it under its reasons; the options themselves never wait for it.
  */
-export function BetterOptions({ snap, show, impressionId }: { snap: ResultSnapshot; show?: "options" | "tips"; impressionId?: string }) {
+export function BetterOptions({ snap, show, impressionId, why, who }: { snap: ResultSnapshot; show?: "options" | "tips"; impressionId?: string; why?: Promise<Advice | null>; who?: string | null }) {
   const { product: p, assessment: a } = snap;
   if (!wantsBetterOption(a)) return null;
+  // Checked for one of the people the account shops for: the sentences name them ("for Tobi",
+  // "Tobi's profile"). "Before you buy" stays: the reader is still the one buying.
+  const say = (t: string) => (who ? t.replace(/\bfor you\b/g, `for ${who}`).replace(/\byour\b/g, `${who}'s`) : t);
   const options = show !== "tips";
   const tips = show !== "options";
   const verified = snap.alternatives;
@@ -66,8 +74,9 @@ export function BetterOptions({ snap, show, impressionId }: { snap: ResultSnapsh
   const noOptions = snap.noOptions ?? (categorised ? "unknown" : "no_category");
   // "Healthier" compares two scores. A Not suitable or Not enough data product has none, so
   // the options are named for what they actually are (audit H3).
-  const heading =
-    a.status === "not_suitable" || a.status === "caution" ? "Options that pass your checks" : a.status === "insufficient" ? "Options we could check for you" : "Healthier options for you";
+  const heading = say(
+    a.status === "not_suitable" || a.status === "caution" ? "Options that pass your checks" : a.status === "insufficient" ? "Options we could check for you" : "Healthier options for you",
+  );
 
   // One card per option: picture, brand and name, its score beside this product's, the reason,
   // then where to buy and Compare inside the card (UI review 2026-12-04).
@@ -90,9 +99,10 @@ export function BetterOptions({ snap, show, impressionId }: { snap: ResultSnapsh
                 <span>match</span>
               </span>
             </Link>
+            {why && <OptionWhy advice={why} id={x.id} />}
             {x.shortfall?.length ? (
               <p className={r.advice}>
-                <strong>Not a perfect match:</strong> {x.shortfall.join(" ")}
+                <strong>Not a perfect match:</strong> {say(x.shortfall.join(" "))}
               </p>
             ) : null}
             {/* Where to buy, on the option itself (fix list 2026-11-28 P0-2). Joined after ranking (C1). */}
@@ -130,7 +140,7 @@ export function BetterOptions({ snap, show, impressionId }: { snap: ResultSnapsh
       {verified.length > 0 && (
         <>
           <p className={s.note}>
-            Same category, checked against the pack by NutriLens, and they pass every check for your profile (each condition&apos;s
+            {say("Same category, checked against the pack by NutriLens, and they pass every check for your profile")} (each condition&apos;s
             limits, allergies and &quot;may contain&quot;). Ranked by match score only, never by commission.
           </p>
           {list(verified, true, impressionId)}
@@ -140,7 +150,7 @@ export function BetterOptions({ snap, show, impressionId }: { snap: ResultSnapsh
       {unverified.length > 0 && (
         <>
           <p className={r.advice}>
-            {verified.length ? "More to consider: these" : "These"} look better for you from the information we have, but NutriLens
+            {verified.length ? "More to consider: these" : "These"} {say("look better for you")} from the information we have, but NutriLens
             staff haven&apos;t checked them against the pack yet.{" "}
             <strong>Read the pack&apos;s ingredients and allergy advice before you buy.</strong>
           </p>
@@ -152,7 +162,7 @@ export function BetterOptions({ snap, show, impressionId }: { snap: ResultSnapsh
         <>
           <h3 className={s.cardTitle}>Swap it for water</h3>
           <p className={s.note}>
-            The best swap for a sugary drink: no sugar and no calories. These pass every check for your profile.
+            {say("The best swap for a sugary drink: no sugar and no calories. These pass every check for your profile.")}
           </p>
           {list(swaps, "own")}
         </>
@@ -161,7 +171,7 @@ export function BetterOptions({ snap, show, impressionId }: { snap: ResultSnapsh
       {none && (
         <div className={s.card}>
           <p>
-            {NO_OPTIONS[noOptions].replace("{c}", p.categoryName.toLowerCase())}{" "}
+            {say(NO_OPTIONS[noOptions].replace("{c}", p.categoryName.toLowerCase()))}{" "}
             {near.length ? (
               <>The closest we have are below.</>
             ) : (
@@ -178,8 +188,8 @@ export function BetterOptions({ snap, show, impressionId }: { snap: ResultSnapsh
         <>
           <h3 className={s.cardTitle}>Better, but not a perfect match</h3>
           <p className={r.advice}>
-            Same category and better for you than this one, but each misses at least one check for your profile; the reason is on each.
-            None of them fails your allergy or &quot;may contain&quot; checks. <strong>Read the pack before you buy.</strong>
+            {say("Same category and better for you than this one, but each misses at least one check for your profile; the reason is on each.")}{" "}
+            {say("None of them fails your allergy or")} &quot;may contain&quot; checks. <strong>Read the pack before you buy.</strong>
           </p>
           {list(near, "own")}
         </>
@@ -221,7 +231,7 @@ export function BetterOptions({ snap, show, impressionId }: { snap: ResultSnapsh
           )}
         {advice.length > 0 &&
           block(
-            "Shopping tips for your needs",
+            say("Shopping tips for your needs"),
             <>
               {advice.map((x) => (
                 <div key={x.id}>

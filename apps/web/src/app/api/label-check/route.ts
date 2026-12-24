@@ -13,6 +13,7 @@ import { takeUpload } from "@/server/uploads";
  */
 
 const SLOTS: readonly OcrPhoto["slot"][] = ["ingredients", "nutrition", "front"];
+const NUTRITION_FIELDS = ["energyKcal", "energyKj", "fat", "saturates", "sugars", "salt", "sodium"] as const;
 
 export async function POST(request: NextRequest) {
   const blocked = crossSite(request);
@@ -37,6 +38,11 @@ export async function POST(request: NextRequest) {
 
   const r = await readLabelPhotos(session, photos);
   if (!r.ok) return fail(r.code, r.error, r.code === "limit" ? 429 : 422);
-  const url = checkHref(r.fields, r.low, { read: r.read ? "1" : "0" });
-  return wantsJson ? json({ url }) : seeOther(url);
+  // The barcode that wasn't found travels with the reading, so the product can be added with it.
+  const barcode = /^\d{8,14}$/.test(fields.barcode ?? "") ? fields.barcode! : "";
+  const url = checkHref(r.fields, r.low, { read: r.read ? "1" : "0", ...(barcode ? { barcode } : {}) });
+  if (!wantsJson) return seeOther(url);
+  // What was read, for the scan screen to say before the result (label-check-form.tsx).
+  const nutrition = NUTRITION_FIELDS.some((k) => !!r.fields[k]);
+  return json({ url, ingredients: !!r.fields.ingredientsText, nutrition, unsure: r.low.length });
 }

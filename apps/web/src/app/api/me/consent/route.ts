@@ -5,7 +5,8 @@ import { getSession } from "@/server/session";
 
 /**
  * grant | skip (onboarding: general ratings only) | withdraw (deletes health data), and the
- * separate recommendation opt-in: rec_grant | rec_withdraw (deletes the person's recommendation events).
+ * separate recommendation opt-in: rec_grant | rec_withdraw (deletes the person's recommendation events),
+ * and the separate opt-in to advice written by AI: ai_grant | ai_withdraw.
  */
 export async function POST(request: NextRequest) {
   const blocked = crossSite(request);
@@ -32,6 +33,14 @@ export async function POST(request: NextRequest) {
     case "rec_withdraw":
       await withdrawConsent(session, "recommendation_training");
       return seeOther("/profile?m=rec_consent_withdrawn#privacy");
+    case "ai_grant":
+      // A third, separate tick, never pre-ticked: sending a profile to the AI provider is its own choice.
+      if (f.agreeAi !== "yes") return seeOther("/profile?e=ai_consent#privacy");
+      if (!(await grantConsent(session, "ai_advice"))) return seeOther("/onboarding?e=age");
+      return seeOther("/profile?m=ai_consent_granted#privacy");
+    case "ai_withdraw":
+      await withdrawConsent(session, "ai_advice");
+      return seeOther("/profile?m=ai_consent_withdrawn#privacy");
     default:
       return seeOther("/profile");
   }

@@ -34,6 +34,7 @@ export interface LogProductFacts {
  */
 export function LogForm({
   scanId,
+  personId,
   clientId: initialClientId,
   product,
   maxTime,
@@ -41,6 +42,8 @@ export function LogForm({
   notEatenHref,
 }: {
   scanId: string;
+  /** One of the people the account shops for; left out for the account holder. */
+  personId?: string;
   /** Rendered by the server so a no-JavaScript double submit is still stored once. */
   clientId: string;
   product: LogProductFacts;
@@ -80,7 +83,7 @@ export function LogForm({
     const eatenAt = when ? new Date(`${when.length === 16 ? `${when}:00` : when}+01:00`).toISOString() : undefined;
     setPending(true);
     setStatus(null);
-    const r = await sendLog({ clientId, scanId, quantity: Math.round(grams * 1000) / 1000, ...(eatenAt ? { eatenAt } : {}) });
+    const r = await sendLog({ clientId, scanId, quantity: Math.round(grams * 1000) / 1000, ...(eatenAt ? { eatenAt } : {}), ...(personId ? { personId } : {}) });
     setPending(false);
     if (r.status === "error") {
       setStatus({
@@ -107,6 +110,7 @@ export function LogForm({
     <form method="post" action="/api/log" className={f.form} onSubmit={(e) => void submit(e)}>
       <input type="hidden" name="scanId" value={scanId} />
       <input type="hidden" name="clientId" value={clientId} />
+      {personId && <input type="hidden" name="personId" value={personId} />}
       <div className={f.field}>
         {portion && <input type="hidden" name="portion" value={portion.size} />}
         <label htmlFor="log-packs">

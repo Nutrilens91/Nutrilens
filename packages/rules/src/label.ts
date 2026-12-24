@@ -144,6 +144,43 @@ export function normaliseLabel(input: LabelInput): NormalisedLabel {
   return { nutr, carbs_g, protein_g, fibre_g, extra, unitGuessed: input.kind === "drink" && input.basis === "100g", notes, problems };
 }
 
+/** The label fields a pack prints in both columns (per 100 g/ml and per serving). */
+export const COLUMN_FIELDS = ["energyKcal", "energyKj", "fat", "saturates", "sugars", "salt", "sodium", "carbs", "protein", "fibre"] as const;
+export type ColumnField = (typeof COLUMN_FIELDS)[number];
+export type ColumnValues = Partial<Record<ColumnField, number | null>>;
+
+/** Room for the label's own rounding: 12% of the larger value, and never less than this much. */
+const COLUMN_SLACK: Readonly<Record<ColumnField, number>> = {
+  energyKcal: 3, energyKj: 12, fat: 0.15, saturates: 0.15, sugars: 0.15, salt: 0.06, sodium: 0.03, carbs: 0.15, protein: 0.15, fibre: 0.15,
+};
+
+/**
+ * Do the two columns of a label agree? A per-serving value should be the per-100 value times
+ * serving size / 100. Fields where it isn't were read from the wrong column, misread (1.2 for
+ * 12), or the serving size is wrong (a tester's "9.3 g sugar" was the 40 g serving column of a
+ * cereal with 23 g per 100 g). `compared` are the fields both columns give.
+ */
+export function columnMismatches(per100: ColumnValues, perServing: ColumnValues, servingSize: number | null | undefined): { compared: ColumnField[]; mismatched: ColumnField[] } {
+  const compared: ColumnField[] = [];
+  const mismatched: ColumnField[] = [];
+  const size = num(servingSize);
+  if (size === null || size <= 0) return { compared, mismatched };
+  for (const k of COLUMN_FIELDS) {
+    const a = num(per100[k]);
+    const b = num(perServing[k]);
+    if (a === null || b === null || a < 0 || b < 0) continue;
+    compared.push(k);
+    const expected = (a * size) / 100;
+    if (Math.abs(expected - b) > Math.max(0.12 * Math.max(expected, b), COLUMN_SLACK[k])) mismatched.push(k);
+  }
+  return { compared, mismatched };
+}
+
+/** Most of the fields disagree: the column or the serving size is wrong, not single values. */
+export function columnsDisagree(c: { compared: readonly unknown[]; mismatched: readonly unknown[] }): boolean {
+  return c.mismatched.length >= 2 && c.mismatched.length * 2 >= c.compared.length;
+}
+
 function emptyNutr(): Nutrients {
   return { energy_kcal: null, fat_g: null, saturates_g: null, sugars_g: null, salt_g: null };
 }

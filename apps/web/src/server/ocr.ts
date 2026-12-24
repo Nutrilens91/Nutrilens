@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { COLUMN_FIELDS, columnMismatches, columnsDisagree, type ColumnField, type ColumnValues } from "@nutrilens/rules";
 import { askForJson } from "./ai";
 import { config } from "./config";
 
@@ -31,7 +32,44 @@ export interface OcrPhoto {
 export const LOW_CONFIDENCE = 0.8;
 
 const Field = z.object({ value: z.string().nullable(), confidence: z.number() });
-const Schema = z.object(Object.fromEntries(OCR_FIELDS.map((f) => [f, Field])) as Record<OcrField, typeof Field>);
+/** The other column of the nutrition table, read only to check the first one against it. */
+const OtherColumn = z.object(Object.fromEntries(COLUMN_FIELDS.map((f) => [f, z.string().nullable()])) as Record<ColumnField, z.ZodNullable<z.ZodString>>);
+const Schema = z.object({
+  ...(Object.fromEntries(OCR_FIELDS.map((f) => [f, Field])) as Record<OcrField, typeof Field>),
+  perServing: OtherColumn,
+});
+
+/** Confidence given to a value the label's two columns contradict: always below LOW_CONFIDENCE. */
+const CONTRADICTED = 0.4;
+
+const toNumber = (v: string | null | undefined): number | null => {
+  if (typeof v !== "string") return null;
+  const m = /^\s*<?\s*(\d+(?:[.,]\d+)?)/.exec(v);
+  return m ? Number(m[1]!.replace(",", ".")) : null;
+};
+
+/**
+ * Checks what was read against the label's other column: a per-serving value should be the
+ * per-100 value × serving size / 100. A value that doesn't fit was misread or taken from the
+ * wrong column, so it is marked for the person to check instead of becoming a result (a
+ * tester's "9.3 g sugar" was the serving column; the pack's per 100 g said 23 g). When most
+ * values don't fit, the column or the serving size is what's wrong, and those are marked too.
+ */
+export function crossCheckColumns(read: OcrResult, perServing: Partial<Record<ColumnField, string | null>>): OcrResult {
+  const basis = read.basis?.value;
+  if (basis !== "100g" && basis !== "100ml") return read;
+  const numbers = (get: (f: ColumnField) => string | null | undefined): ColumnValues => Object.fromEntries(COLUMN_FIELDS.map((f) => [f, toNumber(get(f))]));
+  const check = columnMismatches(numbers((f) => read[f]?.value), numbers((f) => perServing[f]), toNumber(read.servingSize?.value));
+  if (!check.mismatched.length) return read;
+  const out: OcrResult = { ...read };
+  const doubt = (f: OcrField) => {
+    const r = out[f];
+    if (r) out[f] = { value: r.value, confidence: Math.min(r.confidence, CONTRADICTED) };
+  };
+  check.mismatched.forEach(doubt);
+  if (columnsDisagree(check)) (["basis", "servingSize"] as const).forEach(doubt);
+  return out;
+}
 
 const PROMPT = `You read photos of a packaged food sold in Nigeria: the front of the pack, the ingredients list, and the nutrition table.
 Transcribe exactly what is printed. Do not guess, infer, translate or correct anything. If a field isn't visible or you can't read it with confidence, return null for its value.
@@ -41,9 +79,10 @@ Fields:
 - packSize: the net weight or volume as a number in g or ml (convert kg/l/cl), e.g. "70".
 - ingredientsText: the full ingredients list, word for word, keeping brackets and percentages, plus any "Allergy advice" or "Contains" line.
 - mayContain: the "may contain" / traces statement, word for word, or null.
-- basis: "100g", "100ml" or "serving": the column you read the nutrition values from. Prefer the per-100 column when there is one.
-- servingSize: the serving size as a number in g or ml, if printed.
+- basis: "100g", "100ml" or "serving": the column you read the nutrition values from. Prefer the per-100 column when there is one. Read the column's heading to decide; never mix values from two columns.
+- servingSize: the serving size as a number in g or ml, if printed (for example in the heading of the per-serving column: "per 40 g serving" is "40").
 - energyKcal, energyKj, fat, saturates, sugars, salt, sodium, carbs, protein, fibre: numbers only from the chosen column, using a dot for decimals. Sodium in grams (convert mg). Leave salt null if only sodium is printed, and the reverse.
+- perServing: only when basis is "100g" or "100ml" and the table also has a per-serving column: the same ten nutrition values as printed in that per-serving column (same rules, no confidence). Use the column for the product on its own, not one "with milk" or "as prepared", and not a "% daily value" or "% RI" column. Null for every value when there is no such column or basis is "serving". Never calculate these: transcribe them.
 
 confidence: 0 to 1, how sure you are that the value is exactly what's printed. Use below 0.8 for anything blurred, cut off, glared or ambiguous (for example 1.2 that could be 12).`;
 
@@ -62,7 +101,7 @@ async function readWithClaude(photos: OcrPhoto[]): Promise<OcrResult> {
     const v = answer.data[f];
     if (v.value !== null && v.value.trim()) out[f] = { value: v.value.trim().slice(0, 4000), confidence: Math.max(0, Math.min(1, v.confidence)) };
   }
-  return out;
+  return crossCheckColumns(out, answer.data.perServing);
 }
 
 /** Fixed result for e2e tests: a plausible label with one deliberately misread value (sugars). */

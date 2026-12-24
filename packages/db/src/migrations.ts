@@ -1048,4 +1048,19 @@ ALTER TABLE auth_tokens ADD CONSTRAINT auth_tokens_kind_check
   CHECK (kind IN ('verify_email','reset_password','phone_otp','confirm_email'));
 `,
   },
+  {
+    name: "0028_ai_advice_and_people",
+    sql: /* sql */ `
+-- Personal nutrition AI (2026-12-23).
+-- 'ai_advice': a third, separate opt-in. Only with it are a person's profile, daily limits and
+-- food log sent to the AI provider to write advice for them.
+ALTER TABLE consents DROP CONSTRAINT IF EXISTS consents_purpose_check;
+ALTER TABLE consents ADD CONSTRAINT consents_purpose_check
+  CHECK (purpose IN ('health_data','recommendation_training','ai_advice'));
+-- "Who do you shop for?": a log entry can belong to one of the people an account shops for.
+-- Their names and needs live in the encrypted health profile; this is only the id. Null: the
+-- account holder, as every entry before this was.
+ALTER TABLE consumption_logs ADD COLUMN IF NOT EXISTS person_id uuid;
+`,
+  },
 ];

@@ -74,6 +74,9 @@ export function inferFromName(
     const found = findTerms(text, lex.terms, lex.exclusions);
     const f = found[0];
     if (!f || found.some((t) => seen.has(t.toLowerCase()))) continue;
+    // The ingredient list already showed it under another of its names ("groundnut" on the
+    // list, "Peanut" in the name): one reason, the definite one, not two.
+    if (already.hits.some((h) => findTerms(matchText([h]), lex.terms, lex.exclusions).length > 0)) continue;
     if (lex.kind === "allergy") out.notSuitable = true;
     else out.caution = true;
     out.evidence.push({

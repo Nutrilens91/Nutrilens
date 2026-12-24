@@ -1,6 +1,6 @@
 import { CONDITION_NAMES } from "./names";
 import { DAILY } from "./signals";
-import type { ConditionId, HealthNeeds } from "./types";
+import type { AboutYou, ActivityLevel, ConditionId, Goal, HealthNeeds, Sex } from "./types";
 
 /**
  * Personal food tracking (owner feedback 2026-12-05): daily targets for the nutrients people
@@ -35,6 +35,11 @@ export interface DailyTarget {
   personal: boolean;
   /** Where it comes from, in a sentence ("WHO advises under 5 g of salt a day."). */
   why: string;
+  /**
+   * What made it personal, as the end of "Your salt limit is 3.75 g a day, …": "lowered for
+   * high blood pressure", "worked out from age, size, activity and goal", "for a child of 6".
+   */
+  basis?: string;
 }
 
 export interface Targets {
@@ -62,43 +67,119 @@ const SATURATES_CONDITIONS: readonly ConditionId[] = ["cholesterol", "heart"];
 /** More energy is needed: no calorie target, so no calorie warnings. */
 const MORE_ENERGY: readonly ConditionId[] = ["pregnancy", "breastfeeding"];
 
-function because(needs: HealthNeeds, from: readonly ConditionId[]): string | null {
+function namesOf(needs: HealthNeeds, from: readonly ConditionId[]): string | null {
   const hit = needs.conditions.filter((c) => from.includes(c)).map((c) => CONDITION_NAMES[c]);
   if (!hit.length) return null;
-  const list = hit.length === 1 ? hit[0] : `${hit.slice(0, -1).join(", ")} and ${hit[hit.length - 1]}`;
-  return `Lower than the general target because your health profile includes ${list}.`;
+  return hit.length === 1 ? hit[0]! : `${hit.slice(0, -1).join(", ")} and ${hit[hit.length - 1]}`;
+}
+
+const because = (names: string) => `Lower than the general target because your health profile includes ${names}.`;
+
+// ---------------------------------------------------------------- calories from "About you"
+
+/** Activity factors (physical activity level): mostly sitting, on your feet, very active. */
+const ACTIVITY_FACTOR: Record<ActivityLevel, number> = { low: 1.4, moderate: 1.55, high: 1.75 };
+/** kcal a day added or taken off for the goal. Losing weight: about half a kilo a week. */
+const GOAL_KCAL: Record<Goal, number> = { lose: -500, maintain: 0, gain: 300, muscle: 250 };
+/** A weight-loss target never goes below these (kcal a day): lower needs supervision. */
+const KCAL_FLOOR: Record<Sex, number> = { female: 1200, male: 1500 };
+/** Adult calorie estimates are for 18 and over. */
+export const ADULT_AGE = 18;
+/** Under this age NutriLens gives no daily targets at all. */
+export const MIN_TARGET_AGE = 2;
+
+/**
+ * Calories a day for an adult from age, height, weight, activity and goal (Mifflin-St Jeor
+ * resting energy × activity, then the goal), rounded to 50. Null when a number is missing or
+ * the person is under 18. Sex not given: halfway between the two formulas.
+ */
+export function personalKcal(about: AboutYou | undefined): number | null {
+  if (!about) return null;
+  const { age, heightCm, weightKg } = about;
+  if (typeof age !== "number" || typeof heightCm !== "number" || typeof weightKg !== "number" || age < ADULT_AGE) return null;
+  const base = 10 * weightKg + 6.25 * heightCm - 5 * age;
+  const resting = base + (about.sex === "male" ? 5 : about.sex === "female" ? -161 : -78);
+  const total = resting * ACTIVITY_FACTOR[about.activity ?? "low"] + GOAL_KCAL[about.goal ?? "maintain"];
+  const floor = about.sex === "male" ? KCAL_FLOOR.male : KCAL_FLOOR.female;
+  return Math.max(floor, Math.round(total / 50) * 50);
+}
+
+/**
+ * Children (2 to 17): limits by age band. Salt and free sugars: UK SACN (2003, 2015), capped at
+ * the WHO adult limits. Energy: the middle of the UK estimated average requirements (SACN 2011)
+ * for boys and girls. Needs dietitian sign-off before launch, like every threshold.
+ * [up to age, salt g, free sugars g, kcal]
+ */
+const CHILD_BANDS: readonly (readonly [number, number, number, number])[] = [
+  [3, 2, 14, 1100],
+  [6, 3, 19, 1450],
+  [10, 5, 24, 1800],
+  [14, 5, 30, 2200],
+  [17, 5, 30, 2500],
+];
+
+function childTargets(age: number, needs: HealthNeeds): Targets {
+  const [, salt, sugar, kcal] = CHILD_BANDS.find((b) => age <= b[0]) ?? CHILD_BANDS[CHILD_BANDS.length - 1]!;
+  const child = `a child of ${age}`;
+  const basis = `for ${child}`;
+  const saturates = Math.round((kcal * 0.1) / 9);
+  const list: DailyTarget[] = [
+    { nutrient: "salt_g", amount: salt, personal: true, basis, why: `For ${child}, health guidance is no more than ${salt} g of salt a day.` },
+    { nutrient: "sugars_g", amount: sugar, personal: true, basis, why: `For ${child}, health guidance is no more than ${sugar} g of free sugars a day.` },
+    { nutrient: "saturates_g", amount: saturates, personal: true, basis, why: `About 10% of the energy ${child} needs: ${saturates} g of saturated fat a day.` },
+    { nutrient: "fat_g", amount: Math.round((kcal * 0.35) / 9), personal: true, basis, why: `About 35% of the energy ${child} needs.` },
+    { nutrient: "energy_kcal", amount: kcal, personal: true, basis, why: `An average for ${child}; an active child needs more.` },
+  ];
+  // A condition can only lower a child's limit, never raise it.
+  const lower = (n: TrackedNutrient, to: number, from: readonly ConditionId[]) => {
+    const names = namesOf(needs, from);
+    const t = list.find((x) => x.nutrient === n)!;
+    if (names && to < t.amount) Object.assign(t, { amount: to, basis: `lowered for ${names}`, why: because(names) });
+  };
+  lower("salt_g", SALT_LOW, SALT_CONDITIONS);
+  lower("sugars_g", SUGAR_LOW, SUGAR_CONDITIONS);
+  lower("saturates_g", SATURATES_LOW, SATURATES_CONDITIONS);
+  return { applies: true, list };
 }
 
 /** The daily targets for this person. */
 export function dailyTargets(needs: HealthNeeds): Targets {
-  if (needs.conditions.includes("infant"))
+  const age = needs.about?.age;
+  if (needs.conditions.includes("infant") || (typeof age === "number" && age < MIN_TARGET_AGE))
     return {
       applies: false,
       note: "These targets are for adults, and your profile is set up for a baby or toddler, so NutriLens doesn't compare their log with targets. Ask a health worker what is right for their age.",
       list: [],
     };
+  if (typeof age === "number" && age < ADULT_AGE) return childTargets(age, needs);
   const list: DailyTarget[] = [];
-  const salt = because(needs, SALT_CONDITIONS);
+  const salt = namesOf(needs, SALT_CONDITIONS);
   list.push(
     salt
-      ? { nutrient: "salt_g", amount: SALT_LOW, personal: true, why: `${salt} The American Heart Association's ideal is 1,500 mg of sodium a day (3.75 g of salt).` }
+      ? { nutrient: "salt_g", amount: SALT_LOW, personal: true, basis: `lowered for ${salt}`, why: `${because(salt)} The American Heart Association's ideal is 1,500 mg of sodium a day (3.75 g of salt).` }
       : { nutrient: "salt_g", amount: DAILY.salt_g, personal: false, why: "WHO advises under 5 g of salt a day, from all foods." },
   );
-  const sugar = because(needs, SUGAR_CONDITIONS);
+  const sugar = namesOf(needs, SUGAR_CONDITIONS);
   list.push(
     sugar
-      ? { nutrient: "sugars_g", amount: SUGAR_LOW, personal: true, why: `${sugar} WHO suggests under 25 g of free sugars a day for extra benefit.` }
+      ? { nutrient: "sugars_g", amount: SUGAR_LOW, personal: true, basis: `lowered for ${sugar}`, why: `${because(sugar)} WHO suggests under 25 g of free sugars a day for extra benefit.` }
       : { nutrient: "sugars_g", amount: DAILY.sugars_g, personal: false, why: "WHO advises under 50 g of free sugars a day; less is better." },
   );
-  const sat = because(needs, SATURATES_CONDITIONS);
+  const sat = namesOf(needs, SATURATES_CONDITIONS);
   list.push(
     sat
-      ? { nutrient: "saturates_g", amount: SATURATES_LOW, personal: true, why: `${sat} The American Heart Association advises about 13 g of saturated fat a day.` }
+      ? { nutrient: "saturates_g", amount: SATURATES_LOW, personal: true, basis: `lowered for ${sat}`, why: `${because(sat)} The American Heart Association advises about 13 g of saturated fat a day.` }
       : { nutrient: "saturates_g", amount: SATURATES, personal: false, why: "WHO advises keeping saturated fat under 10% of your energy: about 20 g a day." },
   );
   list.push({ nutrient: "fat_g", amount: FAT, personal: false, why: "The reference intake on food labels is 70 g of fat a day for an average adult." });
-  if (!needs.conditions.some((c) => MORE_ENERGY.includes(c)))
-    list.push({ nutrient: "energy_kcal", amount: DAILY.energy_kcal, personal: false, why: "2,000 kcal a day is the reference for an average adult; your own needs may differ." });
+  if (!needs.conditions.some((c) => MORE_ENERGY.includes(c))) {
+    const own = personalKcal(needs.about);
+    list.push(
+      own
+        ? { nutrient: "energy_kcal", amount: own, personal: true, basis: "worked out from age, size, activity and goal", why: "Worked out from your age, height, weight, activity and goal. An estimate: your own needs may differ." }
+        : { nutrient: "energy_kcal", amount: DAILY.energy_kcal, personal: false, why: "2,000 kcal a day is the reference for an average adult; your own needs may differ." },
+    );
+  }
   return { applies: true, list };
 }
 
