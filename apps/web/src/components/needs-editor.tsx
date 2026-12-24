@@ -503,7 +503,7 @@ export function NeedsEditor({
             </button>
           )}
           {step < STEPS.length - 1 && (
-            <button type="button" className={finish ? s.btnSecondary : s.btn} onClick={() => go(step + 1)}>
+            <button type="button" className={s.btn} onClick={() => go(step + 1)}>
               Next: {STEPS[step + 1]!.title}
             </button>
           )}
@@ -520,10 +520,21 @@ export function NeedsEditor({
       {/* Without JavaScript the boxes above are sent as they are; with it, the same ticks as JSON. */}
       <input type="hidden" name="needsForm" value="1" />
       {mounted && <input type="hidden" name="needs" value={JSON.stringify({ conditions, sensitivities: sens, customAvoid: wordsOf(custom) })} />}
-      {stepped && mounted && <p className={f.hint}>You can finish at any step: nothing you ticked is lost.</p>}
-      <button className={s.btn} type="submit">
-        {finish.label}
-      </button>
+      {/* One main button a step (tester feedback 2026-12-23): "Next" until the last group, then
+          Finish. Before that, finishing early is the quiet choice, so nobody skips the allergies by
+          tapping the red button on the first screen. */}
+      {showStepUi && step < STEPS.length - 1 ? (
+        <>
+          <p className={f.hint}>Nothing else applies? You can stop here: what you ticked is saved.</p>
+          <button className={s.btnSecondary} type="submit">
+            Skip the rest and finish
+          </button>
+        </>
+      ) : (
+        <button className={s.btn} type="submit">
+          {finish.label}
+        </button>
+      )}
     </form>
   );
 }

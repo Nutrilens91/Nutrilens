@@ -11,6 +11,8 @@ import s from "./install-prompt.module.css";
  * - iOS Safari has no install API: a short "Share → Add to Home Screen" hint instead.
  * Shown only on the main shopper pages, never when already installed. "Not now" is
  * remembered on this device for 60 days.
+ * Not on someone's first visit either: straight after sign-up it covered "Getting started" on
+ * Home, one more thing to deal with before they had checked a product (tester feedback 2026-12-23).
  */
 
 interface BeforeInstallPromptEvent extends Event {
@@ -42,6 +44,27 @@ function remember() {
   }
 }
 
+const VISITS_KEY = "nl-visits";
+const SEEN_KEY = "nl-visit-counted";
+let visits: number | null = null;
+
+/** How many browser sessions have opened the app on this device, this one included. Counted once a session. */
+function visitCount(): number {
+  if (visits !== null) return visits;
+  try {
+    let n = Number(localStorage.getItem(VISITS_KEY) ?? 0) || 0;
+    if (!sessionStorage.getItem(SEEN_KEY)) {
+      n += 1;
+      localStorage.setItem(VISITS_KEY, String(n));
+      sessionStorage.setItem(SEEN_KEY, "1");
+    }
+    visits = n;
+  } catch {
+    visits = 0; // storage blocked: don't nag
+  }
+  return visits;
+}
+
 function isStandalone(): boolean {
   return window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
@@ -55,7 +78,7 @@ export function isIosSafari(ua: string, maxTouchPoints: number): boolean {
 const noSubscribe = () => () => {};
 type Env = "server" | "skip" | "ios" | "other";
 function clientEnv(): Env {
-  if (isStandalone() || dismissedRecently()) return "skip";
+  if (isStandalone() || dismissedRecently() || visitCount() < 2) return "skip";
   return isIosSafari(navigator.userAgent, navigator.maxTouchPoints) ? "ios" : "other";
 }
 

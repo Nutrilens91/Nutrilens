@@ -31,15 +31,31 @@ export default async function OnboardingPage({ searchParams }: Props) {
   // Named, not numbered: people often arrive with the first steps already done, and "Step 3 of 3"
   // as the first screen read as broken (fix plan P4-05).
   const STEP_NAME = { 1: "Age check", 2: "Your consent", 3: "Your health needs" } as const;
+  const STEP_SHORT = { 1: "Age", 2: "Consent", 3: "Health needs" } as const;
 
   return (
     <main id="main" className={s.pageNarrow}>
       <p className={s.kicker}>Setting up NutriLens · {STEP_NAME[step]}</p>
+      {/* Where they are and what is left (tester feedback 2026-12-23: the app did not guide
+          people). Steps already done are ticked, so arriving at the last one doesn't read as broken. */}
+      <ol className={f.progress} aria-label="Setup steps">
+        {([1, 2, 3] as const).map((n) => (
+          <li key={n} className={n === step ? f.progressNow : n < step ? f.progressDone : f.progressTodo} aria-current={n === step ? "step" : undefined}>
+            {n < step ? "✓ " : `${n}. `}
+            {STEP_SHORT[n]}
+            {n < step && <span className="visually-hidden"> (done)</span>}
+          </li>
+        ))}
+      </ol>
       <Notice e={sp.e} />
 
       {step === 1 && (
         <>
           <h1 className={s.h1}>Before we start</h1>
+          <p className={s.lead}>
+            Three quick steps, about a minute: confirm your age, choose whether NutriLens may keep your health details, then tell it what
+            to check for. After that you can scan your first product.
+          </p>
           <form method="post" action="/api/me/age" className={f.form}>
             {/* Named by its visible text, not its value (UX audit 2026-11-28). */}
             <label className={f.check} htmlFor="adult">
@@ -58,6 +74,10 @@ export default async function OnboardingPage({ searchParams }: Props) {
       {step === 2 && (
         <>
           <h1 className={s.h1}>Your health information</h1>
+          <p className={s.lead}>
+            Next you&apos;ll tell NutriLens your allergies and health conditions, so every product is checked for you. It needs your
+            agreement to keep them.
+          </p>
           <div className={f.notice}>
             <p>
               <strong>Why we ask.</strong> NutriLens uses your health needs only to check products for you. They&apos;re encrypted,
@@ -93,16 +113,16 @@ export default async function OnboardingPage({ searchParams }: Props) {
         <>
           <h1 className={s.h1}>Your health needs</h1>
           <p className={s.lead}>
-            Select everything that applies, in four short steps: health conditions, life stage, diet, then allergies. Skip any that
-            don&apos;t apply. You can change this any time in your profile.
+            Tick what applies to you and every product is checked against it. There are four short groups: health conditions, life
+            stage, diet, then allergies. Skip any that don&apos;t apply. You can change this any time in your profile.
           </p>
-          {/* Optional, and saved as it is filled in: age, size, goal and activity set the daily limits. */}
-          <section className={s.card} aria-labelledby="about">
-            <h2 id="about" className={s.cardTitle}>
-              About you (optional)
-            </h2>
+          {/* Optional, and saved as it is filled in: age, size, goal and activity set the daily limits.
+              Folded away here so the needs come first (the form was a screen long before them); it is
+              open on the profile page. */}
+          <details className={s.card}>
+            <summary>Optional: your age, weight and goal, for daily limits that fit you</summary>
             <AboutEditor initial={needs.about ?? {}} />
-          </section>
+          </details>
           <NeedsEditor
             initial={needs}
             asksAi={wordInterpreterProvider() !== "none"}
@@ -113,7 +133,7 @@ export default async function OnboardingPage({ searchParams }: Props) {
       )}
 
       {/* Asks first, without needing JavaScript (UX audit 2026-11-28). */}
-      <SignOutConfirm />
+      <SignOutConfirm quiet />
     </main>
   );
 }

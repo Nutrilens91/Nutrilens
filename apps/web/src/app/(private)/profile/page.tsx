@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import f from "@/components/forms.module.css";
 import { NeedsEditor } from "@/components/needs-editor";
+import { needsChips } from "@/lib/needs-view";
 import { Notice } from "@/components/notice";
 import { PasswordField } from "@/components/password-field";
 import { SignOutConfirm } from "@/components/sign-out-confirm";
@@ -30,6 +31,7 @@ export default async function ProfilePage({ searchParams }: Props) {
   // Messages from the sign-in settings are shown in that section, where the page scrolls to.
   const inSecurity = sp.in === "security";
   const phoneStep = sp.phone === "code";
+  const chips = needs ? needsChips(needs) : [];
 
   return (
     <div className={s.page}>
@@ -42,6 +44,60 @@ export default async function ProfilePage({ searchParams }: Props) {
         </div>
       </div>
       {!inSecurity && <Notice e={sp.e} m={sp.m} />}
+      {/* The page is long: what is saved, then a way to each part without scrolling past the rest
+          (tester feedback 2026-12-23: features were hard to find). */}
+      {needs && (
+        <section className={s.card} aria-labelledby="checked-for">
+          <h2 id="checked-for" className={s.cardTitle}>
+            Every product is checked against
+          </h2>
+          {chips.length > 0 ? (
+            <ul className={s.needChips} aria-label="Saved health needs">
+              {chips.map((c) => (
+                <li key={c} className={s.needChip}>
+                  {c}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={s.note}>Nothing yet. Tick your allergies and conditions under &ldquo;Your health needs&rdquo; below.</p>
+          )}
+        </section>
+      )}
+      <nav aria-label="On this page">
+        <ul className={s.jump}>
+          {needs && (
+            <li>
+              <a href="#about">About you</a>
+            </li>
+          )}
+          <li>
+            <a href="#needs">Health needs</a>
+          </li>
+          {needs && (
+            <>
+              <li>
+                <a href="#people">People I shop for</a>
+              </li>
+              <li>
+                <a href="#limits">Daily limits</a>
+              </li>
+            </>
+          )}
+          <li>
+            <a href="#notifications">Notifications</a>
+          </li>
+          <li>
+            <a href="#privacy">My data and AI</a>
+          </li>
+          <li>
+            <a href="#security">Password and sign-in</a>
+          </li>
+          <li>
+            <a href="#sign-out">Sign out</a>
+          </li>
+        </ul>
+      </nav>
 
       <div className={s.split}>
       <div className={s.splitMain}>
@@ -354,8 +410,10 @@ export default async function ProfilePage({ searchParams }: Props) {
 
         {/* Sign out lives here, away from Notifications, behind a confirmation (UX audit 2026-11-28). */}
         <h3 className={f.legend}>Sign out</h3>
-        <SignOutConfirm />
-        <SignOutConfirm everywhere />
+        <div id="sign-out" className={s.stack}>
+          <SignOutConfirm />
+          <SignOutConfirm everywhere />
+        </div>
       </section>
 
       <section className={s.card} aria-labelledby="delete">

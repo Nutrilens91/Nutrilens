@@ -7,10 +7,10 @@ import s from "./ui.module.css";
  * the disclosure; the form inside does the signing out. The service worker still clears saved
  * offline results first (sw-register watches every sign-out form).
  */
-export function SignOutConfirm({ everywhere = false }: { everywhere?: boolean }) {
+export function SignOutConfirm({ everywhere = false, quiet = false }: { everywhere?: boolean; /** A small link-like control, where signing out is not what the page is for (onboarding). */ quiet?: boolean }) {
   const label = everywhere ? "Sign out of all devices" : "Sign out";
   return (
-    <details className={s.confirm}>
+    <details className={quiet ? s.confirmQuiet : s.confirm}>
       <summary className={s.confirmSummary}>{label}</summary>
       <div className={s.confirmBody}>
         <p>

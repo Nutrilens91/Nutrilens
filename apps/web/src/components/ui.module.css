@@ -919,3 +919,46 @@
   border: 1px solid rgba(79, 101, 72, 0.25);
   overflow-wrap: anywhere;
 }
+
+/* Sign out where it is not what the page is for (onboarding): no box, small text, under the form. */
+.confirmQuiet {
+  margin-top: 8px;
+}
+.confirmQuiet > .confirmSummary {
+  display: inline-flex;
+  padding: 0 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--nl-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.confirmQuiet > .confirmBody {
+  padding: 8px 4px 0;
+}
+
+/* "On this page" (Profile): links to each part of a long page. */
+.jump {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--nl-radius-pill);
+  border: 1px solid rgba(31, 38, 29, 0.2);
+  background: rgba(255, 253, 248, 0.62);
+  color: var(--nl-ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.jump a:hover {
+  background: rgba(255, 253, 248, 0.92);
+}
