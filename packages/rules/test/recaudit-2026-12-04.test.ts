@@ -110,11 +110,22 @@ describe("a drink with no sugar value", () => {
     carbs_g: 12.6,
   });
 
-  it("has no score (it scored 100 on fat, saturates and salt)", () => {
+  // Rules 2026.12.5: it is rated again, but the ingredient list stands in for the missing value.
+  it("is rated as high in sugar, at most Poor, when sugar is among its first ingredients (it scored 100 on fat, saturates and salt)", () => {
     const a = assess(capriSun, NONE);
-    expect(matchLabel(a)).toBe("Not enough data");
-    expect(a.score).toBeNull();
-    expect(a.evidence.map((e) => e.text)).toContain("No sugar value on record, and this score depends on it.");
+    expect(matchLabel(a)).toBe("Poor match");
+    expect(a.score).toBe(45);
+    const texts = a.evidence.map((e) => e.text);
+    expect(texts).toContain("No sugar value on record, so it was left out of the score.");
+    expect(texts).toContain("No sugar value on record, and sugar is ingredient number 2: it is rated as high in sugar.");
+  });
+
+  it("is at most Fair with no sugar among its first ingredients, and has no score for someone with diabetes", () => {
+    const zero = { ...capriSun, id: "zero", ingredients: ["Water", "orange Juice from concentrate (14.1%)", "sweetener"] };
+    expect(assess(zero, NONE).score).toBe(70);
+    const d = assess(zero, needs(["diabetes"]));
+    expect(d.score).toBeNull();
+    expect(d.evidence.map((e) => e.text)).toContain("No sugar value on record, and this score depends on it.");
   });
 
   it("is never an option", () => {
@@ -124,8 +135,10 @@ describe("a drink with no sugar value", () => {
 
   it("a food with one value missing is still scored on the rest", () => {
     expect(assess(product({ nutr: { energy_kcal: null, fat_g: 8, saturates_g: 1.5, sugars_g: 1.1, salt_g: 0.3 } }), NONE).score).not.toBeNull();
-    // Salt and sugar are the exception since rules 2026.12.4: without either, no rating.
-    expect(assess(product({ nutr: { energy_kcal: 359, fat_g: 8, saturates_g: 1.5, sugars_g: 1.1, salt_g: null } }), NONE).score).toBeNull();
+    // Salt and sugar were the exception in rules 2026.12.4 (no rating). Since 2026.12.5 they are
+    // left out like any other value, and the rating is at most Fair; with both missing, no rating.
+    expect(assess(product({ nutr: { energy_kcal: 359, fat_g: 8, saturates_g: 1.5, sugars_g: 1.1, salt_g: null } }), NONE).score).toBe(70);
+    expect(assess(product({ nutr: { energy_kcal: 359, fat_g: 8, saturates_g: 1.5, sugars_g: null, salt_g: null } }), NONE).score).toBeNull();
   });
 
   it("plain water with nothing on record is still a Good match", () => {

@@ -37,6 +37,11 @@ type Row = [id: string, status: string, score: number | null, alts: string];
  *   (P0-03, P2-27): noodlesC and noodlesB for diabetes 88/72 → 70.
  * - The "Zero Sugar Malt" fixture now has 0.5 g sugar (1.5 g isn't believable for "zero sugar",
  *   P0-05): 93/96 → 98/99/95.
+ *
+ * Rules 2026.12.5 (the product owner's decision of 2026-12-24): the "Zero Sugar Malt" has no
+ * salt value. It is rated on the rest, at most Fair (70), where salt counts like any nutrient
+ * (diabetes, lactose intolerance, weight loss, no needs), and is still "Not enough data" for
+ * high blood pressure, whose rating turns on salt.
  */
 const TABLE: [string, HealthNeeds, Row[]][] = [
   ["hypertension + seafood allergy", HYP_SEA, [
@@ -52,11 +57,11 @@ const TABLE: [string, HealthNeeds, Row[]][] = [
   ["diabetes", DIAB, [
     ["noodles", "scored", 54, "noodlesC:70,noodlesB:70"],
     ["malt", "not_suitable", null, ""],
-    ["maltC", "insufficient", null, ""],
+    ["maltC", "scored", 70, ""],
   ]],
   ["lactose intolerance", LACT, [
     ["malt", "caution", 70, "maltB:92"],
-    ["maltC", "insufficient", null, "maltB:92"],
+    ["maltC", "scored", 70, "maltB:92"],
   ]],
   ["no needs (general)", NONE, [
     ["noodles", "scored", 37, "noodlesC:85,noodlesB:63"],
@@ -66,7 +71,7 @@ const TABLE: [string, HealthNeeds, Row[]][] = [
     ["noodles", "scored", 43, "noodlesC:76"],
     ["noodlesB", "scored", 45, "noodlesC:76"],
     ["malt", "not_suitable", null, "maltB:85"],
-    ["maltC", "insufficient", null, "maltB:85"],
+    ["maltC", "scored", 70, "maltB:85"],
   ]],
 ];
 
@@ -150,8 +155,8 @@ describe("evidence wording", () => {
 describe("general score", () => {
   it("is independent of personal needs", () => {
     expect(generalScore(P("noodles"))).toBe(37);
-    // No salt value on record: no rating at all (rules 2026.12.4; at most Fair in 2026.12.2).
-    expect(generalScore(P("maltC"))).toBeNull();
+    // No salt value on record: rated on the rest, at most Fair (rules 2026.12.5; no rating in 2026.12.4).
+    expect(generalScore(P("maltC"))).toBe(70);
   });
 });
 

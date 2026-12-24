@@ -75,10 +75,12 @@ describe("re-audit of 10 Dec 2026 (rules 2026.12.3)", () => {
     expect(assess(real, NO_NEEDS).underReview).toBeFalsy();
     expect(generalLabel(generalScore(real), real)).not.toBe("Good");
   });
-  it("21 g (sodium entered as salt) is under review too; no salt value means no rating", () => {
+  it("21 g (sodium entered as salt) is under review too; with no salt value it is rated as high in salt (rules 2026.12.5)", () => {
     expect(assess({ ...cube, nutr: { ...cube.nutr, salt_g: 21 } }, NO_NEEDS).underReview).toBe(true);
     const blank = { ...cube, nutr: { ...cube.nutr, salt_g: null } };
-    expect(generalLabel(generalScore(blank), blank)).toBe("Not enough data");
+    // "Not enough data" in rules 2026.12.3 and 2026.12.4; never Fair or Good, which was the defect.
+    expect(generalLabel(generalScore(blank), blank)).toBe("Poor");
+    expect(assess(blank, NO_NEEDS).evidence.map((e) => e.text)).toContain("No salt value on record, and a seasoning cube is about half salt: it is rated as high in salt.");
   });
   it("salt first with under 1 g on record can't be right in any category; second is fine", () => {
     const snack = P({
