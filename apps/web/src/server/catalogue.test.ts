@@ -47,6 +47,15 @@ describe("Open Food Facts mapping (D4/D5, H13)", () => {
     expect(drink.normalised.notes.join(" ")).toMatch(/per 100 ml/);
   });
 
+  it("leaves a pack size off when it is bigger than anything a shop sells (walk-through 2026-12-24)", () => {
+    // Open Food Facts gives this pack of instant noodles as 70 kg; it was listed as "70000 g".
+    const noodles = mapOffProduct("6156000126258", { status: 1, product: { product_name: "Minimize noodles", product_quantity: 70, product_quantity_unit: "kg" } })!;
+    expect(noodles.packSize).toBeNull();
+    // A 50 kg sack of rice is real.
+    const rice = mapOffProduct("2", { status: 1, product: { product_name: "Parboiled rice", product_quantity: 50, product_quantity_unit: "kg" } })!;
+    expect(rice.packSize).toBe(50000);
+  });
+
   it("uses per-serving values only with a serving size", () => {
     const p = mapOffProduct("1", { status: 1, product: { product_name: "Biscuit", nutriments: { sugars_serving: 3 }, serving_quantity: 30 } })!;
     expect(p.basis).toBe("serving");

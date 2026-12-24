@@ -162,6 +162,22 @@ describe("Foodinfo mapping", () => {
     expect(d.normalised.nutr.sugars_g).toBe(10.6);
   });
 
+  it("keeps the pack's serving size next to per-100 values, unless the source's own columns disagree", () => {
+    // 460 kcal per 100 g is 322 kcal in the 70 g serving the fixture gives.
+    const p = mapFoodinfoProduct(FIXTURE)!;
+    expect(p.basis).toBe("100g");
+    expect(p.servingSize).toBe(70);
+    expect(p.normalised.nutr.sugars_g).toBe(3);
+    const per100 = FIXTURE.nutrition.filter((r) => r.perBasis === "Per 100g");
+    // "Per 40g" as the basis, with no servingSize field.
+    expect(mapFoodinfoProduct({ ...FIXTURE, nutrition: [...per100, { nutrient: "Energy", value: 184, unit: "kcal", perBasis: "Per 40g" }] })!.servingSize).toBe(40);
+    // 322 kcal can't be a 30 g serving of a food with 460 kcal per 100 g.
+    expect(mapFoodinfoProduct({ ...FIXTURE, nutrition: [...per100, { nutrient: "Energy", value: 322, unit: "kcal", perBasis: "Per serving", servingSize: "30g" }] })!.servingSize).toBeNull();
+    // A "serving" of 100 g on the per-100 rows says nothing.
+    expect(mapFoodinfoProduct({ ...FIXTURE, nutrition: per100.map((r) => ({ ...r, servingSize: "100g" })) })!.servingSize).toBeNull();
+    expect(mapFoodinfoProduct({ ...FIXTURE, nutrition: per100 })!.servingSize).toBeNull();
+  });
+
   it("notes Foodinfo's A-E nutrition grade and its barcode check", () => {
     const m = mapFoodinfoProduct({ ...FIXTURE, scores: { degreeOfProcessing: "Ultra-processed", nutritionScore: "d" } })!;
     expect(m.normalised.notes).toContain("Foodinfo's nutrition grade: D (A best, E worst).");

@@ -12,9 +12,20 @@ export function Pill({ tone, children }: { tone: Tone; children: React.ReactNode
 }
 
 /** The personal (or general) verdict card. Used on private result pages only. */
-export function StatusCard({ assessment, packNote = true }: { assessment: Assessment; /** `false` when the page already says "check the pack" above (the allergy stop). */ packNote?: boolean }) {
+export function StatusCard({
+  assessment,
+  packNote = true,
+  shownAbove = [],
+}: {
+  assessment: Assessment;
+  /** `false` when the page already says "check the pack" above (the allergy stop). */
+  packNote?: boolean;
+  /** Reasons the page already shows above this card (the allergy stop): not said a second time here. */
+  shownAbove?: readonly Evidence[];
+}) {
   const tone = toneForAssessment(assessment);
   const label = matchLabel(assessment);
+  const above = (e: Evidence) => shownAbove.some((x) => x.code === e.code && x.text === e.text);
   // No Nigerian barcode or NAFDAC number: the warning comes before the score, and the score is
   // an estimate (fix list 2026-11-28 P1-2: UK Lucozade was "70% Moderate match" for a diabetic).
   const foreign = !!assessment.originUnconfirmed;
@@ -22,11 +33,13 @@ export function StatusCard({ assessment, packNote = true }: { assessment: Assess
   const dataLines = assessment.evidence.filter((e) => e.code === "data" && !(foreign && e.text === ORIGIN_WARNING));
   // The verdict, then the reasons that decided it. Everything else is one tap away, so the
   // first screen answers "can I have this, and why" (UI review 2026-12-04).
-  const reasons = assessment.evidence.filter((e) => e.code !== "data");
+  const reasons = assessment.evidence.filter((e) => e.code !== "data" && !above(e));
   const against = reasons.filter((e) => CONCERN.has(e.code));
-  const lead = against.length ? against : reasons.filter((e) => e.code === "positive" || e.code === "clear");
+  // With the deciding reasons already above, nothing "in its favour" leads a Not suitable card.
+  const lead = against.length ? against : shownAbove.length ? [] : reasons.filter((e) => e.code === "positive" || e.code === "clear");
   const rest = reasons.filter((e) => !lead.includes(e));
   const more = rest.length + dataLines.length;
+  const lede = verdictLede(assessment, label, shownAbove.length > 0, against.length > 0);
   return (
     <section className={`${s.status} ${s[tone]}`} aria-labelledby="verdict">
       <div className={s.statusHead}>
@@ -43,6 +56,9 @@ export function StatusCard({ assessment, packNote = true }: { assessment: Assess
           </p>
         )}
       </div>
+      {/* What the verdict means for this person, in one sentence, before the reasons (tester
+          feedback 2026-12-23: say "based on your health profile…", don't just list findings). */}
+      {lede && <p className={r.lede}>{lede}</p>}
       <EvidenceGroups evidence={lead} />
       {/* No proof of the Nigerian recipe: said with the score, after the verdict it qualifies. */}
       {foreign && (
@@ -78,6 +94,39 @@ export function StatusCard({ assessment, packNote = true }: { assessment: Assess
       )}
     </section>
   );
+}
+
+/**
+ * The verdict as a sentence about the person: their health profile first, then what the result
+ * means for them. `above`: the deciding reasons are in the allergy stop at the top of the page.
+ * `reasons`: reasons that count against it follow in this card.
+ */
+function verdictLede(a: Assessment, label: ReturnType<typeof matchLabel>, above: boolean, reasons: boolean): React.ReactNode {
+  if (a.status === "not_assessed") return null;
+  const why = reasons ? " Here is why:" : "";
+  if (!a.personal) {
+    const general =
+      label === "Data under review"
+        ? "NutriLens is checking this product's data, so there is no rating to rely on yet."
+        : a.status === "insufficient"
+          ? "There isn't enough information on record to rate this product."
+          : "This is a general rating, the same for everyone.";
+    return (
+      <>
+        {general} <a href="/profile#needs">Add your health needs</a> to have every product checked against your allergies and conditions.
+      </>
+    );
+  }
+  if (label === "Data under review") return "NutriLens is checking this product's data, so it can't be checked against your health profile yet. Read the pack.";
+  if (a.status === "not_suitable")
+    return above
+      ? `Based on your health profile, this product is not suitable for you, for the reasons in the red box at the top.${reasons ? " It also has:" : ""}`
+      : `Based on your health profile, this product is not suitable for you.${why}`;
+  if (a.status === "insufficient") return `There isn't enough information on record to check this product against your health profile.${why}`;
+  if (a.status === "caution") return `Based on your health profile, take care with this product.${why}`;
+  if (label === "Good match") return "Based on your health profile, this product is a good match for you.";
+  if (label === "Moderate match") return `Based on your health profile, this product is a moderate match for you: fine now and then, but not the best choice.${why}`;
+  return `Based on your health profile, this product is a poor match for you.${why}`;
 }
 
 /** What lowers the score or the verdict, as against notes that don't (fix plan P4-10). */
@@ -176,7 +225,16 @@ export function NutritionPanel({ product, generalText, rules, rated = true }: { 
         <>
           <p className={r.lightsCaption}>
             Per 100 {unit}
-            {serving && <>; {servingPer} underneath. Compare with the same column on the pack.</>}
+            {serving ? (
+              <>; {servingPer} underneath. Compare with the same column on the pack.</>
+            ) : (
+              // No serving size on record: say so, or the tiles get compared with the pack's
+              // per-serving column (23 g of sugar per 100 g against 9.3 g in a 40 g serving).
+              <>
+                , not per serving. NutriLens has no serving size for this product, so compare with the per 100 {unit} column on the
+                pack: its per-serving column shows different numbers.
+              </>
+            )}
           </p>
           <ul className={r.lights}>
             {lights.map((l) => (

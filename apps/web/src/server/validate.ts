@@ -1,5 +1,5 @@
 /** Input validation for auth and profile forms. Pure, unit-tested. */
-import { CONDITIONS, SENSITIVITIES, type ConditionId, type HealthNeeds, type SensitivityId } from "@nutrilens/rules";
+import { ABOUT_LIMITS, ACTIVITY_LEVELS, CONDITIONS, GOALS, SENSITIVITIES, SEXES, type AboutYou, type ConditionId, type HealthNeeds, type SensitivityId } from "@nutrilens/rules";
 
 export function normalizeEmail(input: unknown): string | null {
   if (typeof input !== "string") return null;
@@ -28,6 +28,54 @@ export function normalizeNigerianPhone(input: unknown): string | null {
 // At least two characters: the matcher ignores one-letter words, so one would never be checked.
 const CUSTOM_WORD = /^[\p{L}\p{M}][\p{L}\p{M}\s'-]{1,39}$/u;
 
+/** A number from JSON or a form field ("42", 81.5); undefined when empty, null when not a number. */
+function optionalNumber(v: unknown): number | null | undefined {
+  if (v === undefined || v === null || v === "") return undefined;
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+  if (typeof v === "string" && /^\s*\d{1,3}(\.\d)?\s*$/.test(v)) return Number(v);
+  return null;
+}
+
+function oneOf<T extends string>(v: unknown, allowed: readonly T[]): T | null | undefined {
+  if (v === undefined || v === null || v === "") return undefined;
+  return typeof v === "string" && (allowed as readonly string[]).includes(v) ? (v as T) : null;
+}
+
+/**
+ * "About you": age, sex, height, weight, goal and activity, each optional. Null when a value is
+ * given but isn't one NutriLens accepts (out of range, an unknown option): nothing is guessed.
+ * An empty field is simply left out, so `{}` is a valid answer.
+ */
+export function parseAbout(input: unknown): AboutYou | null {
+  if (input === undefined || input === null) return {};
+  if (typeof input !== "object" || Array.isArray(input)) return null;
+  const o = input as Record<string, unknown>;
+  const out: AboutYou = {};
+  for (const k of ["age", "heightCm", "weightKg"] as const) {
+    const n = optionalNumber(o[k]);
+    if (n === null) return null;
+    if (n === undefined) continue;
+    const [lo, hi] = ABOUT_LIMITS[k];
+    if (n < lo || n > hi || (k === "age" && !Number.isInteger(n))) return null;
+    out[k] = n;
+  }
+  const sex = oneOf(o.sex, SEXES);
+  const goal = oneOf(o.goal, GOALS);
+  const activity = oneOf(o.activity, ACTIVITY_LEVELS);
+  if (sex === null || goal === null || activity === null) return null;
+  if (sex) out.sex = sex;
+  if (goal) out.goal = goal;
+  if (activity) out.activity = activity;
+  return out;
+}
+
+/** Someone the account holder shops for ("Tobi"): a first name or nickname, nothing more. */
+export function parsePersonName(input: unknown): string | null {
+  if (typeof input !== "string") return null;
+  const t = input.trim().replace(/\s+/g, " ");
+  return /^[\p{L}\p{M}][\p{L}\p{M}\s'-]{0,29}$/u.test(t) ? t : null;
+}
+
 /** Validates a health-needs payload against the allowed ids. Unknown values are rejected, not dropped. */
 export function parseNeeds(input: unknown): HealthNeeds | null {
   if (!input || typeof input !== "object") return null;
@@ -47,10 +95,14 @@ export function parseNeeds(input: unknown): HealthNeeds | null {
     if (!CUSTOM_WORD.test(t)) return null;
     if (!words.some((x) => x.toLowerCase() === t.toLowerCase())) words.push(t);
   }
+  const about = parseAbout(o.about);
+  if (!about) return null;
   return {
     conditions: [...new Set(conditions as ConditionId[])],
     sensitivities: [...new Set(sensitivities as SensitivityId[])],
     customAvoid: words,
+    // Left out when nothing was given, so a profile without it reads back exactly as before.
+    ...(Object.keys(about).length ? { about } : {}),
   };
 }
 
@@ -118,11 +170,14 @@ export function readStoredNeeds(input: unknown): HealthNeeds {
   const words = (Array.isArray(o.customAvoid) ? o.customAvoid : [])
     .filter((w): w is string => typeof w === "string" && CUSTOM_WORD.test(w.trim()))
     .map((w) => w.trim());
+  // Only the limits use it: an unreadable "about" is dropped, which gives the general limits.
+  const about = parseAbout(o.about);
   return {
     conditions: [...new Set(ids(o.conditions))].filter((c): c is ConditionId => (CONDITIONS as readonly string[]).includes(c)),
     // Always marked: something in it failed the strict check.
     sensitivities: [...new Set([...ids(o.sensitivities), UNREADABLE_NEED])] as SensitivityId[],
     customAvoid: words.slice(0, 20),
+    ...(about && Object.keys(about).length ? { about } : {}),
   };
 }
 

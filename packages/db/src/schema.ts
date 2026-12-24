@@ -50,7 +50,8 @@ export const sessions = pgTable(
   (t) => [index("sessions_user_idx").on(t.userId)],
 );
 
-export type TokenKind = "verify_email" | "reset_password" | "phone_otp";
+/** confirm_email (migration 0027): confirms the email of an account that already exists. */
+export type TokenKind = "verify_email" | "reset_password" | "phone_otp" | "confirm_email";
 
 export const authTokens = pgTable(
   "auth_tokens",
@@ -73,7 +74,11 @@ export const authTokens = pgTable(
 );
 
 /** "recommendation_training" (migration 0022): a separate opt-in to log what options a person is shown and picks. */
-export type ConsentPurpose = "health_data" | "recommendation_training";
+/**
+ * "ai_advice": the person's profile, limits and food log may be sent to the AI provider to write
+ * advice for them (ai-advice.ts). Separate from the other two: neither implies it.
+ */
+export type ConsentPurpose = "health_data" | "recommendation_training" | "ai_advice";
 
 export const consents = pgTable(
   "consents",
@@ -422,6 +427,11 @@ export const consumptionLogs = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     scanId: uuid("scan_id"),
+    /**
+     * Who ate it (migration 0028): one of the people the account shops for, by the id kept in
+     * the encrypted health profile. Null: the account holder.
+     */
+    personId: uuid("person_id"),
     productId: text("product_id").notNull(),
     productVersionId: uuid("product_version_id"),
     /** g (food) or ml (drink). */

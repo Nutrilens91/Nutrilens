@@ -49,7 +49,10 @@ export function NeedsEditor({
   asksAi = false,
   finish,
   stepped = false,
+  personId,
 }: {
+  /** One of the people the account shops for: their needs are saved, not the account holder's. */
+  personId?: string;
   initial: HealthNeeds;
   asksAi?: boolean;
   /**
@@ -128,7 +131,7 @@ export function NeedsEditor({
       const r = await fetch("/api/me/needs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ conditions: next.conditions, sensitivities: next.sensitivities, customAvoid }),
+        body: JSON.stringify({ conditions: next.conditions, sensitivities: next.sensitivities, customAvoid, ...(personId ? { personId } : {}) }),
       });
       let error = "";
       if (!r.ok) error = ((await r.json().catch(() => ({}))) as { error?: string }).error ?? "";

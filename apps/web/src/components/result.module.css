@@ -450,13 +450,331 @@
 
 /* "I had this": the log form, one tap away when a better option is the first thing to show. */
 .logFold > summary {
-  min-height: var(--nl-tap);
+  min-height: 48px;
   padding: 0 18px;
   border-radius: 12px;
-  border: 1px solid rgba(31, 38, 29, 0.24);
-  background: rgba(255, 253, 248, 0.6);
+  /* Reads as a button, not a footnote (tester feedback 2026-12-23: logging was hard to find). */
+  border: 1.5px solid var(--nl-sage-700);
+  background: rgba(255, 253, 248, 0.92);
+  color: var(--nl-ink);
   font-size: 15px;
+  font-weight: 700;
+}
+.logFold > summary::before {
+  content: "+";
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--nl-sage-700);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+}
+.logFold[open] > summary::before {
+  content: "−";
+}
+.logFold > summary:hover {
+  background: #fffdf8;
+}
+
+/* The verdict in one sentence, about the person, between the label and its reasons. */
+.lede {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--nl-ink);
+}
+
+/* "In plain words", before it is asked for: one row, so it doesn't push the page down. */
+.explainAsk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.explainAsk > p {
+  margin: 0;
+  flex: 1 1 220px;
 }
 .logFold[open] > summary {
   margin-bottom: 12px;
+}
+
+/* "For you, today" (day-fit.tsx): the amount buttons inside the verdict, and the day's bars. */
+.portions {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.portions > legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--nl-ink);
+}
+.segments {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 4px;
+  border-radius: var(--nl-radius);
+  background: var(--nl-surface);
+}
+.segment {
+  position: relative;
+  min-height: var(--nl-tap);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border-radius: var(--nl-radius-sm);
+  font-weight: 700;
+  font-size: 15px;
+  text-align: center;
+  color: var(--nl-ink);
+  cursor: pointer;
+}
+.segment input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.segment:has(input:checked) {
+  background: var(--nl-sage-700);
+  color: var(--nl-on-accent);
+}
+.segment:has(input:focus-visible) {
+  outline: 3px solid var(--nl-sage-600);
+  outline-offset: 2px;
+}
+.dayLegend {
+  margin: 0;
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--nl-muted);
+}
+.dayLegend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.dayLegend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.dayBars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.dayBars > li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dayBars p {
+  margin: 0;
+}
+.dayHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+}
+.dayTrack {
+  display: block;
+  width: 100%;
+  height: 12px;
+  border-radius: var(--nl-radius-pill);
+  background: var(--nl-segment);
+  overflow: hidden;
+}
+/* Told apart by lightness as well as hue: dark sage for what is logged, amber for this portion.
+   Both properties: the legend's swatches are boxes, the bar's segments are SVG rectangles. */
+.dayEaten {
+  background: var(--nl-sage-700);
+  fill: var(--nl-sage-700);
+}
+.dayAdd {
+  background: #e39a3b;
+  fill: #e39a3b;
+}
+.dayOver {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--nl-danger);
+}
+
+/* "Peanut: nothing found": the allergy checks that passed, said by the rules, not by AI. */
+.checked {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: var(--nl-radius-lg);
+  background: var(--nl-sage-100);
+  color: var(--nl-sage-ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* "Who is this for?" (person-switch.tsx): one pill per person, the current one filled. */
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.whoLabel {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--nl-ink);
+  margin-right: 4px;
+}
+.whoOn,
+.whoOff {
+  min-height: var(--nl-tap);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 16px;
+  border-radius: var(--nl-radius-pill);
+  border: 1.5px solid var(--nl-sage-700);
+  font-weight: 700;
+  text-decoration: none;
+}
+.whoOn {
+  background: var(--nl-sage-700);
+  color: var(--nl-on-accent);
+}
+.whoOff {
+  background: var(--nl-surface);
+  color: var(--nl-ink);
+  font-weight: 500;
+  border-color: var(--nl-field-line);
+}
+
+/* "What I would do" (ai-advice.tsx): numbered tips, and the personal line under an option. */
+.tips {
+  list-style: none;
+  counter-reset: tip;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tips > li {
+  counter-increment: tip;
+  display: flex;
+  gap: 12px;
+  line-height: 1.45;
+}
+.tips > li::before {
+  content: counter(tip);
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--nl-sage-100);
+  color: var(--nl-sage-ink);
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.optionWhy {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--nl-ink);
+}
+
+/* "Ask about this product" (ask-card.tsx, ask-chat.tsx): the person's question to the right,
+   the answer on paper to the left, a medical refusal in amber. */
+.chat,
+.chatTurns,
+.chatTurn {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.chat p {
+  margin: 0;
+}
+.chatQuestion {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 12px 16px;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--nl-sage-700);
+  color: var(--nl-on-accent);
+}
+.chatAnswer,
+.chatRefusal {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: 18px 18px 18px 4px;
+  background: var(--nl-surface);
+  line-height: 1.45;
+}
+.chatRefusal {
+  background: var(--nl-amber-bg);
+  border: 1px solid var(--nl-amber-line);
+}
+.chatRefusal strong {
+  color: var(--nl-amber-ink);
+}
+.chatBasis {
+  padding-top: 8px;
+  border-top: 1px solid var(--nl-line);
+  font-size: 12px;
+  color: var(--nl-muted);
+}
+.chatChip {
+  min-height: var(--nl-tap);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--nl-radius-pill);
+  background: var(--nl-chip);
+  color: var(--nl-ink);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+.chatChip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.chatForm {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.chatForm > input {
+  flex: 1;
+  min-width: 0;
 }

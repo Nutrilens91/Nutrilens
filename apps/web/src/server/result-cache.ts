@@ -17,6 +17,9 @@ export function canonicalNeeds(n: HealthNeeds): string {
     c: [...n.conditions].sort(),
     s: [...n.sensitivities].sort(),
     a: [...new Set((n.customAvoid ?? []).map((w) => w.trim().toLowerCase()).filter(Boolean))].sort(),
+    // Age, size, goal and activity change the daily limits. Left out when not given, so the
+    // hash of a profile saved before they existed stays what it was.
+    ...(n.about && Object.keys(n.about).length ? { b: Object.fromEntries(Object.entries(n.about).sort(([x], [y]) => (x < y ? -1 : 1))) } : {}),
   });
 }
 

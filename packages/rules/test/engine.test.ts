@@ -236,10 +236,16 @@ describe("intake and compare", () => {
 
   it("uses the real pack size and per-100 values", () => {
     const e = estimateIntake(noodles, 70);
-    expect(e).toMatchObject({ quantity: 70, sugars_g: 2.1, salt_g: 2, energy_kcal: 322, carbs_g: null, hasGaps: false });
+    expect(e).toMatchObject({ quantity: 70, sugars_g: 2.1, salt_g: 1.96, energy_kcal: 322, carbs_g: null, hasGaps: false });
     // Fat and saturated fat for food tracking (2026-12-05): per-100 values × 0.7.
     expect(e.fat_g).toBe(Math.round((noodles.nutr.fat_g as number) * 0.7 * 10) / 10);
     expect(e.saturates_g).toBe(Math.round((noodles.nutr.saturates_g as number) * 0.7 * 10) / 10);
+  });
+
+  it("keeps two decimals of salt, so a logged pack adds up with the day card (walk-through 2026-12-24)", () => {
+    // 3.54 g per 100 g × 70 g = 2.478 g. Logged as 2.5 g, the day card said 2.5 + 2.48 = 4.98 g.
+    const e = estimateIntake({ ...noodles, nutr: { ...noodles.nutr, salt_g: 3.54 } }, 70);
+    expect(e.salt_g).toBe(2.48);
   });
 
   it("keeps gaps as null and flags them (loophole H11)", () => {

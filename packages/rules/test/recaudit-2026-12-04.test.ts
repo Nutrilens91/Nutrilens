@@ -123,7 +123,9 @@ describe("a drink with no sugar value", () => {
   });
 
   it("a food with one value missing is still scored on the rest", () => {
-    expect(assess(product({ nutr: { energy_kcal: 359, fat_g: 8, saturates_g: 1.5, sugars_g: 1.1, salt_g: null } }), NONE).score).not.toBeNull();
+    expect(assess(product({ nutr: { energy_kcal: null, fat_g: 8, saturates_g: 1.5, sugars_g: 1.1, salt_g: 0.3 } }), NONE).score).not.toBeNull();
+    // Salt and sugar are the exception since rules 2026.12.4: without either, no rating.
+    expect(assess(product({ nutr: { energy_kcal: 359, fat_g: 8, saturates_g: 1.5, sugars_g: 1.1, salt_g: null } }), NONE).score).toBeNull();
   });
 
   it("plain water with nothing on record is still a Good match", () => {

@@ -33,7 +33,7 @@ describe("amounts and estimates (F13)", () => {
   });
 
   it("estimates from the per-100 values; missing values make it a lower bound", () => {
-    expect(estimateFor({ packSize: 70, nutr: NUTR }, 70)).toEqual({ quantity: 70, sugars_g: 2.1, salt_g: 2, energy_kcal: 322, carbs_g: null, fat_g: 12.6, saturates_g: 5.6, hasGaps: false });
+    expect(estimateFor({ packSize: 70, nutr: NUTR }, 70)).toEqual({ quantity: 70, sugars_g: 2.1, salt_g: 1.96, energy_kcal: 322, carbs_g: null, fat_g: 12.6, saturates_g: 5.6, hasGaps: false });
     const gap = estimateFor({ packSize: 330, nutr: { ...NUTR, salt_g: null } }, 330);
     expect(gap.salt_g).toBeNull();
     expect(gap.hasGaps).toBe(true);
@@ -204,7 +204,7 @@ describe("data layer: history, saved, log (in-memory Postgres)", () => {
     expect(again).toEqual({ id: (first as { id: string }).id, created: false });
     const entries = await dal.listLogsForScan(amaka, scanId);
     expect(entries).toHaveLength(1);
-    expect(entries[0]).toMatchObject({ productName: "Chicken Instant Noodles", quantity: 70, sugarsG: 2.1, saltG: 2, energyKcal: 322, hasGaps: false });
+    expect(entries[0]).toMatchObject({ productName: "Chicken Instant Noodles", quantity: 70, sugarsG: 2.1, saltG: 1.96, energyKcal: 322, hasGaps: false });
     // More than 3 packs is clamped.
     const big = await dal.createLog(amaka, { clientId: randomUUID(), scanId, amount: { grams: 1000 } });
     expect((await dal.getMyLog(amaka, (big as { id: string }).id))?.quantity).toBe(210);

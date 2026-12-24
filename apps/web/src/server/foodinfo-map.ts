@@ -8,6 +8,8 @@
  * Field reference: https://hellofoodinfo.com/docs/response-schema (read 2026-11-19).
  */
 import {
+  columnMismatches,
+  columnsDisagree,
   normaliseLabel,
   parseBarcode,
   parseIngredients,
@@ -209,9 +211,33 @@ function nutritionFrom(
   };
   const per100 = rows.filter((r) => /100\s*(?:g|ml)/i.test(str(r.perBasis)));
   const perServing = rows.filter((r) => /serving|portion|per\s+\d/i.test(str(r.perBasis)) && !/100\s*(?:g|ml)/i.test(str(r.perBasis)));
-  const use = per100.length ? per100 : perServing;
   const basis: LabelBasis = per100.length ? (/100\s*ml/i.test(str(per100[0]?.perBasis)) || drink ? "100ml" : "100g") : "serving";
-  const servingSize = per100.length ? null : parseQuantity(str(use[0]?.servingSize)).size;
+  if (!per100.length) return { basis, servingSize: servingSizeIn(perServing), ...readRows(perServing, empty) };
+  const main = readRows(per100, empty);
+  // The pack's serving size is kept next to the per-100 values: the result shows the amount in
+  // one serving from it, the column people read on the pack (a tester's "9.3 g sugar" was a 40 g
+  // serving of a cereal with 23 g per 100 g). Not when the source's own per-serving values
+  // disagree with it: then the size is wrong, and a wrong serving is worse than none.
+  let servingSize = servingSizeIn(perServing) ?? servingSizeIn(per100.filter((r) => parseQuantity(str(r.servingSize)).size !== 100), false);
+  if (servingSize !== null) {
+    const check = columnMismatches(main.label, readRows(perServing, empty).label, servingSize);
+    // Often only energy is given per serving: one value that disagrees is enough here.
+    if (columnsDisagree(check) || (check.compared.length === 1 && check.mismatched.length === 1)) servingSize = null;
+  }
+  return { basis, servingSize, ...main };
+}
+
+/** The serving size the rows state ("70g", or "Per 30 g" as the basis); null when none is usable. */
+function servingSizeIn(rows: Json[], fromBasis = true): number | null {
+  for (const r of rows) {
+    const size = parseQuantity(str(r.servingSize)).size ?? (fromBasis ? parseQuantity(str(r.perBasis)).size : null);
+    if (size !== null && size > 0 && size <= 1000) return size;
+  }
+  return null;
+}
+
+/** The label values in one column's rows. */
+function readRows(use: Json[], empty: Record<LabelKey, number | null>): { label: Record<LabelKey, number | null>; extra: ExtraNutrients } {
   const label = { ...empty };
   const extra: ExtraNutrients = {};
   for (const r of use) {
@@ -241,7 +267,7 @@ function nutritionFrom(
     const g = grams(value, unit);
     if (g !== null && label[key] === null) label[key] = Math.round(g * 1000) / 1000;
   }
-  return { basis, servingSize, label, extra };
+  return { label, extra };
 }
 
 export interface FoodinfoImport extends OffImport {

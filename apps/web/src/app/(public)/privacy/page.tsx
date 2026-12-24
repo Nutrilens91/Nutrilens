@@ -115,6 +115,14 @@ export default function PrivacyPage() {
             account and the rest of your profile are not sent.
           </li>
           <li>
+            Advice written for you by AI (if switched on, and only after you tick &ldquo;Write advice for me with AI&rdquo; in your
+            profile): for each result, and when you ask a question about a product, Anthropic receives the product&apos;s label facts
+            with your health needs, age, sex, height, weight, goal and activity, your daily limits, and the names and amounts of what
+            you logged in the past week. For someone you shop for, their first name and their needs are sent instead of yours. Your
+            name, email, phone number and account are never sent, and nothing is sent until you tick that box. You can turn it off in
+            your profile at any time; the ratings, limits and allergy checks are worked out by fixed rules and stay.
+          </li>
+          <li>
             Open Food Facts: when a barcode isn&apos;t in our catalogue we ask their public database for it. Only the barcode number is
             sent, never anything about you.
           </li>

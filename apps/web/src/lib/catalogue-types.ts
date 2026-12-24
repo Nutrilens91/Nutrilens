@@ -55,8 +55,20 @@ export function sourceBadge(p: Pick<CatalogueProduct, "status" | "source" | "tru
 export type MatchMethod = "scan" | "photo" | "manual" | "search" | "view" | "recheck" | "guest_merge";
 
 /** How sure we are that this is the product in the person's hand (F8 "product match confidence"). */
-export function matchConfidence(method: MatchMethod, source: "nutrilens" | "off" | "foodinfo"): { level: "high" | "medium"; text: string } {
+export function matchConfidence(
+  method: MatchMethod,
+  source: "nutrilens" | "off" | "foodinfo",
+  checked = false,
+): { level: "high" | "medium"; text: string } {
   const barcode = method === "scan" || method === "photo" || method === "manual";
+  // Checked against the pack: say so, as the footer does (re-audit of 2026-12-10: the card said
+  // "NutriLens hasn't checked this data yet" above a footer saying it had).
+  if (checked && source !== "nutrilens") {
+    const from = source === "off" ? "Open Food Facts" : "Foodinfo's Nigerian database";
+    return barcode
+      ? { level: "high", text: `Exact barcode match. The data came from ${from} and NutriLens has checked it against the pack.` }
+      : { level: "medium", text: `NutriLens has checked this data against the pack. Check the name and size match yours.` };
+  }
   if (barcode && source === "off")
     return { level: "medium", text: "Barcode found in Open Food Facts. NutriLens hasn't checked this data yet, so compare it with the pack." };
   if (barcode && source === "foodinfo")

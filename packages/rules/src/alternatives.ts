@@ -9,7 +9,7 @@ import { CARB_BANDS, isSugaryDrink } from "./extended";
 import { portionFor, portionView } from "./portion";
 import { classifyWater, PLAIN_WATER } from "./water";
 import type { Alternative, Assessment, ConditionId, EvidenceCode, HealthNeeds, NutrientKey, Product, RulesConfig, Weights } from "./types";
-import { NO_NEEDS } from "./types";
+import { NO_NEEDS, NUTRIENTS } from "./types";
 
 /**
  * Better options in the same category.
@@ -119,6 +119,14 @@ export interface RecommendOptions {
   /** Drinks from other categories (water, unsweetened drinks) to offer as swaps for a sugary drink. */
   swapCandidates?: readonly Product[];
 }
+
+/**
+ * "Better, but not a perfect match" when no score is clearly higher: how much lower a value the
+ * scanned product is amber or red on must be (a quarter), and how far below the scanned
+ * product's general score the option may sit (scores this close are the same rating).
+ */
+const LESS_OF_CUT = 0.25;
+const LESS_OF_SLACK = 2;
 
 /** Most swaps shown (water first). */
 export const MAX_SWAPS = 2;
@@ -360,6 +368,42 @@ function nearMatchesFor(product: Product, usable: readonly Product[], needs: Hea
     } else if (general < (baseGeneral ?? 0) + margin) continue;
     found.push({ product: q, assessment: a, general, likeness: likeness(words, nameWords(q)) });
   }
+  // Nothing scores clearly higher: in some categories everything is alike (re-audit of
+  // 2026-12-10: for high blood pressure with diabetes every instant noodle scored 30 to 38 and
+  // every chocolate drink powder 33 to 38, so Indomie and Milo were left with nothing). Then the
+  // one that is clearly lower in something the scanned product has too much of, and no worse in
+  // anything else, is still worth showing: "45% less salt", with what is still wrong with it.
+  if (!found.length && !base.underReview) {
+    const baseLimits = conditionLimitFailures(product, needs, rules).length;
+    const lessOfWeights = weightsFor(needs, rules);
+    for (const q of usable) {
+      if (isSugaryDrink(q)) continue;
+      if (strictDrink && (q.origin === "unconfirmed" || findTerms(matchText(q.ingredients), sweet.terms, sweet.exclusions).length)) continue;
+      const a = assess(q, needs, rules);
+      if (a.underReview || a.score === null || (a.status !== "scored" && a.status !== "caution")) continue;
+      if (a.evidence.some((e) => SENSITIVITY_CODES.has(e.code))) continue;
+      if (basePersonal !== null && a.score < basePersonal) continue;
+      const general = assess(q, NO_NEEDS, rules).score;
+      if (general === null || (baseGeneral !== null && general < baseGeneral - LESS_OF_SLACK)) continue;
+      if (conditionLimitFailures(q, needs, rules).length > baseLimits) continue;
+      const lower: NutrientKey[] = [];
+      const worse: NutrientKey[] = [];
+      for (const n of NUTRIENTS) {
+        const c = product.nutr[n];
+        const v = q.nutr[n];
+        if (!hasValue(c)) continue;
+        // A value the scanned product has and this one lacks can't be called "no worse".
+        if (!hasValue(v)) worse.push(n);
+        else if (band(c, product.kind, n, rules) !== "green" && v <= c * (1 - LESS_OF_CUT)) lower.push(n);
+        else if (v > c * 1.1 && band(v, q.kind, n, rules) !== "green") worse.push(n);
+      }
+      // Lower in something that matters at least as much to this person as anything it is
+      // worse in: for diabetes, less salt doesn't make up for more sugar.
+      const weight = (n: NutrientKey) => lessOfWeights[n] ?? 0;
+      if (lower.some((l) => worse.every((m) => weight(m) < weight(l))))
+        found.push({ product: q, assessment: a, general, likeness: likeness(words, nameWords(q)) });
+    }
+  }
   found.sort(
     (x, y) =>
       Number(y.product.verified) - Number(x.product.verified) ||
@@ -393,9 +437,9 @@ export const RELATED_CATEGORIES: Readonly<Record<string, readonly string[]>> = {
   bread: ["breakfast-cereals"],
   "breakfast-cereals": ["custard", "bread"],
   custard: ["breakfast-cereals"],
-  sauces: ["tomato-paste", "spreads"],
+  // Not tomato paste: a tomato seasoning mix came up as the option for a mayonnaise.
+  sauces: ["spreads"],
   spreads: ["sauces"],
-  "tomato-paste": ["sauces"],
   "soft-drinks": ["juice-drinks", "malt-drinks", "tea-coffee"],
   "juice-drinks": ["soft-drinks", "yoghurt-drinks"],
   "malt-drinks": ["soft-drinks", "chocolate-drinks"],

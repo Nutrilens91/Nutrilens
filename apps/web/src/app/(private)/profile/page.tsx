@@ -6,7 +6,10 @@ import { Notice } from "@/components/notice";
 import { PasswordField } from "@/components/password-field";
 import { SignOutConfirm } from "@/components/sign-out-confirm";
 import s from "@/components/ui.module.css";
-import { accountSecurity, getMe, getMyNeeds } from "@/server/dal";
+import { AboutEditor } from "@/components/about-editor";
+import { DailyLimits } from "@/components/daily-limits";
+import { adviserOn } from "@/server/ai-advice";
+import { accountSecurity, getMe, getMyNeeds, getMyPeople, MAX_PEOPLE } from "@/server/dal";
 import { getNotifyEmail } from "@/server/notifications";
 import { requireOnboarded } from "@/server/session";
 import { wordInterpreterProvider } from "@/server/word-interpreter";
@@ -21,6 +24,7 @@ export default async function ProfilePage({ searchParams }: Props) {
   if (!me) return null;
   const sp = await searchParams;
   const needs = me.consent.active ? await getMyNeeds(session) : null;
+  const people = needs ? await getMyPeople(session) : [];
   const notifyEmail = await getNotifyEmail(session);
   const security = await accountSecurity(session);
   // Messages from the sign-in settings are shown in that section, where the page scrolls to.
@@ -32,13 +36,23 @@ export default async function ProfilePage({ searchParams }: Props) {
       <div className={s.pageHead}>
         <div className={s.pageHeadText}>
           <h1 className={s.h1}>Profile</h1>
-          <p className={s.lead}>Your health needs, notifications, data and sign-in settings.</p>
+          <p className={s.lead}>
+            The more NutriLens knows, the more personal every answer. Each part is optional, encrypted, and yours to delete.
+          </p>
         </div>
       </div>
       {!inSecurity && <Notice e={sp.e} m={sp.m} />}
 
       <div className={s.split}>
       <div className={s.splitMain}>
+      {needs && (
+        <section className={s.card} aria-labelledby="about">
+          <h2 id="about" className={s.cardTitle}>
+            About you
+          </h2>
+          <AboutEditor initial={needs.about ?? {}} />
+        </section>
+      )}
       <section className={s.card} aria-labelledby="needs">
         <h2 id="needs" className={s.cardTitle}>
           Your health needs
@@ -66,6 +80,63 @@ export default async function ProfilePage({ searchParams }: Props) {
           </form>
         )}
       </section>
+
+      {needs && (
+        <section className={s.card} aria-labelledby="people-title" id="people">
+          <h2 id="people-title" className={s.cardTitle}>
+            Who do you shop for?
+          </h2>
+          <p className={s.note}>Each person gets their own limits and allergy checks. On a result you choose who it is for.</p>
+          <ul className={s.plainList}>
+            <li className={s.listItem}>
+              <span>
+                <strong>Me</strong>
+              </span>
+            </li>
+            {people.map((p) => (
+              <li key={p.id} className={s.listItem}>
+                <Link href={`/profile/people/${p.id}`}>
+                  <strong>{p.name}</strong>
+                  {typeof p.needs.about?.age === "number" ? `, ${p.needs.about.age}` : ""}
+                </Link>
+                <span className={s.note}>
+                  {p.needs.conditions.length + p.needs.sensitivities.length + (p.needs.customAvoid?.length ?? 0) > 0 ? "Health needs added" : "No health needs yet"}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {people.length < MAX_PEOPLE ? (
+            <form method="post" action="/api/me/people" className={f.form} aria-labelledby="add-person">
+              <h3 id="add-person" className={f.legend}>
+                Add a person
+              </h3>
+              <input type="hidden" name="action" value="add" />
+              <div className={f.pair}>
+                <label className={f.field}>
+                  First name
+                  <input className={f.input} name="name" maxLength={30} required autoComplete="off" />
+                </label>
+                <label className={f.field}>
+                  Age
+                  <input className={f.input} name="age" type="number" inputMode="numeric" min={1} max={110} step={1} />
+                </label>
+              </div>
+              <button className={s.btnSecondary} type="submit">
+                Add a person
+              </button>
+            </form>
+          ) : (
+            <p className={s.note}>You can add up to {MAX_PEOPLE} people.</p>
+          )}
+        </section>
+      )}
+
+      {needs && <DailyLimits needs={needs} />}
+      {needs && (
+        <Link className={s.btn} href="/scan">
+          Scan a product
+        </Link>
+      )}
       </div>
 
       <div className={s.splitAside}>
@@ -102,7 +173,7 @@ export default async function ProfilePage({ searchParams }: Props) {
         )}
       </section>
 
-      <section className={s.card} aria-labelledby="privacy">
+      <section className={s.card} aria-labelledby="privacy" id="privacy">
         <h2 id="privacy" className={s.cardTitle}>
           Your data
         </h2>
@@ -150,6 +221,40 @@ export default async function ProfilePage({ searchParams }: Props) {
             </button>
           </form>
         )}
+        {/* A third, separate opt-in: what is sent to the AI provider is said next to the tick. */}
+        {me.aiConsent ? (
+          <form method="post" action="/api/me/consent" className={f.form}>
+            <p className={s.note}>
+              <strong>Advice written by AI is on.</strong> For each result, and when you ask a question, your health needs, age, size, goal,
+              daily limits and what you logged are sent to our AI provider with the product&apos;s label. Never your name, email or account.
+            </p>
+            <input type="hidden" name="action" value="ai_withdraw" />
+            <button className={s.btnSecondary} type="submit">
+              Turn AI advice off
+            </button>
+          </form>
+        ) : !adviserOn() ? null : (
+          // Offered only while the adviser is switched on: nobody is asked to agree to something that
+          // would not happen. Someone who already agreed keeps the block above, so they can turn it off.
+          <form method="post" action="/api/me/consent" className={f.form}>
+            <input type="hidden" name="action" value="ai_grant" />
+            <label className={f.check} htmlFor="agree-ai">
+              <input id="agree-ai" type="checkbox" name="agreeAi" value="yes" aria-labelledby="agree-ai-name" />
+              <span className={f.checkText} id="agree-ai-name">
+                Write advice for me with AI.
+              </span>
+            </label>
+            <p className={s.note}>
+              Optional. For each result, and when you ask a question, NutriLens would send your health needs, age, size, goal, daily limits
+              and what you logged to our AI provider with the product&apos;s label, to write advice for you (and for the people you shop for,
+              by first name). Never your name, email or account. Without it you still get every limit, check and rating: those are
+              worked out by fixed rules, not AI. <Link href="/privacy">Privacy policy</Link>
+            </p>
+            <button className={s.btnSecondary} type="submit">
+              Save
+            </button>
+          </form>
+        )}
         {me.consent.active && (
           <>
             <form method="post" action="/api/me/health">
@@ -172,6 +277,25 @@ export default async function ProfilePage({ searchParams }: Props) {
           Sign-in and security
         </h2>
         {inSecurity && <Notice e={sp.e} m={sp.m} />}
+
+        {security.email &&
+          (security.emailConfirmed ? (
+            <p>
+              Email: <strong>{security.email}</strong> (confirmed).
+            </p>
+          ) : (
+            <form method="post" action="/api/me/email-confirm" className={f.form} aria-labelledby="email-confirm-title">
+              <h3 id="email-confirm-title" className={f.legend}>
+                Confirm your email
+              </h3>
+              <p>
+                <strong>{security.email}</strong> isn&apos;t confirmed yet. Until it is, we can&apos;t send you a password reset link or alerts by email.
+              </p>
+              <button className={s.btnSecondary} type="submit">
+                Email me a confirm link
+              </button>
+            </form>
+          ))}
 
         {security.hasPassword && (
           <form method="post" action="/api/me/password" className={f.form} aria-labelledby="password-title">

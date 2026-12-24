@@ -17,7 +17,8 @@ import {
   verifyTotp,
 } from "./crypto";
 import { getDb } from "./db";
-import { audit, clientIp, rateLimit, sendEmail, sendSms, verifyCaptcha } from "./ops";
+import { confirmExistingEmail, passwordChangedEmail, resetPasswordEmail, signupConfirmEmail, signupExistingEmail, welcomeEmail } from "./email-templates";
+import { audit, clientIp, rateLimit, sendEmail, sendSms, trySendEmail, verifyCaptcha } from "./ops";
 import { markSessionMfa, revokeAllSessions, startSession, type Session } from "./session";
 import { normalizeEmail, normalizeNigerianPhone } from "./validate";
 
@@ -131,21 +132,13 @@ export async function signUp(input: { email: unknown; captcha: unknown; invite?:
   const db = await getDb();
   const [existing] = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, email)).limit(1);
   if (existing) {
-    await sendEmail(
-      email,
-      "You already have a NutriLens account",
-      `Someone (hopefully you) tried to create a NutriLens account with this email.\n\nYou already have one. Sign in: ${config.appUrl}/sign-in\nForgot your password? ${config.appUrl}/forgot-password\n\nIf this wasn't you, you can ignore this email.`,
-    );
+    await sendEmail(email, signupExistingEmail(config.appUrl));
     await audit("auth.signup_existing", { target: `user:${existing.id}` });
     return OK;
   }
   const raw = randomToken();
   await issueToken("verify_email", email, raw, 24 * 3600);
-  await sendEmail(
-    email,
-    "Confirm your NutriLens account",
-    `Welcome to NutriLens.\n\nConfirm your email and choose your password to finish creating your account (link valid for 24 hours):\n${config.appUrl}/verify-email?token=${packLink(email, raw)}\n\nIf you didn't sign up, ignore this email and no account will be created.`,
-  );
+  await sendEmail(email, signupConfirmEmail(config.appUrl, `${config.appUrl}/verify-email?token=${packLink(email, raw)}`));
   await audit("auth.signup_requested");
   return OK;
 }
@@ -177,6 +170,11 @@ export async function signUpDirect(input: { email: unknown; password: unknown; i
   if (!u) return fail("email_taken");
   await audit("auth.account_created", { actorId: u.id, target: `user:${u.id}`, metadata: { method: "email_direct" } });
   await startSession(u.id);
+  // Welcome, with a link that confirms the address. A failed send doesn't undo the sign-up;
+  // the profile page offers the link again.
+  const raw = randomToken();
+  await issueToken("confirm_email", email, raw, CONFIRM_EMAIL_TTL, { userId: u.id });
+  await trySendEmail(email, welcomeEmail(config.appUrl, confirmLink(email, raw)), "welcome");
   return OK;
 }
 
@@ -213,6 +211,8 @@ export async function verifyEmail(token: unknown, passwordInput: unknown): Promi
     }
     if (!userId) return fail("bad_token");
     await audit("auth.account_created", { actorId: userId, target: `user:${userId}`, metadata: { method: "email" } });
+    // The address is confirmed by this very link, so the welcome needs no link of its own.
+    await trySendEmail(email, welcomeEmail(config.appUrl, null), "welcome");
   }
   await startSession(userId);
   await audit("auth.email_verified", { actorId: userId });
@@ -261,11 +261,7 @@ export async function requestPasswordReset(input: { email: unknown; captcha: unk
   if (u && u.verifiedAt) {
     const raw = randomToken();
     await issueToken("reset_password", email, raw, 3600, { userId: u.id });
-    await sendEmail(
-      email,
-      "Reset your NutriLens password",
-      `Use this link to choose a new password (valid for 1 hour):\n${config.appUrl}/reset-password?token=${packLink(email, raw)}\n\nIf you didn't ask for this, ignore this email; your password won't change.`,
-    );
+    await sendEmail(email, resetPasswordEmail(config.appUrl, `${config.appUrl}/reset-password?token=${packLink(email, raw)}`));
     await audit("auth.reset_requested", { target: `user:${u.id}` });
   }
   return OK;
@@ -281,6 +277,56 @@ export async function resetPassword(input: { token: unknown; password: unknown }
   await revokeAllSessions(row.userId);
   await startSession(row.userId);
   await audit("auth.password_reset", { actorId: row.userId });
+  await trySendEmail(row.identifier, passwordChangedEmail(config.appUrl, new Date()), "password changed");
+  return OK;
+}
+
+// ---------------------------------------------------------------- confirm the email of an existing account
+
+/** 3 days: people sign up on the spot and open their inbox later. */
+const CONFIRM_EMAIL_TTL = 3 * 24 * 3600;
+const confirmLink = (email: string, raw: string) => `${config.appUrl}/confirm-email?token=${packLink(email, raw)}`;
+
+export type ConfirmEmailRequest = "sent" | "already_confirmed" | "no_email" | "rate_limited";
+
+/**
+ * From the profile page: sends a link that confirms the signed-in account's email. Accounts
+ * made by direct sign-up (SIMPLE_AUTH) start unconfirmed, and an unconfirmed address gets no
+ * reset link and no alert emails (fix list 2026-11-28 P1-8). The token carries the user id
+ * and the address it was sent to, so it confirms that address on that account only.
+ */
+export async function requestEmailConfirm(session: Session): Promise<ConfirmEmailRequest> {
+  const db = await getDb();
+  const [u] = await db
+    .select({ email: schema.users.email, verifiedAt: schema.users.emailVerifiedAt })
+    .from(schema.users)
+    .where(eq(schema.users.id, session.userId))
+    .limit(1);
+  if (!u?.email) return "no_email";
+  if (u.verifiedAt) return "already_confirmed";
+  if (!(await rateLimit(`confirm-email:user:${session.userId}`, 3, 3600))) return "rate_limited";
+  const raw = randomToken();
+  await issueToken("confirm_email", u.email, raw, CONFIRM_EMAIL_TTL, { userId: session.userId });
+  await sendEmail(u.email, confirmExistingEmail(config.appUrl, confirmLink(u.email, raw)));
+  await audit("auth.email_confirm_requested", { actorId: session.userId });
+  return "sent";
+}
+
+/**
+ * The /confirm-email page's button (a POST, so link scanners can't use the token up). Needs no
+ * session: the link may be opened on another device. Marks the address confirmed only if the
+ * account still has that address.
+ */
+export async function confirmEmail(token: unknown): Promise<AuthResult> {
+  const row = await consumeLinkToken("confirm_email", token);
+  if (!row?.userId) return fail("bad_token");
+  const db = await getDb();
+  const [u] = await db
+    .update(schema.users)
+    .set({ emailVerifiedAt: new Date() })
+    .where(and(eq(schema.users.id, row.userId), eq(schema.users.email, row.identifier), isNull(schema.users.emailVerifiedAt)))
+    .returning({ id: schema.users.id });
+  if (u) await audit("auth.email_verified", { actorId: u.id, metadata: { method: "confirm_link" } });
   return OK;
 }
 

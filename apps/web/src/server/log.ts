@@ -1,6 +1,6 @@
 import "server-only";
 import type { Product } from "@nutrilens/rules";
-import { desc, eq, gte, inArray, schema, withUser } from "@nutrilens/db";
+import { and, desc, eq, gte, inArray, isNull, schema, withUser } from "@nutrilens/db";
 import type { CatalogueProduct } from "@/lib/catalogue-types";
 import { clampQuantity, estimateFor, packUnit } from "@/lib/intake-view";
 import { getProduct } from "./catalogue";
@@ -63,19 +63,29 @@ export interface NewLogInput {
   scanId: string;
   amount: Amount;
   eatenAt?: Date;
+  /** One of the people the account shops for; the caller checks it is theirs (api/log). */
+  personId?: string;
+}
+
+/** undefined = the account holder; null = not an id. */
+function parsePersonId(v: unknown): string | null | undefined {
+  if (v === undefined || v === null || v === "") return undefined;
+  return typeof v === "string" && UUID_RE.test(v) ? v.toLowerCase() : null;
 }
 
 /** JSON body of POST /api/log: exactly { clientId, scanId, quantity, eatenAt? }. */
 export function parseLogJson(input: unknown, now = new Date()): NewLogInput | null {
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
   const o = input as Record<string, unknown>;
-  for (const k of Object.keys(o)) if (!["clientId", "scanId", "quantity", "eatenAt"].includes(k)) return null;
+  for (const k of Object.keys(o)) if (!["clientId", "scanId", "quantity", "eatenAt", "personId"].includes(k)) return null;
+  const personId = parsePersonId(o.personId);
+  if (personId === null) return null;
   if (typeof o.clientId !== "string" || !UUID_RE.test(o.clientId)) return null;
   if (typeof o.scanId !== "string" || !UUID_RE.test(o.scanId)) return null;
   if (typeof o.quantity !== "number" || !Number.isFinite(o.quantity) || o.quantity <= 0 || o.quantity > 100_000) return null;
   const eatenAt = parseEatenAt(o.eatenAt, now);
   if (eatenAt === null) return null;
-  return { clientId: o.clientId.toLowerCase(), scanId: o.scanId.toLowerCase(), amount: { grams: o.quantity }, eatenAt };
+  return { clientId: o.clientId.toLowerCase(), scanId: o.scanId.toLowerCase(), amount: { grams: o.quantity }, eatenAt, ...(personId ? { personId } : {}) };
 }
 
 /** Plain form post (no JavaScript): clientId, scanId, packs, eatenAt (datetime-local, optional). */
@@ -86,7 +96,9 @@ export function parseLogForm(fields: Record<string, string>, now = new Date()): 
   if (!amount) return null;
   const eatenAt = parseEatenAt(fields.eatenAt, now);
   if (eatenAt === null) return null;
-  return { clientId: clientId.toLowerCase(), scanId: scanId.toLowerCase(), amount, eatenAt };
+  const personId = parsePersonId(fields.personId);
+  if (personId === null) return null;
+  return { clientId: clientId.toLowerCase(), scanId: scanId.toLowerCase(), amount, eatenAt, ...(personId ? { personId } : {}) };
 }
 
 /** `packs` (form stepper) or `quantity` (g/ml). */
@@ -232,6 +244,8 @@ export function logToCsv(rows: readonly LogCsvRow[]): string {
 export interface LogEntry {
   id: string;
   scanId: string | null;
+  /** Who ate it: one of the account's people, or null for the account holder. */
+  personId: string | null;
   productId: string;
   productName: string;
   kind: "food" | "drink";
@@ -296,6 +310,7 @@ export async function createLog(session: Session, input: NewLogInput): Promise<C
       .values({
         userId: session.userId,
         scanId: src.scanId,
+        ...(input.personId ? { personId: input.personId } : {}),
         productId: src.product.id,
         productVersionId: src.product.versionId,
         ...values,
@@ -338,6 +353,7 @@ async function describe(session: Session, rows: readonly Row[]): Promise<LogEntr
     out.push({
       id: r.id,
       scanId: r.scanId,
+      personId: r.personId ?? null,
       productId: r.productId,
       productName: p?.name ?? "This product is no longer in NutriLens",
       kind: p?.kind ?? "food",
@@ -358,25 +374,38 @@ async function describe(session: Session, rows: readonly Row[]): Promise<LogEntr
   return out;
 }
 
-/** Entries logged from one scan, newest first. */
-export async function listLogsForScan(session: Session, scanId: string): Promise<LogEntry[]> {
+/**
+ * Whose entries: the account holder's (null or left out), one person's (their id), or "all".
+ * The default is the account holder alone, so a child's food never counts towards a parent's day.
+ */
+export type LogOwner = string | null | "all";
+
+function ownedBy(owner: LogOwner | undefined) {
+  if (owner === "all") return undefined;
+  return owner ? eq(schema.consumptionLogs.personId, owner) : isNull(schema.consumptionLogs.personId);
+}
+
+/** Entries logged from one scan for one person (default: the account holder), newest first. */
+export async function listLogsForScan(session: Session, scanId: string, owner?: LogOwner): Promise<LogEntry[]> {
   if (!UUID_RE.test(scanId)) return [];
+  if (owner && owner !== "all" && !UUID_RE.test(owner)) return [];
   const db = await getDb();
   const rows = await withUser(db, session.userId, (tx) =>
-    tx.select().from(schema.consumptionLogs).where(eq(schema.consumptionLogs.scanId, scanId)).orderBy(desc(schema.consumptionLogs.eatenAt)).limit(50),
+    tx.select().from(schema.consumptionLogs).where(and(eq(schema.consumptionLogs.scanId, scanId), ownedBy(owner))).orderBy(desc(schema.consumptionLogs.eatenAt)).limit(50),
   );
   return describe(session, rows);
 }
 
-/** Entries since `since` (default: the last 30 days), newest first. */
-export async function listMyLogs(session: Session, opts: { since?: Date; limit?: number } = {}): Promise<LogEntry[]> {
+/** Entries since `since` (default: the last 30 days) for one person (default: the account holder), newest first. */
+export async function listMyLogs(session: Session, opts: { since?: Date; limit?: number; owner?: LogOwner } = {}): Promise<LogEntry[]> {
   const since = opts.since ?? new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  if (opts.owner && opts.owner !== "all" && !UUID_RE.test(opts.owner)) return [];
   const db = await getDb();
   const rows = await withUser(db, session.userId, (tx) =>
     tx
       .select()
       .from(schema.consumptionLogs)
-      .where(gte(schema.consumptionLogs.eatenAt, since))
+      .where(and(gte(schema.consumptionLogs.eatenAt, since), ownedBy(opts.owner)))
       .orderBy(desc(schema.consumptionLogs.eatenAt))
       .limit(Math.min(opts.limit ?? 1000, 5000)),
   );
@@ -447,9 +476,19 @@ export async function deleteLog(session: Session, id: string): Promise<boolean> 
   return rows.length > 0;
 }
 
-/** The whole log as CSV (F14), oldest first. */
+/** Everything logged for a person who was removed from the account. */
+export async function deleteLogsOfPerson(session: Session, personId: string): Promise<number> {
+  if (!UUID_RE.test(personId)) return 0;
+  const db = await getDb();
+  const rows = await withUser(db, session.userId, (tx) =>
+    tx.delete(schema.consumptionLogs).where(eq(schema.consumptionLogs.personId, personId)).returning({ id: schema.consumptionLogs.id }),
+  );
+  return rows.length;
+}
+
+/** The whole log as CSV (F14), oldest first: everyone on the account. */
 export async function myLogCsv(session: Session): Promise<string> {
-  const entries = await listMyLogs(session, { since: new Date(0), limit: 5000 });
+  const entries = await listMyLogs(session, { since: new Date(0), limit: 5000, owner: "all" });
   return logToCsv(
     entries.reverse().map((e) => ({
       id: e.id,

@@ -15,6 +15,9 @@ const ERRORS: Record<string, string> = {
   age: "You need to be 18 or over to use NutriLens.",
   consent: "Tick the box to agree, or choose “Not now” to use general ratings only.",
   rec_consent: "Tick the box first if you want your activity used to improve recommendations.",
+  ai_consent: "Tick the box first if you want advice written by AI.",
+  person: "That name can't be used. Use a first name or nickname of up to 30 letters that isn't on your list yet.",
+  people_full: "You can add up to 6 people. Remove one to add another.",
   confirm_delete: "Type DELETE in capitals to confirm.",
   // UX audit 2026-11-28.
   bad_phone: "Enter an 11-digit Nigerian number, e.g. 0803 123 4567.",
@@ -31,11 +34,18 @@ const NOTICES: Record<string, string> = {
   consent_granted: "Thanks. You can now add your health needs.",
   consent_withdrawn: "Consent withdrawn. Your health data has been deleted and you'll see general ratings.",
   health_deleted: "Your health data has been deleted.",
+  ai_consent_granted: "Thanks. Your results now come with advice written for you.",
+  ai_consent_withdrawn: "Turned off. Nothing more about you is sent to the AI service.",
+  person_added: "Added. Tell NutriLens about them below, so their results use their own limits and checks.",
+  person_removed: "Removed, with what was logged for them.",
   rec_consent_granted: "Thanks. From now on NutriLens notes which options you're shown and which you open, save or log.",
   rec_consent_withdrawn: "Turned off. The record of the options you were shown and picked has been deleted.",
   password_changed: "Password changed. You've been signed out on your other devices.",
   phone_code_sent: "If that number can receive texts, a 6-digit code is on its way. It works for 10 minutes.",
   phone_added: "Phone number added. You can now also sign in with a code sent to it.",
+  // Registration emails, 2026-12-21.
+  email_confirm_sent: "We've emailed you a link. Open it to confirm your address. It works for 3 days; check spam if it doesn't arrive.",
+  email_confirmed: "Your email is confirmed.",
 };
 
 export function errorMessage(code: string | string[] | undefined): string | null {

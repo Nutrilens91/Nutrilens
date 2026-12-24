@@ -351,3 +351,35 @@ describe("recommender tables (migration 0022)", () => {
     expect(p!.processingGrade).toBe("Ultra-processed");
   });
 });
+
+describe("0026: 'verified' without proof goes back to unverified", () => {
+  it("resets a foreign Open Food Facts record and an assumed drink unit; keeps a proven one", async () => {
+    await h.db.insert(schema.categories).values({ id: "test-drinks", name: "Test drinks", kind: "drink" });
+    const rows = [
+      // Coca-Cola 5449…: Open Food Facts, foreign barcode, no NAFDAC number, nobody confirmed it.
+      { id: "t26-foreign", source: "off" as const, barcode: "5449000664686", kind: "food" as const, nafdac: null, originConfirmed: false },
+      // A Nigerian barcode, but a drink whose label is per 100 g.
+      { id: "t26-unit", source: "off" as const, barcode: "6151100038517", kind: "drink" as const, nafdac: null, originConfirmed: false },
+      { id: "t26-615", source: "off" as const, barcode: "6154000230470", kind: "food" as const, nafdac: null, originConfirmed: false },
+      { id: "t26-nafdac", source: "off" as const, barcode: "5000159484000", kind: "food" as const, nafdac: "A1-1234", originConfirmed: false },
+      { id: "t26-confirmed", source: "off" as const, barcode: "5000159484001", kind: "food" as const, nafdac: null, originConfirmed: true },
+      { id: "t26-own", source: "nutrilens" as const, barcode: "5000159484002", kind: "food" as const, nafdac: null, originConfirmed: false },
+    ];
+    for (const r of rows) {
+      await h.db.insert(schema.products).values({ id: r.id, categoryId: "test-snacks", barcode: r.barcode, searchText: r.id, source: r.source, status: "verified", nafdac: r.nafdac, originConfirmed: r.originConfirmed });
+      const [v] = await h.db
+        .insert(schema.productVersions)
+        .values({ productId: r.id, versionNo: 1, status: "live", categoryId: r.kind === "drink" ? "test-drinks" : "test-snacks", kind: r.kind, name: r.id, brand: "T", labelBasis: "100g", completeness: 5, needsSecondReview: false, source: r.source === "off" ? "off" : "nutrilens" })
+        .returning();
+      await h.db.update(schema.products).set({ currentVersionId: v!.id }).where(eq(schema.products.id, r.id));
+    }
+    for (const q of splitSql(MIGRATIONS.find((m) => m.name === "0026_reset_unproven_verified")!.sql)) await h.db.execute(sql.raw(q));
+    const after = await h.db.select({ id: schema.products.id, status: schema.products.status }).from(schema.products);
+    const status = (id: string) => after.find((p) => p.id === id)!.status;
+    expect(status("t26-foreign")).toBe("unverified");
+    expect(status("t26-unit")).toBe("unverified");
+    for (const id of ["t26-615", "t26-nafdac", "t26-confirmed", "t26-own"]) expect(status(id), id).toBe("verified");
+    const log = await h.db.select().from(schema.auditLog).where(eq(schema.auditLog.action, "catalogue.unproven_verified_reset"));
+    expect((log[0]!.metadata as { count: number }).count).toBe(2);
+  });
+});

@@ -35,6 +35,92 @@ describe("general rating: a gap or a pile of High values is never Good", () => {
   });
 });
 
+describe("re-audit of 10 Dec 2026 (rules 2026.12.3)", () => {
+  const mayo = P({
+    id: "mayo2", name: "Golden Penny Mayonnaise", categoryId: "sauces", categoryName: "Sauces", kind: "food",
+    ingredients: ["Soybean oil", "Water", "Egg yolk", "Vinegar", "Sugar", "Salt"],
+    nutr: { energy_kcal: 750, fat_g: 81.5, saturates_g: 12.23, sugars_g: 1.5, salt_g: null },
+  });
+  it("the mayonnaise is Poor or unrated for a guest, never Fair", () => {
+    expect(["Poor", "Not enough data"]).toContain(generalLabel(generalScore(mayo), mayo));
+    const full = { ...mayo, nutr: { ...mayo.nutr, salt_g: 1.2 } };
+    expect(generalLabel(generalScore(full), full)).toBe("Poor");
+  });
+  it("one High value on a per-portion food isn't pulled down to Poor", () => {
+    const paste = P({
+      id: "paste", name: "Tomato Paste", categoryId: "tomato-paste", categoryName: "Tomato paste", kind: "food",
+      ingredients: ["Tomatoes", "Salt"], nutr: { energy_kcal: 80, fat_g: 0.3, saturates_g: 0.1, sugars_g: 12, salt_g: 2 },
+    });
+    expect(generalLabel(generalScore(paste), paste)).not.toBe("Poor");
+  });
+
+  const cube = P({
+    id: "cube", name: "Maggi Star Seasoning Cube", categoryId: "seasoning-cubes", categoryName: "Seasoning cubes", kind: "food",
+    ingredients: ["Iodised salt", "Sugar", "Flavour enhancers", "Corn starch", "Vegetable fat"],
+    nutr: { energy_kcal: 190, fat_g: 4, saturates_g: 2, sugars_g: 14, salt_g: 0.8 },
+  });
+  it("a stock cube recorded at 0.8 g salt per 100 g is Data under review, not Good", () => {
+    const a = assess(cube, NO_NEEDS);
+    expect(a.underReview).toBe(true);
+    expect(a.score).toBeNull();
+        expect(assess(cube, DIABETES_BP).underReview).toBe(true);
+  });
+  it("and is never offered as a better option", () => {
+    const other = { ...cube, id: "cube2", name: "Other Cube", nutr: { ...cube.nutr, salt_g: 55 } };
+    const rec = recommend(other, [other, cube], NO_NEEDS);
+    expect([...rec.verified, ...rec.unverified, ...rec.nearMatches].map((x) => x.product.id)).not.toContain("cube");
+  });
+  it("a cube with a believable salt value is still rated, and never Good", () => {
+    const real = { ...cube, nutr: { ...cube.nutr, salt_g: 55 } };
+    expect(assess(real, NO_NEEDS).underReview).toBeFalsy();
+    expect(generalLabel(generalScore(real), real)).not.toBe("Good");
+  });
+  it("21 g (sodium entered as salt) is under review too; no salt value means no rating", () => {
+    expect(assess({ ...cube, nutr: { ...cube.nutr, salt_g: 21 } }, NO_NEEDS).underReview).toBe(true);
+    const blank = { ...cube, nutr: { ...cube.nutr, salt_g: null } };
+    expect(generalLabel(generalScore(blank), blank)).toBe("Not enough data");
+  });
+  it("salt first with under 1 g on record can't be right in any category; second is fine", () => {
+    const snack = P({
+      id: "nuts", name: "Salted Cashews", categoryId: "snacks", categoryName: "Snacks", kind: "food",
+      ingredients: ["Cashews", "Salt"], nutr: { energy_kcal: 580, fat_g: 46, saturates_g: 8, sugars_g: 5, salt_g: 0.8 },
+    });
+    expect(assess(snack, NO_NEEDS).underReview).toBeFalsy();
+    expect(assess({ ...snack, ingredients: ["Sea salt", "Cashews"] }, NO_NEEDS).underReview).toBe(true);
+    expect(assess({ ...snack, ingredients: ["Salted butter", "Cashews"] }, NO_NEEDS).underReview).toBeFalsy();
+  });
+});
+
+describe("Better, but not a perfect match: when everything in the category scores alike", () => {
+  const BP: HealthNeeds = { conditions: ["hypertension", "diabetes"], sensitivities: [], customAvoid: [] };
+  const cereal = (o: Partial<Product> & Pick<Product, "id" | "name" | "nutr">) =>
+    P({ categoryId: "chocolate-drinks", categoryName: "Chocolate drinks", kind: "food", ingredients: ["Malt extract", "Sugar", "Cocoa", "Milk powder"], carbs_g: 65, ...o });
+  const milo = cereal({ id: "milo", name: "Milo", nutr: { energy_kcal: 398, fat_g: 8, saturates_g: 3.2, sugars_g: 52.7, salt_g: 0.31 } });
+  const lessSugar = cereal({ id: "less", name: "Malty Cocoa", nutr: { energy_kcal: 398, fat_g: 8, saturates_g: 3.2, sugars_g: 36, salt_g: 0.31 } });
+  const lessSugarMoreSalt = cereal({ id: "salty", name: "Salty Cocoa", nutr: { energy_kcal: 398, fat_g: 8, saturates_g: 3.2, sugars_g: 36, salt_g: 1.4 } });
+  const same = cereal({ id: "same", name: "Other Malt Drink", nutr: { energy_kcal: 400, fat_g: 8, saturates_g: 3.2, sugars_g: 50, salt_g: 0.31 } });
+  const near = (product: Product, others: Product[], needs = BP) => recommend(product, [product, ...others], needs).nearMatches;
+
+  it("one that is a quarter lower in sugar is shown, with what is still wrong with it", () => {
+    const got = near(milo, [lessSugar, same]);
+    expect(got.map((x) => x.product.id)).toEqual(["less"]);
+    expect(got[0]!.reasons.join(" ")).toMatch(/less sugar/);
+    expect(got[0]!.shortfall?.length).toBeGreaterThan(0);
+  });
+  it("not one that is about the same", () => {
+    expect(near(milo, [same])).toEqual([]);
+  });
+  it("not one that pays for less sugar with more of something that matters as much", () => {
+    expect(near(milo, [lessSugarMoreSalt]).map((x) => x.product.id)).not.toContain("salty");
+  });
+  it("never one with the person's allergen, or with values under review", () => {
+    const peanut = { ...lessSugar, id: "pn", ingredients: ["Malt extract", "Peanuts", "Cocoa"] };
+    expect(near(milo, [peanut], { ...BP, sensitivities: ["peanut"] })).toEqual([]);
+    const odd = { ...lessSugar, id: "odd", carbs_g: 10 };
+    expect(near(milo, [odd])).toEqual([]);
+  });
+});
+
 describe("Better, but not a perfect match: beside a sugary drink, for someone watching sugar", () => {
   const drink = (o: Partial<Product> & Pick<Product, "id" | "name" | "ingredients" | "nutr">) =>
     P({ categoryId: "soft-drinks", categoryName: "Soft drinks", kind: "drink", ...o });

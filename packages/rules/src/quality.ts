@@ -189,6 +189,16 @@ const MAX_PER_100: Readonly<Record<string, Partial<Record<NutrientKey, number>>>
 };
 
 /**
+ * Lowest believable value per 100 g in a category. Re-audit of 2026-12-10: a Maggi cube recorded
+ * at 0.8 g salt per 100 g, with salt as its first ingredient, was rated Good. Stock cubes are
+ * about half salt (45 to 60 g per 100 g); 30 leaves room for reduced-salt cubes. A record at
+ * 21 g (the sodium figure entered as salt) made a Maggi cube "Good 90".
+ */
+const MIN_PER_100: Readonly<Record<string, Partial<Record<NutrientKey, number>>>> = {
+  "seasoning-cubes": { salt_g: 30 },
+};
+
+/**
  * Believable calories and carbohydrate per 100 g, and the largest believable serving, per
  * category (Retest 1 N3: corn flakes at 185 kcal with a 200 g serving were rated Good match 90%).
  */
@@ -234,6 +244,8 @@ const SERVING_MAX: Readonly<Record<string, number>> = {
 const SUGAR_WORDS = ["sugar", "cane sugar", "brown sugar", "sucrose", "glucose", "glucose syrup", "glucose-fructose syrup", "high fructose corn syrup", "corn syrup", "dextrose", "invert sugar", "honey", "fructose"];
 const SUGAR_EXCLUSIONS = ["sugar free", "sugar-free", "no added sugar", "sugar alcohol", "sugar alcohols"];
 
+/** An ingredient that is salt itself ("Salt", "Iodised salt (55%)", "Sea salt"), not "salted butter". */
+const SALT_FIRST = /^\s*(?:(?:iodi[sz]ed|sea|table|refined|cooking|rock)\s+)?salt\b(?!\s*(?:substitute|free))/i;
 const REDUCED_SUGAR = /\b(?:less|reduced|lower|low)[- ]sugar\b|\bhalf[- ]sugar\b/i;
 const ZERO_SUGAR = /\b(?:zero(?: sugar)?|diet|sugar[- ]?free|no sugar)\b/i;
 
@@ -264,6 +276,10 @@ export function plausibilityIssues(p: Product, siblings: readonly Sibling[] = []
     const top = p.ingredients.slice(0, 3).findIndex((i) => findTerms(matchText([i]), SUGAR_WORDS, SUGAR_EXCLUSIONS).length > 0);
     if (top >= 0) issues.push(`The record says ${sugar} g sugar per 100 ${unit}, but sugar is ingredient number ${top + 1}: that can't be right.`);
   }
+  // The same for salt, in any category. Only the first ingredient: the largest by weight can't
+  // be under 1 g per 100 g, while "Peanuts, salt" at 0.8 g is a real label.
+  if (num(salt) && salt < 1 && SALT_FIRST.test(p.ingredients[0] ?? ""))
+    issues.push(`The record says ${salt} g salt per 100 ${unit}, but salt is the first ingredient: that can't be right.`);
   if (num(sat) && num(fat) && sat > fat + 0.1) issues.push(`Saturated fat (${sat} g) is higher than total fat (${fat} g).`);
   if (num(kcal) && kcal > 900) issues.push(`Calories (${kcal}) are above 900 per 100 ${unit}, more than pure fat.`);
   // A powder or concentrate recorded as a ready-to-drink drink ("Milo" at 52.7 g sugar per 100 ml).
@@ -295,6 +311,14 @@ export function plausibilityIssues(p: Product, siblings: readonly Sibling[] = []
       const v = p.nutr[n];
       if (num(v) && v > limit)
         issues.push(`${NUTRIENT_WORD[n]} (${v} g per 100 ${unit}) is far above anything sold as ${p.categoryName.toLowerCase() || "this kind of product"} (up to about ${limit} g).`);
+    }
+  }
+  const min = MIN_PER_100[p.categoryId];
+  if (min) {
+    for (const [n, limit] of Object.entries(min) as [NutrientKey, number][]) {
+      const v = p.nutr[n];
+      if (num(v) && v < limit)
+        issues.push(`${NUTRIENT_WORD[n]} (${v} g per 100 ${unit}) is far below anything sold as ${p.categoryName.toLowerCase() || "this kind of product"} (at least about ${limit} g).`);
     }
   }
   // "Less sugar" and "zero" products must have less sugar than that.

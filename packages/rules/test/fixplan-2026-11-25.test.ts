@@ -248,7 +248,11 @@ describe("P0-09: seasoning cubes are rated per cube", () => {
   it("shows salt per cube and says which portion the verdict uses", () => {
     const a = assess(maggi, needs("hypertension"));
     expect(a.portion?.label).toBe("one cube (4 g)");
-    expect(a.evidence.some((e) => e.text === "High salt: about 2.5 g in one cube (4 g) (62.5 g per 100 g).")).toBe(true);
+    expect(
+      a.evidence.some(
+        (e) => e.text === "High salt: about 2.5 g in one cube (4 g) (62.5 g per 100 g). Your health profile includes high blood pressure, which is why this counts more for you.",
+      ),
+    ).toBe(true);
     expect(a.evidence.some((e) => /rates one cube \(4 g\), a typical portion, not 100 g/.test(e.text))).toBe(true);
   });
 

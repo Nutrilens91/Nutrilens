@@ -258,3 +258,48 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* "About you" (personal nutrition AI, 2026-12-23): pill-shaped radios and a two-column row of
+   number fields. The radio itself covers the pill, so the whole pill is the touch target. */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pillChoice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--nl-tap);
+  padding: 0 16px;
+  border: 1.5px solid var(--nl-field-line);
+  border-radius: var(--nl-radius-pill);
+  background: var(--nl-surface);
+  color: var(--nl-ink);
+  font-weight: 500;
+  cursor: pointer;
+}
+.pillChoice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pillChoice:has(input:checked) {
+  background: var(--nl-sage-700);
+  border-color: var(--nl-sage-700);
+  color: var(--nl-on-accent);
+  font-weight: 700;
+}
+.pillChoice:has(input:focus-visible) {
+  outline: 3px solid var(--nl-sage-600);
+  outline-offset: 2px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}

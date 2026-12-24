@@ -2,8 +2,10 @@ import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import { and, desc, eq, gt, isNull, lt, ne, schema, sql } from "@nutrilens/db";
 import { hashPassword, passwordProblem, randomCode, sha256, verifyPassword } from "./crypto";
+import { config } from "./config";
 import { getDb } from "./db";
-import { audit, rateLimit, sendSms } from "./ops";
+import { passwordChangedEmail } from "./email-templates";
+import { audit, rateLimit, sendSms, trySendEmail } from "./ops";
 import type { Session } from "./session";
 import { normalizeNigerianPhone } from "./validate";
 
@@ -24,14 +26,14 @@ const fail = (code: Extract<SettingsResult, { ok: false }>["code"]): SettingsRes
 const OK: SettingsResult = { ok: true };
 
 /** What the profile page needs to know to offer these settings. */
-export async function accountSecurity(session: Session): Promise<{ hasPassword: boolean; email: string | null; phone: string | null }> {
+export async function accountSecurity(session: Session): Promise<{ hasPassword: boolean; email: string | null; emailConfirmed: boolean; phone: string | null }> {
   const db = await getDb();
   const [u] = await db
-    .select({ hash: schema.users.passwordHash, email: schema.users.email, phone: schema.users.phone })
+    .select({ hash: schema.users.passwordHash, email: schema.users.email, verifiedAt: schema.users.emailVerifiedAt, phone: schema.users.phone })
     .from(schema.users)
     .where(eq(schema.users.id, session.userId))
     .limit(1);
-  return { hasPassword: !!u?.hash, email: u?.email ?? null, phone: u?.phone ?? null };
+  return { hasPassword: !!u?.hash, email: u?.email ?? null, emailConfirmed: !!u?.verifiedAt, phone: u?.phone ?? null };
 }
 
 // ---------------------------------------------------------------- change password
@@ -45,7 +47,11 @@ export async function changePassword(session: Session, input: { current: unknown
   const next = typeof input.next === "string" ? input.next : "";
   if (!(await rateLimit(`pwchange:user:${session.userId}`, 5, 900))) return fail("rate_limited");
   const db = await getDb();
-  const [u] = await db.select({ hash: schema.users.passwordHash }).from(schema.users).where(eq(schema.users.id, session.userId)).limit(1);
+  const [u] = await db
+    .select({ hash: schema.users.passwordHash, email: schema.users.email, verifiedAt: schema.users.emailVerifiedAt })
+    .from(schema.users)
+    .where(eq(schema.users.id, session.userId))
+    .limit(1);
   // Phone-only accounts sign in with a code and have no password to change.
   if (!u?.hash) return fail("no_password");
   if (!current || !(await verifyPassword(current, u.hash))) {
@@ -59,6 +65,8 @@ export async function changePassword(session: Session, input: { current: unknown
     .set({ revokedAt: new Date() })
     .where(and(eq(schema.sessions.userId, session.userId), ne(schema.sessions.id, session.sessionId), isNull(schema.sessions.revokedAt)));
   await audit("auth.password_changed", { actorId: session.userId });
+  // Security notice, to a confirmed address only (an unconfirmed one may not be the owner's).
+  if (u.email && u.verifiedAt) await trySendEmail(u.email, passwordChangedEmail(config.appUrl, new Date()), "password changed");
   return OK;
 }
 

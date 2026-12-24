@@ -6,6 +6,8 @@ import { and, gte, schema, sql } from "@nutrilens/db";
 import { pickClientIp } from "./client-ip";
 import { config } from "./config";
 import { getDb } from "./db";
+import type { EmailMessage } from "./email-templates";
+import { redactErrorMessage } from "./redact";
 
 /* ------------------------------------------------------------------------------------------
  * Operational helpers: client IP, rate limiting, audit log, CAPTCHA, email/SMS delivery.
@@ -73,15 +75,37 @@ async function toOutbox(channel: "email" | "sms", to: string, subject: string | 
   }
 }
 
-export async function sendEmail(to: string, subject: string, text: string): Promise<void> {
-  if (!config.email.resendKey) return toOutbox("email", to, subject, text);
+/** Sends one email built by ./email-templates (HTML plus a plain-text copy). The dev outbox keeps the text. */
+export async function sendEmail(to: string, msg: EmailMessage): Promise<void> {
+  if (!config.email.resendKey) return toOutbox("email", to, msg.subject, msg.text);
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${config.email.resendKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: config.email.from, to: [to], subject, text }),
+    body: JSON.stringify({
+      from: config.email.from,
+      to: [to],
+      subject: msg.subject,
+      text: msg.text,
+      html: msg.html,
+      ...(config.email.replyTo ? { reply_to: config.email.replyTo } : {}),
+    }),
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new Error(`Email provider error ${res.status}`);
+}
+
+/**
+ * For emails that are a courtesy (welcome, security notice): a delivery failure is logged and
+ * the action that triggered it still succeeds.
+ */
+export async function trySendEmail(to: string, msg: EmailMessage, what: string): Promise<boolean> {
+  try {
+    await sendEmail(to, msg);
+    return true;
+  } catch (e) {
+    console.error(JSON.stringify({ level: "error", at: new Date().toISOString(), message: `${what} email failed: ${redactErrorMessage(e)}` }));
+    return false;
+  }
 }
 
 /** SMS with a global daily spending cap. Returns false if the cap is reached. */

@@ -25,7 +25,9 @@ export {
 export type { MatchLabel, ScoreDetail } from "./assess";
 export { lowerIn, LOWER_SHARE } from "./alternatives";
 export type { LowerOption } from "./alternatives";
-export { dailyTargets, analyseIntake, todaySoFar, amountText, dayLabel, watDay, TRACKED, TRACKED_NAME, NEAR_SHARE } from "./targets";
+export { dailyTargets, personalKcal, ADULT_AGE, MIN_TARGET_AGE, analyseIntake, todaySoFar, amountText, dayLabel, watDay, TRACKED, TRACKED_NAME, NEAR_SHARE } from "./targets";
+export { dayFit, dayAmount, portionChoices } from "./dayfit";
+export type { DayBar, DayFit, DayFitOptions, DayVerdict, PortionChoice, PortionChoices } from "./dayfit";
 export type { DailyTarget, Targets, TrackedEntry, TrackedNutrient, Contributor, TrackStatus, NutrientReport, IntakeReport } from "./targets";
 export { relatedOptions, RELATED_CATEGORIES } from "./alternatives";
 export { recommend, eligible, rankByScore, present, alternatives, unverifiedOptions, wantsBetterOption, passesConditionLimits, conditionLimitFailures, MIN_ALTERNATIVE_SCORE, UNSCORED_MIN_SCORE, UNVERIFIED_MIN_SCORE, GOOD_MATCH_SCORE, MAX_SWAPS } from "./alternatives";
@@ -59,8 +61,8 @@ export { parseBarcode, hasValidCheckDigit, gtinCheckDigit, expandUpcE, barcodePr
 export type { BarcodeProblem, BarcodeResult } from "./barcode";
 export { parseIngredients, matchText, matchNodes, joinPrecautions, precautionsIn } from "./ingredients";
 export type { IngredientParse, ParsedIngredient } from "./ingredients";
-export { normaliseLabel, completenessOf, KJ_PER_KCAL, SALT_PER_SODIUM } from "./label";
-export type { LabelBasis, LabelInput, NormalisedLabel, CompletenessInput } from "./label";
+export { normaliseLabel, completenessOf, columnMismatches, columnsDisagree, COLUMN_FIELDS, KJ_PER_KCAL, SALT_PER_SODIUM } from "./label";
+export type { LabelBasis, LabelInput, NormalisedLabel, CompletenessInput, ColumnField, ColumnValues } from "./label";
 export { LEXICONS } from "./lexicons";
 export { evaluateSignals, stripNutritionPanel, SIGNAL_LEXICONS, SIGNAL_EFFECTS, POSITIVE_RULES, SIGNAL_REASON, DAILY } from "./signals";
 export type { SignalResult } from "./signals";

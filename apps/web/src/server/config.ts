@@ -101,6 +101,8 @@ export const config = {
     /** Resend when RESEND_API_KEY is set; otherwise messages go to the outbox (dev). */
     resendKey: process.env.RESEND_API_KEY ?? "",
     from: process.env.EMAIL_FROM ?? "NutriLens <no-reply@nutrilens.example>",
+    /** Where replies go (e.g. a support inbox), since EMAIL_FROM is usually a no-reply address. Optional. */
+    replyTo: process.env.EMAIL_REPLY_TO ?? "",
   },
   sms: {
     termiiKey: process.env.TERMII_API_KEY ?? "",
@@ -225,6 +227,8 @@ export const config = {
   },
   /** Label checks from photos per account per day (each one reads up to three photos). */
   labelChecksPerDay: Number(process.env.LABEL_CHECKS_DAILY_LIMIT ?? 20),
+  /** Follow-up questions about a result ("Ask about this product", ask.ts) per account per day. */
+  asksPerDay: Number(process.env.ASKS_DAILY_LIMIT ?? 30),
   /** Run the background job loop inside the web server (default). Set JOBS_INLINE=0 when a separate worker runs it. */
   jobsInline: process.env.JOBS_INLINE !== "0",
   /** Shared secret a scheduler sends to /api/cron/jobs (Vercel Cron sends it as a bearer token). */

@@ -146,3 +146,14 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* "Log it" at the end of a recent product's row on the food log page. */
+.logIt {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--nl-sage-700);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}

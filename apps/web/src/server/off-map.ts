@@ -182,6 +182,9 @@ export const NAME_FIXES: ReadonlyMap<string, { name: string; brand: string }> = 
 export const NAME_FIX_NOTE = "The name on Open Food Facts belonged to another product. This name comes from the ingredient list; check the pack.";
 
 /** Returns null when OFF has too little to show (no name). */
+/** The largest pack size taken from Open Food Facts, in g or ml (a 50 kg sack of rice). */
+export const MAX_PACK_SIZE = 50_000;
+
 export function mapOffProduct(gtin: string, body: unknown, baseUrl = "https://world.openfoodfacts.org"): OffImport | null {
   if (!body || typeof body !== "object") return null;
   const root = body as Json;
@@ -235,6 +238,9 @@ export function mapOffProduct(gtin: string, body: unknown, baseUrl = "https://wo
   if (packSize !== null && unit === "cl") packSize *= 10;
   if (packSize !== null && (unit === "l" || unit === "kg")) packSize *= 1000;
   if (packSize !== null && packSize <= 0) packSize = null;
+  // Nothing a shop sells is bigger than a 50 kg sack: "70 kg" on a pack of noodles is a mistyped
+  // unit. Which unit was meant can't be known, so the size is left off instead of guessed.
+  if (packSize !== null && packSize > MAX_PACK_SIZE) packSize = null;
 
   const n = (p.nutriments ?? {}) as Json;
   const has100 = ["energy-kcal_100g", "energy-kj_100g", "energy_100g", "sugars_100g", "fat_100g", "salt_100g", "sodium_100g", "fiber_100g"].some(

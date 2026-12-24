@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { explainerOn, explainResult, type ExplainInput } from "@/server/explain";
+import r from "./result.module.css";
 import s from "./ui.module.css";
 
 /**
@@ -23,17 +24,18 @@ export function ExplainSection({ input, requested, href }: { input: ExplainInput
         </Suspense>
       ) : (
         <>
-          <p className={s.note}>
-            Get a short explanation of this result and of any ingredients you may not recognise, written by AI from the facts on this page.
-          </p>
-          <p>
+          {/* One row and a short note until it is asked for (tester feedback
+              2026-12-23: the result page was overwhelming). */}
+          <div className={r.explainAsk}>
+            <p className={s.note}>What this result means for you and any ingredients you may not recognise, explained by AI.</p>
             <Link className={s.btnSecondary} href={href} scroll={false}>
               Explain this result
             </Link>
-          </p>
+          </div>
+          {/* What is sent stays in view next to the button that sends it. */}
           <p className={s.note}>
-            The product&apos;s label facts and this result&apos;s reasons are sent to our AI provider. The reasons can name a health need you
-            declared; your name, account and the rest of your profile are not sent. <Link href="/privacy">Privacy</Link>
+            This sends the label facts and the reasons above to our AI provider. The reasons can name a health need you declared; your name,
+            account and the rest of your profile are not sent. <Link href="/privacy">Privacy</Link>
           </p>
         </>
       )}

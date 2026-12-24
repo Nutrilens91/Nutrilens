@@ -1000,4 +1000,67 @@ ALTER TABLE consumption_logs ADD COLUMN IF NOT EXISTS saturates_g double precisi
 UPDATE categories SET kind = 'food' WHERE id = 'chocolate-drinks' AND kind = 'drink';
 `,
   },
+  {
+    name: "0026_reset_unproven_verified",
+    sql: /* sql */ `
+-- Priority fix list 2026-12-10, item 5: "Checked against pack" stood on Open Food Facts records
+-- with foreign barcodes (Coca-Cola 5449000664686, Indomie Cup 0089686122015) and on drinks whose
+-- pages still said "Unit assumed". Those marks were set before the pack check refused them
+-- (packCheckProblems in apps/web/src/server/catalogue-admin.ts). The same two tests, on what
+-- is already marked: such a product goes back to unverified, until someone checks a pack bought
+-- in Nigeria. Versions are left as they are (immutable). The same query, as a dry run with the
+-- list of records: scripts/ops/reset-unproven-verified.ts.
+WITH reset AS (
+  UPDATE products p
+     SET status = 'unverified', updated_at = now()
+    FROM product_versions v
+   WHERE v.id = p.current_version_id
+     AND p.status = 'verified'
+     AND p.merged_into_id IS NULL
+     AND NOT p.is_demo
+     AND (
+       (v.kind = 'drink' AND v.label_basis = '100g')
+       OR (
+         p.source = 'off'
+         AND NOT (p.barcode LIKE '615%' AND length(p.barcode) = 13)
+         AND NOT (coalesce(p.nafdac, '') ~* '^[A-Z0-9]{2}\\s?-\\s?[0-9]{3,6}[A-Z]?$')
+         AND NOT p.origin_confirmed
+       )
+     )
+  RETURNING p.id
+)
+INSERT INTO audit_log (actor_id, action, target, metadata)
+SELECT NULL, 'catalogue.unproven_verified_reset', 'catalogue',
+       jsonb_build_object('count', count(*), 'ids', jsonb_agg(id), 'reason', 'Marked as checked against the pack with an assumed unit or no proof of the Nigerian product (priority fix list 2026-12-10, item 5)')
+  FROM reset
+HAVING count(*) > 0;
+`,
+  },
+  {
+    name: "0027_confirm_email_tokens",
+    sql: /* sql */ `
+-- Registration emails (2026-12-21): accounts made by direct sign-up (SIMPLE_AUTH) have an email
+-- nobody confirmed, so they can't get a reset link or alert emails. 'confirm_email' is the link
+-- that confirms the address of an account that already exists (user_id set); 'verify_email'
+-- stays the link that creates an account.
+ALTER TABLE auth_tokens DROP CONSTRAINT IF EXISTS auth_tokens_kind_check;
+ALTER TABLE auth_tokens ADD CONSTRAINT auth_tokens_kind_check
+  CHECK (kind IN ('verify_email','reset_password','phone_otp','confirm_email'));
+`,
+  },
+  {
+    name: "0028_ai_advice_and_people",
+    sql: /* sql */ `
+-- Personal nutrition AI (2026-12-23).
+-- 'ai_advice': a third, separate opt-in. Only with it are a person's profile, daily limits and
+-- food log sent to the AI provider to write advice for them.
+ALTER TABLE consents DROP CONSTRAINT IF EXISTS consents_purpose_check;
+ALTER TABLE consents ADD CONSTRAINT consents_purpose_check
+  CHECK (purpose IN ('health_data','recommendation_training','ai_advice'));
+-- "Who do you shop for?": a log entry can belong to one of the people an account shops for.
+-- Their names and needs live in the encrypted health profile; this is only the id. Null: the
+-- account holder, as every entry before this was.
+ALTER TABLE consumption_logs ADD COLUMN IF NOT EXISTS person_id uuid;
+`,
+  },
 ];

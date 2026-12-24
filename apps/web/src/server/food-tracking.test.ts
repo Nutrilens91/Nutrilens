@@ -61,7 +61,7 @@ describe("food tracking (in-memory Postgres)", () => {
     const t = await ft.foodTracking(entries, NO_NEEDS);
     const salt = t.report.nutrients.find((r) => r.target.nutrient === "salt_g")!;
     expect(salt.status).toBe("over");
-    expect(salt.message).toMatch(/^You've had about 7\.9 g of salt in the past 7 days from the foods you logged\./);
+    expect(salt.message).toMatch(/^You've had about 7\.8 g of salt in the past 7 days from the foods you logged\./);
     expect(salt.message).toContain("All of it came from Chicken Instant Noodles.");
     const swap = t.swaps.find((w) => w.nutrient === "salt_g")!;
     expect(swap.from).toMatchObject({ productId: "noodles", value: 2.8, per: "100 g" });

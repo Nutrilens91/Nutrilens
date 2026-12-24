@@ -18,6 +18,8 @@ export interface IntakeEstimate {
 }
 
 const round1 = (v: number) => Math.round(v * 10) / 10;
+/** Salt keeps two decimals: a day's limit is only a few grams (3.75 g, 3 g for a child), so 0.05 g matters. */
+const round2 = (v: number) => Math.round(v * 100) / 100;
 
 /** Per-100 values × amount eaten. Quantity is clamped to (0, 3 packs]. */
 export function estimateIntake(input: Product, quantity: number): IntakeEstimate {
@@ -32,7 +34,7 @@ export function estimateIntake(input: Product, quantity: number): IntakeEstimate
   return {
     quantity: q,
     sugars_g: hasValue(sugars) ? round1(sugars * f) : null,
-    salt_g: hasValue(salt) ? round1(salt * f) : null,
+    salt_g: hasValue(salt) ? round2(salt * f) : null,
     energy_kcal: hasValue(kcal) ? Math.round(kcal * f) : null,
     carbs_g: hasValue(p.carbs_g ?? null) ? round1((p.carbs_g as number) * f) : null,
     fat_g: hasValue(p.nutr.fat_g) ? round1(p.nutr.fat_g * f) : null,
