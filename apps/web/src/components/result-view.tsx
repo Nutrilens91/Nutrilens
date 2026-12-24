@@ -128,7 +128,7 @@ export function ResultView({
             <>
               {a.status === "caution" && <StatusCard assessment={a} packNote shownAbove={allergyStop} />}
               {/* The verdict for the amount they will eat, today; the next steps sit in its row. */}
-              <DayFitCard ctx={dayLead.ctx} scanId={dayLead.scanId} poor={label === "Poor match"}>
+              <DayFitCard ctx={dayLead.ctx} scanId={dayLead.scanId} poor={label === "Poor match"} caution={a.status === "caution"}>
                 {better > 0 || nextStep || actions ? steps : null}
               </DayFitCard>
               {nothingFound && (

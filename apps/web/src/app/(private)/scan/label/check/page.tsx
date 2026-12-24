@@ -113,7 +113,7 @@ export default async function LabelCheckResultPage({ searchParams }: Props) {
           {day ? (
             <>
               {check.assessment.status === "caution" && <StatusCard assessment={check.assessment} />}
-              <DayFitCard ctx={day} poor={matchLabel(check.assessment) === "Poor match"} />
+              <DayFitCard ctx={day} poor={matchLabel(check.assessment) === "Poor match"} caution={check.assessment.status === "caution"} />
               {check.assessment.status === "scored" && (
                 <details className={r.fold} open={(check.assessment.flags?.length ?? 0) > 0}>
                   <summary>

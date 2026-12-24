@@ -108,7 +108,7 @@ describe("evidence wording", () => {
     expect(a.evidence[0]?.text).toMatch(/^Your health profile includes diabetes, so this sugary drink isn't suitable for you: 12 g of sugar per 100 ml/);
     expect(a.evidence.slice(2).map((e) => e.text)).toEqual([
       "Sugar is the third ingredient. Ingredients are listed by weight, largest first.",
-      "A whole pack (330 ml) has about 39.6 g of sugars: 79% of the 50 g daily limit for free sugars. The label counts all sugars, including any from milk or fruit.",
+      "A whole pack (330 ml) has about 39.6 g of sugars: 158% of your 25 g daily limit for free sugars. The label counts all sugars, including any from milk or fruit.",
       "Plain water is the best swap for sugary drinks: no sugar and no calories.",
     ]);
     expect(matchLabel(a)).toBe("Not suitable");

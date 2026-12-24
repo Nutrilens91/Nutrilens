@@ -78,7 +78,7 @@ export function adviceInput(args: { snap: ResultSnapshot; ctx: DayContext | null
   const about = needs.about ?? {};
   const base = explainInput(snap.product, snap.assessment, snap.generalScore);
   const choice = ctx ? (ctx.choices.choices[ctx.choices.initial] ?? ctx.choices.choices[0]) : undefined;
-  const fit = ctx && choice ? dayFit(ctx.per100, choice, ctx.targets, ctx.eaten, { who: who ?? undefined, poor: matchLabel(snap.assessment) === "Poor match", missing: ctx.missing }) : null;
+  const fit = ctx && choice ? dayFit(ctx.per100, choice, ctx.targets, ctx.eaten, { who: who ?? undefined, poor: matchLabel(snap.assessment) === "Poor match", caution: snap.assessment.status === "caution", missing: ctx.missing }) : null;
   const unit = snap.product.kind === "drink" ? "ml" : "g";
   const option = (kind: AdviceInput["options"][number]["kind"]) => (o: OptionBrief) => ({ id: o.id, name: o.name, brand: o.brand, score: o.score, reasons: [...o.reasons, ...(o.shortfall ?? [])], kind });
   return {

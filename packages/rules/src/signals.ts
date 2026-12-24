@@ -14,6 +14,8 @@ import type {
   SignalNeed,
 } from "./types";
 import { SIGNALS } from "./types";
+// targets.ts imports DAILY from here; each side only uses the other inside functions.
+import { dailyTargets } from "./targets";
 
 /**
  * Ingredient signals and positive nutrients (rules 2026.11.5).
@@ -710,19 +712,36 @@ export function evaluateSignals(p: Product, needs: HealthNeeds, rules: RulesConf
   if (p.packSize > 0 && p.packSize <= maxPack) {
     const f = p.packSize / 100;
     const pack = `A whole pack (${p.packSize} ${unit})`;
+    // Measured against this person's own limit where the profile changed it (3.75 g of salt with
+    // high blood pressure), so the note agrees with "For you, today" and the food log. It said
+    // "57% of the 5 g daily limit" beside a card working from 3.75 g (AI test, 2026-12-24).
+    const own = dailyTargets(needs);
+    const limit = (n: "salt_g" | "sugars_g" | "energy_kcal") => {
+      const t = own.applies ? own.list.find((x) => x.nutrient === n && x.personal && x.amount > 0) : undefined;
+      return t ? { amount: t.amount, personal: true } : { amount: DAILY[n], personal: false };
+    };
     const salt = p.nutr.salt_g;
-    if (has(salt) && conditions.some((c) => c === "hypertension" || c === "heart" || c === "kidney") && salt * f >= DAILY.salt_g * PACK_NOTE_SHARE)
-      out.notes.push({ code: "note", text: `${pack} has about ${r1(salt * f)} g of salt: ${Math.round(((salt * f) / DAILY.salt_g) * 100)}% of the 5 g daily limit.` });
+    const saltLimit = limit("salt_g");
+    if (has(salt) && conditions.some((c) => c === "hypertension" || c === "heart" || c === "kidney") && salt * f >= saltLimit.amount * PACK_NOTE_SHARE)
+      out.notes.push({
+        code: "note",
+        text: `${pack} has about ${r1(salt * f)} g of salt: ${Math.round(((salt * f) / saltLimit.amount) * 100)}% of ${saltLimit.personal ? `your ${saltLimit.amount} g` : "the 5 g"} daily limit.`,
+      });
     const sugar = p.nutr.sugars_g;
-    if (has(sugar) && conditions.some((c) => c === "diabetes" || c === "weight" || c === "fatty_liver") && sugar * f >= DAILY.sugars_g * PACK_NOTE_SHARE)
+    const sugarLimit = limit("sugars_g");
+    if (has(sugar) && conditions.some((c) => c === "diabetes" || c === "weight" || c === "fatty_liver") && sugar * f >= sugarLimit.amount * PACK_NOTE_SHARE)
       // The label gives total sugars; WHO's 50 g limit is for free sugars, so say which it is.
       out.notes.push({
         code: "note",
-        text: `${pack} has about ${r1(sugar * f)} g of sugars: ${Math.round(((sugar * f) / DAILY.sugars_g) * 100)}% of the 50 g daily limit for free sugars. The label counts all sugars, including any from milk or fruit.`,
+        text: `${pack} has about ${r1(sugar * f)} g of sugars: ${Math.round(((sugar * f) / sugarLimit.amount) * 100)}% of ${sugarLimit.personal ? `your ${sugarLimit.amount} g` : "the 50 g"} daily limit for free sugars. The label counts all sugars, including any from milk or fruit.`,
       });
     const kcal = p.nutr.energy_kcal;
-    if (has(kcal) && conditions.includes("weight") && kcal * f >= DAILY.energy_kcal * PACK_NOTE_SHARE)
-      out.notes.push({ code: "note", text: `${pack} has about ${Math.round(kcal * f)} kcal: ${Math.round(((kcal * f) / DAILY.energy_kcal) * 100)}% of a 2,000 kcal day.` });
+    const kcalLimit = limit("energy_kcal");
+    if (has(kcal) && conditions.includes("weight") && kcal * f >= kcalLimit.amount * PACK_NOTE_SHARE)
+      out.notes.push({
+        code: "note",
+        text: `${pack} has about ${Math.round(kcal * f)} kcal: ${Math.round(((kcal * f) / kcalLimit.amount) * 100)}% of ${kcalLimit.personal ? `your ${kcalLimit.amount.toLocaleString("en-NG")} kcal` : "a 2,000 kcal"} day.`,
+      });
     if (has(p.carbs_g) && conditions.includes("diabetes"))
       out.notes.push({
         code: "note",
