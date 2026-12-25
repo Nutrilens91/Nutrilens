@@ -25,6 +25,8 @@
  *       drink…), marked as estimates in the product's notes
  *   npm run catalogue:fill-gaps -w @nutrilens/web -- correct <corrections.json> [--apply]
  *       fixes records that are "Data under review" for a reason that needs no pack (see correct())
+ *   npm run catalogue:fill-gaps -w @nutrilens/web -- merge <merges.json> [--apply]
+ *       merges records of the same product; the survivor first takes what the other has and it lacks
  *
  * found.json: { products: [{ id, basis: "100g" | "100ml" | "serving", servingSize?, values: {
  *   energy_kcal, energy_kj, fat_g, saturates_g, sugars_g, salt_g, sodium_mg, carbs_g, protein_g,
@@ -38,6 +40,7 @@ import { eq, schema } from "@nutrilens/db";
 import { getDb } from "../../apps/web/src/server/db";
 import { mapOffProduct, OFF_FIELDS } from "../../apps/web/src/server/off-map";
 import { mapFoodinfoProduct } from "../../apps/web/src/server/foodinfo-map";
+import { mergeProducts } from "../../apps/web/src/server/catalogue-admin";
 import { applyRestore, restoreByIds, type RemovalRow } from "../../apps/web/src/server/removed-products";
 
 type Values = Partial<Record<"energy_kcal" | "energy_kj" | "fat_g" | "saturates_g" | "sugars_g" | "salt_g" | "sodium_mg" | "carbs_g" | "protein_g" | "fibre_g", number | null>>;
@@ -365,6 +368,8 @@ interface Correction {
   dropServing?: boolean;
   /** Values that cannot be right and are taken off the record: "saltG", "energyKcal"… */
   clear?: ("energyKcal" | "fatG" | "saturatesG" | "sugarsG" | "saltG" | "carbsG" | "proteinG" | "fibreG")[];
+  /** Text on record that is wrong (a name that belongs to another product, an unreadable ingredient list). */
+  set?: { name?: string; brand?: string; ingredientsText?: string; mayContain?: string };
   why: string;
 }
 const LABEL_KEY = { energyKcal: "energyKcal", fatG: "fat", saturatesG: "saturates", sugarsG: "sugars", saltG: "salt", carbsG: "carbs", proteinG: "protein", fibreG: "fibre" } as const;
@@ -402,8 +407,9 @@ async function correct(file: string, apply: boolean): Promise<number> {
       label.sodium = null;
     }
     const servingSize = c.dropServing ? null : v.servingSize;
-    if (kind === v.kind && categoryId === v.categoryId && !Object.keys(cleared).length && servingSize === v.servingSize) continue;
-    const m = { ...v, ...cleared } as typeof v;
+    const text = Object.fromEntries(Object.entries(c.set ?? {}).filter(([k, x]) => typeof x === "string" && x !== v[k as "name"]));
+    if (kind === v.kind && categoryId === v.categoryId && !Object.keys(cleared).length && servingSize === v.servingSize && !Object.keys(text).length) continue;
+    const m = { ...v, ...cleared, ...text } as typeof v;
     const check = normaliseLabel({ kind, basis: kind === "drink" ? "100ml" : "100g", energyKcal: m.energyKcal, fat: m.fatG, saturates: m.saturatesG, sugars: m.sugarsG, salt: m.saltG, carbs: m.carbsG, protein: m.proteinG, fibre: m.fibreG });
     done++;
     console.log(`  ${v.name} [${p.id}]: ${c.why}`);
@@ -411,7 +417,7 @@ async function correct(file: string, apply: boolean): Promise<number> {
     const { id: _id, versionNo, createdAt: _c, ...rest } = v;
     void _id;
     void _c;
-    const ingredients = v.ingredientsText ? parseIngredients(v.ingredientsText).items.map((i) => i.text) : [];
+    const ingredients = m.ingredientsText ? parseIngredients(m.ingredientsText).items.map((i) => i.text) : [];
     await db.transaction(async (tx) => {
       const all = await tx.select({ n: schema.productVersions.versionNo }).from(schema.productVersions).where(eq(schema.productVersions.productId, p.id));
       const [nv] = await tx
@@ -419,6 +425,7 @@ async function correct(file: string, apply: boolean): Promise<number> {
         .values({
           ...rest,
           ...cleared,
+          ...text,
           kind,
           categoryId,
           servingSize,
@@ -428,7 +435,7 @@ async function correct(file: string, apply: boolean): Promise<number> {
           extra,
           problems: check.problems,
           notes: [...v.notes, `Corrected on ${today()}: ${c.why} Not checked against the pack.`],
-          completeness: completenessOf({ name: v.name, brand: v.brand, packSize: v.packSize, ingredients, nutr: { energy_kcal: m.energyKcal, fat_g: m.fatG, saturates_g: m.saturatesG, sugars_g: m.sugarsG, salt_g: m.saltG }, categoryId }),
+          completeness: completenessOf({ name: m.name, brand: m.brand, packSize: v.packSize, ingredients, nutr: { energy_kcal: m.energyKcal, fat_g: m.fatG, saturates_g: m.saturatesG, sugars_g: m.sugarsG, salt_g: m.saltG }, categoryId }),
           versionNo: Math.max(versionNo, ...all.map((x) => x.n)) + 1,
           baseVersionId: v.id,
           status: "live",
@@ -439,12 +446,82 @@ async function correct(file: string, apply: boolean): Promise<number> {
       await tx.update(schema.productVersions).set({ status: "superseded" }).where(eq(schema.productVersions.id, v.id));
       await tx
         .update(schema.products)
-        .set({ currentVersionId: nv!.id, categoryId, searchText: normalize(`${v.name} ${v.brand} ${cats.get(categoryId) ?? ""}`).slice(0, 500), updatedAt: new Date() })
+        .set({ currentVersionId: nv!.id, categoryId, searchText: normalize(`${m.name} ${m.brand} ${cats.get(categoryId) ?? ""}`).slice(0, 500), updatedAt: new Date() })
         .where(eq(schema.products.id, p.id));
       await tx.insert(schema.auditLog).values({ action: "catalogue.record_corrected", actorId: null, target: `product:${p.id}`, metadata: { ...c } });
     });
   }
   console.log(`${apply ? "Corrected" : "Would correct"} ${done} of ${list.length} products.${apply ? "" : " Dry run: add --apply."}`);
+  return 0;
+}
+
+/**
+ * Merges records of the same product (merges.json: { merges: [{ from, into, why }] }). First the
+ * surviving record takes what the other has and it lacks (a value, an ingredient list, a "may
+ * contain" statement), so nothing is lost; then `from` redirects to `into` the way an admin's
+ * merge does (catalogue-admin.ts mergeProducts): both barcodes keep working, saved items follow.
+ * Only for records with the same panel: two pack sizes with their own data stay two records.
+ */
+async function merge(file: string, apply: boolean): Promise<number> {
+  const list = (JSON.parse(readFileSync(file, "utf8")) as { merges: { from: string; into: string; why: string }[] }).merges;
+  const db = await getDb();
+  const load = async (id: string) => {
+    const [p] = await db.select().from(schema.products).where(eq(schema.products.id, id)).limit(1);
+    const [v] = p?.currentVersionId ? await db.select().from(schema.productVersions).where(eq(schema.productVersions.id, p.currentVersionId)).limit(1) : [];
+    return p && v ? { p, v } : null;
+  };
+  const KEYS = ["energyKcal", "fatG", "saturatesG", "sugarsG", "saltG", "carbsG", "proteinG", "fibreG"] as const;
+  let done = 0;
+  for (const m of list) {
+    const from = await load(m.from);
+    const into = await load(m.into);
+    if (!from || !into || from.p.mergedIntoId || into.p.mergedIntoId || into.p.status === "rejected" || from.p.status === "verified" || into.p.status === "verified") {
+      console.log(`  skipped ${m.from} -> ${m.into}: not found, already merged, archived or pack-checked`);
+      continue;
+    }
+    const v = into.v;
+    const gain = Object.fromEntries(KEYS.filter((k) => !has(v[k]) && has(from.v[k])).map((k) => [k, from.v[k]]));
+    const ingredientsText = v.ingredientsText.trim() ? v.ingredientsText : from.v.ingredientsText;
+    const mayContain = v.mayContain.trim() ? v.mayContain : from.v.mayContain;
+    const gained = [...Object.keys(gain), ...(ingredientsText !== v.ingredientsText ? ["ingredients"] : []), ...(mayContain !== v.mayContain ? ["mayContain"] : [])];
+    done++;
+    console.log(`  ${from.v.name.slice(0, 34)} [${m.from}] -> ${v.name.slice(0, 34)} [${m.into}]${gained.length ? `; the survivor gains ${gained.join(", ")}` : ""}`);
+    if (!apply) continue;
+    if (gained.length) {
+      const { id: _id, versionNo, createdAt: _c, ...rest } = v;
+      void _id;
+      void _c;
+      const merged = { ...v, ...gain } as typeof v;
+      const ingredients = ingredientsText ? parseIngredients(ingredientsText).items.map((i) => i.text) : [];
+      const extra = { ...(v.extra ?? {}) };
+      if (!has(extra.sodium_mg) && has(merged.saltG)) extra.sodium_mg = Math.round((merged.saltG / 2.5) * 1000);
+      await db.transaction(async (tx) => {
+        const all = await tx.select({ n: schema.productVersions.versionNo }).from(schema.productVersions).where(eq(schema.productVersions.productId, into.p.id));
+        const [nv] = await tx
+          .insert(schema.productVersions)
+          .values({
+            ...rest,
+            ...gain,
+            ingredientsText,
+            mayContain,
+            extra,
+            notes: [...v.notes, `Missing ${gained.includes("ingredients") ? "ingredient list" : "values"} taken on ${today()} from another record of this product (barcode ${from.p.barcode ?? "none"}), merged into this one. Not checked against the pack.`],
+            completeness: completenessOf({ name: v.name, brand: v.brand, packSize: v.packSize, ingredients, nutr: { energy_kcal: merged.energyKcal, fat_g: merged.fatG, saturates_g: merged.saturatesG, sugars_g: merged.sugarsG, salt_g: merged.saltG }, categoryId: v.categoryId }),
+            versionNo: Math.max(versionNo, ...all.map((x) => x.n)) + 1,
+            baseVersionId: v.id,
+            status: "live",
+            needsSecondReview: false,
+            source: v.source === "foodinfo" ? "import" : v.source,
+          })
+          .returning({ id: schema.productVersions.id });
+        await tx.update(schema.productVersions).set({ status: "superseded" }).where(eq(schema.productVersions.id, v.id));
+        await tx.update(schema.products).set({ currentVersionId: nv!.id, updatedAt: new Date() }).where(eq(schema.products.id, into.p.id));
+      });
+    }
+    const r = await mergeProducts({ role: "admin", userId: null } as unknown as Parameters<typeof mergeProducts>[0], m.from, m.into);
+    if (!r.ok) console.log(`    not merged: ${r.error}`);
+  }
+  console.log(`${apply ? "Merged" : "Would merge"} ${done} of ${list.length} records.${apply ? "" : " Dry run: add --apply."}`);
   return 0;
 }
 
@@ -461,7 +538,8 @@ async function main(): Promise<number> {
   if (cmd === "apply" && a) return applyFound(a, apply);
   if (cmd === "estimate" && a) return estimate(a, apply);
   if (cmd === "correct" && a) return correct(a, apply);
-  console.error("Usage: restore <export.json> [--apply] | off <export.json> <found.json> | foodinfo <export.json> <cache.json> <found.json> | apply <found.json> [--apply] | estimate <export.json> [--apply] | correct <corrections.json> [--apply]");
+  if (cmd === "merge" && a) return merge(a, apply);
+  console.error("Usage: restore <export.json> [--apply] | off <export.json> <found.json> | foodinfo <export.json> <cache.json> <found.json> | apply <found.json> [--apply] | estimate <export.json> [--apply] | correct <corrections.json> [--apply] | merge <merges.json> [--apply]");
   return 2;
 }
 

@@ -1,0 +1,134 @@
+{
+ "merges": [
+  {
+   "from": "off-0075024298399",
+   "into": "fi-6156000298399",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-6156000032290",
+   "into": "fi-6154000041540",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-6154000041625",
+   "into": "fi-6154000060435",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-3227134041625",
+   "into": "fi-6154000060435",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-6151100054753",
+   "into": "off-6151100052186",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-8850187003118",
+   "into": "off-8850187400030",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-6156000147451",
+   "into": "off-6156000147482",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-6151100037879",
+   "into": "fi-6151100039279",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-6151100032973",
+   "into": "off-6151100037312",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-6151100035646",
+   "into": "off-6151100037312",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-6151100030269",
+   "into": "off-6151100037312",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-6151100038678",
+   "into": "off-6151100037312",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-6151100038654",
+   "into": "off-6151100039392",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-6151100033239",
+   "into": "off-6151100039392",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-6151100038005",
+   "into": "off-6151100038203",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-6033000683113",
+   "into": "off-6151100038203",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-6151100032454",
+   "into": "off-6151100038203",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-6151100039378",
+   "into": "off-6151100038203",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-6151100038937",
+   "into": "off-6151100038517",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-6151100032393",
+   "into": "off-6151100038517",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-6151100037985",
+   "into": "off-6151100038494",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-6151100038289",
+   "into": "off-6151100034786",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-6156000051154",
+   "into": "off-6156000051147",
+   "why": "The same product with the same nutrition panel under another barcode."
+  },
+  {
+   "from": "off-6033000681379",
+   "into": "off-6151100031426",
+   "why": "The same water under another barcode; this record was unfiled and its ingredient text was a mineral analysis."
+  },
+  {
+   "from": "off-0800800209869",
+   "into": "off-6156000209869",
+   "why": "The same product; the other record's barcode is a misread of this one."
+  },
+  {
+   "from": "off-0608887089158",
+   "into": "off-6153400011405",
+   "why": "The same product with the same nutrition panel under another barcode."
+  }
+ ]
+}
