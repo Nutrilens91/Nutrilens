@@ -5,10 +5,11 @@ import { completenessView } from "@/lib/completeness";
 import r from "./result.module.css";
 import type { Advice } from "@/server/ai-advice";
 import type { DayContext } from "@/server/personal-context";
+import { AiReview } from "./ai-advice";
 import { BetterOptions, optionCount } from "./better-options";
 import { DayFitCard } from "./day-fit";
 import { OffersSlot } from "./offers-slot";
-import { FoodinfoAttribution, IngredientsPanel, NutritionPanel, OffAttribution, ProductFacts, ProductHero, SourceBadge, StatusCard } from "./product-panels";
+import { FoodinfoAttribution, IngredientsPanel, NutritionPanel, OffAttribution, ProductFacts, ProductHero, StatusCard } from "./product-panels";
 import { ShareButton } from "./share-button";
 import s from "./ui.module.css";
 
@@ -47,7 +48,7 @@ export function ResultView({
    * product that could be rated leads with the verdict for the amount they will eat, and the
    * per-100 g rating moves into a fold below. `scanId`: a stored result, so the amount can be logged.
    */
-  day?: { ctx: DayContext; scanId?: string } | null;
+  day?: { ctx: DayContext; scanId?: string; /** Already in the food log from this result: the card then speaks of one more. */ logged?: boolean } | null;
   /**
    * The allergies, intolerances and avoid words this result was checked against, by name. Only
    * when the profile hasn't changed since: then "nothing found" can be said about each.
@@ -102,7 +103,7 @@ export function ResultView({
       {allergyStop.length > 0 && (
         <section className={r.hardStop} role="alert" aria-labelledby="hard-stop">
           <h2 id="hard-stop" className={r.hardStopTitle}>
-            Not suitable for you: don&apos;t eat this
+            Not suitable for {who ?? "you"}: don&apos;t {p.kind === "drink" ? "drink" : "eat"} this
           </h2>
           <ul>
             {allergyStop.map((e) => (
@@ -115,10 +116,11 @@ export function ResultView({
         </section>
       )}
       <ProductHero product={p}>
-        <p className={s.row3}>
-          <SourceBadge product={p} />
-          {p.barcode && <span className={`${s.note} ${s.mono}`}>Barcode {p.barcode}</span>}
-        </p>
+        {p.barcode && (
+          <p className={s.row3}>
+            <span className={`${s.note} ${s.mono}`}>Barcode {p.barcode}</span>
+          </p>
+        )}
       </ProductHero>
 
       <div className={s.split}>
@@ -128,15 +130,17 @@ export function ResultView({
             <>
               {a.status === "caution" && <StatusCard assessment={a} packNote shownAbove={allergyStop} />}
               {/* The verdict for the amount they will eat, today; the next steps sit in its row. */}
-              <DayFitCard ctx={dayLead.ctx} scanId={dayLead.scanId} poor={label === "Poor match"}>
+              <DayFitCard ctx={dayLead.ctx} scanId={dayLead.scanId} logged={dayLead.logged} poor={label === "Poor match"} caution={a.status === "caution"}>
                 {better > 0 || nextStep || actions ? steps : null}
               </DayFitCard>
               {nothingFound && (
                 <p className={r.checked} role="note">
+                  {/* Their profile first, then what was found (tester feedback 2026-12-23). */}
                   <strong>
-                    {checkedFor!.join(", ").replace(/^./, (c) => c.toUpperCase())}: nothing found.
-                  </strong> Not in the ingredients or the &ldquo;may contain&rdquo; line. This
-                  check is done by fixed rules, never by AI. Still read the pack: recipes change.
+                    {who ? `${who}'s` : "Your"} health profile says to avoid {new Intl.ListFormat("en", { type: "conjunction" }).format(checkedFor!)}. None found in this product.
+                  </strong>{" "}
+                  NutriLens checked the ingredients and the &ldquo;may contain&rdquo; line, by fixed rules, never by AI. Still read the
+                  pack: recipes change.
                 </p>
               )}
               {/* The rating per 100 g (or per portion), with its reasons: open when the ingredients
@@ -158,15 +162,21 @@ export function ResultView({
               {(better > 0 || nextStep || actions) && <div className={r.nextStep}>{steps}</div>}
             </>
           )}
+          {/* The AI's own review, when it raised something the rules did not (ai-advice.tsx). */}
+          {why && <AiReview advice={why} who={who} />}
           {/* The log sits with the buttons it belongs to, before the optional explanation
               (tester feedback 2026-12-23: the button for logging food was hard to find). */}
           {afterStatus}
-          {explain}
+          {/* Advice already written for them comes first. The offers to switch AI on or ask for an
+              explanation wait until after the better options, so the page isn't two opt-in boxes
+              deep before it gets to them. */}
+          {why && explain}
 
           {/* Order (fix list 2026-11-28): verdict and reasons, options and where to buy, nutrition, then the rest. */}
           <BetterOptions snap={snap} show="options" impressionId={impressionId} why={why} who={who} />
           {/* Offers are joined after ranking: nothing in them can change the result above (C1). */}
           {buyable && <OffersSlot product={p} />}
+          {!why && explain}
           {ask}
 
           {/* Full width each: the label table needs the room when it is opened. */}

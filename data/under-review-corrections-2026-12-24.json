@@ -1,0 +1,201 @@
+{
+ "corrections": [
+  {
+   "id": "fi-6154000084455",
+   "kind": "food",
+   "why": "A cooking oil was filed as a drink, so its values read as a concentrate's. It is filed as a food."
+  },
+  {
+   "id": "fi-6154000016494",
+   "kind": "food",
+   "why": "A cooking oil was filed as a drink, so its values read as a concentrate's. It is filed as a food."
+  },
+  {
+   "id": "fi-8993379261771",
+   "kind": "food",
+   "why": "A cooking oil was filed as a drink, so its values read as a concentrate's. It is filed as a food."
+  },
+  {
+   "id": "fi-6154000014933",
+   "kind": "food",
+   "why": "A cooking oil was filed as a drink, so its values read as a concentrate's. It is filed as a food."
+  },
+  {
+   "id": "fi-6154000015404",
+   "kind": "food",
+   "why": "A cooking oil was filed as a drink, so its values read as a concentrate's. It is filed as a food."
+  },
+  {
+   "id": "fi-8410300363231",
+   "kind": "food",
+   "why": "A mayonnaise sauce was filed as a drink. It is filed as a food."
+  },
+  {
+   "id": "off-6008155000498",
+   "kind": "food",
+   "categoryId": "milk-powder",
+   "why": "A milk powder was filed as liquid milk. It is filed as milk powder."
+  },
+  {
+   "id": "off-5011038025007",
+   "kind": "food",
+   "categoryId": "milk-powder",
+   "why": "A milk powder was filed as liquid milk. It is filed as milk powder."
+  },
+  {
+   "id": "off-7613037038057",
+   "kind": "food",
+   "why": "A cappuccino powder was filed as a ready-to-drink drink. It is filed as a food (powder)."
+  },
+  {
+   "id": "fi-6890761286812",
+   "kind": "food",
+   "why": "A glucose powder was filed as a ready-to-drink drink. It is filed as a food (powder)."
+  },
+  {
+   "id": "fi-6925806800927",
+   "clear": [
+    "carbsG"
+   ],
+   "why": "Carbohydrate (0.03 g) was lower than sugar (20 g), which cannot be right. Carbohydrate is taken off the record."
+  },
+  {
+   "id": "fi-6925806801849",
+   "clear": [
+    "energyKcal"
+   ],
+   "why": "Calories (1042 per 100 ml) were more than pure fat has. Calories are taken off the record."
+  },
+  {
+   "id": "off-6151100039392",
+   "dropServing": true,
+   "why": "The serving size on record (100 g) was a placeholder, not a real serving. It is taken off."
+  },
+  {
+   "id": "off-7612100005569",
+   "dropServing": true,
+   "why": "The serving size on record (200 g) was a placeholder, not a real serving. It is taken off."
+  },
+  {
+   "id": "off-6008155011470",
+   "dropServing": true,
+   "why": "The serving size on record (100 g) was a placeholder, not a real serving. It is taken off."
+  },
+  {
+   "id": "off-8715000998630",
+   "dropServing": true,
+   "why": "The serving size on record (100 g) was a placeholder, not a real serving. It is taken off."
+  },
+  {
+   "id": "off-6008155011708",
+   "dropServing": true,
+   "why": "The serving size on record (100 g) was a placeholder, not a real serving. It is taken off."
+  },
+  {
+   "id": "fi-9108644994493",
+   "clear": [
+    "saltG"
+   ],
+   "why": "Salt (52.75 g per 100 g of jam) cannot be right. Salt is taken off the record."
+  },
+  {
+   "id": "off-6154000041588",
+   "clear": [
+    "saltG"
+   ],
+   "why": "Salt (15.58 g per 100 g of spread) cannot be right. Salt is taken off the record."
+  },
+  {
+   "id": "fi-5449000002938",
+   "clear": [
+    "saltG"
+   ],
+   "why": "Salt (8 g per 100 ml of a soft drink) cannot be right. Salt is taken off the record."
+  },
+  {
+   "id": "off-6151100032454",
+   "clear": [
+    "saltG"
+   ],
+   "why": "Salt (3.5 g per 100 g) is far above what this product has. Salt is taken off the record."
+  },
+  {
+   "id": "off-6151100038005",
+   "clear": [
+    "saltG"
+   ],
+   "why": "Salt (5.8 g per 100 g) is far above what this product has. Salt is taken off the record."
+  },
+  {
+   "id": "off-6154000230517",
+   "clear": [
+    "energyKcal"
+   ],
+   "why": "Calories (58660 per 100 g) cannot be right. Calories are taken off the record."
+  },
+  {
+   "id": "off-6156000126142",
+   "clear": [
+    "saltG"
+   ],
+   "why": "Salt (1657 g per 100 g) cannot be right. Salt is taken off the record."
+  },
+  {
+   "id": "off-0714084860077",
+   "clear": [
+    "saltG"
+   ],
+   "why": "Salt (185.5 g per 100 g) cannot be right. Salt is taken off the record."
+  },
+  {
+   "id": "off-6151100030269",
+   "clear": [
+    "saltG"
+   ],
+   "why": "Salt (9 g per 100 g of cereal) cannot be right. Salt is taken off the record."
+  },
+  {
+   "id": "off-6156000306261",
+   "clear": [
+    "saltG"
+   ],
+   "why": "Salt (9.92 g per 100 g of cereal) cannot be right. Salt is taken off the record."
+  },
+  {
+   "id": "off-6008155007459",
+   "clear": [
+    "saltG"
+   ],
+   "why": "Salt (10 g per 100 g of milk powder) cannot be right. Salt is taken off the record."
+  },
+  {
+   "id": "off-6151100038852",
+   "clear": [
+    "saltG"
+   ],
+   "why": "Salt (0.06 g per 100 g of a seasoning cube) cannot be right: a cube is about half salt. Salt is taken off the record."
+  },
+  {
+   "id": "off-6151100032744",
+   "clear": [
+    "saltG"
+   ],
+   "why": "Salt (0.8 g per 100 g of a seasoning cube) cannot be right: salt is its first ingredient. Salt is taken off the record."
+  },
+  {
+   "id": "fi-6156000298399",
+   "categoryId": "cakes-pastries",
+   "why": "A sausage roll was filed under crisps and snacks. It is filed under cakes and pastries."
+  },
+  {
+   "id": "off-6001224302370",
+   "categoryId": "biscuits",
+   "why": "Rusks were filed under bread. They are filed under biscuits."
+  },
+  {
+   "id": "fi-3254474000005",
+   "categoryId": "uncategorised",
+   "why": "Canned sweet corn was filed under sweets and chocolate. It is taken out of that category."
+  }
+ ]
+}

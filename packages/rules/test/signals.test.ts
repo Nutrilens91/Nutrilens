@@ -153,7 +153,8 @@ describe("portion notes", () => {
   it("say how much of the daily salt limit one single pack gives", () => {
     const p = with_({ packSize: 70, nutr: { ...base.nutr, salt_g: 2.8 } });
     expect(assess(p, needs("hypertension")).evidence.map((e) => e.text)).toContain(
-      "A whole pack (70 g) has about 2 g of salt: 39% of the 5 g daily limit.",
+      // Against this person's own limit (3.75 g with high blood pressure), as "For you, today" does.
+      "A whole pack (70 g) has about 2 g of salt: 52% of your 3.75 g daily limit.",
     );
     expect(assess({ ...p, packSize: 1000 }, needs("hypertension")).evidence.some((e) => e.text.startsWith("A whole pack"))).toBe(false);
   });

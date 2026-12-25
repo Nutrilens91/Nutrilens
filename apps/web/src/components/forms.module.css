@@ -303,3 +303,35 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
+
+/* Onboarding: the three setup steps, with the current one marked (not by colour alone: it is
+   bold and underlined, and done steps carry a tick). */
+.progress {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.progressNow,
+.progressDone,
+.progressTodo {
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 38, 29, 0.18);
+  background: rgba(255, 253, 248, 0.55);
+  color: var(--nl-muted);
+}
+.progressNow {
+  font-weight: 700;
+  color: var(--nl-ink);
+  border: 2px solid var(--nl-sage-600);
+  background: var(--nl-sage-100);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.progressDone {
+  color: var(--nl-sage-ink);
+}

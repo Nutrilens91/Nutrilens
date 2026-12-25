@@ -1,7 +1,7 @@
 import { ORIGIN_WARNING, type Assessment, type Evidence, type HealthNeeds, type Product, type RulesConfig } from "@nutrilens/rules";
 import type { Tone } from "@nutrilens/ui";
 import { countryName, TRUST_EXPLAINED } from "@/lib/catalogue-quality";
-import { sourceBadge, trustOf, type CatalogueProduct, type IngredientChip } from "@/lib/catalogue-types";
+import { trustOf, type CatalogueProduct, type IngredientChip } from "@/lib/catalogue-types";
 import { foodinfoImageUrl } from "@/lib/foodinfo-image";
 import { ingredientChips, labelLines, matchLabel, oilTypes, toneForAssessment } from "@/lib/view";
 import r from "./result.module.css";
@@ -39,7 +39,47 @@ export function StatusCard({
   const lead = against.length ? against : shownAbove.length ? [] : reasons.filter((e) => e.code === "positive" || e.code === "clear");
   const rest = reasons.filter((e) => !lead.includes(e));
   const more = rest.length + dataLines.length;
-  const lede = verdictLede(assessment, label, shownAbove.length > 0, against.length > 0);
+  const lede = verdictLede(assessment, label, against.length > 0);
+  const moreFold = more > 0 && (
+    <details className={r.fold}>
+      <summary>More about this result ({more})</summary>
+      <div className={r.foldBody}>
+        <EvidenceGroups evidence={rest} />
+        {/* About the record, apart from the health verdict (Retest 1 N4, Retest 2). */}
+        {dataLines.length > 0 && (
+          <div role="note">
+            <p className={s.note}>About this record</p>
+            <ul className={s.evidence}>
+              {dataLines.map((e) => (
+                <li key={e.text}>{e.text}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </details>
+  );
+  // The allergy stop at the top of the page is the verdict (owner, 2026-12-24: one verdict, not a
+  // red box and then a second "Not suitable" card pointing back at it). What is left here is only
+  // what else counts against the product, with no second heading, score or "not suitable" line.
+  if (shownAbove.length > 0) {
+    if (!against.length && !foreign) return moreFold || null;
+    return (
+      <section className={s.card} aria-labelledby="also-has">
+        <h2 id="also-has" className={s.cardTitle}>
+          {against.length ? "This product also has" : "About this result"}
+        </h2>
+        <EvidenceGroups evidence={against} />
+        {foreign && (
+          <p className={r.originWarning} role="note">
+            <strong>Estimate: </strong>
+            {ORIGIN_WARNING}
+          </p>
+        )}
+        {moreFold}
+      </section>
+    );
+  }
   return (
     <section className={`${s.status} ${s[tone]}`} aria-labelledby="verdict">
       <div className={s.statusHead}>
@@ -67,25 +107,7 @@ export function StatusCard({
           {ORIGIN_WARNING}
         </p>
       )}
-      {more > 0 && (
-        <details className={r.fold}>
-          <summary>More about this result ({more})</summary>
-          <div className={r.foldBody}>
-            <EvidenceGroups evidence={rest} />
-            {/* About the record, apart from the health verdict (Retest 1 N4, Retest 2). */}
-            {dataLines.length > 0 && (
-              <div role="note">
-                <p className={s.note}>About this record</p>
-                <ul className={s.evidence}>
-                  {dataLines.map((e) => (
-                    <li key={e.text}>{e.text}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        </details>
-      )}
+      {moreFold}
       {packNote && (assessment.status === "not_suitable" || assessment.status === "caution") && (
         <p className={s.note}>
           Always check the physical pack too: recipes change. NutriLens gives product information, not medical advice.{" "}
@@ -98,10 +120,9 @@ export function StatusCard({
 
 /**
  * The verdict as a sentence about the person: their health profile first, then what the result
- * means for them. `above`: the deciding reasons are in the allergy stop at the top of the page.
- * `reasons`: reasons that count against it follow in this card.
+ * means for them. `reasons`: reasons that count against it follow in this card.
  */
-function verdictLede(a: Assessment, label: ReturnType<typeof matchLabel>, above: boolean, reasons: boolean): React.ReactNode {
+function verdictLede(a: Assessment, label: ReturnType<typeof matchLabel>, reasons: boolean): React.ReactNode {
   if (a.status === "not_assessed") return null;
   const why = reasons ? " Here is why:" : "";
   if (!a.personal) {
@@ -118,10 +139,7 @@ function verdictLede(a: Assessment, label: ReturnType<typeof matchLabel>, above:
     );
   }
   if (label === "Data under review") return "NutriLens is checking this product's data, so it can't be checked against your health profile yet. Read the pack.";
-  if (a.status === "not_suitable")
-    return above
-      ? `Based on your health profile, this product is not suitable for you, for the reasons in the red box at the top.${reasons ? " It also has:" : ""}`
-      : `Based on your health profile, this product is not suitable for you.${why}`;
+  if (a.status === "not_suitable") return `Based on your health profile, this product is not suitable for you.${why}`;
   if (a.status === "insufficient") return `There isn't enough information on record to check this product against your health profile.${why}`;
   if (a.status === "caution") return `Based on your health profile, take care with this product.${why}`;
   if (label === "Good match") return "Based on your health profile, this product is a good match for you.";
@@ -329,18 +347,9 @@ export function IngredientsPanel({ product, needs, chips, rules }: { product: Pr
   );
 }
 
-/** The one trust level every product shows (fix plan P0-07, P1-09). Hover or focus explains it. */
-export function SourceBadge({ product }: { product: Pick<CatalogueProduct, "status" | "source" | "trust"> }) {
-  const t = trustOf(product);
-  const cls = t === "pack_checked" ? s.badgeVerified : t === "auto_checked" ? s.badgeOff : s.badgeUnverified;
-  return (
-    <span className={cls} title={TRUST_EXPLAINED[t]}>
-      {sourceBadge(product)}
-    </span>
-  );
-}
-
 /**
+ * No badges on products (owner's decision, 2026-12-24): where the data comes from is said once, in
+ * a sentence, inside this fold.
  * Where the data comes from and how far to trust it, in one place (fix plan P0-07, P1-09,
  * P1-10, P2-15…P2-17): the trust level explained, the last-checked date, NAFDAC number, maker,
  * country of manufacture, marks on the pack and where it is sold.
@@ -355,7 +364,6 @@ export function ProductFacts({ product }: { product: CatalogueProduct }) {
         <h2 id="facts" className={s.cardTitle}>
           About this product
         </h2>
-        <SourceBadge product={product} />
       </summary>
       <div className={r.foldBody}>
       <p className={s.note}>{TRUST_EXPLAINED[t]}</p>

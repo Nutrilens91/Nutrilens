@@ -67,9 +67,6 @@ export async function OffSearchResults({
                   {where}
                 </span>
               </span>
-              <span className={s.resultLabels}>
-                <span className={s.badgeOff}>Community data</span>
-              </span>
             </>
           );
           return mode === "guest" ? (

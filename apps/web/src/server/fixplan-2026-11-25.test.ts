@@ -236,7 +236,8 @@ describe("against the real snapshot catalogue", () => {
     expect(r.total).toBeGreaterThan(100);
     expect(r.brands.map((b) => b.brand)).toContain("Dangote");
     expect(r.top.size).toBeGreaterThan(0);
-  });
+    // It assesses every product in the snapshot: seconds, more so with the whole suite running.
+  }, 30_000);
 
   it("migration 0013 flags the demo products", async () => {
     const [row] = await h.db.select({ demo: schema.products.isDemo }).from(schema.products).where(eq(schema.products.id, "noodles"));

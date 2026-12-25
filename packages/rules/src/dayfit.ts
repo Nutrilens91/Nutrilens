@@ -71,8 +71,9 @@ const WORDS = ["", "One", "Two", "Three"];
 const trim = (v: number) => String(Math.round(v * 10) / 10);
 
 /**
- * The amounts offered on a result. A pack someone finishes in one go: half, one, two. A bigger
- * pack: the label's serving when it gives one, otherwise 50, 100 and 200 g or ml. Foods used a
+ * The amounts offered on a result. The label's serving when the pack holds two or more of them.
+ * Otherwise a pack someone finishes in one go: half, one, two. A bigger pack: the label's serving
+ * when it gives one, otherwise 50, 100 and 200 g or ml. Foods used a
  * little at a time (a stock cube, a spoon of spread): one, two or three portions.
  */
 export function portionChoices(p: Pick<Product, "kind" | "packSize" | "servingSize" | "categoryId">): PortionChoices {
@@ -82,6 +83,12 @@ export function portionChoices(p: Pick<Product, "kind" | "packSize" | "servingSi
   const small = portionFor(p);
   if (small) return { choices: times(small.size, "portion", "portions"), initial: 0, note: `A portion is ${small.label}.` };
   const pack = p.packSize;
+  const serving = p.servingSize;
+  const servings = (size: number): PortionChoices => ({ choices: times(size, "serving", "servings"), initial: 0, note: `A serving is ${trim(size)} ${unit}, from the label.` });
+  // The label's own serving wins when the pack holds two or more of them: a 150 g box of crackers
+  // with a 30 g serving isn't eaten whole (AI test, 2026-12-24). A 70 g pack of noodles whose
+  // serving is the pack stays "1 pack".
+  if (hasValue(serving) && serving > 0 && serving <= 500 && hasValue(pack) && pack >= serving * 2) return servings(serving);
   if (hasValue(pack) && pack > 0 && pack <= maxWholePack(p.kind))
     return {
       choices: [
@@ -92,9 +99,7 @@ export function portionChoices(p: Pick<Product, "kind" | "packSize" | "servingSi
       initial: 1,
       note: `A pack is ${trim(pack)} ${unit}.`,
     };
-  const serving = p.servingSize;
-  if (hasValue(serving) && serving > 0 && serving <= 500)
-    return { choices: times(serving, "serving", "servings"), initial: 0, note: `A serving is ${trim(serving)} ${unit}, from the label.` };
+  if (hasValue(serving) && serving > 0 && serving <= 500) return servings(serving);
   const typical = TYPICAL_PORTION[p.categoryId];
   if (typical) return { choices: times(typical, "portion", "portions"), initial: 0, note: `No serving size on the label, so a portion is a typical ${typical} g.` };
   // Nothing to go on: plain amounts. A glass for a drink; for a food, 100 g is the label's own unit.
@@ -167,6 +172,12 @@ export interface DayFitOptions {
   poor?: boolean;
   /** Nutrients some entry logged today had no value for. */
   missing?: readonly TrackedNutrient[];
+  /**
+   * The result is a Caution (say, "may contain peanuts" for someone with a peanut allergy). The
+   * limits are still worth showing, but nothing here may read as "fine" or "good": the card sat
+   * under an allergy caution saying "Fine today" (AI test, 2026-12-24).
+   */
+  caution?: boolean;
 }
 
 /**
@@ -223,7 +234,7 @@ export function dayFit(per100: Nutrients, portion: PortionChoice, targets: Targe
   if (!lead)
     return {
       verdict,
-      headline: opts.poor ? "Within the limits today" : "A good choice for today",
+      headline: opts.caution ? "Inside the daily limits, but read the caution first" : opts.poor ? "Within the limits today" : "A good choice for today",
       because: `${portion.phrase} ${portion.plural ? "add" : "adds"} next to nothing to ${your} daily limits.`,
       bars,
       driver: null,
@@ -240,11 +251,17 @@ export function dayFit(per100: Nutrients, portion: PortionChoice, targets: Targe
         : `Too much ${name} for ${who ?? "you"} today`
       : verdict === "tight"
         ? b.total >= b.limit * NEAR_SHARE
-          ? `Fine once today, but it uses up ${your} ${name}`
-          : `Fine today, but it takes half of ${your} ${name}`
-        : opts.poor
-          ? "Within the limits today, in this amount"
-          : "A good portion for today";
+          ? opts.caution
+            ? `It would also use up ${your} ${name} for today`
+            : `Fine once today, but it uses up ${your} ${name}`
+          : opts.caution
+            ? `It would also take half of ${your} ${name} today`
+            : `Fine today, but it takes half of ${your} ${name}`
+        : opts.caution
+          ? "Inside the daily limits, but read the caution first"
+          : opts.poor
+            ? "Within the limits today, in this amount"
+            : "A good portion for today";
   const limitText = lead.target.personal && lead.target.basis
     ? `${cap(your)} ${LIMIT_NAME[n]} limit is ${dayAmount(n, b.limit)} a day, ${lead.target.basis}.`
     : `The general ${LIMIT_NAME[n]} limit is ${dayAmount(n, b.limit)} a day.`;

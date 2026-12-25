@@ -272,7 +272,7 @@ describe("M10: per-pack notes only for single-serve packs, with honest sugar wor
     expect(assess({ ...flour, packSize: 70 }, diabetes).evidence.some((e) => e.text.startsWith("A whole pack (70 g)"))).toBe(true);
     const drink = product({ kind: "drink", packSize: 500, nutr: { energy_kcal: 40, fat_g: 0, saturates_g: 0, sugars_g: 10, salt_g: 0 } });
     const t = assess(drink, diabetes).evidence.map((e) => e.text);
-    expect(t.some((x) => x.startsWith("A whole pack (500 ml) has about 50 g of sugars: 100% of the 50 g daily limit for free sugars."))).toBe(true);
+    expect(t.some((x) => x.startsWith("A whole pack (500 ml) has about 50 g of sugars: 200% of your 25 g daily limit for free sugars."))).toBe(true);
     expect(t.some((x) => /including any from milk or fruit/.test(x))).toBe(true);
   });
 

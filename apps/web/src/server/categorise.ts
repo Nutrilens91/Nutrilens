@@ -101,7 +101,7 @@ export const NOT_FOOD = "not a food";
 /** Tried in order against the folded name. */
 const NAME_RULES: readonly Rule[] = [
   // ---- Not filed: these come first so "hair growth oil" isn't a cooking oil.
-  skip(NOT_FOOD, /\b(soap|shampoo|conditioner|lotion|hair|skin ?white|skinwhite|skin doctor|toothpaste|close ?up|detergent|cleaner|des?infect\w*|air fresh\w*|deodorant|perfume|cussons|kojic|biore|dudu osun|sulfure?8|eye ?drops?|eyelear|gentamicin|cold spray|colorblock|book)\b/),
+  skip(NOT_FOOD, /\b(soap|shampoo|conditioner|lotion|hair|skin ?white|skinwhite|skin doctor|toothpaste|close ?up|detergent|cleaner|des?infect\w*|air fresh\w*|deodorant|perfume|cussons|kojic|biore|dudu osun|sulfure?8|eye ?drops?|eyelear|gentamicin|lip ?balm|honeybalm|uv gel|sunscreen|cold spray|colorblock|book)\b/),
   unrated("supplements", /\b(supplements?|nahrungserganzungsmittel|multivitamin|wellman|centrum|cellgevity|capsules?|cleanse|power c|vitamin c|metronei\w*)\b/),
   unrated("baby-food", /\b(cerelac|baby|infant|nutriben|materna|follow on)\b/),
   // Not when the name says there is no alcohol in it, and not cider vinegar.

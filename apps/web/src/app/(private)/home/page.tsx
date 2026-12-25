@@ -3,6 +3,8 @@ import Link from "next/link";
 import { isPersonal } from "@nutrilens/rules";
 import f from "@/components/forms.module.css";
 import s from "@/components/ui.module.css";
+import l from "@/components/log.module.css";
+import { WeekChart } from "@/components/week-chart";
 import { SignOutConfirm } from "@/components/sign-out-confirm";
 import { formatDay } from "@/lib/log-messages";
 import { needsChips } from "@/lib/needs-view";
@@ -35,12 +37,16 @@ export default async function HomePage() {
     logsFromLastHours(session, 7 * 24),
   ]);
   // Over a daily target this week (food tracking, owner feedback 2026-12-05): said on Home too.
-  const overThisWeek = week.length ? weekReport(week, needs).nutrients.filter((r) => r.status === "over") : [];
+  const weekly = week.length ? weekReport(week, needs) : null;
+  const overThisWeek = weekly ? weekly.nutrients.filter((r) => r.status === "over") : [];
   const personal = isPersonal(needs);
   const chips = needsChips(needs);
   // Getting started (owner feedback 2026-12-05: the journey didn't guide people): the three
   // steps that make NutriLens useful, shown until each is done.
   const latest = scans[0];
+  // One row a product, its latest result: checking the same thing twice filled Recent with
+  // repeats, the older ones marked "since changed". History still lists every check.
+  const recentScans = scans.filter((sc, i) => scans.findIndex((x) => x.productId === sc.productId) === i);
   const steps = [
     {
       done: chips.length > 0,
@@ -106,22 +112,42 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* Logging, one tap from Home (tester feedback 2026-12-23: the button for logging food was
+          hard to find). Before the first check, "Getting started" below says the same. */}
+      {scans.length > 0 && (
+        <Link href="/insights#how-log" className={s.listItem}>
+          <span>
+            <span className={s.listTitle}>Ate or drank something?</span>
+            <br />
+            <span className={s.listSub}>Log it to see your sugar, salt and calories for today.</span>
+          </span>
+          <span className={l.logIt}>Log it</span>
+        </Link>
+      )}
+
       {overThisWeek.length > 0 && (
         <section className={`${s.status} ${s.bad}`} aria-labelledby="week-warn">
           <p className={s.statusKicker}>From your food log, past 7 days</p>
           <h2 id="week-warn" className={s.cardTitle}>
             Above your daily target: {overThisWeek.map((r) => TRACKED_NAME[r.target.nutrient]).join(", ")}
           </h2>
-          <ul className={s.evidence}>
-            {overThisWeek.map((r) => (
+          {/* The same day-by-day chart as the food log, small (owner feedback 2026-12-24). Two at
+              most, so Recent stays near the top on a phone: the heading names them all. */}
+          <ul className={l.weekGrid}>
+            {overThisWeek.slice(0, 2).map((r) => (
               <li key={r.target.nutrient}>
-                {`${r.overDays.length === 1 ? "1 day" : `${r.overDays.length} days`} over your target of ${amountText(r.target.nutrient, r.target.amount)} a day`}
-                {r.contributors[0] ? `, mostly from ${r.contributors[0].productName}` : ""}.
+                <p>
+                  <strong>{TRACKED_NAME[r.target.nutrient].charAt(0).toUpperCase() + TRACKED_NAME[r.target.nutrient].slice(1)}:</strong>{" "}
+                  {`${r.lowerBound ? "at least" : "about"} ${amountText(r.target.nutrient, r.total ?? 0)} in the past 7 days. `}
+                  {`${r.overDays.length === 1 ? "1 day" : `${r.overDays.length} days`} over your target of ${amountText(r.target.nutrient, r.target.amount)} a day`}
+                  {r.contributors[0] ? `, mostly from ${r.contributors[0].productName}` : ""}.
+                </p>
+                <WeekChart report={r} dayKeys={weekly!.dayKeys} compact />
               </li>
             ))}
           </ul>
           <p>
-            <Link href="/insights#week">See what to change</Link>
+            <Link href="/insights#week">{overThisWeek.length > 2 ? "See all of them, and what to change" : "See what to change"}</Link>
           </p>
         </section>
       )}
@@ -182,7 +208,7 @@ export default async function HomePage() {
             )}
             {scans.length > 0 && (
               <ul className={s.cardGrid}>
-                {scans.map((sc) => (
+                {recentScans.map((sc) => (
                   <li key={sc.id}>
                     <Link href={`/scans/${sc.id}`} className={s.listItem}>
                       <span>

@@ -125,6 +125,22 @@ describe("for you, today", () => {
   it("doesn't call a Poor match a good portion", () => {
     expect(dayFit(NOODLES, half, targets, eaten, { poor: true })!.headline).toBe("Within the limits today, in this amount");
   });
+  it("never says fine or good under a caution (AI test 2026-12-24)", () => {
+    // "May contain peanuts" for someone with a peanut allergy: the card sat under it saying "Fine today".
+    const heads = [half, one, pack().choices[2]!].map((c) => dayFit(NOODLES, c, targets, {}, { caution: true })!.headline);
+    for (const h of heads) expect(h).not.toMatch(/fine|good/i);
+    expect(dayFit(NOODLES, one, targets, {}, { caution: true })!.headline).toBe("It would also take half of your salt today");
+    const water: Nutrients = { energy_kcal: 0, fat_g: 0, saturates_g: 0, sugars_g: 0, salt_g: 0.01 };
+    expect(dayFit(water, one, targets, {}, { caution: true })!.headline).toBe("Inside the daily limits, but read the caution first");
+  });
+  it("offers the label's serving when the pack holds two or more of them (AI test 2026-12-24)", () => {
+    // A 150 g box of crackers with a 30 g serving defaulted to the whole box.
+    const crackers = portionChoices({ kind: "food", packSize: 150, servingSize: 30, categoryId: "biscuits" });
+    expect(crackers.choices.map((c) => c.label)).toEqual(["1 serving", "2 servings", "3 servings"]);
+    expect(crackers.choices[crackers.initial]!.amount).toBe(30);
+    // A pack that is one serving stays a pack.
+    expect(portionChoices({ kind: "food", packSize: 70, servingSize: 70, categoryId: "noodles" }).choices[1]!.label).toBe("1 pack");
+  });
   it("has nothing to say without limits or label values", () => {
     expect(dayFit(NOODLES, one, dailyTargets({ conditions: ["infant"], sensitivities: [] }), {})).toBeNull();
     expect(dayFit({ energy_kcal: null, fat_g: null, saturates_g: null, sugars_g: null, salt_g: null }, one, targets, {})).toBeNull();

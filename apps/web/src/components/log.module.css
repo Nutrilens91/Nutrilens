@@ -147,6 +147,132 @@
   }
 }
 
+/* The week against the daily targets (food tracking, 2026-12-24): a bar a day for each nutrient. */
+.weekChart,
+.weekChartCompact {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 400px;
+}
+.weekChartCompact {
+  max-width: 320px;
+}
+/* Sage for what is within the target, the app's red for the part above it. Told apart by
+   lightness as well as hue (checked for colour-blind separation), and by the dashed line. */
+.weekWithin {
+  fill: #6b8560;
+}
+.weekOver {
+  fill: var(--nl-danger);
+}
+.weekNone {
+  fill: var(--nl-muted);
+  opacity: 0.45;
+}
+.weekBase {
+  stroke: rgba(31, 38, 29, 0.16);
+  stroke-width: 1;
+}
+.weekTarget {
+  stroke: var(--nl-ink-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.weekValue {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--nl-ink);
+}
+.weekDay,
+.weekDayToday {
+  font-size: 11px;
+  fill: var(--nl-muted);
+}
+.weekDayToday {
+  font-weight: 700;
+  fill: var(--nl-ink);
+}
+.weekLegend {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 12px;
+  color: var(--nl-muted);
+}
+.weekLegend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The week's one-line verdict: display type, but small enough for four nutrient names. */
+.weekTitle {
+  font-family: var(--nl-font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+/* A nutrient that is over or close: its name and status, then the words beside the chart. */
+.weekHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.weekBody {
+  display: grid;
+  gap: 14px;
+}
+.weekText,
+.weekFigure {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.weekText > p {
+  max-width: 62ch;
+}
+@media (min-width: 720px) {
+  .weekBody {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 400px);
+    gap: 24px;
+    align-items: start;
+  }
+  .weekFigure {
+    order: 2;
+  }
+}
+
+/* The nutrients within target, and the Home warning: small charts side by side. */
+.weekGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 18px 24px;
+}
+.weekGrid > li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 14px;
+}
+.weekGrid p {
+  margin: 0;
+}
+/* Charts line up along the bottom when the words above them run to different lengths. */
+.weekGrid > li > svg {
+  margin-top: auto;
+}
+
 /* "Log it" at the end of a recent product's row on the food log page. */
 .logIt {
   flex: none;

@@ -9,7 +9,7 @@ import { offSearchWanted } from "@/server/off-search";
 import { NotFoundProduct } from "./not-found-product";
 import { OffSearchResults } from "./off-search-results";
 import { PendingForm } from "./pending-form";
-import { Pill, ResultThumb, SourceBadge } from "./product-panels";
+import { Pill, ResultThumb } from "./product-panels";
 import s from "./ui.module.css";
 
 /**
@@ -33,6 +33,7 @@ export function SearchResults({
   foreignHidden = 0,
   basePath,
   barcode,
+  related,
 }: {
   q: string;
   /** What a search typed as a barcode found (B2 to B5). */
@@ -52,6 +53,8 @@ export function SearchResults({
   foreignHidden?: number;
   /** "/search" or "/browse", for the "show them" link. */
   basePath?: string;
+  /** Nothing matched the name: `results` are the other products of the kind of food searched for. */
+  related?: { categoryId: string; categoryName: string };
 }) {
   const personal = mode === "user" && needs && isPersonal(needs) ? needs : null;
   if (failed)
@@ -60,7 +63,8 @@ export function SearchResults({
         Search isn&apos;t working right now. Try again in a moment, or <Link href={scanHref}>scan the barcode</Link>.
       </p>
     );
-  const withOff = offSearchWanted(q, category || undefined, results.length, fuzzy);
+  // Other products of the same kind aren't matches: Open Food Facts is still asked for the name.
+  const withOff = offSearchWanted(q, category || undefined, results.length, fuzzy || !!related);
   const off = withOff ? (
     <Suspense
       key={q}
@@ -130,8 +134,18 @@ export function SearchResults({
     );
   return (
     <section className={s.stack} aria-live="polite" aria-label="Search results">
+      {related && (
+        <div className={s.card}>
+          <h2 className={s.cardTitle}>No product is named &ldquo;{q}&rdquo; yet</h2>
+          <p className={s.lead}>
+            These are the other products we have in {related.categoryName}. If yours isn&apos;t one of them,{" "}
+            <Link href={scanHref}>scan its barcode</Link> or <Link href="/scan/label">check it from a photo of the label</Link>.
+          </p>
+        </div>
+      )}
       <p className={s.note}>
         {results.length} {results.length === 1 ? "product" : "products"}
+        {related ? <> in {related.categoryName}</> : null}
         {endsIn ? <> with a barcode ending in {endsIn}</> : null}
         {fuzzy && q ? <> close to &ldquo;{q}&rdquo; (no exact match)</> : null}
         {personal ? ". Labels show how each fits your health needs; open one to see healthier options." : null}
@@ -168,7 +182,6 @@ export function SearchResults({
                 ) : (
                   <Pill tone={toneForGeneral(score)}>{generalLabel(score, p)}</Pill>
                 )}
-                <SourceBadge product={p} />
                 {p.soldInNigeria === false && <Pill tone="neutral">Not sold in Nigeria</Pill>}
             </span>
           </>

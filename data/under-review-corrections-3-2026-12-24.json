@@ -1,0 +1,30 @@
+{
+ "corrections": [
+  {
+   "id": "off-6008155005929",
+   "kind": "food",
+   "categoryId": "milk-powder",
+   "why": "A milk powder was filed as liquid milk. It is filed as milk powder."
+  },
+  {
+   "id": "fi-6154000119195",
+   "kind": "food",
+   "clear": [
+    "energyKcal"
+   ],
+   "why": "A cooking oil was filed as a drink, and its calories (357 per 100) cannot be right for an oil. It is filed as a food and the calories are taken off the record."
+  },
+  {
+   "id": "fi-6976500370155",
+   "kind": "food",
+   "clear": [
+    "energyKcal",
+    "sugarsG",
+    "saltG",
+    "carbsG",
+    "proteinG"
+   ],
+   "why": "The values on record (26.5 g sugar, 14.8 g salt) belong to another product, not a sesame oil. They are taken off the record."
+  }
+ ]
+}

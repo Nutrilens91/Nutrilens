@@ -31,10 +31,11 @@ export default async function SearchPage({ searchParams }: Props) {
   let failed = false;
   let foreignHidden = 0;
   let barcode: BarcodeSearch | undefined;
+  let related: { categoryId: string; categoryName: string } | undefined;
   // A full barcode we don't have is looked up outside as a scan is, with the scan's rate limit (B4).
   const lookupOutside = async () => rateLimit(`lookup:${await clientIp()}`, 120, 60);
   try {
-    ({ products: results, fuzzy, foreignHidden = 0, barcode } = await searchProducts(q, category || undefined, 20, { includeForeign: foreign, lookupOutside }));
+    ({ products: results, fuzzy, foreignHidden = 0, barcode, related } = await searchProducts(q, category || undefined, 20, { includeForeign: foreign, lookupOutside, related: true }));
   } catch {
     failed = true;
   }
@@ -56,6 +57,7 @@ export default async function SearchPage({ searchParams }: Props) {
         foreignHidden={foreignHidden}
         basePath="/search"
         barcode={barcode}
+        related={related}
       />
     </div>
   );

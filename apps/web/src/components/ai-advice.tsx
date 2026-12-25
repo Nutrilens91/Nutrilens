@@ -30,7 +30,7 @@ export function AdviceSection({ advice, who }: { advice: Promise<Advice | null>;
 
 async function Tips({ advice, who }: { advice: Promise<Advice | null>; who: string | null }) {
   const a = await advice;
-  if (!a) return <p className={s.note}>Advice isn&apos;t available right now. The result above is complete without it.</p>;
+  if (!a || !a.tips.length) return <p className={s.note}>Advice isn&apos;t available right now. The result above is complete without it.</p>;
   return (
     <>
       <ol className={r.tips}>
@@ -63,6 +63,43 @@ async function Tips({ advice, who }: { advice: Promise<Advice | null>; who: stri
         not medical advice.
       </p>
     </>
+  );
+}
+
+/**
+ * "AI review": concerns the AI raised on top of the rules' verdict (owner's decision, 2026-12-24:
+ * the rules decide and the AI may add caution). Straight under the verdict, and only when there
+ * is one. It can add a caution, never remove one or upgrade a verdict.
+ */
+export function AiReview({ advice, who }: { advice: Promise<Advice | null>; who?: string | null }) {
+  return (
+    <Suspense fallback={null}>
+      <Review advice={advice} who={who ?? null} />
+    </Suspense>
+  );
+}
+
+async function Review({ advice, who }: { advice: Promise<Advice | null>; who: string | null }) {
+  const concerns = (await advice)?.concerns ?? [];
+  if (!concerns.length) return null;
+  const avoid = concerns.some((c) => c.level === "avoid");
+  return (
+    <section className={`${s.status} ${avoid ? s.bad : s.warn}`} aria-labelledby="ai-review" role="note">
+      <div>
+        <p className={s.statusKicker}>AI review</p>
+        <h2 id="ai-review" className={s.statusLabel}>
+          {avoid ? `This may not suit ${who ?? "you"}` : "Take care with this one"}
+        </h2>
+      </div>
+      <ul className={s.evidence}>
+        {concerns.map((c) => (
+          <li key={c.about}>
+            <strong>{c.about}:</strong> {c.text}
+          </li>
+        ))}
+      </ul>
+      <p className={s.note}>The AI adds this on top of the result above. It can add a caution, never remove one. Check the pack.</p>
+    </section>
   );
 }
 

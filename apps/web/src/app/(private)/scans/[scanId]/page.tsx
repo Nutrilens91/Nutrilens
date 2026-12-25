@@ -172,7 +172,7 @@ export default async function ScanPage({ params, searchParams }: Props) {
       <ResultView
         snap={shown}
         live={false}
-        day={dayCtx ? { ctx: dayCtx, scanId: scan.id } : null}
+        day={dayCtx ? { ctx: dayCtx, scanId: scan.id, logged: entries.length > 0 } : null}
         // "Nothing found" is said only about the needs this result was checked against.
         checkedFor={who.personId || !scan.changed.profile ? [...needs.sensitivities.map((x) => SENSITIVITY_NAMES[x] ?? x), ...(needs.customAvoid ?? [])] : undefined}
         who={who.who}

@@ -37,7 +37,7 @@ The local database is seeded with the prototype's 6 demo products (never in prod
 
 Other barcodes are looked up in Open Food Facts (needs internet; set `OFF_DISABLED=1` to stop that). The camera needs `https` or `localhost`.
 
-It also gets the Open Food Facts snapshots, all **unverified**: 32 curated popular products and about 616 products Open Food Facts has for Nigeria (tagged Nigeria, barcode prefix 615, or brands sold here), many with missing details. In production, seed them with `DATABASE_URL=… npm run catalogue:seed-popular -w @nutrilens/web` or the admin button below. Refresh the Nigeria snapshot with `npm run catalogue:fetch-nigeria -w @nutrilens/web` (about 15 minutes, polite to Open Food Facts' rate limits), then commit `apps/web/src/server/nigeria-products.json`.
+It also gets the Open Food Facts snapshots, all **unverified**: 32 curated popular products and about 730 products Open Food Facts has for Nigeria (tagged Nigeria, barcode prefix 615, or brands sold here), many with missing details. In production, seed them with `DATABASE_URL=… npm run catalogue:seed-popular -w @nutrilens/web` or the admin button below. Refresh the Nigeria snapshot with `npm run catalogue:fetch-nigeria -w @nutrilens/web -- --add` (or `8-refresh-nigeria-products.cmd`, which also adds them to the local database): it keeps the snapshot and adds the foods Open Food Facts has gained that have a real name and enough of the label. It takes about 20 minutes, polite to Open Food Facts' rate limits. Then commit `apps/web/src/server/nigeria-products.json`. Without `--add` the whole snapshot is rebuilt.
 
 ### Adding products (staff)
 

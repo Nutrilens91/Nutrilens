@@ -1,0 +1,62 @@
+{
+ "corrections": [
+  {
+   "id": "off-6156000051161",
+   "set": {
+    "ingredientsText": "Wheat semolina, Vitamin Premix"
+   },
+   "why": "The ingredient text on record was unreadable. It is replaced with the list on the maker's page (fmnfoods.com)."
+  },
+  {
+   "id": "off-6154000102517",
+   "set": {
+    "ingredientsText": "Water, sugar, skimmed milk powder, fat filled powder, stabilizers (E1422, E466, E451(i), E331, E415, E440), lactic acid, citric acid, yoghurt flavour (nature identical), lactase, vitamin and mineral premix (vitamin A, vitamin B6, vitamin B12, vitamin D, zinc), yoghurt culture (Lactobacillus bulgaricus, Streptococcus thermophilus)"
+   },
+   "why": "The ingredient text on record was unreadable. It is replaced with the list read from the pack photo of FreshYo Sweetened (Open Food Facts, barcode 6154000102487)."
+  },
+  {
+   "id": "off-6156000209869",
+   "set": {
+    "ingredientsText": "Skimmed milk, buttermilk, palm oil, sucrose, soy lecithin, vitamin A, vitamin D3. Allergy advice: milk, soybeans"
+   },
+   "why": "The ingredient text on record was a nutrition table. It is replaced with the list on the other record of this product (barcode 0800800209869)."
+  },
+  {
+   "id": "off-7506475110754",
+   "set": {
+    "ingredientsText": "",
+    "mayContain": "milk, soy"
+   },
+   "why": "The ingredient text on record was a nutrition table, not a list. It is taken off; milk and soya are named on a listing of this formula (jumbo.cl)."
+  },
+  {
+   "id": "off-6156000010601",
+   "set": {
+    "ingredientsText": "Water, Milk, Sugar, Apple concentrate, CMC, Citric acid, Sodium citrate, Lactic acid, Potassium sorbate, Acesulfame-K, Aspartame (Source of Phenylalanine), Apple flavor, Milk flavor. Allergy advice: milk"
+   },
+   "why": "Two retailer listings of this drink name the sweeteners acesulfame-K and aspartame, which the list on record left out (mophethonline.com, gomed.ng). The list is replaced with theirs."
+  },
+  {
+   "id": "off-6154000067540",
+   "set": {
+    "mayContain": "wheat, soy, milk, sulphites"
+   },
+   "why": "A retailer's list for the vanilla variant has wheat, soya lecithin, whey (milk) and sodium metabisulphite, none of them on record; the variant of this record is unknown, so they are added as a precaution (mophethonline.com)."
+  },
+  {
+   "id": "off-6154000230517",
+   "set": {
+    "name": "Choc Oh Chocolate Spread",
+    "brand": "Golden Penny"
+   },
+   "why": "The name and brand on record (\"Choco Spread\", \"Golden Foods\") were wrong: the pack and the maker's page show Golden Penny Choc Oh."
+  },
+  {
+   "id": "off-6033000681379",
+   "set": {
+    "ingredientsText": ""
+   },
+   "why": "The ingredient text on record was a mineral analysis of the water, not an ingredient list. It is taken off."
+  }
+ ]
+}

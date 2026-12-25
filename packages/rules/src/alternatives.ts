@@ -1,5 +1,5 @@
 import { notAssessed } from "./scope";
-import { assess, band, formatNutrient, hasValue, matchLabel, NUTRIENT_LABEL, unitFor, weightsFor } from "./assess";
+import { assess, band, fatDominant, formatNutrient, hasValue, matchLabel, NUTRIENT_LABEL, unitFor, weightsFor } from "./assess";
 import { DEFAULT_RULES } from "./config";
 import { foreignIngredientLanguage } from "./language";
 import { findTerms, normalize } from "./lexicon";
@@ -200,8 +200,15 @@ export function eligible(
   if (!pool.length) return none("no_candidates");
 
   // 2. Usable data.
+  // Rules 2026.12.5: a product with no salt or no sugar value is rated now, but a rating with a
+  // gap in it is no ground for telling someone to buy it instead.
   const usable = pool.filter(
-    (q) => q.completeness >= rules.alternativeMinCompleteness && q.ingredients.length > 0 && !foreignIngredientLanguage(q.ingredients),
+    (q) =>
+      q.completeness >= rules.alternativeMinCompleteness &&
+      q.ingredients.length > 0 &&
+      !foreignIngredientLanguage(q.ingredients) &&
+      hasValue(q.nutr.salt_g) &&
+      (hasValue(q.nutr.sugars_g) || fatDominant(q)),
   );
   funnel.usable = usable.length;
   // Near matches stay in the scanned product's own category, whatever the pool.

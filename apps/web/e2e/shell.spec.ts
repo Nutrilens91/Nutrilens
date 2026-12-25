@@ -110,8 +110,9 @@ test("public product page works signed out", async ({ page }) => {
   const violations = watchCspViolations(page);
   await page.goto("/p/maltC");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Zero Sugar Malt");
-  // One trust level (fix plan P1-09): maltC is unchecked community data.
-  await expect(page.getByText("Community data").first()).toBeVisible();
+  // No badge (owner's decision, 2026-12-24): where the data comes from is a sentence in "About this product".
+  await page.locator("summary", { hasText: "About this product" }).click();
+  await expect(page.getByText("Entered by the public on a shared database").first()).toBeVisible();
   await page.locator("summary", { hasText: "Full nutrition label" }).click();
   await expect(page.locator("table").getByText("Not on label").first()).toBeVisible();
   expect(violations, violations.join("\n")).toEqual([]);

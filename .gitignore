@@ -2,6 +2,8 @@ node_modules/
 .next/
 out/
 coverage/
+# Not test output: the admin Catalogue coverage page.
+!apps/web/src/app/**/coverage/
 playwright-report/
 test-results/
 .lighthouseci/

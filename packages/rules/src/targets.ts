@@ -215,6 +215,8 @@ export interface NutrientReport {
   lowerBound: boolean;
   /** Days logged that had this value. */
   daysLogged: number;
+  /** Each day logged that had this value, oldest first: what the week's chart draws. */
+  daily: { day: string; amount: number }[];
   /** Days whose total went over the daily target. */
   overDays: { day: string; amount: number }[];
   /** The highest day. */
@@ -232,6 +234,8 @@ export interface NutrientReport {
 
 export interface IntakeReport {
   days: number;
+  /** The period's days (Nigerian calendar days), oldest first, ending today. */
+  dayKeys: string[];
   /** Entries in the period. */
   count: number;
   daysLogged: number;
@@ -328,6 +332,7 @@ function report(target: DailyTarget, window: readonly TrackedEntry[], before: re
       ...base,
       total: null,
       daysLogged: 0,
+      daily: [],
       overDays: [],
       peak: null,
       status: "no_data",
@@ -371,16 +376,24 @@ function report(target: DailyTarget, window: readonly TrackedEntry[], before: re
       : status === "near"
         ? `Keep an eye on ${name}: other meals add to it too.`
         : null;
-  return { ...base, total, daysLogged: dayList.length, overDays, peak, status, contributors, change, message, tip };
+  return { ...base, total, daysLogged: dayList.length, daily: dayList, overDays, peak, status, contributors, change, message, tip };
 }
 
 const RANK: Record<TrackStatus, number> = { over: 0, near: 1, ok: 2, no_data: 3 };
 
-/** What the log says over the last `days` days (default 7), against the person's targets. */
+/** 00:00 Nigerian time on the day `d` falls in. */
+const watDayStart = (d: Date): number => Date.parse(`${watDay(d)}T00:00:00+01:00`);
+
+/**
+ * What the log says over the last `days` days (default 7), against the person's targets.
+ * The days are whole Nigerian calendar days, today and the ones before it: the week's chart
+ * has one bar a day, and a rolling 7 × 24 hours would spill into an eighth.
+ */
 export function analyseIntake(entries: readonly TrackedEntry[], targets: Targets, opts: { days?: number; now?: Date } = {}): IntakeReport {
   const days = opts.days ?? 7;
   const now = (opts.now ?? new Date()).getTime();
-  const from = now - days * DAY_MS;
+  const from = watDayStart(new Date(now)) - (days - 1) * DAY_MS;
+  const dayKeys = Array.from({ length: days }, (_, i) => watDay(new Date(from + i * DAY_MS)));
   const window = inPeriod(entries, from, now + FUTURE_SLACK_MS);
   const before = inPeriod(entries, from - days * DAY_MS, from - 1);
   const nutrients = targets.applies
@@ -415,7 +428,7 @@ export function analyseIntake(entries: readonly TrackedEntry[], targets: Targets
         : `Your ${name} per day logged is up ${pct}% on the ${days} days before.`,
     );
   }
-  return { days, count: window.length, daysLogged: new Set(window.map((e) => watDay(e.eatenAt))).size, nutrients, frequent, patterns };
+  return { days, dayKeys, count: window.length, daysLogged: new Set(window.map((e) => watDay(e.eatenAt))).size, nutrients, frequent, patterns };
 }
 
 /** Today's totals (Nigerian time) against the targets: for "today so far" right after logging. */

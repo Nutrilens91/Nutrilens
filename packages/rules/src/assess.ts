@@ -6,7 +6,7 @@ import { findTerms } from "./lexicon";
 import { evaluateSignals, POSITIVE_RULES, SIGNAL_LEXICONS } from "./signals";
 import { evaluateExtended, SUGARY_DRINK_SUGAR } from "./extended";
 import { portionFor, portionView } from "./portion";
-import { clearImplausibleZeros, ORIGIN_WARNING, plausibilityIssues, UNDER_REVIEW_TEXT } from "./quality";
+import { clearImplausibleZeros, leadingSalt, leadingSugar, ORIGIN_WARNING, plausibilityIssues, UNDER_REVIEW_TEXT } from "./quality";
 import { abvFromName, ALCOHOL_NOT_SUITABLE, inferFromName } from "./infer";
 import { CONDITION_TITLES } from "./names";
 import { avoidConcepts, checkConcept, coveredBy, sameWord, type Concept, type WordLists } from "./vocabulary";
@@ -165,9 +165,15 @@ export function scoreWith(p: Product, w: Weights, rules: RulesConfig = DEFAULT_R
       // 2026-12-10: "Stock Cubes" with no salt value on record was rated Fair).
       // Priority fix list of 2026-12-10, item 4 (rules 2026.12.4): for any product, a rating
       // that leaves out salt or sugar says more than the record knows. No salt or sugar value
-      // means "Not enough data" (the fat-dominant case above aside).
-      const blocks = n === "sugars_g" || n === "salt_g";
-      missing.push({ n, weight: blocks ? Math.max(weight, rules.missingWeightLimit) : weight });
+      // meant "Not enough data" (the fat-dominant case above aside).
+      // Rules 2026.12.5 (the product owner's decision of 2026-12-24): none of that blocks any
+      // more. A missing salt or sugar value counts like any other missing value: the score is
+      // lost only when what is missing weighs as much as the limit (both values for everyone,
+      // or the one value a person's condition turns on). What is left is never Good (the gap
+      // cap in assess()), and the ingredient list stands in for the number (leadingSugar,
+      // leadingSalt there): the drink with sugar as its second ingredient is rated as high in
+      // sugar, the seasoning cube as high in salt.
+      missing.push({ n, weight });
       continue;
     }
     tw += weight;
@@ -608,6 +614,28 @@ export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = 
       score = limit;
       capped = true;
       evidence.push({ code: "capped", text: `Score capped at ${limit}% because ${why}.` });
+    }
+  }
+  // Rules 2026.12.5: with no sugar or salt value, the ingredient list says what the number
+  // can't. Sugar among the first three ingredients, salt among them, or a seasoning cube (about
+  // half salt) with no salt value: rated as high in it, so at most Poor.
+  if (!plainWater && score !== null) {
+    for (const m of s.missing) {
+      const cube = m.n === "salt_g" && p.categoryId === "seasoning-cubes";
+      const rank = m.n === "sugars_g" ? leadingSugar(p.ingredients) : m.n === "salt_g" ? leadingSalt(p.ingredients) : 0;
+      if (!cube && !rank) continue;
+      const word = NUTRIENT_LABEL[m.n].toLowerCase();
+      evidence.push({
+        code: "high",
+        text: cube
+          ? "No salt value on record, and a seasoning cube is about half salt: it is rated as high in salt."
+          : `No ${word} value on record, and ${m.n === "sugars_g" ? "sugar" : "salt"} is ingredient number ${rank}: it is rated as high in ${m.n === "sugars_g" ? "sugar" : "salt"}.`,
+      });
+      if (score > HIGH_PER_100_CAP) {
+        score = HIGH_PER_100_CAP;
+        capped = true;
+        evidence.push({ code: "capped", text: `Score capped at ${HIGH_PER_100_CAP}% because there is no ${word} value on record and the ingredient list says there is a lot of it.` });
+      }
     }
   }
   // No proof this is the Nigerian recipe (fix plan P0-01): a note about the data, shown first,

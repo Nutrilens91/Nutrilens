@@ -4,6 +4,15 @@ import type { RulesConfig } from "./types";
 import { ANY_RED_CAP } from "./types";
 
 /**
+ * Rules version 2026.12.5 (the product owner's decision of 2026-12-24): a product is rated even
+ * when its salt or its sugar value is missing. The missing value counts like any other gap: no
+ * score only when both are missing, or when the one missing is what the person's condition turns
+ * on (salt with high blood pressure, sugar with diabetes). The rating is never Good; with sugar
+ * or salt among the first three ingredients, or for a seasoning cube with no salt value, it is
+ * at most Poor ("rated as high in…"); and such a product is never offered as a better option.
+ * This reverses 2026.12.4 and the no-score parts of 2026.12.1 (drinks) and 2026.12.3 (cubes).
+ * Needs dietitian sign-off.
+ *
  * Rules version 2026.12.4 (priority fix list of 2026-12-10, item 4): a product with no salt or
  * no sugar value on record has no score ("Not enough data"), for a guest as for a profile; the
  * fat-dominant case (a margarine with no sugar on its label) is unchanged. Before, the gap was
@@ -144,7 +153,7 @@ import { ANY_RED_CAP } from "./types";
  * Local-language terms (marked "(local)") must be confirmed by native speakers before launch. Clinical sign-off by a registered dietitian is a launch gate.
  */
 export const DEFAULT_RULES: Readonly<RulesConfig> = Object.freeze<RulesConfig>({
-  version: "2026.12.4",
+  version: "2026.12.5",
   thresholds: {
     food: {
       sugars_g: [5, 22.5],

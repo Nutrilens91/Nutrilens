@@ -184,7 +184,8 @@ const MAX_PER_100: Readonly<Record<string, Partial<Record<NutrientKey, number>>>
   bread: { salt_g: 3 },
   "breakfast-cereals": { salt_g: 3 },
   "tomato-paste": { salt_g: 10 },
-  spreads: { salt_g: 4 },
+  // 5, not 4: two pack labels of Golden Penny Spread read 1.87 g sodium per 100 g, 4.68 g salt (2026-12-24).
+  spreads: { salt_g: 5 },
   "seasoning-cubes": { salt_g: 75 },
 };
 
@@ -212,7 +213,8 @@ const KCAL_RANGE: Readonly<Record<string, readonly [number, number]>> = {
   flour: [300, 420],
   "cooking-oil": [800, 900],
   sugar: [370, 405],
-  "milk-powder": [380, 560],
+  // From 340: skimmed milk powder has about 355 kcal (Arla Dano Slim, the maker's panel, 2026-12-24).
+  "milk-powder": [340, 560],
   snacks: [350, 600],
   confectionery: [300, 600],
   "soft-drinks": [0, 70],
@@ -248,6 +250,16 @@ const SUGAR_EXCLUSIONS = ["sugar free", "sugar-free", "no added sugar", "sugar a
 const SALT_FIRST = /^\s*(?:(?:iodi[sz]ed|sea|table|refined|cooking|rock)\s+)?salt\b(?!\s*(?:substitute|free))/i;
 const REDUCED_SUGAR = /\b(?:less|reduced|lower|low)[- ]sugar\b|\bhalf[- ]sugar\b/i;
 const ZERO_SUGAR = /\b(?:zero(?: sugar)?|diet|sugar[- ]?free|no sugar)\b/i;
+
+/** Where sugar stands among the first three ingredients (1 to 3), or 0 when it isn't there. */
+export function leadingSugar(ingredients: readonly string[]): number {
+  return ingredients.slice(0, 3).findIndex((i) => findTerms(matchText([i]), SUGAR_WORDS, SUGAR_EXCLUSIONS).length > 0) + 1;
+}
+
+/** Where salt itself stands among the first three ingredients (1 to 3), or 0 when it isn't there. */
+export function leadingSalt(ingredients: readonly string[]): number {
+  return ingredients.slice(0, 3).findIndex((i) => SALT_FIRST.test(i)) + 1;
+}
 
 export interface Sibling {
   name: string;

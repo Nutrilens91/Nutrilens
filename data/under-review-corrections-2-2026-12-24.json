@@ -1,0 +1,19 @@
+{
+ "corrections": [
+  {
+   "id": "off-6156000051512",
+   "clear": [
+    "energyKcal",
+    "carbsG"
+   ],
+   "why": "The values on record (20 kcal, 5 g carbohydrate) were for one cube, stored as per 100 g. They are taken off the record."
+  },
+  {
+   "id": "fi-9008442000320",
+   "clear": [
+    "energyKcal"
+   ],
+   "why": "The 203 on record was kilojoules stored as calories. It is taken off the record."
+  }
+ ]
+}

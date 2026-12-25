@@ -52,8 +52,8 @@ export default async function RulesPage() {
         </section>
       ))}
       <p className={s.note}>
-        Results also depend on the data: &quot;Checked against pack&quot; products were compared with the physical pack by a reviewer;
-        imported and community data can be wrong, and results say so. <Link href="/browse">Back to products</Link>
+        Results also depend on the data: some products were compared with the physical pack by a reviewer;
+        imported and community data can be wrong, so check the pack. <Link href="/browse">Back to products</Link>
       </p>
     </SignedInFrame>
   );

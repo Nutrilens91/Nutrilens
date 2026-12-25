@@ -1,0 +1,6408 @@
+{
+ "createdAt": "2026-12-24T17:49:51.977Z",
+ "products": [
+  {
+   "id": "off-42358015",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 33,
+    "energy_kj": 140,
+    "fat_g": 0,
+    "saturates_g": 0,
+    "sugars_g": 7,
+    "salt_g": null,
+    "sodium_mg": 9,
+    "carbs_g": 8,
+    "protein_g": 0,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.coca-cola.com/ng/en/brands/5alive"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Maker page, Pulpy Orange. Its panel and ingredients are identical to Cocopine Delight (likely page copy error for ingredients, not used); OFF entry repeats the wrong 125 kcal record.",
+   "replace": true
+  },
+  {
+   "id": "off-5449000258618",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Not on coca-cola.com/ng; OFF has only the same 93 kcal / 22 g carbs / 12 g sugars record. No trustworthy panel."
+  },
+  {
+   "id": "off-8410300366324",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "OFF repeats the record (318 kcal, carbs 7.8); carbs look wrong but no other Gino curry panel found."
+  },
+  {
+   "id": "fi-6154000084455",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Record (884 kcal, 100 fat, 50 sat) is a normal oil panel per 100 g; flag looks like a category/basis issue. No label page found; a World Nutrition study snippet lists Activa palm olein sat 50 g."
+  },
+  {
+   "id": "off-6151100056290",
+   "basis": "serving",
+   "servingSize": 250,
+   "values": {
+    "energy_kcal": 117,
+    "energy_kj": null,
+    "fat_g": 0,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 28,
+    "protein_g": 0,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.eatthismuch.com/calories/active-citrus-mixed-fruit-juice-2074185"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "User database entry for Chivita Active Citrus (assumed from name); 250 ml serving; no sugars, sodium or saturates."
+  },
+  {
+   "id": "fi-6291003161889",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No Alfa ketchup page with fat or saturates found."
+  },
+  {
+   "id": "fi-6925806800927",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 103,
+    "energy_kj": null,
+    "fat_g": 0.2,
+    "saturates_g": 0,
+    "sugars_g": 20.7,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 25.1,
+    "protein_g": 0.5,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.kraftheinz.com/en-GB/amoy/products/05000157156686-amoy-sweet-chilli-sauce"
+   ],
+   "match": "uncertain",
+   "market": "UK",
+   "evidence": "page",
+   "note": "UK pineapple recipe, NOT this HFCS recipe; only suggests record carbs 0.03 is wrong (sugars 20 and 101 kcal are close). No salt on page."
+  },
+  {
+   "id": "fi-6976500370155",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 828,
+    "energy_kj": 3404,
+    "fat_g": 91,
+    "saturates_g": 14,
+    "sugars_g": 0,
+    "salt_g": 0,
+    "sodium_mg": null,
+    "carbs_g": 0,
+    "protein_g": 0,
+    "fibre_g": null
+   },
+   "ingredientsText": "Sesame Oil (60%), Soyabean Oil (Contains Antioxidants E330, E304i)",
+   "mayContain": "Contains Sesame and Soyabean.",
+   "sources": [
+    "https://tuktukmart.co.uk/products/amoy-blended-sesame-oil-150ml",
+    "https://asiamarket.ie/special-days-of-the-year/amoy-blended-sesame-oil-150ml.html"
+   ],
+   "match": "uncertain",
+   "market": "UK",
+   "evidence": "page",
+   "note": "Amoy 150 ml blended sesame oil; Irish retailer gives 818 kcal, fat 91, carbs 0.7. Record figures (sugar 26.5, salt 14.8) look like a soy sauce.",
+   "heldBack": "another country's pack cannot replace a record whose values are wrong"
+  },
+  {
+   "id": "fi-6925806801849",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 120,
+    "energy_kj": 510,
+    "fat_g": 0.1,
+    "saturates_g": null,
+    "sugars_g": 24.8,
+    "salt_g": 15.8,
+    "sodium_mg": null,
+    "carbs_g": 28.6,
+    "protein_g": 1.3,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.sainsburys.co.uk/gol-ui/product/amoy-soy-sauce-dark-150ml",
+    "https://www.tesco.com/shop/en-GB/products/253778008"
+   ],
+   "match": "uncertain",
+   "market": "UK",
+   "evidence": "snippet",
+   "note": "UK recipe differs from record (record salt 19.77, carbs 11.09); do not overwrite salt. Fat shown as \"<0.1\"/0.1. Record 1042 kcal is wrong. Contains soya and wheat."
+  },
+  {
+   "id": "off-6154000119546",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No Apple & Pears soya oil label found (maker brand is Laziz)."
+  },
+  {
+   "id": "off-4100290002657",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 63.1,
+    "energy_kj": 271,
+    "fat_g": 3.5,
+    "saturates_g": 2.23,
+    "sugars_g": 4.6,
+    "salt_g": 0.1,
+    "sodium_mg": null,
+    "carbs_g": 4.6,
+    "protein_g": 3.3,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.arlapro.com/en-gb/product-catalogue/arla-whole-uht-milk-1l",
+    "https://world.openfoodfacts.org/api/v2/product/4100290002657.json"
+   ],
+   "match": "other_market",
+   "market": "UK",
+   "evidence": "page",
+   "note": "Arla UK long-life whole milk 1L, per 100 g; this pack is an export (OFF: Senegal) 500 ml. Contains milk."
+  },
+  {
+   "id": "off-6156000209869",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 500,
+    "energy_kj": 2100,
+    "fat_g": 28,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 39,
+    "protein_g": 23.5,
+    "fibre_g": null
+   },
+   "ingredientsText": "Skimmed milk, buttermilk (sweet), vegetable fat (palm oil), sucrose, soya lecithin, vitamin A, vitamin D3",
+   "mayContain": null,
+   "sources": [
+    "https://emekaonyiaaffiliatemarketing.blogspot.com/2024/07/dano-milk.html",
+    "https://www.jumia.com.gh/dano-cool-cow-instant-filled-milk-powder-400g-19701900.html"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Blog transcription of the label; carbs 39 (lactose 37 + sucrose 2) conflicts with record text (41: 36+5). No total sugars, saturates or salt. Milk and soy."
+  },
+  {
+   "id": "off-0800800209869",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 500,
+    "energy_kj": 2100,
+    "fat_g": 28,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 39,
+    "protein_g": 23.5,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://emekaonyiaaffiliatemarketing.blogspot.com/2024/07/dano-milk.html",
+    "https://www.jumia.com.gh/dano-cool-cow-instant-filled-milk-powder-400g-19701900.html"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Nothing new: no total sugars, saturates or salt anywhere (page gives lactose 37 + sucrose 2 only)."
+  },
+  {
+   "id": "off-6156000306261",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No label page. OFF repeats record; its salt 9.92 g (sodium 3.97 g) is implausible, probably a unit error."
+  },
+  {
+   "id": "off-8992628508155",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Barcode not found anywhere; no nutrition."
+  },
+  {
+   "id": "off-0603964010339",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "OFF only repeats the record (100 kcal entered with 1 g carbs); no label page."
+  },
+  {
+   "id": "fi-8410300363231",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No Nigerian Bama panel found (OFF 404); record values are plausible for mayonnaise per 100 g, flag looks like a category/basis issue."
+  },
+  {
+   "id": "off-8410300367673",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Unidentified Bana product; OFF has estimates only."
+  },
+  {
+   "id": "off-6153400011405",
+   "basis": "serving",
+   "servingSize": 21,
+   "values": {
+    "energy_kcal": 100,
+    "energy_kj": null,
+    "fat_g": 4,
+    "saturates_g": 2,
+    "sugars_g": 3,
+    "salt_g": null,
+    "sodium_mg": 40,
+    "carbs_g": 14,
+    "protein_g": 2,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": "Contains wheat (gluten). Produced in a facility that handles milk and soy.",
+   "sources": [
+    "https://www.eatthismuch.com/calories/cream-crackers-4099497",
+    "https://gomed.ng/product/beloxxi-cream-crackers-100g"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Record values are one 3-cracker (21 g) serving stored as per 100 g. Wheat/milk/soy statement missing from record.",
+   "replace": true
+  },
+  {
+   "id": "fi-0203020342031",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No trace of Bestes Soybean Powder Plus."
+  },
+  {
+   "id": "off-6152000500005",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No Big Bull label panel."
+  },
+  {
+   "id": "off-6156000144399",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No label nutrition (OFF marks it missing)."
+  },
+  {
+   "id": "off-6151100100030",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No Big Treat label nutrition."
+  },
+  {
+   "id": "off-0608887036084",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No product-specific panel; only generic finger millet."
+  },
+  {
+   "id": "fi-0608887031492",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 300,
+    "energy_kj": null,
+    "fat_g": 20,
+    "saturates_g": 6,
+    "sugars_g": 4,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 26,
+    "protein_g": 16,
+    "fibre_g": 10
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/api/v2/product/0608887031492.json"
+   ],
+   "match": "uncertain",
+   "market": "US",
+   "evidence": "page",
+   "note": "OFF same barcode (brand \"Benitta's Treats\") says sat 6 and carbs 26, record says 14 and 40; serving basis doubtful."
+  },
+  {
+   "id": "fi-0608887031522",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 300,
+    "energy_kj": null,
+    "fat_g": 18,
+    "saturates_g": 14,
+    "sugars_g": 10,
+    "salt_g": 0,
+    "sodium_mg": null,
+    "carbs_g": 38,
+    "protein_g": 12,
+    "fibre_g": 14
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/api/v2/product/0608887031522.json"
+   ],
+   "match": "uncertain",
+   "market": "UAE",
+   "evidence": "page",
+   "note": "OFF per 100 g (300 kcal, 150 per 50 g) agrees with record, though macros imply about 360 kcal; salt 0 derived from sodium 0."
+  },
+  {
+   "id": "fi-9108644994493",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "OFF 404 and no retailer page; record salt 52.75 g is clearly wrong."
+  },
+  {
+   "id": "off-8901233023724",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No salt for this recipe; retail sodium figures belong to newer lower-sugar Bournvita with unclear basis."
+  },
+  {
+   "id": "off-6130742000045",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No page with sugars or saturates."
+  },
+  {
+   "id": "off-8852116220016",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No label panel for Caprice Thai rice."
+  },
+  {
+   "id": "fi-9555764906354",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No new source for saturates or salt."
+  },
+  {
+   "id": "fi-6033000087737",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No Nigerian/West African Cerelac Maize sugars or saturates found; only other recipes. Open Food Facts sister barcode refused (429)."
+  },
+  {
+   "id": "fi-6156000285320",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No label sugars or saturates (Open Food Facts sugar is estimated). Record panel (237 kcal; fat+carbs+protein = 48 g) looks per serving, not per 100 g: check label."
+  },
+  {
+   "id": "fi-0180201379676",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 385,
+    "energy_kj": null,
+    "fat_g": 3.5,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": 55,
+    "carbs_g": 86,
+    "protein_g": 3.5,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.konga.com/product/checkers-4-in-1-custard-chocolate-milk-and-sugar-1kg-jar-6603092"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "snippet",
+   "note": "Konga 1kg chocolate 4-in-1 matches record figures (search summary only; page text empty). Shows \"Sugar-0g\" although sugar is an ingredient, so sugars left null. No saturates.",
+   "heldBack": "read only from a search summary"
+  },
+  {
+   "id": "fi-6154000248079",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://checkers.ng/pap/"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Maker page gives an unsized per-serving panel (340 kcal, protein 13.2, sugar 0.4) that conflicts with record; not used. Record salt 5 g looks suspicious."
+  },
+  {
+   "id": "off-6001001311885",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": 3389,
+    "fat_g": 91.6,
+    "saturates_g": 11.6,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 0,
+    "protein_g": 0,
+    "fibre_g": 0
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.checkers.co.za/product/checkers-housebrand-sunflower-seed-oil-2l-10158675EA"
+   ],
+   "match": "uncertain",
+   "market": "South Africa",
+   "evidence": "snippet",
+   "note": "Checkers housebrand sunflower oil 2L, per 100 g/ml (search summary; site refuses fetch); barcode not shown. kcal not stated there.",
+   "heldBack": "read only from a search summary"
+  },
+  {
+   "id": "off-6001224302370",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 428.6,
+    "energy_kj": 1793,
+    "fat_g": 14.7,
+    "saturates_g": null,
+    "sugars_g": 21,
+    "salt_g": 1.4,
+    "sodium_mg": 560,
+    "carbs_g": 66.7,
+    "protein_g": 8.3,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": "Made in a facility that uses Tree Nuts, Peanuts (statement cut off in source)",
+   "sources": [
+    "https://world.openfoodfacts.org/api/v2/product/6001224302370.json"
+   ],
+   "match": "exact",
+   "market": "South Africa",
+   "evidence": "page",
+   "note": "Record is correct: rusks are dry, so about 429 kcal is normal (category \"bread\" is wrong). Saturates not stated. Crowd-sourced. Peanut/tree nut facility warning."
+  },
+  {
+   "id": "off-0714084860077",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 237,
+    "energy_kj": null,
+    "fat_g": 6.5,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": 74.2,
+    "carbs_g": 34,
+    "protein_g": 7.7,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/api/v2/product/0782706100115.json"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Sister Checkers Milk Custard: sodium 74.2 mg (salt about 0.19 g), so record salt 185.5 is a mg figure. Crowd-sourced, and 48 g of macros suggests per serving, not per 100 g."
+  },
+  {
+   "id": "off-6151100059703",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Still no total sugars or saturates for Hollandia full cream evaporated milk. Contains milk."
+  },
+  {
+   "id": "off-6151100050014",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Supermart and searches give no panel; only an unsourced encyclopedia-style figure. No sugars or saturates."
+  },
+  {
+   "id": "off-6151100056306",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No salt or sodium stated anywhere checked. Contains milk."
+  },
+  {
+   "id": "off-6151100059741",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 53,
+    "energy_kj": 227.8,
+    "fat_g": 0,
+    "saturates_g": 0,
+    "sugars_g": 10.3,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 13.2,
+    "protein_g": 0.2,
+    "fibre_g": null
+   },
+   "ingredientsText": "Water, Sucrose, Pineapple Concentrate, Coconut Water, Skimmed Milk, Natural Flavour, Antioxidant (E300), Acidity Regulator (E330), Colour (E171)",
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/6151100056306",
+    "https://www.mynetdiary.com/food/calories-in-exotic-pineapple-and-coconut-nectar-juice-by-chi-ml-27804065-0.html",
+    "https://mophethonline.com/product/chivita-exotic-pineapple-and-coconut-nectar-fruit-juice-drink-1l/"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Panel from sister barcode 6151100056306 (same drink and ingredient list, crowd-sourced); no salt. A retailer 1L list adds colour E171 (titanium dioxide), not on record. Contains milk."
+  },
+  {
+   "id": "off-6154000256869",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 365,
+    "energy_kj": 1535,
+    "fat_g": 0,
+    "saturates_g": null,
+    "sugars_g": 73,
+    "salt_g": 0.01,
+    "sodium_mg": null,
+    "carbs_g": 90,
+    "protein_g": 0,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.fitatu.com/catalog/en/chupa-chups-xxl-lollipops-assorted-flavour-bubble-gum-filled-lollipop-29g--55064106",
+    "https://www.foodworld-xl.us/p/chupa-chups-xxl-bubblegum-25-lollipops"
+   ],
+   "match": "uncertain",
+   "market": "Europe",
+   "evidence": "snippet",
+   "note": "European XXL assorted gum lollipop, not the Nigerian apple one; do not apply."
+  },
+  {
+   "id": "off-6154000082079",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": 5.8,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://unisciencepub.com/wp-content/uploads/2026/05/The-Possible-Impact-of-Different-Pack-Sizes-of-Carbonated-Soft-Drinks-on-Sugar-Intake-in-Nigeria.pdf"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Nigerian on-pack label survey: Bigi 5.8 g/100 ml; a lab study says about 12. Conflicting, check label. Brand is Rite Foods, not Coca-Cola."
+  },
+  {
+   "id": "off-0414340313131",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 42,
+    "energy_kj": 180,
+    "fat_g": 0,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": 7.2,
+    "carbs_g": 10.6,
+    "protein_g": 0,
+    "fibre_g": 0
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.coca-cola.com/ng/en/brands/brand-coca-cola/product-coca-cola-original"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Coca-Cola Nigeria Original per 10 cl; sugars/saturates not stated. Barcode unconfirmed; record ingredients omit sugar (likely truncated)."
+  },
+  {
+   "id": "off-5449000297280",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 30,
+    "energy_kj": 128,
+    "fat_g": 0,
+    "saturates_g": null,
+    "sugars_g": 7.5,
+    "salt_g": null,
+    "sodium_mg": 2,
+    "carbs_g": 7.5,
+    "protein_g": 0,
+    "fibre_g": 0
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.coca-cola.com/ng/en/brands/brand-coca-cola/product-coca-cola-original",
+    "https://unisciencepub.com/wp-content/uploads/2026/05/The-Possible-Impact-of-Different-Pack-Sizes-of-Carbonated-Soft-Drinks-on-Sugar-Intake-in-Nigeria.pdf"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Less Sugar panel per 10 cl from Coke Nigeria; sugars 7.5 from Nigerian label survey (listed as \"Coke\"). Record sugar 19 is wrong. Record label text is a Rwanda pack. Contains sucralose.",
+   "replace": true
+  },
+  {
+   "id": "off-5449000293824",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 30,
+    "energy_kj": 128,
+    "fat_g": 0,
+    "saturates_g": null,
+    "sugars_g": 7.5,
+    "salt_g": null,
+    "sodium_mg": 2,
+    "carbs_g": 7.5,
+    "protein_g": 0,
+    "fibre_g": 0
+   },
+   "ingredientsText": "Carbonated water, Sugar, Caramel colour (150d), Phosphoric acid (acidulant), Cola flavour, Caffeine, Sucralose",
+   "mayContain": null,
+   "sources": [
+    "https://www.coca-cola.com/ng/en/brands/brand-coca-cola/product-coca-cola-original",
+    "https://unisciencepub.com/wp-content/uploads/2026/05/The-Possible-Impact-of-Different-Pack-Sizes-of-Carbonated-Soft-Drinks-on-Sugar-Intake-in-Nigeria.pdf"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Coke Nigeria Less Sugar page; sugars 7.5 from Nigerian label survey. Record 75 kcal / 19 g sugar is wrong.",
+   "replace": true
+  },
+  {
+   "id": "off-6151100023117",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 389,
+    "energy_kj": 1651,
+    "fat_g": 1.9,
+    "saturates_g": 1.7,
+    "sugars_g": 69,
+    "salt_g": 0.1,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.snappyshopper.co.uk/stores/premier-fairway-4740/category/multipack-sweets-880403/menuItem/mentos-fresh-cola-chewy-dragees-3-x-375g-16413717"
+   ],
+   "match": "other_market",
+   "market": "UK",
+   "evidence": "page",
+   "note": "UK Mentos Fresh Cola; carbs/protein not on page. Nigerian recipe may differ (rice starch)."
+  },
+  {
+   "id": "off-6008155011470",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 516,
+    "energy_kj": null,
+    "fat_g": 30,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": 0.4572,
+    "sodium_mg": null,
+    "carbs_g": 37.9,
+    "protein_g": 23.6,
+    "fibre_g": null
+   },
+   "ingredientsText": "Skimmed milk, Buttermilk, Vegetable fat, Sugar, Soya lecithin (E322), Vitamins (A, C, D, E, K, folic acid)",
+   "mayContain": "Allergens: milk, soybeans",
+   "sources": [
+    "https://world.openfoodfacts.org/api/v2/product/6008155009330.json"
+   ],
+   "match": "uncertain",
+   "market": "Benin",
+   "evidence": "page",
+   "note": "Different Cowbell milk (12g sachet, crowd-sourced; its 0 g sugars/saturates are wrong). Record problem is only a 100 g \"serving size\"."
+  },
+  {
+   "id": "off-6008155007459",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": "Strawberry flavour, Sugar, Creamer (Glucose syrup solids, Vegetable fat, Sodium caseinate, Stabilizers (E340, E452), Emulsifiers (E471, E472)), Fat filled milk powder (Skimmed milk powder, Vegetable fat), Soluble dietary fibre, Soy protein powder, Salt, Whey powder, Vitamins and minerals",
+   "mayContain": null,
+   "sources": [
+    "https://vetplanets.com/ng/product/cowbell-strawberry-instant-flavoured-milk-powder-sachet-14g-x-100/"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "snippet",
+   "note": "Ingredients for 14g sachet from search summary (page empty). MILK and SOY missing from record. No trustworthy panel; record salt 10 g is wrong.",
+   "heldBack": "read only from a search summary"
+  },
+  {
+   "id": "off-6008155011708",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 380,
+    "energy_kj": null,
+    "fat_g": 9.9,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": 0.55,
+    "sodium_mg": null,
+    "carbs_g": 67.7,
+    "protein_g": 5,
+    "fibre_g": 9.3
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/6008155011708/cowbell-chocolate-cowbelle"
+   ],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Only source is the same crowd-sourced entry (salt as on record). Values plausible; problem is only the 100 g \"serving size\". No sugars/saturates.",
+   "heldBack": "read only from a search summary"
+  },
+  {
+   "id": "off-6152110065968",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 356,
+    "energy_kj": 1512,
+    "fat_g": 0.5,
+    "saturates_g": 0.1,
+    "sugars_g": 0.1,
+    "salt_g": 0.67,
+    "sodium_mg": null,
+    "carbs_g": 88.7,
+    "protein_g": null,
+    "fibre_g": 0.6
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.tesco.com/shop/en-GB/products/322246171"
+   ],
+   "match": "uncertain",
+   "market": "UK",
+   "evidence": "snippet",
+   "note": "Checkers Vanilla Custard at Tesco (snippet; page refused); same ingredients, but record has no brand and barcode unconfirmed. Saturates and sugars shown as <0.1."
+  },
+  {
+   "id": "off-6154000164911",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No CWAY Amor Greek yoghurt label found; CWAY yoghurt results are Nutri-Yo only."
+  },
+  {
+   "id": "off-6156000010601",
+   "basis": "serving",
+   "servingSize": 500,
+   "values": {
+    "energy_kcal": 167,
+    "energy_kj": null,
+    "fat_g": 5,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": 50,
+    "carbs_g": 25,
+    "protein_g": 3,
+    "fibre_g": null
+   },
+   "ingredientsText": "Water, Milk, Sugar, Apple concentrate, CMC, Citric acid, Sodium citrate, Lactic acid, Potassium sorbate, Acesulfame-K, Aspartame (Source of Phenylalanine), Apple flavor, Milk flavor",
+   "mayContain": "Source of Phenylalanine",
+   "sources": [
+    "https://mophethonline.com/product/cway-nutri-milk-apple-flavor-drink-500ml/",
+    "https://gomed.ng/product/nutri-milk",
+    "https://www.mynetdiary.com/food/calories-in-nutri-milk-natural-apple-taste-by-cway-ml-21926152-0.html"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "snippet",
+   "note": "Apple 500ml. Ingredients read on retailer page (spelled \"Aspertane\"); ASPARTAME and acesulfame-K missing from record. Panel is from search summaries only (approximate/crowd)."
+  },
+  {
+   "id": "fi-6156000061009",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Dangote specification is an image only; no panel found."
+  },
+  {
+   "id": "fi-6152110052210",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No nutrition panel; maker site did not respond. Product is table salt."
+  },
+  {
+   "id": "off-6156000209913",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 475,
+    "energy_kj": 2000,
+    "fat_g": 21,
+    "saturates_g": 9.4,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": 200,
+    "carbs_g": 49,
+    "protein_g": 18,
+    "fibre_g": 3
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://dano.com.ng/dano-vitakids/"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Dano VitaKids page differs slightly from record (469 kcal, fibre 1.56); no sugars."
+  },
+  {
+   "id": "fi-5760466755566",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 505,
+    "energy_kj": 2110,
+    "fat_g": 28,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": 24,
+    "fibre_g": null
+   },
+   "ingredientsText": "Whole milk, Soy lecithin, Vitamin A, Vitamin D3",
+   "mayContain": "Contains: Soy",
+   "sources": [
+    "https://www.arla.ng/brands/arla-dano-full-cream-350g-25411/",
+    "https://dano.com.ng/dano-full-cream/"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Maker shows dashes for saturates, carbs, sugars, salt (lactose 39 g only). Also contains milk."
+  },
+  {
+   "id": "fi-5760466909143",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 500,
+    "energy_kj": 2100,
+    "fat_g": 28,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 39,
+    "protein_g": 23.5,
+    "fibre_g": null
+   },
+   "ingredientsText": "Skimmed milk, Buttermilk (sweet), Vegetable fat (palm oil), Sucrose, Soy lecithin, Vitamin A, Vitamin D3",
+   "mayContain": "Contains: Soy",
+   "sources": [
+    "https://www.arla.ng/brands/arla-dano-cool-cow-350g-25409/",
+    "https://dano.com.ng/dano-cool-cow/"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "No total sugars, saturates or salt (sucrose 2 g, lactose 37 g). Also contains MILK."
+  },
+  {
+   "id": "fi-5704310105169",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 355,
+    "energy_kj": 1500,
+    "fat_g": 0.9,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": 32,
+    "fibre_g": null
+   },
+   "ingredientsText": "Skimmed milk (spray dried, medium heat), Calcium carbonate, Soy lecithin, Vitamin A, Vitamin D3",
+   "mayContain": "Contains: Soy",
+   "sources": [
+    "https://www.arla.ng/brands/arla-dano-slim-400g-25412/",
+    "https://dano.com.ng/dano-slim/"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Record 355 kcal is CORRECT per maker (skimmed). Carbs/sugars/salt dashes (lactose 54 g). Also contains milk."
+  },
+  {
+   "id": "fi-6926768319465",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.carbmanager.com/food-detail/md:478d943fba60d7d5bebfc2942ed4d889/milk-soda-crackers"
+   ],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "Only a calorie app giving 60 kcal \"per 100 g\" (impossible, same as record); no true serving size or panel found."
+  },
+  {
+   "id": "fi-6154000016494",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 900,
+    "energy_kj": null,
+    "fat_g": 100,
+    "saturates_g": 50,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/6154000016678/devon-king-s-pz-wilmar-food-ltd"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "snippet",
+   "note": "Record values are right for cooking oil; the fault is the drink category/ml basis. Crowd-sourced 1L; a lab report disputes the saturates.",
+   "heldBack": "read only from a search summary"
+  },
+  {
+   "id": "fi-6154000015404",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 900,
+    "energy_kj": 3700,
+    "fat_g": 100,
+    "saturates_g": 50,
+    "sugars_g": 0,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 0,
+    "protein_g": 0,
+    "fibre_g": 0
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/400/001/6678/nutrition_en.7.full.jpg"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "1 L Devon King's label: record is right (per 100 g, not per 100 ml); the flag is a category/unit problem. Saturates printed as 'max'; salt line not visible."
+  },
+  {
+   "id": "fi-6156000216805",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "Nothing found for Dilish bean flour; record energy/carbs remain unverified."
+  },
+  {
+   "id": "fi-6156000216843",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://24hoursmarket.com/?p=20592"
+   ],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "Retailer page has no nutrition panel; record's carbs 107 g/100 g is impossible."
+  },
+  {
+   "id": "fi-6156000216829",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://24hoursmarket.com/?p=20594"
+   ],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "Retailer page has no nutrition panel; record is an impossible copy of the guinea corn one."
+  },
+  {
+   "id": "off-6970425862214",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": 2161,
+    "fat_g": 25.5,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": 261,
+    "carbs_g": 65.5,
+    "protein_g": 6.1,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/697/042/586/2214/nutrition_en.7.full.jpg"
+   ],
+   "match": "exact",
+   "market": null,
+   "evidence": "page",
+   "note": "Label photo read: no sugars, saturates or fibre printed (record's saturates 0 is not on the label; only trans fat 0 g is). Contains sodium pyrosulfite (sulphite)."
+  },
+  {
+   "id": "fi-5701215046375",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 335,
+    "energy_kj": 1382,
+    "fat_g": 35.1,
+    "saturates_g": 22,
+    "sugars_g": 2.9,
+    "salt_g": 0.1,
+    "sodium_mg": 26,
+    "carbs_g": 2.9,
+    "protein_g": 2,
+    "fibre_g": 0
+   },
+   "ingredientsText": "Cream made from cow's milk, stabiliser (E407 carrageenan)",
+   "mayContain": "Contains Milk",
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/570/121/504/6375/nutrition_en.15.full.jpg",
+    "https://www.emborg.com/product/natural-whipping-cream/"
+   ],
+   "match": "uncertain",
+   "market": "Middle East (English/Arabic 200 ml pack)",
+   "evidence": "page",
+   "note": "Label of same barcode; emborg.com gives 337 kcal, carbs 3.3, protein 2.1, salt 0.07. Record figures are normal for cream (not a concentrate).",
+   "heldBack": "another country's pack cannot replace a record whose values are wrong"
+  },
+  {
+   "id": "off-5704476602120",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": 275.44,
+    "fat_g": 3.13,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 5.4,
+    "protein_g": 3.99,
+    "fibre_g": null
+   },
+   "ingredientsText": "Water, milk solids non-fat, vegetable fat, emulsifier/stabilizers (E471, E401, E412, E441), culture (S. thermophilus, L. bulgaricus)",
+   "mayContain": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/570/447/660/2120/3.jpg",
+    "https://images.openfoodfacts.org/images/products/570/447/660/2120/ingredients_en.13.full.jpg"
+   ],
+   "match": "exact",
+   "market": null,
+   "evidence": "page",
+   "note": "Read from the pot (130 g, French/English pack): no saturates, sugars or salt printed. E441 is gelatine - worth flagging."
+  },
+  {
+   "id": "off-7700376040312",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": "Milk solids non-fat, sugar, vegetable fat, emulsifier/stabiliser (E401, E407, E410, E412, E466, E471), vanilla flavour, strawberry flavour, strawberry colour (E124)",
+   "mayContain": "May contain traces of Peanuts, Almonds, Wheat, Egg and Soy.",
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/770/037/604/0312/nutrition_en.19.full.jpg",
+    "https://images.openfoodfacts.org/images/products/770/037/604/0312/front_en.18.full.jpg",
+    "https://fanmilk.danone.com/content/dam/corp/local/zaf/2025/ssa/updated/GH%20FANICE.pdf"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "FanIce Vanilla Strawberry 450 ml (printed barcode 5704476040359). Record wrong: 'egg' is only may-contain, milk is contained. No Nigerian panel; Danone generic FanIce per 100 g (768.2 kJ, fat 9.0, carb 21.3, protein 1.7) not applied."
+  },
+  {
+   "id": "fi-5449000002938",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 36,
+    "energy_kj": 154,
+    "fat_g": 0,
+    "saturates_g": 0,
+    "sugars_g": 8.9,
+    "salt_g": 0.003,
+    "sodium_mg": null,
+    "carbs_g": 8.9,
+    "protein_g": 0,
+    "fibre_g": null
+   },
+   "ingredientsText": "Carbonated water, sugar, acidulants (E330, E296), stabilisers (modified food starch, E445, E444), preservative (sodium benzoate), orange flavour, non-nutritive sweeteners (acesulfame-K, sucralose), colourant (sunset yellow)",
+   "mayContain": null,
+   "sources": [
+    "https://www.coca-cola.com/ng/en/brands/fanta"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Maker's Nigeria page: salt 3 mg (record's 8 g is wrong); its sodium row shows 0 g. Page lists modified starch where record has acacia gum.",
+   "replace": true
+  },
+  {
+   "id": "off-6156000357324",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 78.8,
+    "energy_kj": 331,
+    "fat_g": 4.7,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 3.6,
+    "protein_g": 5.7,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/600/035/7324/nutrition_en.8.full.jpg"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Label photo read: no saturates, sugars or salt printed."
+  },
+  {
+   "id": "off-0891475002220",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/api/v2/product/0891475002220.json",
+    "https://www.myfitnesspal.com/food/calories/fearless-deepest-dark-chocolate-85-cacao-128770842"
+   ],
+   "match": "uncertain",
+   "market": "United States",
+   "evidence": "snippet",
+   "note": "Record per-100 g is probably about half the truth: it equals a 0.5-bar panel (140 kcal, fat 7, carbs 15) divided by 56.7 g, likely the whole bar. Needs pack check."
+  },
+  {
+   "id": "off-0891475002138",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.eatthismuch.com/calories/organic-super-chocolate-2092151"
+   ],
+   "match": "uncertain",
+   "market": "United States",
+   "evidence": "snippet",
+   "note": "Same suspected error: record 229 kcal x 56.7 g = 130 kcal, the figure listed for half a bar. Needs pack check."
+  },
+  {
+   "id": "off-6154000102517",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 62,
+    "energy_kj": null,
+    "fat_g": 1.1,
+    "saturates_g": null,
+    "sugars_g": 9,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 12,
+    "protein_g": 1.2,
+    "fibre_g": null
+   },
+   "ingredientsText": "Water, sugar, skimmed milk powder, fat filled powder, stabilizers (E1422, E466, E451(i), E331, E415, E440), lactic acid, citric acid, yoghurt flavour (nature identical), lactase, vitamin and mineral premix (vitamin A, vitamin B6, vitamin B12, vitamin D, zinc), yoghurt culture (Lactobacillus bulgaricus, Streptococcus thermophilus)",
+   "mayContain": "Allergen Caution: Contains Milk",
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/400/010/2487/nutrition_en.7.full.jpg",
+    "https://images.openfoodfacts.org/images/products/615/400/010/2487/ingredients_en.5.full.jpg",
+    "https://images.openfoodfacts.org/images/products/615/400/010/2517/ingredients_en.4.full.jpg"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Label of FreshYo Sweetened, sister barcode 6154000102487; this barcode's photo shows the same sweetened variant. Record's ingredient text is garbage; milk allergen missing."
+  },
+  {
+   "id": "off-6154000102470",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 69.5,
+    "energy_kj": null,
+    "fat_g": 1.1,
+    "saturates_g": null,
+    "sugars_g": 10.5,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 13.7,
+    "protein_g": 1.2,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": "Allergen Caution: Contains Milk",
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/400/010/2470/nutrition_en.18.full.jpg"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Label photo read: no saturates or salt printed."
+  },
+  {
+   "id": "off-6154000118198",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.supermart.ng/products/frolic-tomato-ketchup-625-g"
+   ],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "No nutrition published for Frolic ketchup (maker: Zaika Foods, per GS1 Nigeria search result)."
+  },
+  {
+   "id": "fi-6009822860049",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "Nothing found for Frutta mango."
+  },
+  {
+   "id": "off-0075024298399",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 334,
+    "energy_kj": null,
+    "fat_g": 11.4,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 51.4,
+    "protein_g": 10,
+    "fibre_g": null
+   },
+   "ingredientsText": "Wheat flour, vegetable fat, water, beef, salt, African red pepper, spices, preservatives (sodium sulphite and sorbic acid), monosodium glutamate, colour (E127, E150), vitamin B1, vitamin B2, folic acid, zinc, iodine, iron",
+   "mayContain": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/007/502/429/8399/nutrition_en.21.full.jpg"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Label photo read: record figures are exactly what the pack prints (per 100 g); pack states no saturates, sugars, salt or fibre. Photo shows barcode 6156000298399."
+  },
+  {
+   "id": "fi-6156000298399",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 334,
+    "energy_kj": null,
+    "fat_g": 11.4,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 51.4,
+    "protein_g": 10,
+    "fibre_g": null
+   },
+   "ingredientsText": "Wheat flour, vegetable fat, water, beef, salt, African red pepper, spices, preservatives (sodium sulphite and sorbic acid), monosodium glutamate, colour (E127, E150), vitamin B1, vitamin B2, folic acid, zinc, iodine, iron",
+   "mayContain": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/007/502/429/8399/nutrition_en.21.full.jpg"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Label photo read: record figures are exactly what the pack prints (per 100 g); pack states no saturates, sugars, salt or fibre. Keep the record; duplicate of off-0075024298399."
+  },
+  {
+   "id": "fi-6156000226439",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/600/022/6439/front_en.5.full.jpg"
+   ],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "Only a front photo; the back panel shows through the bottle but is illegible."
+  },
+  {
+   "id": "off-8410300361435",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 267,
+    "energy_kj": 1121,
+    "fat_g": 2.7,
+    "saturates_g": 0.5,
+    "sugars_g": 16,
+    "salt_g": null,
+    "sodium_mg": 360,
+    "carbs_g": 53,
+    "protein_g": 8.3,
+    "fibre_g": 4.2
+   },
+   "ingredientsText": null,
+   "mayContain": "May contain traces of Shrimp & Crustaceans.",
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/841/030/036/1435/nutrition_en.7.full.jpg"
+   ],
+   "match": "exact",
+   "market": "Ghana",
+   "evidence": "page",
+   "note": "Full panel read from pack photo. Record allergy lists soy only; shrimp/crustacean may-contain should be added."
+  },
+  {
+   "id": "off-6154000230517",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 586.6,
+    "energy_kj": 2454,
+    "fat_g": 39.9,
+    "saturates_g": 6,
+    "sugars_g": 51.2,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 52.12,
+    "protein_g": 5.4,
+    "fibre_g": null
+   },
+   "ingredientsText": "Sugar, soya oils and fats, natural cocoa powder (7%), skimmed milk powder, whey powder, antioxidant (EDTA), soy lecithin, natural chocolate and hazelnut flavor, vanillin",
+   "mayContain": null,
+   "sources": [
+    "https://www.fmnfoods.com/fmn-product/golden-penny-choc-oh/",
+    "https://images.openfoodfacts.org/images/products/615/400/023/0517/front_en.3.full.jpg",
+    "https://images.openfoodfacts.org/images/products/615/400/023/0517/ingredients_en.11.full.jpg"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "This is Golden Penny Choc Oh 15 g (brand on record wrong); record's 58660 kcal is wrong. No salt stated.",
+   "replace": true
+  },
+  {
+   "id": "off-6151100035646",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 373,
+    "energy_kj": 1563,
+    "fat_g": 6.6,
+    "saturates_g": 1.3,
+    "sugars_g": 22.8,
+    "salt_g": null,
+    "sodium_mg": 480,
+    "carbs_g": 65.5,
+    "protein_g": 13,
+    "fibre_g": 7.2
+   },
+   "ingredientsText": "Whole maize flour, sugar, dehulled soya bean flour (19.05%), calcium carbonate, salt, acidity regulators (potassium phosphate, sodium phosphate), ferrous fumarate, vitamins A, B1, B5 and C",
+   "mayContain": "Allergen: Contains SOYA, may contain MILK and GLUTEN.",
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/110/003/5646/nutrition_en.5.full.jpg",
+    "https://images.openfoodfacts.org/images/products/615/110/003/7312/ingredients_en.12.full.jpg"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Label: sodium 480 mg/100 g (record salt 0 is wrong). Ingredients/allergens from 900 g pack photo.",
+   "replace": true
+  },
+  {
+   "id": "off-6151100030269",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 373,
+    "energy_kj": 1563,
+    "fat_g": 6.6,
+    "saturates_g": 1.25,
+    "sugars_g": 22.8,
+    "salt_g": null,
+    "sodium_mg": 480,
+    "carbs_g": 65.5,
+    "protein_g": 13,
+    "fibre_g": 7.2
+   },
+   "ingredientsText": "Whole maize flour, sugar, dehulled soya bean flour (19.05%), calcium carbonate, salt, acidity regulators (potassium phosphate, sodium phosphate), ferrous fumarate, vitamins A, B1, B5 and C",
+   "mayContain": "Allergen: Contains SOYA, may contain MILK and GLUTEN.",
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/110/003/0269/nutrition_en.5.full.jpg",
+    "https://images.openfoodfacts.org/images/products/615/110/003/7312/ingredients_en.12.full.jpg"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Label: sodium 480 mg/100 g (record salt 9 g is wrong). Ingredients/allergens from 900 g pack photo.",
+   "replace": true
+  },
+  {
+   "id": "off-6151100038678",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 373,
+    "energy_kj": 1563,
+    "fat_g": 6.6,
+    "saturates_g": 1.3,
+    "sugars_g": 22.8,
+    "salt_g": null,
+    "sodium_mg": 480,
+    "carbs_g": 65.5,
+    "protein_g": 13,
+    "fibre_g": 7.2
+   },
+   "ingredientsText": "Whole maize flour, sugar, dehulled soya bean flour (19.05%), calcium carbonate, salt, acidity regulators (potassium phosphate, sodium phosphate), ferrous fumarate, vitamins A, B1, B5 and C",
+   "mayContain": "Allergen: Contains SOYA, may contain MILK and GLUTEN.",
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/110/003/5646/nutrition_en.5.full.jpg",
+    "https://images.openfoodfacts.org/images/products/615/110/003/0269/nutrition_en.5.full.jpg",
+    "https://images.openfoodfacts.org/images/products/615/110/003/7312/ingredients_en.12.full.jpg"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Two Golden Morn pack labels of other sizes agree: sodium 480 mg/100 g."
+  },
+  {
+   "id": "off-6151100410160",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "No fat, saturates or sugars published for a Golden Penny multi-purpose flour."
+  },
+  {
+   "id": "off-6154000606060",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 343,
+    "energy_kj": 1435,
+    "fat_g": 1.4,
+    "saturates_g": 0.1,
+    "sugars_g": 7,
+    "salt_g": null,
+    "sodium_mg": 0,
+    "carbs_g": 76,
+    "protein_g": 11,
+    "fibre_g": 3
+   },
+   "ingredientsText": "Wheat semolina, local grains (sorghum flour, maize flour)",
+   "mayContain": "Allergen: contains wheat gluten",
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/400/060/6060/ingredients_en.3.full.jpg"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Full panel read from pack photo."
+  },
+  {
+   "id": "off-6154000041267",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": "Vegetable oils and fats (70%), water, salt, emulsifiers (E471, E476), preservative (potassium sorbate), whey powder, vitamins (A, D, E, niacin, folic acid, B6, B12), butter flavor, acidity regulator (citric acid), colorant (beta-carotene), antioxidant (BHA)",
+   "mayContain": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/400/004/1267/ingredients_en.4.full.jpg",
+    "https://www.fmnfoods.com/fmn-product/golden-penny-spread/"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Contains whey (milk) - not flagged on record. No usable panel: FMN's 70% spread page (2633 kJ, fat 45) is internally inconsistent."
+  },
+  {
+   "id": "fi-6156000051550",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 100,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": "Sugar, Vitamin A",
+   "mayContain": null,
+   "sources": [
+    "https://www.fmnfoods.com/fmn-product/granulated-sugar/"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "FMN page gives only energy '395 kJ' (evident unit error, left null) and carbs 100; no sugars, fat or salt."
+  },
+  {
+   "id": "off-6156000032290",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 365,
+    "energy_kj": 1525,
+    "fat_g": 1.2,
+    "saturates_g": 0.3,
+    "sugars_g": 7,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 77,
+    "protein_g": 11.5,
+    "fibre_g": 2.3
+   },
+   "ingredientsText": "Durum wheat semolina",
+   "mayContain": "Contains wheat (gluten) - from ingredient",
+   "sources": [
+    "https://www.fmnfoods.com/fmn-product/golden-penny-pasta-twist/",
+    "https://images.openfoodfacts.org/images/products/615/600/003/2290/nutrition_en.16.full.jpg"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Maker page and pack photo agree; record's 292 kcal is wrong. Record lacks ingredients and gluten.",
+   "replace": true
+  },
+  {
+   "id": "fi-6154000230470",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "No Golden Penny mayonnaise salt/sodium published anywhere found."
+  },
+  {
+   "id": "fi-6154000060435",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": 940,
+    "fat_g": 25,
+    "saturates_g": 12.5,
+    "sugars_g": 0,
+    "salt_g": null,
+    "sodium_mg": 1870,
+    "carbs_g": 0,
+    "protein_g": 0,
+    "fibre_g": 0
+   },
+   "ingredientsText": "Vegetable oils and fat (25%) (palm oil, palm stearin, soya oil and/or palm olein), water, emulsifiers (E471, E476), salt, preservative (potassium sorbate), citric acid, butter flavour, colourant (beta-carotene), antioxidant (TBHQ, BHA), vitamins (A, B6, B12, D, E, folic acid, niacin)",
+   "mayContain": "Allergy Caution: Contains Soya",
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/322/713/404/1625/nutrition_en.7.full.jpg",
+    "https://images.openfoodfacts.org/images/products/322/713/404/1625/ingredients_en.11.full.jpg",
+    "https://images.openfoodfacts.org/images/products/615/400/004/1625/nutrition_en.12.full.jpg"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Two 250 g label photos agree: sodium 1.87 g/100 g, so the record's 4.68 g salt is correct (flag is a false alarm)."
+  },
+  {
+   "id": "off-6154000041632",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": "Vegetable oils and fats (70%), water, salt, emulsifiers (E471, E476), preservative (potassium sorbate), whey powder, vitamins, butter flavour, acidity regulator (citric acid), colourant (beta-carotene), antioxidant (BHA)",
+   "mayContain": null,
+   "sources": [
+    "https://www.fmnfoods.com/fmn-product/golden-penny-spread/"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Maker ingredients include whey (MILK); record says 25% fat vs maker 70%, so variant unconfirmed. Maker panel basis is muddled (40 g/30 g, 45 g fat); no usable nutrition."
+  },
+  {
+   "id": "off-6156000051512",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 100,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": "Sugar, Vitamin A (25,000 IU/kg)",
+   "mayContain": null,
+   "sources": [
+    "https://www.fmnfoods.com/fmn-product/cube-sugar/"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Maker: carbs 100 g/100 g. Energy printed as \"395 KJ\" (evidently a kcal/kJ mislabel) so left null. Record 20 kcal/5 g is one cube/teaspoon. Sugars not listed.",
+   "replace": true
+  },
+  {
+   "id": "off-6154000041625",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/6154000041625/spread-golden-penny-foods",
+    "https://www.fmnfoods.com/fmn-product/golden-penny-spread/"
+   ],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "No correct panel: only this barcode's Open Food Facts entry (salt 4.675 g, sodium 1.87 g; source of record) and maker page with no salt figure. Maker lists whey (MILK), record lists soya only."
+  },
+  {
+   "id": "off-6156000051154",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 322,
+    "energy_kj": 1347,
+    "fat_g": 1.3,
+    "saturates_g": 0.7,
+    "sugars_g": 1.2,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 72.6,
+    "protein_g": 9.5,
+    "fibre_g": 0.5
+   },
+   "ingredientsText": "Wheat semolina, Vitamin premix",
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/6156000051161",
+    "https://www.fmnfoods.com/fmn-product/golden-penny-semovita/"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "1 kg pack Open Food Facts (crowd-sourced) gives fat/saturates/sugars; other figures match maker page. No salt stated. Wheat (gluten)."
+  },
+  {
+   "id": "off-6156000051147",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 322,
+    "energy_kj": 1347,
+    "fat_g": 1.3,
+    "saturates_g": 0.7,
+    "sugars_g": 1.2,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 72.6,
+    "protein_g": 9.5,
+    "fibre_g": 0.5
+   },
+   "ingredientsText": "Wheat semolina, Vitamin premix",
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/6156000051161",
+    "https://www.fmnfoods.com/fmn-product/golden-penny-semovita/"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "1 kg pack Open Food Facts (crowd-sourced) gives fat/saturates/sugars; other figures match maker page. No salt stated. Wheat (gluten)."
+  },
+  {
+   "id": "off-6154000041588",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": "Vegetable oils and fats (70%), water, salt, emulsifiers (E471, E476), preservative (potassium sorbate), whey powder, vitamins, butter flavour, acidity regulator (citric acid), colourant (beta-carotene), antioxidant (BHA)",
+   "mayContain": null,
+   "sources": [
+    "https://www.fmnfoods.com/fmn-product/golden-penny-spread/",
+    "https://world.openfoodfacts.org/product/6154000041588"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "RECORD INGREDIENTS MISSING: maker lists whey (MILK). Salt 15.58 g comes from this barcode's OFF entry and is wrong; no correct panel found."
+  },
+  {
+   "id": "off-6152000508186",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No nutrition panel found for Golden Terra Amaana oil."
+  },
+  {
+   "id": "fi-6156000077130",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://goodtimebeverages.com.ng/"
+   ],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "No label data. Maker site says the 1 L Good Time Blackcurrant is a dilute-to-taste concentrate (1:4), so check whether record values are per diluted drink."
+  },
+  {
+   "id": "off-0630282996137",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 518,
+    "energy_kj": 2167,
+    "fat_g": 30,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 65,
+    "protein_g": 2.5,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": "Contains milk",
+   "sources": [
+    "https://world.openfoodfacts.org/product/0630282996137/kivo-good-time-creamer"
+   ],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Nothing new: only source is the same OFF entry; no saturates/sugars/salt.",
+   "heldBack": "read only from a search summary"
+  },
+  {
+   "id": "fi-8805509668469",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Nothing found for Goodearth pepper powder or barcode."
+  },
+  {
+   "id": "fi-8993379261771",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://afropride.co.uk/goya-extra-virgin-cooking-oil-250ml-2/"
+   ],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No panel. Retail listings name this barcode Goya Extra Virgin (cooking/olive) Oil 250 ml; record ingredient \"RBD Palm Olein\" conflicts with an olive-oil name. 900 kcal is normal for oil: the fault is the drink category."
+  },
+  {
+   "id": "fi-6156000007281",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://graceco.com.ng/shop/graceco-foods/pounded-yam-900g/"
+   ],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "GraceCo product page read: no ingredients or nutrition."
+  },
+  {
+   "id": "fi-3254474000005",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 77,
+    "energy_kj": 321,
+    "fat_g": 1.2,
+    "saturates_g": 0.2,
+    "sugars_g": 6.2,
+    "salt_g": 0.4,
+    "sodium_mg": null,
+    "carbs_g": 12.6,
+    "protein_g": 2.4,
+    "fibre_g": 3
+   },
+   "ingredientsText": "Sweet corn, water, salt",
+   "mayContain": null,
+   "sources": [
+    "https://www.greengiant.co.uk/product/salad-crisp/"
+   ],
+   "match": "uncertain",
+   "market": "UK",
+   "evidence": "page",
+   "note": "Maker UK Salad Crisp page (150 g can listed). Record category \"confectionery\" is wrong: canned vegetable.",
+   "heldBack": "another country's pack cannot replace a record whose values are wrong"
+  },
+  {
+   "id": "off-6154000067540",
+   "basis": "serving",
+   "servingSize": 56,
+   "values": {
+    "energy_kcal": 263.6,
+    "energy_kj": null,
+    "fat_g": 11,
+    "saturates_g": null,
+    "sugars_g": 12,
+    "salt_g": null,
+    "sodium_mg": 68,
+    "carbs_g": 37,
+    "protein_g": 4.5,
+    "fibre_g": 0.2
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.carbmanager.com/food-detail/md:89fa4b1d308a2076d07651d1ed3a183e/noreos-chocolate-biscuits-with-vanilla-cream",
+    "https://mophethonline.com/product/haansbro-noreos-vanilla-flavoured-cream-sandwich-biscuits-47g/"
+   ],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "User-database entry for chocolate/vanilla-cream variant; record variant unknown. Vanilla 47 g retailer list has wheat, soya lecithin, whey (milk), sodium metabisulphite, absent from record."
+  },
+  {
+   "id": "off-8710536000062",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 371,
+    "energy_kj": 1560,
+    "fat_g": 2,
+    "saturates_g": 0,
+    "sugars_g": 2,
+    "salt_g": 0.004,
+    "sodium_mg": null,
+    "carbs_g": 73,
+    "protein_g": 15,
+    "fibre_g": 3
+   },
+   "ingredientsText": "Organic spelt flour, water",
+   "mayContain": "Contains spelt (gluten)",
+   "sources": [
+    "https://www.jumbo.com/producten/hollandia-matze-crackers-biologisch-speltdinkel-16-stuks-214020STK",
+    "https://www.plein.nl/hollandia-matze-crackers-spelt-100-gr"
+   ],
+   "match": "exact",
+   "market": "Netherlands",
+   "evidence": "page",
+   "note": "Same barcode on Plein; salt 0.004 g now confirmed."
+  },
+  {
+   "id": "off-6151100054890",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 150,
+    "energy_kj": null,
+    "fat_g": 8.1,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 11,
+    "protein_g": 8.5,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/6151100059703/hollandia-evap-full-cream-evaporated-milk-chi-limited"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "snippet",
+   "note": "Nothing new; no sugars or saturates published anywhere found.",
+   "heldBack": "read only from a search summary"
+  },
+  {
+   "id": "off-6151100052209",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 145,
+    "energy_kj": null,
+    "fat_g": 3.52,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 13.1,
+    "protein_g": 9.9,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/6151100052209/hollandia-slim-partially-skimmed-evaporated-milk"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "snippet",
+   "note": "Nothing new; no sugars, salt or saturates found.",
+   "heldBack": "read only from a search summary"
+  },
+  {
+   "id": "off-6151100055019",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 66,
+    "energy_kj": null,
+    "fat_g": 3.6,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 4.8,
+    "protein_g": 3.3,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://gomed.ng/p/15438-hollandia-1-lt"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "snippet",
+   "note": "Retailer snippet for Hollandia full cream 1 L (page 404) conflicts with record 54 kcal / 2.5 g protein; variant unconfirmed."
+  },
+  {
+   "id": "off-6151100054753",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 74,
+    "energy_kj": null,
+    "fat_g": 0.7,
+    "saturates_g": 0,
+    "sugars_g": 5.1,
+    "salt_g": 0.075,
+    "sodium_mg": 30,
+    "carbs_g": 11,
+    "protein_g": 1.7,
+    "fibre_g": null
+   },
+   "ingredientsText": "Water, skimmed milk powder, whole milk powder, stabilisers (E418, E466), acidity regulator (E330), yoghurt cultures (Lactobacillus bulgaricus, Streptococcus thermophilus), sweetener blend (natural fruity flavour, E955, E950)",
+   "mayContain": "Contains milk",
+   "sources": [
+    "https://world.openfoodfacts.org/product/6151100052186/hollandia-yoghurt",
+    "https://world.openfoodfacts.org/product/6151100052339/hollandia-yoghurt-drink"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Two OFF entries (1 L, 180 ml) agree; the 180 ml list includes SUGAR, which the record list lacks (5.1 g sugars). Check pack."
+  },
+  {
+   "id": "off-6151100056436",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 83,
+    "energy_kj": null,
+    "fat_g": 2.5,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 13,
+    "protein_g": 2.1,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": "Contains milk",
+   "sources": [
+    "https://gomed.ng/product/hollandia-yoghurt-plain-1l",
+    "https://afrizonemart.com/product/8169/hollandia-yoghurt-strawberry-flavour-100ml"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "snippet",
+   "note": "Retailer snippets match record energy/fat/protein and give carbs 13 g (record 0); variant unconfirmed, sugars not stated, pages did not show the panel."
+  },
+  {
+   "id": "off-6156000265100",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 354,
+    "energy_kj": null,
+    "fat_g": 1,
+    "saturates_g": null,
+    "sugars_g": 0,
+    "salt_g": 0,
+    "sodium_mg": null,
+    "carbs_g": 75,
+    "protein_g": 11,
+    "fibre_g": 0.6
+   },
+   "ingredientsText": "100% wheat semolina",
+   "mayContain": "Contains gluten",
+   "sources": [
+    "https://4wayfoods.com/shop/honeywell-semolina-4-75kg/",
+    "https://rombis.co.uk/honeywell-semolina-2kg/"
+   ],
+   "match": "other_size",
+   "market": "UK",
+   "evidence": "page",
+   "note": "4.75 kg Honeywell; Rombis (1.8/2 kg) agrees on fat/carbs/protein (352 kcal). Same page also says ~360 kcal. Vitamin A premix in record list."
+  },
+  {
+   "id": "off-5025866000082",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": 224,
+    "fat_g": 0.1,
+    "saturates_g": null,
+    "sugars_g": 9.4,
+    "salt_g": null,
+    "sodium_mg": 1.5,
+    "carbs_g": 12.9,
+    "protein_g": 0.4,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.nbplc.com/our-brands/amstel-malta/"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Maker panel for current recipe (stevia, honey flavouring); record recipe has sucrose. Fat is \"<0.1\". Malted barley (gluten)."
+  },
+  {
+   "id": "off-0110800126258",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Name/barcode do not identify an Indomie variant."
+  },
+  {
+   "id": "off-6156000126142",
+   "basis": "serving",
+   "servingSize": 70,
+   "values": {
+    "energy_kcal": 300,
+    "energy_kj": null,
+    "fat_g": 11,
+    "saturates_g": 6,
+    "sugars_g": 1,
+    "salt_g": null,
+    "sodium_mg": 1160,
+    "carbs_g": 45,
+    "protein_g": 6,
+    "fibre_g": 1
+   },
+   "ingredientsText": "Noodles: wheat flour (74%), refined palm oil (antioxidant E319), salt, acidity regulators (E451, E501, E500), thickener (E412), colour (E101). Seasoning: salt, flavour enhancers (E621, E627, E631), sugar, yeast extract, pepper, garlic powder, artificial chicken flavour, anti-caking agent (E551), ginger powder, chilli powder",
+   "mayContain": "May contain soybean, sulphite, cereal, egg",
+   "sources": [
+    "https://www.chicdelight.co.uk/product/indomie-nigerian-pepper-chicken-1x70g",
+    "https://niyis.co.uk/indomie-chicken-pepper-noodles/"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Indomie Nigerian Pepper Chicken 70 g (UK importer); matches record per-serving figures, so \"salt 1657 g\" is sodium 1160 mg/70 g misentered. Ingredients from Niyis search snippet (page 404). Brand \"Indomir\" is a typo.",
+   "nutritionOnly": true,
+   "replace": true
+  },
+  {
+   "id": "fi-6154830234556",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Nothing found for John-Fort Ofada rice or barcode."
+  },
+  {
+   "id": "off-6154000101022",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": 1650.67,
+    "fat_g": 1,
+    "saturates_g": 0.667,
+    "sugars_g": 8.333,
+    "salt_g": 1.25,
+    "sodium_mg": 500,
+    "carbs_g": 87,
+    "protein_g": 6.667,
+    "fibre_g": 2.667
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://in.openfoodfacts.org/product/8901499008183/corn-flakes-original-kellogg-s"
+   ],
+   "match": "uncertain",
+   "market": "India",
+   "evidence": "page",
+   "note": "No Nigerian panel. Indian Kellogg's Corn Flakes (same ingredient style, INS 320), crowd-sourced; UK maker page differs (378 kcal, sugars 8, salt 1.1).",
+   "heldBack": "another country's pack cannot replace a record whose values are wrong"
+  },
+  {
+   "id": "off-6154000317645",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": 1650.67,
+    "fat_g": 1,
+    "saturates_g": 0.667,
+    "sugars_g": 8.333,
+    "salt_g": 1.25,
+    "sodium_mg": 500,
+    "carbs_g": 87,
+    "protein_g": 6.667,
+    "fibre_g": 2.667
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://in.openfoodfacts.org/product/8901499008183/corn-flakes-original-kellogg-s"
+   ],
+   "match": "other_market",
+   "market": "India",
+   "evidence": "page",
+   "note": "No Nigerian panel. Indian Kellogg's Corn Flakes (same ingredient style, INS 320), crowd-sourced; UK maker page differs (378 kcal, sugars 8, salt 1.1)."
+  },
+  {
+   "id": "off-6154000317638",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 390,
+    "energy_kj": 1711.5,
+    "fat_g": 3,
+    "saturates_g": 1.3,
+    "sugars_g": 30,
+    "salt_g": 0.4,
+    "sodium_mg": 160,
+    "carbs_g": 83.9,
+    "protein_g": 8.6,
+    "fibre_g": 3.5
+   },
+   "ingredientsText": null,
+   "mayContain": "Contains gluten; traces of nuts (Indian pack)",
+   "sources": [
+    "https://world.openfoodfacts.org/product/8901499008244/chocos-moons-stars-kellogg-s"
+   ],
+   "match": "other_market",
+   "market": "India",
+   "evidence": "page",
+   "note": "Indian Chocos Moons & Stars; recipe differs (no banana flavour), so nutrition only."
+  },
+  {
+   "id": "off-6154000101282",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 378,
+    "energy_kj": null,
+    "fat_g": 3.37,
+    "saturates_g": 0.85,
+    "sugars_g": 37.12,
+    "salt_g": 1.138,
+    "sodium_mg": 455,
+    "carbs_g": 78.84,
+    "protein_g": 8.12,
+    "fibre_g": 6.4
+   },
+   "ingredientsText": "Corn flour, wheat flour, whole wheat flour, sugar, cocoa powder, cocoa liquor, salt, non-hydrogenated vegetable oil (palm), natural caramel colour, flavourings (cocoa), vitamins and minerals (A, B1, B2, B3, B5, B6, B9, B12, C, iron, calcium)",
+   "mayContain": "Contains gluten",
+   "sources": [
+    "https://world.openfoodfacts.org/product/6154000317621",
+    "https://world.openfoodfacts.org/product/6154000283001/coco-pops-kellogg-s"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Other-barcode Nigerian Coco Pops (crowd-sourced). Second Nigerian entry conflicts (400 kcal, fat 0.4, protein 13.1; sugars 37.5 agrees). Contains WHEAT."
+  },
+  {
+   "id": "off-5011038025007",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 508,
+    "energy_kj": 2125,
+    "fat_g": 28.1,
+    "saturates_g": 17.5,
+    "sugars_g": 38.5,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 38.5,
+    "protein_g": 24.3,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": "FoodClock (other barcode 5011038009007): contains milk, soya",
+   "sources": [
+    "https://world.openfoodfacts.org/product/5011038025007/instant-full-cream-milk-powder-kerrygold",
+    "https://foodclock.com/food/milk-powders/instant-full-cream-milk-powder/5011038009007"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Record values are right for a powder (fault is category). Salt 0 on record is implausible so left null (other Kerrygold powder 5011038138110 shows 0.85). Soya lecithin seen only for a sibling SKU."
+  },
+  {
+   "id": "off-6154000115531",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": 515,
+    "fat_g": 5,
+    "saturates_g": 4,
+    "sugars_g": 14,
+    "salt_g": null,
+    "sodium_mg": 22000,
+    "carbs_g": 17,
+    "protein_g": null,
+    "fibre_g": 1
+   },
+   "ingredientsText": "Iodised salt, flavour enhancers (monosodium glutamate, sodium inosinate, sodium guanylate), sugar, starch, vegetable fat, onion, turmeric, garlic, parsley, white pepper, bay leaves, chicken, flavouring, sodium pyrophosphate, iron pyrophosphate, water, citric acid",
+   "mayContain": "May contain traces of cow's milk",
+   "sources": [
+    "https://rombis.co.uk/knorr-chicken-seasoning-cubes-50x8g/"
+   ],
+   "match": "uncertain",
+   "market": "UK",
+   "evidence": "page",
+   "note": "50x8 g Knorr chicken (Nigerian-type pack at UK exporter). Fibre \"<1\". Sodium 22 g/100 g is very high (~55 g salt): verify. No protein. Record list says flavouring contains EGG.",
+   "heldBack": "figures need checking (infant formula from another market, a user-submitted database entry, or an implausible sodium value)"
+  },
+  {
+   "id": "off-86946070",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 36,
+    "energy_kj": 151,
+    "fat_g": 0,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 8.49,
+    "protein_g": 0,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/86946070"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Pack label photo (read): only energy, fat, carbs, protein are printed; no sugars, salt or saturates on the label."
+  },
+  {
+   "id": "fi-5060626030015",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 43,
+    "energy_kj": 184,
+    "fat_g": 0,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": 0,
+    "carbs_g": 10.4,
+    "protein_g": 0,
+    "fibre_g": 0
+   },
+   "ingredientsText": "Carbonated Water, Apple juice Concentrate (5%), Sugar, Acidulants: Malic Acid and Citric Acid, Colour: Caramel, Sucralose, Apple Flavour, Preservative: Sodium Benzoate",
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/5060626030015"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "35cl label photo (read): sodium 0 g, fat 0; sugars and saturates not printed. A 60cl retailer listing gives sugars 10.5 g (42 kcal), not used."
+  },
+  {
+   "id": "off-6152110054481",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 35,
+    "energy_kj": 147,
+    "fat_g": 0,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": 10,
+    "carbs_g": 8.5,
+    "protein_g": 0,
+    "fibre_g": 0
+   },
+   "ingredientsText": "Carbonated Water, Sugar, Acidulant: Citric Acid, Preservative: Sodium Benzoate, Sweetener: Sucralose, Flavours: Blackcurrant, Bitter Orange, Lime and Lemon, Orange, Stabilizers: E1450 and E445, Colours: E150d, E129 and E110",
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/6152110054481"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "50cl label photo (read): sodium 0.01 g; no sugars or saturates row on the label (record's 0 sugar/0 saturates are not label values)."
+  },
+  {
+   "id": "off-5060626030022",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 35,
+    "energy_kj": 147,
+    "fat_g": 0,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": 10,
+    "carbs_g": 8.5,
+    "protein_g": 0,
+    "fibre_g": 0
+   },
+   "ingredientsText": "Carbonated Water, Sugar, Acidulant: Citric Acid, Preservative: Sodium Benzoate, Sweetener: Sucralose, Flavours: Blackcurrant, Bitter Orange, Lime and Lemon, Orange, Stabilizers: E1450 and E445, Colours: E150d, E129 and E110",
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/5060626030022"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "35cl label photo (read): sodium 0.01 g; no sugars or saturates row on the label (record's 0 sugar/0 saturates are not label values)."
+  },
+  {
+   "id": "off-6154000303853",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 345.9,
+    "energy_kj": null,
+    "fat_g": 1.7,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 87.45,
+    "protein_g": 2.58,
+    "fibre_g": 2.54
+   },
+   "ingredientsText": "Semolina",
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/6154000303853"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Pack label photo (Food Maxx Ltd, Lagos): no sugars, saturates or salt printed. Protein 2.58 g is as printed, though low for semolina."
+  },
+  {
+   "id": "fi-6154000119195",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": 13,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://worldnutritionjournal.org/wn/article/view/1151"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "snippet",
+   "note": "Only saturates 13 g/100 g (on-pack value compiled in a study, seen in search summary). Energy 357 on record is wrong basis/value; no full label found.",
+   "heldBack": "read only from a search summary"
+  },
+  {
+   "id": "fi-6154000119287",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No Laziz salad cream label found (MyNetDiary shows only 65 cal, no serving). Record panel stays unreliable."
+  },
+  {
+   "id": "fi-6152110055921",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Nothing found for Lemon-X."
+  },
+  {
+   "id": "fi-8720608603169",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 4,
+    "energy_kj": 17,
+    "fat_g": 0,
+    "saturates_g": 0,
+    "sugars_g": 0,
+    "salt_g": 0,
+    "sodium_mg": null,
+    "carbs_g": 0,
+    "protein_g": 0.5,
+    "fibre_g": null
+   },
+   "ingredientsText": "Black tea",
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/8712100369582",
+    "https://world.openfoodfacts.org/product/8712100374777"
+   ],
+   "match": "other_market",
+   "market": "France/Europe",
+   "evidence": "page",
+   "note": "European Yellow Label pack photos (read), per 100 ml brewed: energy <4 kcal/<17 kJ and protein <0.5 g (upper limits), rest 0."
+  },
+  {
+   "id": "off-6911100150950",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": 82,
+    "fat_g": 0.5,
+    "saturates_g": 0,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": 8,
+    "carbs_g": 5.8,
+    "protein_g": 0.5,
+    "fibre_g": 0
+   },
+   "ingredientsText": "Water, sucrose, citric acid, tea extract, potassium sorbate, peach flavour, ascorbic acid, steviol glycosides",
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/6911100150950"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Nigerian label photo (read), per 10 cl: fat and protein '<0.5 g', saturates 0.0 (record's 0.5 is wrong). No sugars row.",
+   "replace": true
+  },
+  {
+   "id": "off-5060909741423",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Only a front photo (Mamuda Lola Pop, Nigeria); no nutrition panel anywhere."
+  },
+  {
+   "id": "off-8990333170179",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": "Indonesia",
+   "evidence": "snippet",
+   "note": "No per-100 g label found. Record's 10 kcal/3 g carbs match a 2.9 g serving in OFF data, not per 100 g; front photo confirms Indonesian sugar-free gum."
+  },
+  {
+   "id": "off-6008155005929",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 507,
+    "energy_kj": 2120,
+    "fat_g": 28,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": 240,
+    "carbs_g": 39,
+    "protein_g": 24,
+    "fibre_g": null
+   },
+   "ingredientsText": "Full Cream Milk, Soya Lecithin (E322), Vitamins (A & D3)",
+   "mayContain": "Contains Cow's Milk and Soya Lecithin",
+   "sources": [
+    "https://world.openfoodfacts.org/product/6008155005929"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "320 g Nigerian label photo (read): full panel; sugars, saturates, fibre not printed. Allergens milk + soya missing from record."
+  },
+  {
+   "id": "off-6008155009163",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 510,
+    "energy_kj": 2120,
+    "fat_g": 28,
+    "saturates_g": 18.8,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": 280,
+    "carbs_g": 39,
+    "protein_g": 24,
+    "fibre_g": null
+   },
+   "ingredientsText": "Whole milk powder, Lecithin (emulsifier), Vitamins (C, A, K, D3, E), Nitrogen (packaging gas)",
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/6008155009163"
+   ],
+   "match": "exact",
+   "market": "Algeria",
+   "evidence": "page",
+   "note": "Algerian pack photos (read). Only lactose (39 g) listed, so sugars left null; record's sugars 0 is wrong. Translated from French.",
+   "replace": true
+  },
+  {
+   "id": "off-6008155000498",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 510,
+    "energy_kj": 2120,
+    "fat_g": 28,
+    "saturates_g": 18.8,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": 280,
+    "carbs_g": 39,
+    "protein_g": 24,
+    "fibre_g": null
+   },
+   "ingredientsText": "Whole milk powder, Lecithin (emulsifier), Vitamins (C, A, K, D3, E), Nitrogen (packaging gas)",
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/6008155000498",
+    "https://world.openfoodfacts.org/product/6008155009163"
+   ],
+   "match": "exact",
+   "market": "Algeria",
+   "evidence": "page",
+   "note": "Own 125 g label photo for nutrition (per 100 g, not 100 ml); ingredients from the 2 kg Algerian pack. Only lactose 39 g listed, sugars null."
+  },
+  {
+   "id": "fi-6009822860735",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No label for Maccaw Tropical Fruit Drink; Lebanese 'Maccaw Exotic' is a different product, not used."
+  },
+  {
+   "id": "off-6151100038289",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 151,
+    "energy_kj": 637,
+    "fat_g": 3.4,
+    "saturates_g": 1.4,
+    "sugars_g": 12.5,
+    "salt_g": null,
+    "sodium_mg": 25300,
+    "carbs_g": 23.7,
+    "protein_g": 6.1,
+    "fibre_g": 0.3
+   },
+   "ingredientsText": "Iodized salt, Sugar, Flavour enhancers: Sodium glutamate, Sodium guanylate, Sodium inosinate, Starch, Hydrolysed soya beans, Refined palm oil, Colour: Caramel E150c, Water, Onion, Iron pyrophosphate, Emulsifier: Soya lecithin, Chilli, Pepper, Clove, Yeast extract",
+   "mayContain": "Contains SOYA",
+   "sources": [
+    "https://world.openfoodfacts.org/product/6151100034786",
+    "https://maggi.ng/product/maggi-star"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Per-100 g panel from Nigerian Maggi Star 400 g bag photo (sodium 25.3 g, consistent with maggi.ng 0.84 g per cube). An older bag reads 161 kcal / 24.3 g sodium."
+  },
+  {
+   "id": "off-6151100038852",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 161,
+    "energy_kj": 681,
+    "fat_g": 3.7,
+    "saturates_g": 1.4,
+    "sugars_g": 13.3,
+    "salt_g": null,
+    "sodium_mg": 24300,
+    "carbs_g": 26.4,
+    "protein_g": 5.6,
+    "fibre_g": 0.3
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/6151100038852"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Own label photo (read): sodium is 24.3 g/100 g; record's salt 0.06 is a unit error. Contains soya per Maggi Star recipe (not on this photo).",
+   "replace": true
+  },
+  {
+   "id": "off-0028000881054",
+   "basis": "serving",
+   "servingSize": 4,
+   "values": {
+    "energy_kcal": 5,
+    "energy_kj": null,
+    "fat_g": 0,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": 900,
+    "carbs_g": 1,
+    "protein_g": 0,
+    "fibre_g": null
+   },
+   "ingredientsText": "Salt, sugar, partially hydrogenated palm oil, cornstarch, and less than 2% of dried leek, garlic powder, spices, artificial and natural flavors, turmeric (spice and color), disodium inosinate, caramel color, TBHQ (to preserve freshness)",
+   "mayContain": "May contain wheat, milk, eggs, soy, fish, and shellfish",
+   "sources": [
+    "https://world.openfoodfacts.org/product/0028000881054",
+    "https://www.instacart.com/products/76825-maggi-vegetable-flavor-bouillon-cubes-2-82-onz"
+   ],
+   "match": "exact",
+   "market": "USA",
+   "evidence": "page",
+   "note": "US label photo (read), 1 cube 4 g. Sugars not stated on it; newer retailer listings show sodium 1000 mg. May-contain allergens missing from record.",
+   "replace": true
+  },
+  {
+   "id": "off-6151100034786",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 151,
+    "energy_kj": 637,
+    "fat_g": 3.4,
+    "saturates_g": 1.4,
+    "sugars_g": 12.5,
+    "salt_g": null,
+    "sodium_mg": 25300,
+    "carbs_g": 23.7,
+    "protein_g": 6.1,
+    "fibre_g": 0.3
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/6151100034786"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Own label photo (read): sodium 25.3 g/100 g (salt about 63 g); record's salt 21 is wrong.",
+   "replace": true
+  },
+  {
+   "id": "off-6151100039613",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 196,
+    "energy_kj": 828,
+    "fat_g": 4.6,
+    "saturates_g": 2.93,
+    "sugars_g": 9.8,
+    "salt_g": null,
+    "sodium_mg": 20550,
+    "carbs_g": 30.1,
+    "protein_g": 8.6,
+    "fibre_g": 0.1
+   },
+   "ingredientsText": "Iodized salt, Starch, Flavour enhancers: Sodium glutamate, sodium guanylate, sodium inosinate, Sugar, Shrimp, Refined palm oil, Glucose syrup, Water, Fish, Pepper, Iron powder, Chilli, Colour: E120, E160b",
+   "mayContain": "Contains FISH and SHRIMP",
+   "sources": [
+    "https://world.openfoodfacts.org/product/6151100039613",
+    "https://www.maggi.ng/product/maggi-crayfish/"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Label photo under this barcode (French/English/Portuguese, per 100 g); ingredients from maggi.ng. Fish and shrimp allergens missing from record.",
+   "replace": true
+  },
+  {
+   "id": "off-6151100037817",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 151,
+    "energy_kj": 637,
+    "fat_g": 3.4,
+    "saturates_g": 1.4,
+    "sugars_g": 12.5,
+    "salt_g": null,
+    "sodium_mg": 25300,
+    "carbs_g": 23.7,
+    "protein_g": 6.1,
+    "fibre_g": 0.3
+   },
+   "ingredientsText": "Iodized salt, Sugar, Flavour enhancers: Sodium glutamate, Sodium guanylate, Sodium inosinate, Starch, Hydrolysed soya beans, Refined palm oil, Colour: Caramel E150c, Water, Onion, Iron pyrophosphate, Emulsifier: Soya lecithin, Chilli, Pepper, Clove, Yeast extract",
+   "mayContain": "Contains SOYA",
+   "sources": [
+    "https://world.openfoodfacts.org/product/6151100034786",
+    "https://maggi.ng/product/maggi-star"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Per-100 g panel from Nigerian Maggi Star 400 g bag photo (sodium 25.3 g, consistent with maggi.ng 0.84 g per cube). An older bag reads 161 kcal / 24.3 g sodium. OFF photo under this barcode looks like a wafer pack: check barcode."
+  },
+  {
+   "id": "fi-6154000014933",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 900,
+    "energy_kj": 3700,
+    "fat_g": 100,
+    "saturates_g": 50,
+    "sugars_g": 0,
+    "salt_g": null,
+    "sodium_mg": 0,
+    "carbs_g": 0,
+    "protein_g": 0,
+    "fibre_g": 0
+   },
+   "ingredientsText": "Refined Palm Olein, Vitamin A",
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/6154000014933"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Nigerian label photo (read): record values are right but per 100 g, not 100 ml. Saturates printed as '(max) 50 g'."
+  },
+  {
+   "id": "fi-8032879537112",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 360,
+    "energy_kj": null,
+    "fat_g": 1,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 74.2,
+    "protein_g": 10,
+    "fibre_g": null
+   },
+   "ingredientsText": "Wheat, micronutrients",
+   "mayContain": null,
+   "sources": [
+    "https://www.crowncfm.com/mama-gold-semolina"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Maker's page, per 100 g, but macros written as % (read as g per 100 g). No saturates, sugars or salt."
+  },
+  {
+   "id": "off-6154000067427",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 460,
+    "energy_kj": 1934,
+    "fat_g": 15.7,
+    "saturates_g": null,
+    "sugars_g": 18.5,
+    "salt_g": null,
+    "sodium_mg": 326,
+    "carbs_g": 71.1,
+    "protein_g": 7.2,
+    "fibre_g": null
+   },
+   "ingredientsText": "Wheat Flour, Sugar, Refined Palm Oil, Glucose-Fructose Syrup, Malt Extract (Sorghum), Leavening Agents [Sodium Bicarbonate (E500), Ammonium Bicarbonate (E503), Sodium Metabisulphite], Salt",
+   "mayContain": "Made in same facility where Milk Powder, Soya Lecithin, Egg, Yeast, Oat and Enzyme are used",
+   "sources": [
+    "https://world.openfoodfacts.org/product/6154000067342",
+    "https://world.openfoodfacts.org/product/6154000067427"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Nigerian Rich Tea label photos (read): no saturates, fibre or salt row. Contains wheat and sulphite; may-contain line missing from record."
+  },
+  {
+   "id": "off-6154000067342",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 460,
+    "energy_kj": 1934,
+    "fat_g": 15.7,
+    "saturates_g": null,
+    "sugars_g": 18.5,
+    "salt_g": null,
+    "sodium_mg": 326,
+    "carbs_g": 71.1,
+    "protein_g": 7.2,
+    "fibre_g": null
+   },
+   "ingredientsText": "Wheat Flour, Sugar, Refined Palm Oil, Glucose-Fructose Syrup, Malt Extract (Sorghum), Leavening Agents [Sodium Bicarbonate (E500), Ammonium Bicarbonate (E503), Sodium Metabisulphite], Salt",
+   "mayContain": "Made in same facility where Milk Powder, Soya Lecithin, Egg, Yeast, Oat and Enzyme are used",
+   "sources": [
+    "https://world.openfoodfacts.org/product/6154000067342",
+    "https://world.openfoodfacts.org/product/6154000067427"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Nigerian Rich Tea label photos (read): no saturates, fibre or salt row. Contains wheat and sulphite; may-contain line missing from record."
+  },
+  {
+   "id": "off-6154000067441",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No label for the Nigerian butter shortbread (UK all-butter shortbread is a different recipe)."
+  },
+  {
+   "id": "off-6154000406097",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": "Wheat Flour, Sugar, Vegetable Fat (Palm Origin), Cocoa Powder (6.0%), Caramel (E150), Liquid Glucose, Invert Syrup, Whey Powder, Leavening Agents (Ammonium Bicarbonate (E503), Sodium Bicarbonate (E500), Sodium Acid Pyrophosphate), Salt, Soya Lecithin (E322), Carbon Black Colour (E153), Flavours (Chocolate, Vanilla, Butter, Coconut), (Cream): Sugar, Vegetable Fat (Palm Origin), Corn Starch, Skimmed Milk Powder, Soya Lecithin (E322), Flavours (Custard, Vanilla, Ethyl Vanillin)",
+   "mayContain": "Made in same facility where Oat and Sodium Metabisulphite are used",
+   "sources": [
+    "https://world.openfoodfacts.org/product/6154000406097"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Pack photo of this barcode (blurry, left edge cut; read with French text): contains MILK (whey, skimmed milk) absent from record. Nutrition panel cut off."
+  },
+  {
+   "id": "off-6154000406073",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No nutrition panel found for the vanilla Dark Creams."
+  },
+  {
+   "id": "off-6154000067410",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 460,
+    "energy_kj": 1934,
+    "fat_g": 15.7,
+    "saturates_g": null,
+    "sugars_g": 18.5,
+    "salt_g": null,
+    "sodium_mg": 326,
+    "carbs_g": 71.1,
+    "protein_g": 7.2,
+    "fibre_g": null
+   },
+   "ingredientsText": "Wheat Flour, Sugar, Refined Palm Oil, Glucose-Fructose Syrup, Malt Extract (Sorghum), Leavening Agents [Sodium Bicarbonate (E500), Ammonium Bicarbonate (E503), Sodium Metabisulphite], Salt",
+   "mayContain": "Made in same facility where Milk Powder, Soya Lecithin, Egg, Yeast, Oat and Enzyme are used",
+   "sources": [
+    "https://world.openfoodfacts.org/product/6154000067342",
+    "https://world.openfoodfacts.org/product/6154000067427"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Nigerian Rich Tea label photos (read): no saturates, fibre or salt row. Contains wheat and sulphite; may-contain line missing from record."
+  },
+  {
+   "id": "off-6154000406592",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No label for the Nigerian chocolate chip shortbread."
+  },
+  {
+   "id": "fi-6154000067335",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "No page found for the Nigerian McVitie's crackers or barcode; salt 3.88 could not be checked."
+  },
+  {
+   "id": "fi-6154000043360",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 390,
+    "energy_kj": 1653,
+    "fat_g": 1.9,
+    "saturates_g": 1.8,
+    "sugars_g": 69,
+    "salt_g": 0.1,
+    "sodium_mg": null,
+    "carbs_g": 93,
+    "protein_g": 0,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://groceries.morrisons.com/products/mentos-chewy-dragees-mint-rolls/111885761"
+   ],
+   "match": "other_market",
+   "market": "UK",
+   "evidence": "page",
+   "note": "UK mint roll panel; UK uses coconut oil, Nigerian recipe uses hydrogenated oil, so saturates may differ."
+  },
+  {
+   "id": "off-8935001726197",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 175,
+    "energy_kj": 733,
+    "fat_g": 0,
+    "saturates_g": null,
+    "sugars_g": 0.1,
+    "salt_g": null,
+    "sodium_mg": 7,
+    "carbs_g": 72.6,
+    "protein_g": 0,
+    "fibre_g": 0.1
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://minutes.noon.com/uae-en/now-product/Z302BE57C4A5FC8021DFAZ-1"
+   ],
+   "match": "uncertain",
+   "market": "UAE",
+   "evidence": "snippet",
+   "note": "White Sweet Mint sugar-free, snippet only (page 403); polyols 70.5 g; saturates not shown.",
+   "heldBack": "read only from a search summary"
+  },
+  {
+   "id": "off-8935001726166",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 180,
+    "energy_kj": 753,
+    "fat_g": 0,
+    "saturates_g": 0,
+    "sugars_g": 0,
+    "salt_g": 0.07,
+    "sodium_mg": null,
+    "carbs_g": 73,
+    "protein_g": 0,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://groceries.morrisons.com/products/mentos-pure-fresh-spearmint/114116731"
+   ],
+   "match": "other_market",
+   "market": "UK",
+   "evidence": "page",
+   "note": "UK Pure Fresh Spearmint; polyols 70 g; UK recipe differs (no shellac). Contains soya."
+  },
+  {
+   "id": "off-0745110238539",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "No nutrition page found for Mikano Mac Crunchy."
+  },
+  {
+   "id": "off-6151100031488",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 415,
+    "energy_kj": 1735,
+    "fat_g": 7.9,
+    "saturates_g": 3.4,
+    "sugars_g": 52.2,
+    "salt_g": null,
+    "sodium_mg": 283,
+    "carbs_g": 73.8,
+    "protein_g": 9.2,
+    "fibre_g": 2.9
+   },
+   "ingredientsText": "Sugar, Protomalt extract (Sorghum, Barley), Milk solids, Sweet whey powder, Cocoa powder, Vegetable oil, Calcium phosphate, Vitamin premix (Vitamin C, Niacin, B6, B2, D, B12), Salt, Ferric pyrophosphate, Malt flavour",
+   "mayContain": "Contains MILK & GLUTEN. May contain SOYA",
+   "sources": [
+    "https://www.milo.com.ng/milo-original-400g",
+    "https://www.milo.com.ng/milo-original-1-2kg"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Current Nestle Nigeria Milo Original panel (400g/1.2kg); record holds an older formula (403 kcal) and garbled ingredients without allergens."
+  },
+  {
+   "id": "off-6151100038715",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 424,
+    "energy_kj": 1773,
+    "fat_g": 9.4,
+    "saturates_g": 4.1,
+    "sugars_g": 53.8,
+    "salt_g": null,
+    "sodium_mg": 220,
+    "carbs_g": 70.44,
+    "protein_g": 12,
+    "fibre_g": 2.34
+   },
+   "ingredientsText": "Sugar, Milk solids (with Soya lecithin emulsifier), Protomalt extract (Sorghum, Barley), Sweet whey powder, Skimmed milk powder, Cocoa powder, Vegetable oil, Calcium phosphate, Vitamin premix (Vitamin C, B3, B6, B2, D, B12), Ferric pyrophosphate",
+   "mayContain": "Contains cow's milk, soya and gluten",
+   "sources": [
+    "https://www.milo.com.ng/milo-3in1"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Official 3in1 panel; record has salt 0 but page states sodium 220 mg.",
+   "replace": true
+  },
+  {
+   "id": "off-6151100031495",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 415,
+    "energy_kj": 1735,
+    "fat_g": 7.9,
+    "saturates_g": 3.4,
+    "sugars_g": 52.2,
+    "salt_g": null,
+    "sodium_mg": 283,
+    "carbs_g": 73.8,
+    "protein_g": 9.2,
+    "fibre_g": 2.9
+   },
+   "ingredientsText": "Sugar, Protomalt extract (Sorghum, Barley), Milk solids, Sweet whey powder, Cocoa powder, Vegetable oil, Calcium phosphate, Vitamin premix (Vitamin C, Niacin, B6, B2, D, B12), Salt, Ferric pyrophosphate, Malt flavour",
+   "mayContain": "Contains MILK & GLUTEN. May contain SOYA",
+   "sources": [
+    "https://www.milo.com.ng/milo-original-400g",
+    "https://www.milo.com.ng/milo-original-1-2kg",
+    "https://world.openfoodfacts.org/api/v2/product/6151100031495.json"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Variant unknown: record 68 kcal may be prepared drink or RTD. Values are Milo Original powder; apply only if the pack is the powder."
+  },
+  {
+   "id": "off-6151100032454",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 415,
+    "energy_kj": 1735,
+    "fat_g": 7.9,
+    "saturates_g": 3.4,
+    "sugars_g": 52.2,
+    "salt_g": null,
+    "sodium_mg": 283,
+    "carbs_g": 73.8,
+    "protein_g": 9.2,
+    "fibre_g": 2.9
+   },
+   "ingredientsText": "Sugar, Protomalt extract (Sorghum, Barley), Milk solids, Sweet whey powder, Cocoa powder, Vegetable oil, Calcium phosphate, Vitamin premix (Vitamin C, Niacin, B6, B2, D, B12), Salt, Ferric pyrophosphate, Malt flavour",
+   "mayContain": "Contains MILK & GLUTEN. May contain SOYA",
+   "sources": [
+    "https://www.milo.com.ng/milo-original-400g",
+    "https://www.milo.com.ng/milo-original-1-2kg",
+    "https://world.openfoodfacts.org/api/v2/product/6151100032454.json"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "OFF shows 1 kg Milo (salt 3.5 wrong); panel is the official Nigerian powder (283 mg sodium).",
+   "replace": true
+  },
+  {
+   "id": "off-6151100039378",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 415,
+    "energy_kj": 1735,
+    "fat_g": 7.9,
+    "saturates_g": 3.4,
+    "sugars_g": 52.2,
+    "salt_g": null,
+    "sodium_mg": 283,
+    "carbs_g": 73.8,
+    "protein_g": 9.2,
+    "fibre_g": 2.9
+   },
+   "ingredientsText": "Sugar, Protomalt extract (Sorghum, Barley), Milk solids, Sweet whey powder, Cocoa powder, Vegetable oil, Calcium phosphate, Vitamin premix (Vitamin C, Niacin, B6, B2, D, B12), Salt, Ferric pyrophosphate, Malt flavour",
+   "mayContain": "Contains MILK & GLUTEN. May contain SOYA",
+   "sources": [
+    "https://www.milo.com.ng/milo-original-20g",
+    "https://world.openfoodfacts.org/api/v2/product/6151100039378.json"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "OFF shows 20 g pack; official 20g sachet panel. Barcode itself not printed on maker page.",
+   "replace": true
+  },
+  {
+   "id": "off-6156000147482",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://wellness.gomed.ng/product/minimie-chinchin"
+   ],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "Retailer lists only key ingredients (incl. eggs, milk, may handle nuts); no sugars/salt/saturates found."
+  },
+  {
+   "id": "off-5900649091009",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 347,
+    "energy_kj": null,
+    "fat_g": 7.4,
+    "saturates_g": 4.8,
+    "sugars_g": 29,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 37,
+    "protein_g": 20,
+    "fibre_g": 26
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.fitatu.com/catalog/pl/mokate-cappuccino-zero-rozpuszczalny-napoj-kawowy-w-proszku-o-smaku-malinowo-kokosowym--108509550"
+   ],
+   "match": "exact",
+   "market": "Poland",
+   "evidence": "page",
+   "note": "Database page matches record: 29 g sugar is probably milk lactose; \"zero\" = sweetened with stevia, so record looks right. Salt not listed."
+  },
+  {
+   "id": "off-5900649091689",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 341,
+    "energy_kj": null,
+    "fat_g": 7.2,
+    "saturates_g": 4.7,
+    "sugars_g": 29,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 36,
+    "protein_g": 19,
+    "fibre_g": 28
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.fitatu.com/catalog/pl/mokate-cappuccino-zero-rozpuszczalny-napoj-kawowy-w-proszku-o-smaku-wanilii-bourbon--108313410"
+   ],
+   "match": "exact",
+   "market": "Poland",
+   "evidence": "page",
+   "note": "Vanilla Zero powder, matches record; record basis should be per 100 g powder, not 100 ml drink. 29 g sugar likely lactose."
+  },
+  {
+   "id": "off-5900649091023",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 348,
+    "energy_kj": null,
+    "fat_g": 8,
+    "saturates_g": null,
+    "sugars_g": 29,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 36,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.kifli.hu/en-HU/111480-"
+   ],
+   "match": "uncertain",
+   "market": "Hungary",
+   "evidence": "snippet",
+   "note": "Chocolate-caramel Zero; matches record sugars. Snippet protein/salt columns garbled, omitted. Sugar likely lactose.",
+   "heldBack": "read only from a search summary"
+  },
+  {
+   "id": "fi-6156000172828",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "No page found for Mr Frut creamer. NAFDAC has warned about some unregistered \"milky\" creamers, not naming this brand."
+  },
+  {
+   "id": "off-6154000101787",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": "Corn, palm oil, salt, sugar, milk solids, honey powder, anti-caking agent, flavour enhancer, colorant",
+   "mayContain": null,
+   "sources": [
+    "https://gomed.ng/product/munch-it"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Flavour not stated; lists MILK SOLIDS, which the record lacks. No nutrition found."
+  },
+  {
+   "id": "fi-6890761286812",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "No Munro page found; 340 kcal is plausibly per 100 g powder (category wrong), unverified."
+  },
+  {
+   "id": "off-8710812001745",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/8710812001745/natco-mixed-fruit-jam"
+   ],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "No label nutrition (only category averages/estimates); ingredients already on record."
+  },
+  {
+   "id": "fi-6181002002095",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 118,
+    "energy_kj": 494,
+    "fat_g": 0.5,
+    "saturates_g": null,
+    "sugars_g": 3.1,
+    "salt_g": 0.25,
+    "sodium_mg": null,
+    "carbs_g": 3.1,
+    "protein_g": 7.8,
+    "fibre_g": 34.1
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://fddb.info/db/de/lebensmittel/nestle_nescafe_classic_loeslicher_bohnenkaffee_89580/index.html"
+   ],
+   "match": "uncertain",
+   "market": "Germany",
+   "evidence": "page",
+   "note": "User-submitted German Nescafe Classic entry; saturates not listed.",
+   "heldBack": "figures need checking (infant formula from another market, a user-submitted database entry, or an implausible sodium value)"
+  },
+  {
+   "id": "off-6151100039897",
+   "basis": "serving",
+   "servingSize": 3.33,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": 0.06,
+    "sugars_g": 0.4,
+    "salt_g": null,
+    "sodium_mg": 840,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.instacart.com/products/17322541-maggi-star-seasoning-cube-100-ea",
+    "https://maggi.ng/product/maggi-star"
+   ],
+   "match": "uncertain",
+   "market": "US",
+   "evidence": "snippet",
+   "note": "Sat/sugars/sodium from search summary of Instacart 100-cube listing, not re-confirmed on reopening; verify before use. maggi.ng panel has no basis.",
+   "heldBack": "read only from a search summary"
+  },
+  {
+   "id": "off-6033000684233",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 415,
+    "energy_kj": 1735,
+    "fat_g": 7.9,
+    "saturates_g": 3.4,
+    "sugars_g": 52.2,
+    "salt_g": null,
+    "sodium_mg": 283,
+    "carbs_g": 73.8,
+    "protein_g": 9.2,
+    "fibre_g": 2.9
+   },
+   "ingredientsText": "Sugar, Protomalt extract (Sorghum, Barley), Milk solids, Sweet whey powder, Cocoa powder, Vegetable oil, Calcium phosphate, Vitamin premix (Vitamin C, Niacin, B6, B2, D, B12), Salt, Ferric pyrophosphate, Malt flavour",
+   "mayContain": "Contains MILK & GLUTEN. May contain SOYA",
+   "sources": [
+    "https://www.milo.com.ng/milo-original-400g",
+    "https://www.milo.com.ng/milo-original-1-2kg"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Ghana-prefix barcode; Nigerian panel (record ingredients match it). Ghana tin differs (tapioca/barley malt, palm oil)."
+  },
+  {
+   "id": "off-7506475110754",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 486,
+    "energy_kj": null,
+    "fat_g": 21.2,
+    "saturates_g": 8.6,
+    "sugars_g": 58.2,
+    "salt_g": null,
+    "sodium_mg": 280,
+    "carbs_g": 58.6,
+    "protein_g": 15.2,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.jumbo.cl/formula-infantil-nan-2-comfortis-800g-1959471/p"
+   ],
+   "match": "uncertain",
+   "market": "Chile",
+   "evidence": "page",
+   "note": "Infant formula. Chile sodium 280 mg vs 220 mg in record label text: recipe differs. Record ingredients are a garbled nutrition table; milk and soya allergens missing.",
+   "heldBack": "figures need checking (infant formula from another market, a user-submitted database entry, or an implausible sodium value)"
+  },
+  {
+   "id": "off-6033000681379",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "Bottled water; no Nigerian label found. Record \"ingredients\" are a mineral analysis."
+  },
+  {
+   "id": "off-6151100039392",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 361,
+    "energy_kj": 1510,
+    "fat_g": 5,
+    "saturates_g": 0.8,
+    "sugars_g": 23.7,
+    "salt_g": null,
+    "sodium_mg": 350,
+    "carbs_g": 68,
+    "protein_g": 11,
+    "fibre_g": 7
+   },
+   "ingredientsText": "Whole maize flour, Sugar, Soya bean flour, Acidity regulators, Calcium carbonate, Salt, Vitamins, Ferrous fumarate",
+   "mayContain": "Contains soya. May contain traces of nuts or other allergens depending on the processing environment",
+   "sources": [
+    "https://afromarket.pl/product/corn-cereal-450g-golden-morn/",
+    "https://afromarket.pl/product/golden-morn-cereal-900g-nestle-2/"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Nigerian-made pack sold in Poland; its 900g page says \"may contain milk and gluten traces\"."
+  },
+  {
+   "id": "off-6151100038654",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 361,
+    "energy_kj": 1510,
+    "fat_g": 5,
+    "saturates_g": 0.8,
+    "sugars_g": 23.7,
+    "salt_g": null,
+    "sodium_mg": 350,
+    "carbs_g": 68,
+    "protein_g": 11,
+    "fibre_g": 7
+   },
+   "ingredientsText": "Whole maize flour, Sugar, Soya bean flour, Acidity regulators, Calcium carbonate, Salt, Vitamins, Ferrous fumarate",
+   "mayContain": "Contains soya. May contain traces of nuts or other allergens depending on the processing environment",
+   "sources": [
+    "https://afromarket.pl/product/corn-cereal-450g-golden-morn/",
+    "https://afromarket.pl/product/golden-morn-cereal-900g-nestle-2/",
+    "https://world.openfoodfacts.org/product/6151100038654/golden-morn-nestle"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Record 291 kcal wrong (1510 kJ = 361). Nigerian-made pack sold in Poland; its 900g page says \"may contain milk and gluten traces\".",
+   "replace": true
+  },
+  {
+   "id": "off-6151100032744",
+   "basis": "serving",
+   "servingSize": 3.33,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": 0.06,
+    "sugars_g": 0.4,
+    "salt_g": null,
+    "sodium_mg": 840,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.instacart.com/products/17322541-maggi-star-seasoning-cube-100-ea",
+    "https://maggi.ng/product/maggi-star"
+   ],
+   "match": "uncertain",
+   "market": "US",
+   "evidence": "snippet",
+   "note": "Pack of this barcode unknown; record 0.8 \"salt\" looks like sodium per cube (maggi.ng: 0.84 g sodium). No full per-100 g panel."
+  },
+  {
+   "id": "off-6151100038005",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 415,
+    "energy_kj": 1735,
+    "fat_g": 7.9,
+    "saturates_g": 3.4,
+    "sugars_g": 52.2,
+    "salt_g": null,
+    "sodium_mg": 283,
+    "carbs_g": 73.8,
+    "protein_g": 9.2,
+    "fibre_g": 2.9
+   },
+   "ingredientsText": "Sugar, Protomalt extract (Sorghum, Barley), Milk solids, Sweet whey powder, Cocoa powder, Vegetable oil, Calcium phosphate, Vitamin premix (Vitamin C, Niacin, B6, B2, D, B12), Salt, Ferric pyrophosphate, Malt flavour",
+   "mayContain": "Contains MILK & GLUTEN. May contain SOYA",
+   "sources": [
+    "https://www.milo.com.ng/milo-original-400g",
+    "https://www.milo.com.ng/milo-original-1-2kg",
+    "https://world.openfoodfacts.org/api/v2/product/6151100038005.json"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "OFF shows 450 g Milo (salt 5.8 wrong); panel is official Nigerian powder.",
+   "replace": true
+  },
+  {
+   "id": "off-8715000998630",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 496,
+    "energy_kj": 2074,
+    "fat_g": 26.2,
+    "saturates_g": 17.1,
+    "sugars_g": 40,
+    "salt_g": 0.07,
+    "sodium_mg": null,
+    "carbs_g": 40,
+    "protein_g": 25,
+    "fibre_g": 0
+   },
+   "ingredientsText": "Whole MILK, Emulsifier (SOYA lecithin)",
+   "mayContain": "Allergens: milk, soybeans",
+   "sources": [
+    "https://world.openfoodfacts.org/product/8715000998630"
+   ],
+   "match": "exact",
+   "market": "UK",
+   "evidence": "page",
+   "note": "Exact barcode (EU pack); record values are right, only the 100 g serving size is wrong."
+  },
+  {
+   "id": "off-7613037038057",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 385,
+    "energy_kj": 1610,
+    "fat_g": 8.1,
+    "saturates_g": 6.9,
+    "sugars_g": 51.3,
+    "salt_g": 1.19,
+    "sodium_mg": null,
+    "carbs_g": 66.4,
+    "protein_g": 8.8,
+    "fibre_g": 4.2
+   },
+   "ingredientsText": "Sugar, Skimmed MILK powder (21%), Glucose syrup, Coffee (12%) [Instant coffee (11%), Roast and ground coffee], Coconut oil, LACTOSE, Acidity regulators (Sodium bicarbonate, Citric acid), Salt, Natural flavouring",
+   "mayContain": "Contains milk",
+   "sources": [
+    "https://world.openfoodfacts.org/api/v2/product/7613037038057.json",
+    "https://www.centralcoop.co.uk/food/products/7613037037852"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Record values are correct per 100 g powder; only the ready-to-drink category is wrong."
+  },
+  {
+   "id": "off-6151100032911",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 361,
+    "energy_kj": 1510,
+    "fat_g": 5,
+    "saturates_g": 0.8,
+    "sugars_g": 23.7,
+    "salt_g": null,
+    "sodium_mg": 350,
+    "carbs_g": 68,
+    "protein_g": 11,
+    "fibre_g": 7
+   },
+   "ingredientsText": "Whole maize flour, Sugar, Soya bean flour, Acidity regulators, Calcium carbonate, Salt, Vitamins, Ferrous fumarate",
+   "mayContain": "Contains soya. May contain traces of nuts or other allergens depending on the processing environment",
+   "sources": [
+    "https://afromarket.pl/product/corn-cereal-450g-golden-morn/",
+    "https://afromarket.pl/product/golden-morn-cereal-900g-nestle-2/",
+    "https://world.openfoodfacts.org/api/v2/product/6151100032911.json"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Variant unknown (record 17 g protein, 7.2 g carbs is garbled); values are classic Golden Morn."
+  },
+  {
+   "id": "off-6033000680020",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 460,
+    "energy_kj": 1921.6,
+    "fat_g": 15.2,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": 0.818,
+    "sodium_mg": null,
+    "carbs_g": 77.6,
+    "protein_g": 1.6,
+    "fibre_g": 1.6
+   },
+   "ingredientsText": "Coffee creamer [glucose syrup, fully hydrogenated vegetable oil, acidity regulators (E331iii, E452i), sodium caseinate (milk protein), anticaking agent (E170i), emulsifiers (E471, E472e), salt], Sugar, Instant coffee, Corn starch, Salt, Vanilla flavour, Acesulfame sweetener, Coffee flavour",
+   "mayContain": "Contains MILK DERIVATIVES",
+   "sources": [
+    "https://world.openfoodfacts.org/product/6033000680020/nescafe-original-3in1-nestle-nigeria"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Exact barcode page; sugars and saturates not available there."
+  },
+  {
+   "id": "off-6033000683113",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 415,
+    "energy_kj": 1735,
+    "fat_g": 7.9,
+    "saturates_g": 3.4,
+    "sugars_g": 52.2,
+    "salt_g": null,
+    "sodium_mg": 283,
+    "carbs_g": 73.8,
+    "protein_g": 9.2,
+    "fibre_g": 2.9
+   },
+   "ingredientsText": "Sugar, Protomalt extract (Sorghum, Barley), Milk solids, Sweet whey powder, Cocoa powder, Vegetable oil, Calcium phosphate, Vitamin premix (Vitamin C, Niacin, B6, B2, D, B12), Salt, Ferric pyrophosphate, Malt flavor",
+   "mayContain": "Contains MILK & GLUTEN. May contain SOYA",
+   "sources": [
+    "https://www.milo.com.ng/milo-original-20g"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Maker page (20g sachet), recipe matches record. Record numbers are the per-portion column mixed up (salt 141.5 is wrong).",
+   "replace": true
+  },
+  {
+   "id": "off-6152620018034",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 0,
+    "energy_kj": 2,
+    "fat_g": 0,
+    "saturates_g": 0,
+    "sugars_g": 0,
+    "salt_g": 0.5,
+    "sodium_mg": null,
+    "carbs_g": 0,
+    "protein_g": 0,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://itsnotjustsalt.com/products/electrolyte-drink-citrus"
+   ],
+   "match": "other_market",
+   "market": "Belgium",
+   "evidence": "page",
+   "note": "Per 100ml, citrus can. Page recipe has lemon juice and sodium chloride, record lists Himalayan salt and no juice."
+  },
+  {
+   "id": "fi-7891331015602",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Open Food Facts same barcode (Senegal) has no sugars; no other listing."
+  },
+  {
+   "id": "off-6154000127138",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No nutrition panel found; Open Food Facts has only estimates."
+  },
+  {
+   "id": "off-6156000211633",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/6156000211633",
+    "https://www.mynetdiary.com/food/calories-in-extra-crunchy-peanut-butter-by-nutzy-tbsp-21847110-0.html"
+   ],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "No usable panel. Record looks like per-serving grams (fat 16, protein 7, carbs 6, 190 kcal) stored as per 100g, with 594 kcal per 100g; serving weight not stated anywhere, so not filled."
+  },
+  {
+   "id": "off-6156000273143",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": "Maker states granola contains oats and coconut",
+   "sources": [
+    "https://nylahs.com.ng/product-information/"
+   ],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "Maker site found, but no nutrition panel or full ingredient list published."
+  },
+  {
+   "id": "off-6156000121079",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Open Food Facts same barcode is 45g with no nutrition; a search snippet quoting 27.8g sugars could not be tied to this product."
+  },
+  {
+   "id": "off-6008155008050",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Onga form/flavour unknown; cube pages disagree (salt 10g vs 23g per 100g), so none used."
+  },
+  {
+   "id": "off-6156000103655",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/6156000103655"
+   ],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "Only the Open Food Facts entry (Niger, 50cl), which holds the same impossible values. No other source."
+  },
+  {
+   "id": "off-7612100005569",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 373,
+    "energy_kj": 1582,
+    "fat_g": 2,
+    "saturates_g": 0.6,
+    "sugars_g": 48,
+    "salt_g": 0.2,
+    "sodium_mg": null,
+    "carbs_g": 81,
+    "protein_g": 6,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/api/v2/product/7612100005569.json"
+   ],
+   "match": "exact",
+   "market": "UK/France",
+   "evidence": "page",
+   "note": "Same barcode; per 100g matches record and is consistent. The fault is only the 200g serving size (likely a prepared drink in ml)."
+  },
+  {
+   "id": "off-6154000239008",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 420,
+    "energy_kj": null,
+    "fat_g": 8.1,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 79.1,
+    "protein_g": 7.6,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://mama-t.de/en/products/oxford-brand-sweetened-cabin-bisquits"
+   ],
+   "match": "other_size",
+   "market": "Germany",
+   "evidence": "page",
+   "note": "German importer of the Nigerian Oxford Cabin; same ingredients. No sugars, salt or saturates."
+  },
+  {
+   "id": "off-0705632468395",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 354.67,
+    "energy_kj": null,
+    "fat_g": 2.76,
+    "saturates_g": 0.012,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 80.2,
+    "protein_g": 7.27,
+    "fibre_g": 2.31
+   },
+   "ingredientsText": "Maize, Red Guinea Corn, Soya beans, Groundnuts, Acha (Fonio)",
+   "mayContain": "ALLERGEN WARNING - Contain groundnuts",
+   "sources": [
+    "https://pachamamafoodsng.com/product/tom-brown-plus/"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Maker page conflicts with record panel (393 kcal) and states no sugars; do not overwrite nutrition. Record allergens miss groundnut."
+  },
+  {
+   "id": "off-0072806002229",
+   "basis": "serving",
+   "servingSize": 47,
+   "values": {
+    "energy_kcal": 170,
+    "energy_kj": null,
+    "fat_g": 0,
+    "saturates_g": 0,
+    "sugars_g": 0,
+    "salt_g": null,
+    "sodium_mg": 0,
+    "carbs_g": 38,
+    "protein_g": 4,
+    "fibre_g": 1
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.heb.com/product-detail/par-excellence-premium-parboiled-rice/611466",
+    "https://app.warehouserunner.com/costco/1280385-par-excellence-parboiled-rice-25-lb"
+   ],
+   "match": "uncertain",
+   "market": "US",
+   "evidence": "snippet",
+   "note": "Per 1/4 cup dry (47g), from search summaries of HEB and Costco listings (pages not readable). Record values are junk.",
+   "heldBack": "read only from a search summary"
+  },
+  {
+   "id": "off-8901719918537",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 497,
+    "energy_kj": null,
+    "fat_g": 21.7,
+    "saturates_g": 11,
+    "sugars_g": 9.9,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 68,
+    "protein_g": 7.5,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.justgotochef.com/products/parle-top-delicious-buttery-crackers-biscuits-pack-250-grams",
+    "https://www.bigbasket.com/pd/100398520/parle-top-buttery-crackers-735-g-pouch/"
+   ],
+   "match": "uncertain",
+   "market": "India",
+   "evidence": "page",
+   "note": "Indian listings disagree (497, 504, 523 kcal); BigBasket summary gives sodium 648mg (not entered)."
+  },
+  {
+   "id": "off-6154000054151",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No salt or sodium found for Peak filled evaporated milk."
+  },
+  {
+   "id": "fi-6156000130446",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Nothing new: maker page still has no total sugars or saturates."
+  },
+  {
+   "id": "fi-6156000130491",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 152,
+    "energy_kj": 638,
+    "fat_g": 8.5,
+    "saturates_g": 4.4,
+    "sugars_g": 11.5,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 11.5,
+    "protein_g": 7.1,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": "Contains Milk",
+   "sources": [
+    "https://www.peakmilk.com.ng/assortment/evaporated/peak-filled-evaporated-milk/"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Maker tin page confirms record; no salt or sodium stated."
+  },
+  {
+   "id": "off-6154000054489",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No salt found for the strawberry yoghurt drink."
+  },
+  {
+   "id": "fi-6154000054281",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 445,
+    "energy_kj": 1863,
+    "fat_g": null,
+    "saturates_g": 9.5,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 64.5,
+    "protein_g": 11,
+    "fibre_g": 1.8
+   },
+   "ingredientsText": "Instant filled milk powder, cocoa powder, cocoa flavour, creamer powder, sodium chloride, sugar, vitamins A, B1, B6, C, D3",
+   "mayContain": null,
+   "sources": [
+    "https://www.peakmilk.com.ng/assortment/flavoured/peak-3-in-1-chocolate-milk-powder-pouch/"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "fat 15 is the page line \"milk fat 15 g\" (energy agrees); no sugars or salt stated."
+  },
+  {
+   "id": "off-6154000054342",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 56,
+    "energy_kj": 234,
+    "fat_g": 1.6,
+    "saturates_g": 1.1,
+    "sugars_g": 6.8,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 7.1,
+    "protein_g": 2.1,
+    "fibre_g": null
+   },
+   "ingredientsText": "Fresh milk, Milk powder, Water, Sugar, Thickeners (E412, E440), Citric acid, Sweeteners (E950, E955), Cultures (Lactobacillus bulgaricus, Streptococcus thermophilus)",
+   "mayContain": null,
+   "sources": [
+    "https://www.peakmilk.com.ng/assortment/ready-to-drink/peak-yoghurt-plain-sweetened-318ml/"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Plain sweetened 318ml (1L page agrees per search); 90ml page differs (50 kcal). No salt."
+  },
+  {
+   "id": "off-8716200449304",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 490,
+    "energy_kj": 2048,
+    "fat_g": 26,
+    "saturates_g": 17.5,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": 339,
+    "carbs_g": 40,
+    "protein_g": 24,
+    "fibre_g": 0
+   },
+   "ingredientsText": "Whole Milk Powder, Lecithin, Vitamins A, B1, B6, C and D3",
+   "mayContain": null,
+   "sources": [
+    "https://www.peakmilk.com.ng/assortment/powder/peak-full-cream-milk-powder-tin/"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Maker per 100g, ingredients match record; fat is \"milk fat min\"; only lactose (40g) given, no total sugars. UK pack differs (504 kcal, soy lecithin).",
+   "replace": true
+  },
+  {
+   "id": "off-6034000005004",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/6034000005004/pepsi-pet-50cl"
+   ],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "page",
+   "note": "No source states sugars or saturates for this bottle."
+  },
+  {
+   "id": "fi-6152110053781",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No page with nutrition for Phocus snacks."
+  },
+  {
+   "id": "fi-9008442000320",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 48,
+    "energy_kj": 203,
+    "fat_g": 0,
+    "saturates_g": null,
+    "sugars_g": 11,
+    "salt_g": null,
+    "sodium_mg": 60,
+    "carbs_g": 11,
+    "protein_g": 0,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://makefu.github.io/energydb/drinks/power_horse.html",
+    "https://www.power-horse.com/",
+    "https://minutes.noon.com/uae-en/now-product/ZB6A9B857055360AE59C0Z-1/"
+   ],
+   "match": "uncertain",
+   "market": "Germany/UAE",
+   "evidence": "snippet",
+   "note": "Record 203 is kJ (=48 kcal). Sugar/kcal/sodium read on pages; kJ, fat, protein, carbs from search summaries.",
+   "heldBack": "read only from a search summary"
+  },
+  {
+   "id": "off-6154000058913",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No label nutrition for Rich Milk Cookies (85g per Open Food Facts, estimates only)."
+  },
+  {
+   "id": "off-5060639121021",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 46,
+    "energy_kj": 192,
+    "fat_g": 0,
+    "saturates_g": 0,
+    "sugars_g": 11,
+    "salt_g": 0.1,
+    "sodium_mg": null,
+    "carbs_g": 12,
+    "protein_g": 0,
+    "fibre_g": 0
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/5060608741045/predator-energy-drink-gold-strike",
+    "https://www.predatorenergydrink.com/en-ng/products/gold-strike/"
+   ],
+   "match": "uncertain",
+   "market": "Bulgaria",
+   "evidence": "page",
+   "note": "Bulgarian Gold Strike (has sucralose, record does not). South African entry is 19 kcal, so recipes vary by market; product is an energy drink with caffeine."
+  },
+  {
+   "id": "off-6154000058111",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 504,
+    "energy_kj": null,
+    "fat_g": 24,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 64.7,
+    "protein_g": 7.3,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": "CONTAINS: Wheat (Gluten), Milk Protein and Soya",
+   "sources": [
+    "https://rombis.co.uk/pure-bliss-milk-cookies/"
+   ],
+   "match": "other_size",
+   "market": "UK",
+   "evidence": "page",
+   "note": "Confirms record; no sugars, salt or saturates. Record allergens miss wheat gluten and milk."
+  },
+  {
+   "id": "off-6154000058937",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No nutrition found; Open Food Facts same barcode has only estimates."
+  },
+  {
+   "id": "off-6154000016678",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No label stating sugars or salt for Devon King's oil."
+  },
+  {
+   "id": "fi-6009710723456",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Input lists no missing field; no salt source for this pack."
+  },
+  {
+   "id": "off-6009710720165",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No sugars found for this Quaker chocolate oatmeal."
+  },
+  {
+   "id": "off-7622201386757",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 507,
+    "energy_kj": 2122,
+    "fat_g": 25,
+    "saturates_g": 4.7,
+    "sugars_g": 4.2,
+    "salt_g": 1.3,
+    "sodium_mg": null,
+    "carbs_g": 60,
+    "protein_g": 9.7,
+    "fibre_g": 2.9
+   },
+   "ingredientsText": "Wheat flour, sunflower oil, cheese powder (5.3%), glucose-fructose syrup, salt, raising agents (ammonium carbonates, potassium carbonates), sugar, yeast powder, acidity regulators (lactic acid, calcium lactate), flavouring (contains milk), black pepper",
+   "mayContain": "May Contain Cereals Containing Gluten, Contains Milk, Contains Wheat",
+   "sources": [
+    "https://groceries.morrisons.com/products/ritz-cheese-flavoured-crackers-box/113761754"
+   ],
+   "match": "exact",
+   "market": "UK",
+   "evidence": "page",
+   "note": "UK 140g pack, same ingredients and macros as record; salt is 1.30 g (record's 4.26 g is wrong). Barcode itself not shown on the Morrisons page.",
+   "replace": true
+  },
+  {
+   "id": "fi-6154000122966",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Nothing found for Rocky Bites Chin Chin."
+  },
+  {
+   "id": "off-6154000012823",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No Nigerian Royco beef cube panel anywhere (OFF empty; KM Food Store ingredients only). A Kenyan-style 40x4g listing has implausible figures and is not used. Record lists traces of cow's milk but allergy advice says only 'beef'."
+  },
+  {
+   "id": "off-0921112072177",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No new source for Serena Extreme White Mayonnaise; saturates, sugars, salt still unavailable."
+  },
+  {
+   "id": "off-6154000082406",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": "Water, Flavouring, Sugar, Stabilizer (Gum Arabic E414, Glycerol Esters Of Wood Rosins E445, Pectin E440, Locust Bean Gum E410), Apple Juice Concentrate, Passion Fruit Juice Concentrate, Citric Acid E330, Colour (Tartrazine E102, Quinoline Yellow E104, Allura Red AC E129), Tocopherol-rich Extract (E306), Ascorbic Acid (E304), Sodium Benzoate (E211), Potassium Sorbate (E202), Carboxy-methyl Cellulose (E466)",
+   "mayContain": null,
+   "sources": [
+    "https://mophethonline.com/product/sosa-apple-fruit-drink-35cl/"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "No nutrition panel found (record's values remain unreplaced). Retailer's 35cl ingredient list differs from record (tartrazine, passion fruit): needs a pack check."
+  },
+  {
+   "id": "off-5032619311623",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "OFF has ingredients only (same as record), no nutrition; brand unidentified."
+  },
+  {
+   "id": "fi-6156000169910",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Nothing found for Spicity Stew & Jollof."
+  },
+  {
+   "id": "fi-5057753083946",
+   "basis": "serving",
+   "servingSize": 29,
+   "values": {
+    "energy_kcal": 108,
+    "energy_kj": null,
+    "fat_g": 1.5,
+    "saturates_g": 1.2,
+    "sugars_g": 15.8,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 20,
+    "protein_g": 3.2,
+    "fibre_g": 1.1
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://world.openfoodfacts.org/product/5057753083946",
+    "https://www.tesco.com/groceries/en-GB/products/300455642"
+   ],
+   "match": "uncertain",
+   "market": "UK",
+   "evidence": "page",
+   "note": "Per 29 g powder portion from OFF (matches older 48 kcal/100ml recipe; record holds newer 47 kcal/100ml recipe, so recipes conflict). Record values are per 100 ml made-up drink, not powder. Salt per serving not reliable."
+  },
+  {
+   "id": "fi-6156000043258",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No Sunola label page found; fat, saturates, energy still missing."
+  },
+  {
+   "id": "off-6150013794701",
+   "basis": "serving",
+   "servingSize": 20,
+   "values": {
+    "energy_kcal": 110,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.therecipetailor.in/products/brownie-crisp-almond-chip"
+   ],
+   "match": "exact",
+   "market": "India",
+   "evidence": "page",
+   "note": "Brand page gives only 110 kcal/20 g. Its ingredient text conflicts (rice flour vs jowar/chickpea). Record allergy advice says only milk but contains almonds (tree nuts missing)."
+  },
+  {
+   "id": "off-6150013814805",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 433.33,
+    "energy_kj": null,
+    "fat_g": 32.5,
+    "saturates_g": null,
+    "sugars_g": 17.5,
+    "salt_g": null,
+    "sodium_mg": 0,
+    "carbs_g": 30.83,
+    "protein_g": 12.5,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://cosmoapp.in/products/coffee-almond-crunch"
+   ],
+   "match": "uncertain",
+   "market": "India",
+   "evidence": "page",
+   "note": "Retailer's own approximate conversion from a 12 g serving, not a label panel; same ingredients as record. No saturates or fibre."
+  },
+  {
+   "id": "off-8906018998594",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Still no salt/sodium anywhere (OFF page only)."
+  },
+  {
+   "id": "fi-8716200607544",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 155,
+    "energy_kj": 650,
+    "fat_g": 8.5,
+    "saturates_g": 4.4,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 11.9,
+    "protein_g": 7.4,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://www.threecrowns.com.ng/product/150g-evaporated-milk-2/"
+   ],
+   "match": "other_size",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Maker's 150g page: lactose 11.9 g, no total sugars or salt. Its other 150g page says 152 kcal, lactose 11.5."
+  },
+  {
+   "id": "fi-6156000094489",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Maker publishes lactose and sucrose only, no total sugars line."
+  },
+  {
+   "id": "fi-6156000184289",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Nothing found for Tiger Curry Masala nutrition."
+  },
+  {
+   "id": "off-6008155007015",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Nothing found for Top Tea lemon & lime."
+  },
+  {
+   "id": "off-6154000010270",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No correct panel found. OFF salt 63.25 g (sodium 25.3 g) is the bad source value. Knorr Nigeria pages are for other barcodes/recipes and give no salt (knorr.com refuses fetches)."
+  },
+  {
+   "id": "fi-5000174823677",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No nutrition panel for Vicks Lemon Plus (sweet); sugar-free VapoDrops are a different product."
+  },
+  {
+   "id": "off-6156000261812",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No new Viju wheat drink source; saturates, sugars, salt still missing."
+  },
+  {
+   "id": "off-6153400071188",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "OFF has no product values (only category averages); third-party app and retailer figures conflict and are unsourced."
+  },
+  {
+   "id": "off-6156000444024",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Nothing found for WAO custard pie."
+  },
+  {
+   "id": "off-6156000444062",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Nothing found for WAO chocolate cookies."
+  },
+  {
+   "id": "off-6154000084776",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No label data. Note: NAFDAC issued a July 2023 alert on batches of Whippy Real Mayonnaise (nairametrics.com)."
+  },
+  {
+   "id": "off-6154000084790",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "No label data. Note: NAFDAC July 2023 alert on batches of Whippy Real Mayonnaise (245g/460g, made June 2022)."
+  },
+  {
+   "id": "off-6156000006406",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Nothing found for Yale bread."
+  },
+  {
+   "id": "fi-6156000006345",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Retailer page (wakuda) refused fetch; only an unverified affiliate-blog panel that conflicts with record."
+  },
+  {
+   "id": "off-6156000321622",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 144,
+    "energy_kj": null,
+    "fat_g": 6.9,
+    "saturates_g": null,
+    "sugars_g": 7,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": 7.4,
+    "fibre_g": null
+   },
+   "ingredientsText": "Milk, live cultures, vitamins, minerals, purified water, sugar",
+   "mayContain": null,
+   "sources": [
+    "https://zayithyogurt.com/?p=106"
+   ],
+   "match": "uncertain",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Maker's sweetened high-protein yogurt per 100g (7.4 g protein) conflicts with record (173 kcal, 30.44 g protein, which looks per serving). No salt or saturates."
+  },
+  {
+   "id": "off-6156000434391",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 99,
+    "energy_kj": null,
+    "fat_g": 3.6,
+    "saturates_g": null,
+    "sugars_g": 7,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": 5,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [
+    "https://zayithyogurt.com/product/zayith-coconut-yogurt-drink/"
+   ],
+   "match": "exact",
+   "market": "Nigeria",
+   "evidence": "page",
+   "note": "Maker page per 100g matches record; no saturates or salt."
+  },
+  {
+   "id": "fi-6009880476084",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Nothing found for Zizou blackcurrant nutrition."
+  },
+  {
+   "id": "fi-6009880476077",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Nothing found for Zizou mango nutrition."
+  },
+  {
+   "id": "fi-6970403740213",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": null,
+   "mayContain": null,
+   "sources": [],
+   "match": "uncertain",
+   "market": null,
+   "evidence": "snippet",
+   "note": "Voila listing 404; no other label data for Chao Ching."
+  }
+ ]
+}

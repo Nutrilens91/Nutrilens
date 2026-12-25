@@ -5,7 +5,7 @@ import { assess, generalLabel, NO_NEEDS, notAssessed, notAssessedText, recommend
 import { GuestHistoryRecorder } from "@/components/guest-history";
 import { JsonLd } from "@/components/json-ld";
 import { OffersSlot } from "@/components/offers-slot";
-import { EvidenceGroups, FoodinfoAttribution, IngredientsPanel, NutritionPanel, OffAttribution, Pill, ProductFacts, ProductHero, SourceBadge } from "@/components/product-panels";
+import { EvidenceGroups, FoodinfoAttribution, IngredientsPanel, NutritionPanel, OffAttribution, Pill, ProductFacts, ProductHero } from "@/components/product-panels";
 import { PublicBar } from "@/components/public-bar";
 import r from "@/components/result.module.css";
 import { SignedInSwitch } from "@/components/signed-in";
@@ -101,11 +101,7 @@ export default async function PublicProductPage({ params }: Props) {
           ...(product.barcode ? { gtin: product.barcode } : {}),
         }}
       />
-      <ProductHero product={product}>
-        <p className={s.row3}>
-          <SourceBadge product={product} />
-        </p>
-      </ProductHero>
+      <ProductHero product={product} />
       {/* F2: staff only, decided in the browser (this page never reads the session). */}
       <StaffProductLinksClient productId={product.id} />
 
@@ -173,7 +169,6 @@ export default async function PublicProductPage({ params }: Props) {
                     </span>
                   </span>
                   <span className={s.row3}>
-                    {!x.product.verified && <Pill tone="neutral">Not yet checked against pack</Pill>}
                     {/* The same words as guest search (Retest 2 R7). */}
                     <Pill tone={toneForGeneral(x.assessment.score)}>{generalLabel(x.assessment.score, x.product)}</Pill>
                   </span>

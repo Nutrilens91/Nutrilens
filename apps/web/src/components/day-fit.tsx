@@ -22,14 +22,29 @@ const BARS = 3;
  * `scanId`: on a stored result the chosen amount can be logged in one tap. `children`: the other
  * next steps (better options, Save), shown in the same row as that button.
  */
-export function DayFitCard({ ctx, poor = false, scanId, children }: { ctx: DayContext; poor?: boolean; scanId?: string; children?: React.ReactNode }) {
+export function DayFitCard({
+  ctx,
+  poor = false,
+  caution = false,
+  scanId,
+  logged = false,
+  children,
+}: {
+  ctx: DayContext;
+  poor?: boolean;
+  caution?: boolean;
+  scanId?: string;
+  /** This result is already in the food log: the verdict is then about having one more. */
+  logged?: boolean;
+  children?: React.ReactNode;
+}) {
   const uid = useId();
   const router = useRouter();
   const [picked, setPicked] = useState(ctx.choices.initial);
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const choice = ctx.choices.choices[picked] ?? ctx.choices.choices[0]!;
-  const fit = dayFit(ctx.per100, choice, ctx.targets, ctx.eaten, { who: ctx.who ?? undefined, poor, missing: ctx.missing });
+  const fit = dayFit(ctx.per100, choice, ctx.targets, ctx.eaten, { who: ctx.who ?? undefined, poor, caution, missing: ctx.missing });
   if (!fit) return null;
   const drink = ctx.kind === "drink";
   const bars = fit.bars.slice(0, BARS);
@@ -56,13 +71,20 @@ export function DayFitCard({ ctx, poor = false, scanId, children }: { ctx: DayCo
 
   return (
     <>
-      <section className={`${s.status} ${s[TONE[fit.verdict]]}`} aria-labelledby={`${uid}-h`}>
+      <section className={`${s.status} ${s[caution && fit.verdict === "good" ? "warn" : TONE[fit.verdict]]}`} aria-labelledby={`${uid}-h`}>
         <div>
           <p className={s.statusKicker}>{ctx.who ? `For ${ctx.who}, today` : "For you, today"}</p>
           <h2 id={`${uid}-h`} className={s.statusLabel} aria-live="polite">
             {fit.headline}
           </h2>
         </div>
+        {/* Once logged, today's totals count it, so the verdict is about another portion. Said, or
+            "Fine today" turning into "Too much salt" right after logging reads as a mistake. */}
+        {logged && (
+          <p className={s.note} role="note">
+            {ctx.who ? `Already logged for ${ctx.who}.` : "You've already logged this."} This now shows what one more portion would add.
+          </p>
+        )}
         <p className={r.lede}>{fit.because}</p>
         <fieldset className={r.portions}>
           <legend>{ctx.who ? `How much will ${ctx.who} ${drink ? "have" : "eat"}?` : drink ? "How much will you have?" : "How much will you eat?"}</legend>
@@ -82,7 +104,7 @@ export function DayFitCard({ ctx, poor = false, scanId, children }: { ctx: DayCo
         <div className={r.nextStep}>
           {scanId && (
             <button type="button" className={s.btn} onClick={() => void log()} disabled={pending}>
-              {pending ? "Logging…" : `Log ${choice.phrase.toLowerCase()}${ctx.who ? ` for ${ctx.who}` : ""}`}
+              {pending ? "Logging…" : `Log ${choice.phrase.toLowerCase()}${logged ? " more" : ""}${ctx.who ? ` for ${ctx.who}` : ""}`}
             </button>
           )}
           {children}
