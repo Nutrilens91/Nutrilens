@@ -413,7 +413,7 @@ async function main() {
   for (const r of written) {
     const where = `${r.who.key} / ${r.product.name}`;
     const about = JSON.stringify(r.who.needs.about);
-    if (r.tips.length && r.tips.length < 3) warn("grounded", `${where}: ${r.tips.length} of 3 tips survived the server's checks`);
+    if (r.kind === "day" && r.tips.length && r.tips.length < 3) warn("grounded", `${where}: ${r.tips.length} of 3 tips were shown (the server's checks or the reviewer dropped the rest)`);
     r.checks = checkWriting(r.who, where, [...r.avoid, ...r.tips, ...r.concerns, ...r.optionWhys].join(" "), `${r.page} ${about}`);
     for (const i of r.ingredients) if (!r.page.toLowerCase().includes(i.split(":")[0].toLowerCase())) warn("grounded", `${where}: explains "${i.split(":")[0]}", which is not on the page`);
     if (r.who.name) {

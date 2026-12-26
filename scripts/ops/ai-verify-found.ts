@@ -8,6 +8,7 @@
  * values that were copied from it, and are those values believable for this kind of product.
  *
  *   DATABASE_URL=<db> npm run catalogue:ai-verify -w @nutrilens/web -- <found.json> <verified.json> [--limit 20]
+ *   ... -- <found.json> <verified.json> --retry-unread    (judges again the entries whose source could not be reached last time)
  *
  * The verified file is a found.json again, for `catalogue:fill-gaps apply`:
  *   rejected     the source is another product (or doesn't show which product it is), states a
@@ -26,6 +27,7 @@
  * AI_MODEL chooses the model (apps/web/src/server/ai.ts).
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import sharp from "sharp";
 import { z } from "zod";
 import { connect, eq, inArray, schema } from "@nutrilens/db";
 import { askForJson } from "../../apps/web/src/server/ai";
@@ -50,7 +52,6 @@ type Source = { kind: "text"; text: string; what: string } | { kind: "image"; da
 
 const UA = "Mozilla/5.0 (compatible; catalogue-check/1.0)";
 const MAX_TEXT = 30_000;
-const MAX_IMAGE = 4_500_000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 let offReady = 0;
@@ -60,6 +61,42 @@ async function offTurn(): Promise<void> {
   offReady = Math.max(Date.now(), offReady) + 4500;
   if (wait > 0) await sleep(wait);
 }
+
+/** A fetch that tries again when the connection fails (not when the site answers with an error). */
+async function get(url: string, headers: Record<string, string>): Promise<Response> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fetch(url, { headers, redirect: "follow", signal: AbortSignal.timeout(45_000) });
+    } catch (e) {
+      if (attempt >= 4) throw e;
+      await sleep(4000 * attempt);
+    }
+  }
+}
+
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return "";
+  }
+};
+/** The barcode in an Open Food Facts address: /product/6154000015404 or /images/products/615/400/001/5404/… */
+function codeIn(url: string): string | null {
+  const path = (() => {
+    try {
+      return new URL(url).pathname;
+    } catch {
+      return "";
+    }
+  })();
+  const direct = /\/product\/(\d{8,14})/.exec(path)?.[1];
+  if (direct) return direct;
+  const split = /\/images\/products\/((?:\d+\/)+)/.exec(path)?.[1];
+  const joined = split?.replace(/\//g, "") ?? "";
+  return joined.length >= 8 ? joined : null;
+}
+const sameCode = (a: string | null, b: string | null) => !!a && !!b && a.replace(/^0+/, "") === b.replace(/^0+/, "");
 
 function pageText(html: string): string {
   // Structured data first: many shop pages keep the nutrition table there.
@@ -89,7 +126,7 @@ async function load(url: string): Promise<Source> {
     const offCode = /(?:^|\.)openfoodfacts\.org$/.test(u.hostname) && !u.hostname.startsWith("images.") ? /\/product\/(\d{6,14})/.exec(u.pathname)?.[1] : undefined;
     if (offCode) {
       await offTurn();
-      const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${offCode}.json?fields=product_name,product_name_en,brands,quantity,countries_tags,ingredients_text,ingredients_text_en,allergens_tags,traces_tags,nutriments,serving_size,nutrition_data_per`, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(30_000) });
+      const res = await get(`https://world.openfoodfacts.org/api/v2/product/${offCode}.json?fields=product_name,product_name_en,brands,quantity,countries_tags,ingredients_text,ingredients_text_en,allergens_tags,traces_tags,nutriments,serving_size,nutrition_data_per`, { "user-agent": UA });
       if (!res.ok) return { kind: "none", what: `Open Food Facts answered ${res.status}` };
       const data = (await res.json()) as { product?: Record<string, unknown> };
       if (!data.product) return { kind: "none", what: "Open Food Facts has no such product" };
@@ -98,20 +135,19 @@ async function load(url: string): Promise<Source> {
       return { kind: "text", what: "the Open Food Facts record", text: JSON.stringify({ ...data.product, nutriments: keep }).slice(0, MAX_TEXT) };
     }
     if (u.hostname.endsWith("openfoodfacts.org")) await offTurn();
-    const res = await fetch(url, { headers: { "user-agent": UA, accept: "text/html,image/*;q=0.9,*/*;q=0.5" }, redirect: "follow", signal: AbortSignal.timeout(30_000) });
+    const res = await get(url, { "user-agent": UA, accept: "text/html,image/*;q=0.9,*/*;q=0.5" });
     if (!res.ok) return { kind: "none", what: `the page answered ${res.status}` };
     const type = (res.headers.get("content-type") ?? "").split(";")[0]!.trim().toLowerCase();
     if (type === "image/jpeg" || type === "image/png" || type === "image/webp") {
-      const data = Buffer.from(await res.arrayBuffer());
-      if (data.length > MAX_IMAGE) return { kind: "none", what: "the photo is too large to send" };
-      return { kind: "image", what: "a photo of the pack", data: data.toString("base64"), mediaType: type };
+      const data = await sharp(Buffer.from(await res.arrayBuffer())).rotate().resize(1800, 1800, { fit: "inside", withoutEnlargement: true }).webp({ quality: 85 }).toBuffer();
+      return { kind: "image", what: "a photo of the pack", data: data.toString("base64"), mediaType: "image/webp" };
     }
     if (!type.includes("html") && !type.includes("text") && !type.includes("json")) return { kind: "none", what: `not a page that can be read (${type || "no type"})` };
     const text = pageText(await res.text());
     if (text.length < 200) return { kind: "none", what: "the page has no text (built by script, or blocked)" };
     return { kind: "text", what: "the page", text };
   } catch (e) {
-    return { kind: "none", what: `could not be loaded (${(e as Error)?.name ?? "error"})` };
+    return { kind: "none", what: `could not be reached (${((e as { cause?: { code?: string } })?.cause?.code ?? (e as Error)?.name ?? "error").toString().slice(0, 40)})` };
   }
 }
 
@@ -132,6 +168,7 @@ You get JSON with:
 - "found": values someone copied from a source, the basis they are stated on ("100g", "100ml" or "serving" with "servingSize"), and sometimes an ingredient list.
 - "claim": how the finder says the source relates to the product: "exact", "other_size" (the same product in another pack size) or "other_market" (the pack sold in another country).
 - "sourceIs": what the source is.
+- "sourceBarcode" and "sourceBarcodeIsRecords", when the source is on Open Food Facts: the barcode it is filed under there, and whether that is the record's own barcode. When it is, the source is this product's own pack even if it shows only a nutrition table or an ingredient list with no name on it: answer sameProduct "yes" unless what it shows plainly belongs to something else.
 Then the source itself: page text, an Open Food Facts record, or a photo of the pack. With no source, judge only whether the values are believable.
 
 Answer:
@@ -169,7 +206,9 @@ async function main(): Promise<number> {
   const limit = limitArg > 0 ? Math.max(1, Number(process.argv[limitArg + 1]) || 0) : Infinity;
   const file = JSON.parse(readFileSync(inFile, "utf8")) as { products: Found[] } & Record<string, unknown>;
   // A run that stopped: what it already judged is kept.
-  const earlier = existsSync(outFile) ? new Map((JSON.parse(readFileSync(outFile, "utf8")) as { products: Found[] }).products.filter((f) => f.ai).map((f) => [f.id, f])) : new Map<string, Found>();
+  const again = process.argv.includes("--retry-unread");
+  const settled = (f: Found) => !!f.ai && !(again && (f.ai as { verdict?: string; sourceRead?: boolean }).verdict === "unconfirmed" && (f.ai as { sourceRead?: boolean }).sourceRead === false);
+  const earlier = existsSync(outFile) ? new Map((JSON.parse(readFileSync(outFile, "utf8")) as { products: Found[] }).products.filter(settled).map((f) => [f.id, f])) : new Map<string, Found>();
   file.products = file.products.map((f) => earlier.get(f.id) ?? f);
   const todo = file.products.filter((f) => !f.ai && f.match !== "uncertain" && f.sources?.length).slice(0, limit);
   console.log(`${file.products.length} entries, ${earlier.size} judged before, ${todo.length} to verify.`);
@@ -225,14 +264,18 @@ async function main(): Promise<number> {
           used = s;
           if (src.kind !== "none") break;
         }
+        // Open Food Facts files a photo or a record under the product's barcode: that says whose pack it is.
+        const barcode = /\d{8,14}/.exec(f.id)?.[0] ?? null;
+        const filedUnder = /openfoodfacts\.org$/.test(hostOf(used)) ? codeIn(used) : null;
         const facts = {
           record: {
-            name: v.name, brand: v.brand, category: v.categoryId, kind: v.kind, packSize: v.packSize,
+            name: v.name, brand: v.brand, category: v.categoryId, kind: v.kind, packSize: v.packSize, barcode,
             onRecord: { energyKcal: v.energyKcal, fatG: v.fatG, saturatesG: v.saturatesG, sugarsG: v.sugarsG, saltG: v.saltG, carbsG: v.carbsG, proteinG: v.proteinG, fibreG: v.fibreG, ingredients: v.ingredientsText.slice(0, 1500) },
           },
           found: { basis: f.basis, servingSize: f.servingSize ?? null, values: f.values, ingredientsText: f.nutritionOnly ? null : (f.ingredientsText ?? null), mayContain: f.nutritionOnly ? null : (f.mayContain ?? null) },
           claim: f.match,
           sourceIs: src.kind === "none" ? "no source could be loaded" : `${src.what} at ${used}`,
+          ...(filedUnder ? { sourceBarcode: filedUnder, sourceBarcodeIsRecords: sameCode(filedUnder, barcode) } : {}),
         };
         const content =
           src.kind === "image"

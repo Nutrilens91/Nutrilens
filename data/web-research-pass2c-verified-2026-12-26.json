@@ -1,0 +1,47 @@
+{
+ "products": [
+  {
+   "id": "off-6154000115531",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": null,
+    "energy_kj": 515,
+    "fat_g": 5,
+    "saturates_g": 4,
+    "sugars_g": 14,
+    "salt_g": null,
+    "sodium_mg": 22000,
+    "carbs_g": 17,
+    "protein_g": null,
+    "fibre_g": 1
+   },
+   "ingredientsText": "Iodised salt, flavour enhancers (monosodium glutamate, sodium inosinate, sodium guanylate), sugar, starch, vegetable fat, onion, turmeric, garlic, parsley, white pepper, bay leaves, chicken, flavouring, sodium pyrophosphate, iron pyrophosphate, water, citric acid",
+   "mayContain": "May contain traces of cow's milk",
+   "sources": [
+    "https://rombis.co.uk/knorr-chicken-seasoning-cubes-50x8g/"
+   ],
+   "match": "other_size",
+   "market": "UK",
+   "evidence": "page",
+   "note": "50x8 g Knorr chicken (Nigerian-type pack at UK exporter). Fibre \"<1\". Sodium 22 g/100 g is very high (~55 g salt): verify. No protein. Record list says flavouring contains EGG.",
+   "nutritionOnly": true,
+   "ai": {
+    "verdict": "confirmed",
+    "reason": "The page is for Knorr Chicken cubes in a 50 x 8 g (400 g) pack rather than 360 g, and it states the found values per 100 g, with 22 g sodium equal to 22,000 mg; fibre is given only as \"<1g\", so the found 1 g is an upper limit. The values are believable for a very salty seasoning cube.",
+    "sameProduct": "other_size",
+    "supported": "all",
+    "ingredients": "none_given",
+    "source": "https://rombis.co.uk/knorr-chicken-seasoning-cubes-50x8g/",
+    "sourceRead": true,
+    "model": "claude-sonnet-5-6"
+   }
+  }
+ ],
+ "verifiedAt": "2026-12-26T11:10:27.107Z",
+ "verifiedBy": "",
+ "verifiedFrom": "web-research-pass2c-2026-12-24.json",
+ "tally": {
+  "confirmed": 1
+ }
+}

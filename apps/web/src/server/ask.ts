@@ -65,6 +65,10 @@ export const MEDICAL_ANSWER = {
 export const OFF_TOPIC_ANSWER = "I can only help with this product and your food choices. Try asking how much of it fits your day, what to have with it, or what an ingredient is.";
 export const UNAVAILABLE_ANSWER = "I couldn't answer that from this label and your profile. The result page has everything NutriLens checked; try asking in another way.";
 
+/** Shown with the rules' own check of a pack reading when the model has no usable answer. */
+export const PACK_FOUND_ANSWER = "Go by the warning above: it comes from NutriLens's fixed rules. I couldn't write more advice just now; please try again later.";
+export const PACK_ONLY_ANSWER = "I couldn't write advice on this just now. Nothing here means the product is OK: read the whole ingredient list, the 'may contain' line and the nutrition table, and try again later.";
+
 export const MAX_QUESTION = 300;
 /** What the pack says: room for a long ingredient list and a few lines of the nutrition table. */
 export const MAX_PACK = 2000;
@@ -179,6 +183,20 @@ export function askOn(): boolean {
   return config.explainer !== "none";
 }
 
+/**
+ * No usable words from the model. With a pack reading, what the rules found in it is still
+ * shown: a warning about an allergen must never depend on the AI being reachable.
+ */
+function withoutModel(input: AskInput): AskAnswer {
+  if (!input.pack) return { kind: "unavailable", text: UNAVAILABLE_ANSWER };
+  return {
+    kind: "answer",
+    text: input.pack.matched.length ? PACK_FOUND_ANSWER : PACK_ONLY_ANSWER,
+    basedOn: ["what you read off the pack"],
+    pack: { found: input.pack.matched, checkedFor: input.person.avoids },
+  };
+}
+
 /** Answers one question. The caller checks consent and the daily limit. */
 export async function askAbout(input: AskInput, question: string, earlier: readonly AskTurn[] = []): Promise<AskAnswer> {
   if (isMedicineQuestion(question)) return { kind: "medical", ...MEDICAL_ANSWER };
@@ -193,15 +211,15 @@ export async function askAbout(input: AskInput, question: string, earlier: reado
       raw = null;
     }
   }
-  if (!raw) return { kind: "unavailable", text: UNAVAILABLE_ANSWER };
+  if (!raw) return withoutModel(input);
   // The model's own words are never shown for these two.
   if (raw.kind === "medical") return { kind: "medical", ...MEDICAL_ANSWER };
   if (raw.kind === "off_topic") return { kind: "off_topic", text: OFF_TOPIC_ANSWER };
   const text = raw.answer.replace(/\s+/g, " ").trim().slice(0, 900);
   // A number may come from the facts, or be one the shopper typed ("my 6-year-old").
-  if (!numbersGrounded(JSON.stringify(input) + " " + question, text)) return { kind: "unavailable", text: UNAVAILABLE_ANSWER };
+  if (!numbersGrounded(JSON.stringify(input) + " " + question, text)) return withoutModel(input);
   // Without a rating, or from a shopper's reading alone, nothing can be called safe: such an answer is not shown.
-  if ((input.pack || !input.portion) && callsItSafe(text)) return { kind: "unavailable", text: UNAVAILABLE_ANSWER };
+  if ((input.pack || !input.portion) && callsItSafe(text)) return withoutModel(input);
   const basedOn = [...new Set(raw.basedOn)].map((s) => sourceText(s, input)).filter((t): t is string => !!t);
   return { kind: "answer", text, basedOn: basedOn.length ? basedOn : [input.pack ? "what you read off the pack" : "this label"], ...(input.pack ? { pack: { found: input.pack.matched, checkedFor: input.person.avoids } } : {}) };
 }

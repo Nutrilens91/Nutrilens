@@ -1,0 +1,407 @@
+{
+ "createdAt": "2026-12-26T16:27:28.278Z",
+ "products": [
+  {
+   "id": "off-6156000126258",
+   "basis": "serving",
+   "servingSize": 70,
+   "values": {
+    "energy_kcal": 320,
+    "energy_kj": null,
+    "fat_g": 12,
+    "saturates_g": 7,
+    "sugars_g": 6,
+    "salt_g": null,
+    "sodium_mg": 1120,
+    "carbs_g": 48,
+    "protein_g": 5,
+    "fibre_g": 0.4
+   },
+   "ingredientsText": "Wheat Flour, Cassava Flour, Vegetable Oil, Palm Oil, Antioxidant E319, Iodized salt, Humectant (E452), Acidity Regulator(E500, E501), Thickener (E412), Color (E101), Flavour Enhancer (E621), Sugar, hydrolyzed Vegetable Protein, Spices (Garlic, leek, Coriander powder, Onion, Fennel Powder), Flavour Enhancer (E631, E627), Chicken Flavour, Anticaking Agent (E551), Vitamins, Minerals, Chili powder.. Allergy advice: contains Wheat Flour, Soy sauce",
+   "mayContain": "",
+   "sources": [
+    "https://hellofoodinfo.com/products/6156000126258"
+   ],
+   "match": "uncertain",
+   "ai": {
+    "verdict": "rejected",
+    "reason": "The source doesn't show it is this product. The page text shows only general information about the FoodInfo database, with no product name, barcode details, nutrition values or ingredients, so nothing can be confirmed from it. The values themselves are believable for a 70 g serving of instant noodles with seasoning.",
+    "sameProduct": "cannot_tell",
+    "supported": "none",
+    "ingredients": "not_on_source",
+    "source": "https://hellofoodinfo.com/products/6156000126258",
+    "sourceRead": true,
+    "model": "claude-sonnet-5-6"
+   }
+  },
+  {
+   "id": "off-6156000211619",
+   "basis": "serving",
+   "servingSize": 32,
+   "values": {
+    "energy_kcal": 190,
+    "energy_kj": null,
+    "fat_g": 16,
+    "saturates_g": 3,
+    "sugars_g": 3,
+    "salt_g": null,
+    "sodium_mg": 125,
+    "carbs_g": 6,
+    "protein_g": 7,
+    "fibre_g": 2
+   },
+   "ingredientsText": "Roasted Groundnut, Sugar (Fortified with Vitamin A), Hydrogenated Vegetable Oil, Salt.. Allergy advice: contains Roasted Groundnut",
+   "mayContain": "",
+   "sources": [
+    "https://hellofoodinfo.com/products/6156000211619"
+   ],
+   "match": "uncertain",
+   "ai": {
+    "verdict": "rejected",
+    "reason": "The source doesn't show it is this product. The page text shows only general information about the FoodInfo database, with no product name, brand, nutrition values or ingredients, so nothing found can be confirmed even though the URL contains the barcode. The values themselves are believable for a creamy peanut butter (about 196 kcal calculated from the macros against 190 stated per 32 g).",
+    "sameProduct": "cannot_tell",
+    "supported": "none",
+    "ingredients": "not_on_source",
+    "source": "https://hellofoodinfo.com/products/6156000211619",
+    "sourceRead": true,
+    "model": "claude-sonnet-5-6"
+   }
+  },
+  {
+   "id": "fi-6154000119195",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 357,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": 13,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": "100% Refined Soya Oil, Vitamin A & E",
+   "mayContain": "",
+   "sources": [
+    "https://hellofoodinfo.com/products/6154000119195"
+   ],
+   "match": "uncertain",
+   "ai": {
+    "verdict": "rejected",
+    "reason": "The page shows only general information about the FoodInfo API, with nothing about Laziz oil, its values or its ingredients. The 357 kcal per 100 ml is also not believable for a cooking oil, which should be about 800 to 900 kcal per 100 ml.",
+    "sameProduct": "cannot_tell",
+    "supported": "none",
+    "ingredients": "not_on_source",
+    "source": "https://hellofoodinfo.com/products/6154000119195",
+    "sourceRead": true,
+    "model": "claude-sonnet-5-6"
+   }
+  },
+  {
+   "id": "fi-6156000043258",
+   "basis": "serving",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 40,
+    "energy_kj": null,
+    "fat_g": 4.5,
+    "saturates_g": 0.648,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": "Soya beans",
+   "mayContain": "",
+   "sources": [
+    "https://hellofoodinfo.com/products/6156000043258"
+   ],
+   "match": "uncertain",
+   "ai": {
+    "verdict": "rejected",
+    "reason": "The source doesn't show it is this product. The page text is only generic information about the FoodInfo database API, with no product name, nutrition values or ingredients. The values fit soya oil for a small serving (about 5 ml), but no serving size is given, so they cannot be converted to per 100 g or 100 ml.",
+    "sameProduct": "cannot_tell",
+    "supported": "none",
+    "ingredients": "not_on_source",
+    "source": "https://hellofoodinfo.com/products/6156000043258",
+    "sourceRead": true,
+    "model": "claude-sonnet-5-6"
+   }
+  },
+  {
+   "id": "fi-6154830234556",
+   "basis": "serving",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 216,
+    "energy_kj": null,
+    "fat_g": 1.87,
+    "saturates_g": null,
+    "sugars_g": 0.74,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 63.7,
+    "protein_g": 7.5,
+    "fibre_g": 3.5
+   },
+   "ingredientsText": "100% whole ofada rice",
+   "mayContain": "",
+   "sources": [
+    "https://hellofoodinfo.com/products/6154830234556"
+   ],
+   "match": "uncertain",
+   "ai": {
+    "verdict": "rejected",
+    "reason": "The page text shows only a generic description of the FoodInfo API, with no product name, barcode, nutrition values or ingredients, so nothing is confirmed. The values also don't add up: the carbohydrate, protein and fat imply about 300 kcal against the stated 216 kcal, and no serving size is given.",
+    "sameProduct": "cannot_tell",
+    "supported": "none",
+    "ingredients": "not_on_source",
+    "source": "https://hellofoodinfo.com/products/6154830234556",
+    "sourceRead": true,
+    "model": "claude-sonnet-5-6"
+   }
+  },
+  {
+   "id": "fi-6925806800927",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 101,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": 20,
+    "salt_g": null,
+    "sodium_mg": 670,
+    "carbs_g": 0.025,
+    "protein_g": 0.3,
+    "fibre_g": null
+   },
+   "ingredientsText": "Water,high fructose corn syrup,chili,modified corn starch,sugar,salt,garlic,monosodium glutamate",
+   "mayContain": "",
+   "sources": [
+    "https://hellofoodinfo.com/products/6925806800927"
+   ],
+   "match": "uncertain",
+   "ai": {
+    "verdict": "rejected",
+    "reason": "The page text only describes the FoodInfo database and API, with no product, nutrition values or ingredients, so nothing can be verified. The values are also impossible: carbohydrate of 0.025 g is far below the 20 g of sugars and cannot account for 101 kcal.",
+    "sameProduct": "cannot_tell",
+    "supported": "none",
+    "ingredients": "not_on_source",
+    "source": "https://hellofoodinfo.com/products/6925806800927",
+    "sourceRead": true,
+    "model": "claude-sonnet-5-6"
+   }
+  },
+  {
+   "id": "fi-9108644994493",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 292.43,
+    "energy_kj": null,
+    "fat_g": 0.052,
+    "saturates_g": null,
+    "sugars_g": 71.2,
+    "salt_g": null,
+    "sodium_mg": 21100,
+    "carbs_g": 72.6,
+    "protein_g": 0.39,
+    "fibre_g": null
+   },
+   "ingredientsText": "Sugar, strawberry pulp, pectin (E440i), Citric Acid (E330), Natural and Artificial strawberry flavour, Colour (E122), Benzoic acid (E210 as preservative)",
+   "mayContain": "",
+   "sources": [
+    "https://hellofoodinfo.com/products/9108644994493"
+   ],
+   "match": "uncertain",
+   "ai": {
+    "verdict": "rejected",
+    "reason": "The page text is only generic FoodInfo site information, with no product name, nutrition values or ingredients, so nothing can be confirmed. The sodium value of 21,100 mg per 100 g (about 53 g of salt) is impossible for a strawberry jam and must not be entered.",
+    "sameProduct": "cannot_tell",
+    "supported": "none",
+    "ingredients": "not_on_source",
+    "source": "https://hellofoodinfo.com/products/9108644994493",
+    "sourceRead": true,
+    "model": "claude-sonnet-5-6"
+   }
+  },
+  {
+   "id": "fi-9008442000320",
+   "basis": "100ml",
+   "servingSize": 250,
+   "values": {
+    "energy_kcal": 203,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 11,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": "Carbonated water, sugar, glucose, acid: citric acid, taurine (0.4%), acidity regulator: sodium citrate, flavour (tutti frutti), colours (caramel 150a, riboflavin), caffeine (32mg/100ml), inositol (20mg/100ml), Vitamins (niacin, pantothenic acid, B6, B12), Caffeine (32mg/100ml). Allergy advice: contains Caffeine",
+   "mayContain": "",
+   "sources": [
+    "https://hellofoodinfo.com/products/9008442000320"
+   ],
+   "match": "uncertain",
+   "ai": {
+    "verdict": "rejected",
+    "reason": "The page shows only general FoodInfo website metadata, with no product, nutrition values or ingredients. The energy of 203 kcal per 100 ml is also not believable with 11 g carbohydrate (about 45 kcal), and is probably a kJ figure recorded as kcal.",
+    "sameProduct": "cannot_tell",
+    "supported": "none",
+    "ingredients": "not_on_source",
+    "source": "https://hellofoodinfo.com/products/9008442000320",
+    "sourceRead": true,
+    "model": "claude-sonnet-5-6"
+   }
+  },
+  {
+   "id": "off-6151100151070",
+   "basis": "serving",
+   "servingSize": 100,
+   "values": {
+    "energy_kcal": 46,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": 11,
+    "salt_g": null,
+    "sodium_mg": 50,
+    "carbs_g": 11,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": "Carbonated Water, sugar, Citric Acid, Sodium Citrate, tutti-frutti, Taurine (0.15%), Sodium Benzoate, Potassium Sorbate, Caramel, Caffeine (0.015%), Vitamins (Niacin, Pantothenic Acid, B6, B12).",
+   "mayContain": "",
+   "sources": [
+    "https://hellofoodinfo.com/products/6151100151070"
+   ],
+   "match": "uncertain",
+   "ai": {
+    "verdict": "rejected",
+    "reason": "The source doesn't show it is this product. The page text holds only general information about the FoodInfo API, with no product name, barcode, nutrition values or ingredients, so nothing can be confirmed from it. The values themselves are believable for an energy drink (11 g sugar and 46 kcal per 100 ml).",
+    "sameProduct": "cannot_tell",
+    "supported": "none",
+    "ingredients": "not_on_source",
+    "source": "https://hellofoodinfo.com/products/6151100151070",
+    "sourceRead": true,
+    "model": "claude-sonnet-5-6"
+   }
+  },
+  {
+   "id": "fi-6925806801849",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 1042,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": 7910,
+    "carbs_g": 11.09,
+    "protein_g": 5.23,
+    "fibre_g": null
+   },
+   "ingredientsText": "water,soybean,wheat,salt,caramel(E150d),white granulated sugar,xanthan gum(E415),sodium benzoate(E211)",
+   "mayContain": "",
+   "sources": [
+    "https://hellofoodinfo.com/products/6925806801849"
+   ],
+   "match": "uncertain",
+   "ai": {
+    "verdict": "rejected",
+    "reason": "The page shows only general FoodInfo site details, with no product name, nutrition values or ingredients. The 1042 kcal energy figure is also not believable, since 11.09 g carbohydrate and 5.23 g protein with no stated fat give only about 65 kcal.",
+    "sameProduct": "cannot_tell",
+    "supported": "none",
+    "ingredients": "not_on_source",
+    "source": "https://hellofoodinfo.com/products/6925806801849",
+    "sourceRead": true,
+    "model": "claude-sonnet-5-6"
+   }
+  },
+  {
+   "id": "off-6154000014902",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 720,
+    "energy_kj": null,
+    "fat_g": 80,
+    "saturates_g": 43,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": 500,
+    "carbs_g": null,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": "Vegetable Oil and Vegetable Fats (Total 80%), Water, Salt (1.2%), mono-di-glycerides of fatty acids and Soy lecithin, Whey powder, Potassium Sorbate, E320, E321, E310, Citric Acid, Butter Flavour, Beta-carotene, Vitamin A, Vitamin D",
+   "mayContain": "",
+   "sources": [
+    "https://hellofoodinfo.com/products/6154000014902"
+   ],
+   "match": "uncertain",
+   "ai": {
+    "verdict": "rejected",
+    "reason": "The source doesn't show it is this product. The source text is only generic FoodInfo site and API metadata, with no product name, barcode, nutrition values or ingredients, so nothing found is supported by it. The values themselves are believable for an 80% fat margarine.",
+    "sameProduct": "cannot_tell",
+    "supported": "none",
+    "ingredients": "not_on_source",
+    "source": "https://hellofoodinfo.com/products/6154000014902",
+    "sourceRead": true,
+    "model": "claude-sonnet-5-6"
+   }
+  },
+  {
+   "id": "off-5032619311890",
+   "basis": "100ml",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 69,
+    "energy_kj": null,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": 17,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 17,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": "Grape Juice, water, sugar, E330, Vitamins (B12, B5, B3, B6, C), Lemon balm extract, Ginseng extract",
+   "mayContain": "",
+   "sources": [
+    "https://hellofoodinfo.com/products/5032619311890"
+   ],
+   "match": "uncertain",
+   "ai": {
+    "verdict": "rejected",
+    "reason": "The source doesn't show it is this product. The source shows only general information about the FoodInfo API, with no product name, barcode, nutrition values or ingredients, so nothing can be verified from it. The values are internally consistent and possible for a grape juice drink with added sugar, though 17 g sugar per 100 ml is high.",
+    "sameProduct": "cannot_tell",
+    "supported": "none",
+    "ingredients": "not_on_source",
+    "source": "https://hellofoodinfo.com/products/5032619311890",
+    "sourceRead": true,
+    "model": "claude-sonnet-5-6"
+   }
+  }
+ ],
+ "verifiedAt": "2026-12-26T16:32:39.446Z",
+ "verifiedBy": "claude-sonnet-5-6",
+ "verifiedFrom": "fi-found-new.json",
+ "tally": {
+  "rejected": 12
+ }
+}

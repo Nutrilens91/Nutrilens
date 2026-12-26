@@ -276,7 +276,20 @@ describe("what the pack says", () => {
     const a = await ask.askAbout(ctx.input, ask.packQuestion(null));
     expect(a).toMatchObject({ kind: "answer", pack: { found: [] } });
     // A model that calls it safe from a shopper's reading is not shown.
-    expect(await ask.askAbout(ctx.input, "pass it")).toEqual({ kind: "unavailable", text: ask.UNAVAILABLE_ANSWER });
+    expect(await ask.askAbout(ctx.input, "pass it")).toEqual({ kind: "answer", text: ask.PACK_ONLY_ANSWER, basedOn: ["what you read off the pack"], pack: { found: [], checkedFor: ctx.input.person.avoids } });
+  });
+
+  it("an allergen the rules found is shown even when the model has no usable answer", async () => {
+    const s = await person("packdown@example.com", { ai: true });
+    const ctx = (await ra.askContext(s, { unlisted: { what: null } }, { pack: PACK }))!;
+    // The fixture's "invent" answer fails the number check: the same path as a model that can't be reached.
+    const a = await ask.askAbout(ctx.input, "invent something");
+    if (a.kind !== "answer") throw new Error("the rules' finding was lost");
+    expect(a.pack!.found.join(" ")).toMatch(/peanut/i);
+    expect(a.text).toBe(ask.PACK_FOUND_ANSWER);
+    // Without a pack reading there is nothing to fall back on.
+    const plain = (await ra.askContext(s, { unlisted: { what: null } }))!;
+    expect(await ask.askAbout(plain.input, "invent something")).toEqual({ kind: "unavailable", text: ask.UNAVAILABLE_ANSWER });
   });
 
   it("a catalogue product is checked with the record and the typed words together", async () => {

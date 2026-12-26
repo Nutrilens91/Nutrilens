@@ -1,0 +1,111 @@
+{
+ "createdAt": "2026-12-26T16:27:22.496Z",
+ "products": [
+  {
+   "id": "fi-5449000228512",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 50,
+    "energy_kj": 209,
+    "fat_g": 0,
+    "saturates_g": 0,
+    "sugars_g": 12,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 12,
+    "protein_g": 0,
+    "fibre_g": null
+   },
+   "ingredientsText": "gredients: Water, Sugar, Concentrated ange Juice (12%), Citric Acid, Carboxymethy lulose Acacia Gum, Orange Flavour urant Beta Carotene",
+   "mayContain": "",
+   "sources": [
+    "https://world.openfoodfacts.org/product/5449000228512"
+   ],
+   "match": "exact",
+   "ai": {
+    "verdict": "confirmed",
+    "reason": "The source is filed under the record's own barcode and states every found value; the values are believable for a sugary juice drink. The ingredient text matches the source but is clipped by OCR (e.g. \"ange Juice\", \"Carboxymethy lulose\", \"urant\"), so it should be cleaned against the pack before use.",
+    "sameProduct": "yes",
+    "supported": "all",
+    "ingredients": "matches",
+    "source": "https://world.openfoodfacts.org/product/5449000228512",
+    "sourceRead": true,
+    "model": "claude-sonnet-5-6"
+   }
+  },
+  {
+   "id": "fi-5063334003623",
+   "basis": "100g",
+   "servingSize": 150,
+   "values": {
+    "energy_kcal": 163,
+    "energy_kj": 690,
+    "fat_g": 0.7,
+    "saturates_g": 0.2,
+    "sugars_g": 0.8,
+    "salt_g": 0.01,
+    "sodium_mg": 4,
+    "carbs_g": 32.1,
+    "protein_g": 6,
+    "fibre_g": 2.1
+   },
+   "ingredientsText": "Durum Wheat Semolato.",
+   "mayContain": "",
+   "sources": [
+    "https://world.openfoodfacts.org/product/5063334003623"
+   ],
+   "match": "uncertain",
+   "ai": {
+    "verdict": "rejected",
+    "reason": "The source is filed under the record's own barcode and states all the values and the ingredient list, but they are not believable for dry spaghetti per 100 g. About 163 kcal and 32 g carbohydrate look like cooked pasta, while the record's dry values are 362 kcal and 71 g, so these should not be entered as per 100 g of the product as sold.",
+    "sameProduct": "yes",
+    "supported": "all",
+    "ingredients": "matches",
+    "source": "https://world.openfoodfacts.org/product/5063334003623",
+    "sourceRead": true,
+    "model": "claude-sonnet-5-6"
+   }
+  },
+  {
+   "id": "off-6156000051512",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kcal": 20,
+    "energy_kj": 83,
+    "fat_g": null,
+    "saturates_g": null,
+    "sugars_g": null,
+    "salt_g": null,
+    "sodium_mg": null,
+    "carbs_g": 5,
+    "protein_g": null,
+    "fibre_g": null
+   },
+   "ingredientsText": "FOODS The HOME of GOOD FOOD GOLDEN PENNY WHITE CUBE SUGAR Made from VITAMIN A FORTIFIED 100% SUGARCANE 90cubes 500g PENNY",
+   "mayContain": "May contain flour",
+   "sources": [
+    "https://world.openfoodfacts.org/product/6156000051512"
+   ],
+   "match": "uncertain",
+   "ai": {
+    "verdict": "rejected",
+    "reason": "The source is filed under the record's own barcode and states the same values and ingredient text, but 20 kcal and 5 g carbohydrate per 100 g is impossible for pure cane sugar, which is about 400 kcal and 100 g carbohydrate. These are probably per-cube figures wrongly labelled as per 100 g (500 g / 90 cubes is about 5.6 g each), so they should not be used.",
+    "sameProduct": "yes",
+    "supported": "all",
+    "ingredients": "matches",
+    "source": "https://world.openfoodfacts.org/product/6156000051512",
+    "sourceRead": true,
+    "model": "claude-sonnet-5-6"
+   }
+  }
+ ],
+ "verifiedAt": "2026-12-26T16:32:32.914Z",
+ "verifiedBy": "claude-sonnet-5-6",
+ "verifiedFrom": "off-found-new.json",
+ "tally": {
+  "confirmed": 1,
+  "rejected": 2
+ }
+}
