@@ -7,8 +7,9 @@ import s from "./ui.module.css";
  * "Ask about this product" on a result: the suggested questions and a box for the person's own.
  * Both open the Ask page (a plain link and a plain GET form: they work without JavaScript), where
  * the conversation happens. Rendered only for someone who ticked "Write advice for me with AI".
+ * `pack`: the rules gave no day verdict, so the first step offered is saying what the pack says.
  */
-export function AskCard({ target, suggestions, maxLength }: { target: { scan?: string; product?: string; for?: string }; suggestions: readonly string[]; maxLength: number }) {
+export function AskCard({ target, suggestions, maxLength, pack = false }: { target: { scan?: string; product?: string; for?: string }; suggestions: readonly string[]; maxLength: number; pack?: boolean }) {
   const query = (q?: string) => {
     const p = new URLSearchParams();
     for (const [k, v] of Object.entries(target)) if (v) p.set(k, v);
@@ -20,6 +21,13 @@ export function AskCard({ target, suggestions, maxLength }: { target: { scan?: s
       <h2 id="ask-h" className={s.cardTitle}>
         Ask about this product
       </h2>
+      {pack && (
+        <p>
+          <Link className={s.btnSecondary} href={`${query()}&tell=1`} prefetch={false}>
+            Tell me what the pack says
+          </Link>
+        </p>
+      )}
       <div className={f.pills}>
         {suggestions.map((q) => (
           <Link key={q} href={query(q)} className={r.chatChip} prefetch={false}>

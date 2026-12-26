@@ -7,6 +7,7 @@ import { NotFoundProduct as NotFound } from "@/components/not-found-product";
 import { Scanner } from "@/components/scanner";
 import s from "@/components/ui.module.css";
 import { redirect } from "next/navigation";
+import { askOn } from "@/server/ask";
 import { barcodeRemoved } from "@/server/catalogue";
 import { config } from "@/server/config";
 import { getSession, requireOnboarded } from "@/server/session";
@@ -51,6 +52,23 @@ export default async function ScanPage({ searchParams }: Props) {
           {privacy}
         </section>
       )}
+      {/* Not in the catalogue is not the end: the adviser says what to look for on this pack, and
+          answers from what the shopper types off it (owner's decision, 2026-12-26). */}
+      {missing && askOn() && (
+        <section className={s.card} aria-labelledby="ask-pack">
+          <h2 id="ask-pack" className={s.cardTitle}>
+            Get advice for this pack anyway
+          </h2>
+          <p className={s.lead}>
+            NutriLens doesn&apos;t have this product, but the adviser can tell you what to avoid and what to read on the pack for your health needs.
+            Type what the pack says and it advises from that.
+          </p>
+          <Link className={s.btn} href="/ask?unlisted=1" prefetch={false}>
+            Ask about this pack
+          </Link>
+          <p className={s.note}>Written by AI from your profile, once you have turned AI advice on. Your allergies are checked by fixed rules, never by AI.</p>
+        </section>
+      )}
       {missing &&
         (reading ? (
           <details className={s.card}>
@@ -85,6 +103,12 @@ export default async function ScanPage({ searchParams }: Props) {
         ) : (
           <p className={s.note}>
             No barcode, or not found? <Link href="/scan/label">Check it from the label</Link>
+            {askOn() && (
+              <>
+                {" "}
+                or <Link href="/ask?unlisted=1">ask the adviser about the pack</Link>
+              </>
+            )}
           </p>
         ))}
     </div>

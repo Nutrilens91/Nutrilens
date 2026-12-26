@@ -20,6 +20,7 @@
     "db:migrate": "npm run migrate -w @nutrilens/db",
     "db:set-role": "npm exec -w @nutrilens/db -- tsx src/cli.ts set-role",
     "smoke": "node scripts/smoke.mjs",
+    "ai:eval": "node scripts/ai-live-eval.mjs",
     "rec:dev": "node scripts/dev/rec-up.mjs"
   },
   "devDependencies": {
