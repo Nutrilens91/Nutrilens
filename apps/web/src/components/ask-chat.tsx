@@ -173,7 +173,7 @@ export function AskChat({
                   t.answer.pack &&
                   (t.answer.pack.found.length > 0 ? (
                     <div className={`${r.packFound} ${s.bad}`} role="alert" data-pack-check="found">
-                      NutriLens&apos;s rules found this in what you typed. Don&apos;t have it:
+                      NutriLens&apos;s rules found this in what you typed. {who ? `Don't give it to ${who}:` : "Don't have it:"}
                       <ul>
                         {t.answer.pack.found.map((x) => (
                           <li key={x}>{x}</li>

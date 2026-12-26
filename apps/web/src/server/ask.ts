@@ -218,7 +218,7 @@ function callsItSafe(text: string): boolean {
 export function suggestedQuestions(input: { kind: "food" | "drink"; who: string | null; others: readonly string[]; /** No day verdict: the questions are about the pack. */ pack?: boolean }): string[] {
   const drink = input.kind === "drink";
   const name = input.who;
-  if (input.pack) return [name ? `What should I look for on the pack for ${name}?` : "What should I look for on the pack?", "What other names do the things I avoid go by?", drink ? "What would be a better drink?" : "What would be a better choice?"];
+  if (input.pack) return [name ? `What should I look for on the pack for ${name}?` : "What should I look for on the pack?", name ? `What other names do the things ${name} avoids go by?` : "What other names do the things I avoid go by?", drink ? "What would be a better drink?" : "What would be a better choice?"];
   const out = [name ? `Can ${name} have this every day?` : drink ? "Can I drink this every day?" : "Can I eat this every day?"];
   if (!name && input.others[0]) out.push(`Is it OK for ${input.others[0]}?`);
   out.push(drink ? "What would be a better drink?" : "What can I have it with?");

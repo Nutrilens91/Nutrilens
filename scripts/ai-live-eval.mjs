@@ -93,7 +93,17 @@ class Client {
   async request(path, init = {}) {
     const headers = { origin: base, ...(init.headers ?? {}) };
     if (this.cookies.size) headers.cookie = [...this.cookies].map(([k, v]) => `${k}=${v}`).join("; ");
-    const res = await fetch(base + path, { ...init, headers, redirect: "manual", signal: AbortSignal.timeout(init.timeoutMs ?? 120_000) });
+    // A dropped connection is tried again (not a sign-up: the first try may have created the account).
+    let res;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        res = await fetch(base + path, { ...init, headers, redirect: "manual", signal: AbortSignal.timeout(init.timeoutMs ?? 120_000) });
+        break;
+      } catch (e) {
+        if (attempt >= 3 || path.startsWith("/api/auth/sign-up")) throw e;
+        await new Promise((r) => setTimeout(r, 1500 * attempt));
+      }
+    }
     for (const c of res.headers.getSetCookie()) {
       const [pair] = c.split(";");
       const i = pair.indexOf("=");
