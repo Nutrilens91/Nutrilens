@@ -228,7 +228,8 @@ export function dayFit(per100: Nutrients, portion: PortionChoice, targets: Targe
   const overRow = worst(counted.filter((r) => r.bar.over));
   const tightRow = overRow ? null : worst(counted.filter((r) => r.bar.total >= r.bar.limit * NEAR_SHARE || r.share >= BIG_SHARE));
   const verdict: DayVerdict = overRow ? "over" : tightRow ? "tight" : "good";
-  const lead = overRow ?? tightRow ?? (rows[0]!.share > 0.02 ? rows[0]! : null);
+  const [first] = rows;
+  const lead = overRow ?? tightRow ?? (first && first.share > 0.02 ? first : null);
   const lowerBound = bars.some((b) => (opts.missing ?? []).includes(b.nutrient));
 
   if (!lead)

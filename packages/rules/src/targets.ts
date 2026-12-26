@@ -69,8 +69,9 @@ const MORE_ENERGY: readonly ConditionId[] = ["pregnancy", "breastfeeding"];
 
 function namesOf(needs: HealthNeeds, from: readonly ConditionId[]): string | null {
   const hit = needs.conditions.filter((c) => from.includes(c)).map((c) => CONDITION_NAMES[c]);
-  if (!hit.length) return null;
-  return hit.length === 1 ? hit[0]! : `${hit.slice(0, -1).join(", ")} and ${hit[hit.length - 1]}`;
+  const [first] = hit;
+  if (first === undefined) return null;
+  return hit.length === 1 ? first : `${hit.slice(0, -1).join(", ")} and ${hit[hit.length - 1]}`;
 }
 
 const because = (names: string) => `Lower than the general target because your health profile includes ${names}.`;
@@ -119,7 +120,9 @@ const CHILD_BANDS: readonly (readonly [number, number, number, number])[] = [
 ];
 
 function childTargets(age: number, needs: HealthNeeds): Targets {
-  const [, salt, sugar, kcal] = CHILD_BANDS.find((b) => age <= b[0]) ?? CHILD_BANDS[CHILD_BANDS.length - 1]!;
+  const band = CHILD_BANDS.find((b) => age <= b[0]) ?? CHILD_BANDS[CHILD_BANDS.length - 1];
+  if (!band) throw new Error("CHILD_BANDS is empty");
+  const [, salt, sugar, kcal] = band;
   const child = `a child of ${age}`;
   const basis = `for ${child}`;
   const saturates = Math.round((kcal * 0.1) / 9);
@@ -133,8 +136,8 @@ function childTargets(age: number, needs: HealthNeeds): Targets {
   // A condition can only lower a child's limit, never raise it.
   const lower = (n: TrackedNutrient, to: number, from: readonly ConditionId[]) => {
     const names = namesOf(needs, from);
-    const t = list.find((x) => x.nutrient === n)!;
-    if (names && to < t.amount) Object.assign(t, { amount: to, basis: `lowered for ${names}`, why: because(names) });
+    const t = list.find((x) => x.nutrient === n);
+    if (t && names && to < t.amount) Object.assign(t, { amount: to, basis: `lowered for ${names}`, why: because(names) });
   };
   lower("salt_g", SALT_LOW, SALT_CONDITIONS);
   lower("sugars_g", SUGAR_LOW, SUGAR_CONDITIONS);

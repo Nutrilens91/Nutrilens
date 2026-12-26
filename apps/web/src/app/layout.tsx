@@ -9,8 +9,9 @@ import "./globals.css";
 // dev server preloaded their copy and warned it wasn't used (Retest 2 P4-12).
 import "@/components/ui.module.css";
 
-// Both are variable fonts with an optical-size axis, so one file each covers every weight in use.
-const bodyFont = DM_Sans({ subsets: ["latin"], axes: ["opsz"], variable: "--font-body", display: "swap" });
+// Both are variable fonts, so one file each covers every weight in use. Only the headings carry the
+// optical-size axis: on the body font it put every page over the 120 KB font budget (lighthouserc.json).
+const bodyFont = DM_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 const displayFont = Fraunces({
   subsets: ["latin"],
   axes: ["opsz"],
