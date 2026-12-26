@@ -150,15 +150,110 @@ describe("advice written for a person", () => {
     expect(advice.groundedAdvice(r.input, { tips: [{ title: "Stay under 3.75 g of salt.", text: "It is your limit." }], options: [], ingredients: [] }, "m")?.tips).toHaveLength(1);
   });
 
-  it("isn't written for a product that is Not suitable: the rules' words are the answer", async () => {
+  it("a product with no day verdict gets a pack guide, never day tips (owner's decision 2026-12-26)", async () => {
     const s = await person("stop@example.com", { ai: true });
     await dal.saveMyNeeds(s, { conditions: [], sensitivities: ["gluten"], customAvoid: [] });
     const needs = await dal.getMyNeeds(s);
     const snap = (await dal.liveResult(s, "noodles"))!;
     expect(snap.assessment.status).toBe("not_suitable");
     const r = await ra.resultAdvice(s, { snap, ctx: pc.dayContext(snap.product, needs, []), needs, who: null, recent: [] });
-    // No tips, but a question can still be asked.
-    expect(r).toEqual({ state: "off", ask: true });
+    if (r.state !== "on") throw new Error("expected a pack guide");
+    expect(r.mode).toBe("pack");
+    expect(r.ask).toBe(true);
+    // The rules' verdict travels with it, and the person's limits even with no day to compare.
+    expect(r.input.rating.label).toBe("Not suitable");
+    expect(r.input.portion).toBeNull();
+    expect(r.input.limits.length).toBeGreaterThan(0);
+    const a = (await r.advice)!;
+    expect(a.kind).toBe("pack");
+    expect(a.concerns).toEqual([]);
+    const text = JSON.stringify(a);
+    // Kept: what to avoid and what to read. Dropped: the invented figure, the pass, and the item that offers what they avoid.
+    expect(a.avoid).toHaveLength(1);
+    expect(a.avoid[0]!.title).toMatch(/^Avoid /);
+    expect(a.tips.map((t) => t.title)).toContain("Read the 'may contain' line.");
+    expect(text).not.toContain("987");
+    expect(text).not.toContain("safe");
+    expect(text).not.toMatch(/Try .* oil/);
+  });
+
+  it("without the tick the pack guide is offered; with nothing on the profile there is none", async () => {
+    const { s, snap, needs } = await setup("packoffer@example.com", false);
+    expect(await ra.resultAdvice(s, { snap, ctx: null, needs, who: null, recent: [] })).toEqual({ state: "offer", ask: false });
+    const t = await person("nothing@example.com", { ai: true });
+    const none = { conditions: [], sensitivities: [], customAvoid: [] };
+    expect(ra.hasRestrictions(none)).toBe(false);
+    expect(ra.hasRestrictions({ ...none, customAvoid: ["okra"] })).toBe(true);
+    expect(await ra.resultAdvice(t, { snap, ctx: null, needs: none, who: null, recent: [] })).toEqual({ state: "off", ask: true });
+  });
+});
+
+describe("what the pack says", () => {
+  const PACK = "Ingredients: wheat flour, palm oil, roasted peanuts (8%), salt. May contain milk. Salt 1.2 g per 100 g.";
+
+  it("reads a pack box and an unlisted product from a body, and nothing odd", () => {
+    expect(ask.parsePack("  Wheat flour,\n salt  ")).toBe("Wheat flour, salt");
+    expect(ask.parsePack("x")).toBeNull();
+    expect(ask.parsePack("x".repeat(ask.MAX_PACK + 1))).toBeNull();
+    expect(ask.parsePack(7)).toBeNull();
+    expect(ra.parseAskTarget({ unlisted: "1", what: " instant   noodles " })).toEqual({ unlisted: { what: "instant noodles" }, personId: null });
+    expect(ra.parseAskTarget({ unlisted: true })).toEqual({ unlisted: { what: null }, personId: null });
+    expect(ra.parseAskTarget({ unlisted: "yes" })).toBeNull();
+    expect(ra.parseWhat("<script>")).toBe("script");
+  });
+
+  it("the rules check the typed words before the model answers, and their finding comes back with the answer", async () => {
+    const s = await person("pack@example.com", { ai: true });
+    const tobi = (await dal.addPerson(s, "Tobi", { age: 6 })) as { id: string };
+    await dal.saveMyNeeds(s, { conditions: [], sensitivities: ["gluten"], customAvoid: [] }, tobi.id);
+    // A product NutriLens has no record of: the peanut on the pack is found by the rules, for a peanut allergy.
+    const ctx = (await ra.askContext(s, { unlisted: { what: "groundnut biscuits" } }, { pack: PACK }))!;
+    expect(ctx.unlisted).toBe(true);
+    expect(ctx.rated).toBe(false);
+    expect(ctx.productName).toBe("groundnut biscuits");
+    expect(ctx.input.pack!.says).toBe(PACK);
+    expect(ctx.input.pack!.matched.join(" ")).toMatch(/peanut/i);
+    // The same words, checked for the child's own avoids.
+    expect(ctx.input.others[0]!.packMatched!.join(" ")).toMatch(/wheat|gluten/i);
+    const a = await ask.askAbout(ctx.input, ask.packQuestion(null));
+    if (a.kind !== "answer") throw new Error("expected an answer");
+    expect(a.pack!.found.join(" ")).toMatch(/peanut/i);
+    expect(a.pack!.checkedFor.length).toBeGreaterThan(0);
+    expect(a.basedOn).toContain("what you read off the pack");
+    expect(a.text).toMatch(/^Don't have it/);
+  });
+
+  it("nothing found is said about the typed words only, and never as a pass", async () => {
+    const s = await person("packclear@example.com", { ai: true });
+    const ctx = (await ra.askContext(s, { unlisted: { what: null } }, { pack: "Ingredients: rice, water, salt." }))!;
+    expect(ctx.input.pack!.matched).toEqual([]);
+    const a = await ask.askAbout(ctx.input, ask.packQuestion(null));
+    expect(a).toMatchObject({ kind: "answer", pack: { found: [] } });
+    // A model that calls it safe from a shopper's reading is not shown.
+    expect(await ask.askAbout(ctx.input, "pass it")).toEqual({ kind: "unavailable", text: ask.UNAVAILABLE_ANSWER });
+  });
+
+  it("a catalogue product is checked with the record and the typed words together", async () => {
+    const s = await person("packscan@example.com", { ai: true });
+    const scan = (await dal.createScan(s, "noodles", "search")) as { scanId: string };
+    const plain = (await ra.askContext(s, { scanId: scan.scanId }))!;
+    expect(plain.input.pack).toBeUndefined();
+    const withPack = (await ra.askContext(s, { scanId: scan.scanId }, { pack: "May contain peanuts." }))!;
+    expect(withPack.input.pack!.matched.join(" ")).toMatch(/peanut/i);
+    // The record itself is as it was: the reading is the shopper's, kept apart from it.
+    expect(withPack.input.product).toEqual(plain.input.product);
+  });
+
+  it("with no record and nothing typed, the answer starts from 'Not in NutriLens' and a guide to the pack", async () => {
+    const s = await person("unlisted@example.com", { ai: true });
+    const ctx = (await ra.askContext(s, { unlisted: { what: "malt drink" } }))!;
+    expect(ctx.input.rating).toMatchObject({ label: "Not in NutriLens", score: null });
+    expect(ctx.input.product).toMatchObject({ name: "malt drink", ingredients: [] });
+    expect(ctx.back).toBe("/scan");
+    const guide = await ra.unlistedGuide(ctx);
+    expect(guide).toMatchObject({ kind: "pack" });
+    expect(guide!.avoid.length + guide!.tips.length).toBeGreaterThan(0);
+    expect(ask.suggestedQuestions({ kind: "food", who: null, others: [], pack: true })[0]).toBe("What should I look for on the pack?");
   });
 });
 

@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { CONDITION_NAMES, dayAmount, dayFit, matchLabel, SENSITIVITY_NAMES, TRACKED_NAME, type HealthNeeds, type IntakeReport } from "@nutrilens/rules";
+import { CONDITION_NAMES, dailyTargets, dayAmount, dayFit, matchLabel, SENSITIVITY_NAMES, TRACKED_NAME, type HealthNeeds, type IntakeReport } from "@nutrilens/rules";
 import type { OptionBrief, ResultSnapshot } from "@/lib/catalogue-types";
 import { askForJson } from "./ai";
 import { config } from "./config";
@@ -30,6 +30,14 @@ import { Lru } from "./result-cache";
  * - an option it writes about must be one the rules engine offered, by id;
  * - an ingredient it explains must be on the product's ingredient list;
  * - no tip and no concern that passes means no advice at all, and the page shows its fixed tips instead.
+ *
+ * Where the rules gave no day verdict (owner's decision, 2026-12-26: "advice on every request from
+ * someone whose profile has restrictions"): the record is missing its ingredient list or figures,
+ * is under review, is a kind NutriLens doesn't rate, or the product is Not suitable. There the
+ * adviser writes a pack guide instead (advisePack): what this person should avoid in a product
+ * like this, and what to read on the pack in their hand. It has not seen the pack, so it may never
+ * say the product is fine; what the shopper then reads off the pack goes to "Ask" (ask.ts), where
+ * the rules check those words before the model answers.
  *
  * What is sent, and only with that consent: the product's label facts, the result and its
  * reasons, the person's health needs, age, sex, height, weight, goal and activity, their daily
@@ -77,6 +85,10 @@ export interface AiConcern {
 }
 
 export interface Advice {
+  /** "day": what to do with a rated product today. "pack": a guide to a pack the rules gave no day verdict for. */
+  kind: "day" | "pack";
+  /** Pack guide only: what this person should stay away from in a product like this. */
+  avoid: { title: string; text: string }[];
   /** The AI's own review: concerns the rules did not raise. Usually empty. */
   concerns: AiConcern[];
   tips: { title: string; text: string }[];
@@ -112,7 +124,8 @@ export function adviceInput(args: { snap: ResultSnapshot; ctx: DayContext | null
       conditions: needs.conditions.map((c) => CONDITION_NAMES[c] ?? c),
       avoids: [...needs.sensitivities.map((x) => SENSITIVITY_NAMES[x] ?? x), ...(needs.customAvoid ?? [])],
     },
-    limits: (ctx?.targets.list ?? []).map((t) => ({ nutrient: TRACKED_NAME[t.nutrient], perDay: dayAmount(t.nutrient, t.amount), personal: t.personal, basis: t.basis ?? null })),
+    // Without a day to compare (no figures on record), the person's limits are still theirs.
+    limits: (ctx?.targets ?? dailyTargets(needs)).list.map((t) => ({ nutrient: TRACKED_NAME[t.nutrient], perDay: dayAmount(t.nutrient, t.amount), personal: t.personal, basis: t.basis ?? null })),
     portion:
       fit && choice
         ? {
@@ -228,6 +241,8 @@ export function groundedAdvice(input: AdviceInput, raw: Omit<Raw, "concerns"> & 
   for (const o of raw.options) if (ids.has(o.id) && ok(o.text) && clean(o.text) && !options[o.id]) options[o.id] = tidy(o.text, 280);
   const listed = input.product.ingredients.join(" | ").toLowerCase();
   return {
+    kind: "day",
+    avoid: [],
     concerns,
     tips,
     options,
@@ -258,6 +273,77 @@ function fixture(input: AdviceInput): Raw {
   };
 }
 
+// ---------------------------------------------------------------- the pack guide
+
+const PackSchema = z.object({
+  avoid: z.array(z.object({ title: z.string(), text: z.string() })),
+  check: z.array(z.object({ title: z.string(), text: z.string() })),
+});
+type RawPack = z.infer<typeof PackSchema>;
+
+const PACK_PROMPT = `You are NutriLens's nutrition adviser. A shopper is holding a packaged food or drink that NutriLens could not give a verdict for today. "rating" says why: the record may be missing its ingredient list or nutrition figures, be under review, be a kind of product NutriLens doesn't rate, not be in NutriLens at all, or be Not suitable for this person. You are given JSON: the person it is for, their daily limits, the main sources in their past week's food log, whatever label facts NutriLens has, and the rating with its reasons.
+
+${ADVICE_RULES}
+- You have NOT seen the pack. A null value or an empty list means NutriLens has no record of it; it never means the product has none. Never say or suggest that the product is fine, suitable, low in something or free of something.
+- If rating.label is "Not suitable", NutriLens's rules found something this person must not have. Say nothing that softens that or suggests a small amount; write about what to look for in another product instead.
+
+Write for THIS person and THIS kind of product (go by its name, brand, category and kind; if those say little, write for packaged food in general):
+- avoid: up to 4 things this person should stay away from in a product like this, the most important first: an ingredient, the other names something in "avoids" goes by on packs sold in Nigeria, or a high amount of something their conditions limit. "title" is a short instruction ending in a full stop, like "Avoid groundnut in any form."; "text" is one sentence on why it matters for THIS person, naming their condition, their avoid or their limit.
+- check: up to 4 things to read on the pack in their hand before they have it, the most important first: where to look (the ingredient list, the "contains" and "may contain" lines, a line of the nutrition table) and what to do with what they find. Give a figure only if it is one of their limits in the JSON. "title" is a short instruction ending in a full stop, like "Read the 'may contain' line."; "text" is one sentence on what to look for and why.
+Leave a list empty when you have nothing true and useful for it.`;
+
+/** A sentence that tells the person to have something they avoid ("Try groundnut oil."). "Avoid anything with groundnut" is not one. */
+function offersAvoided(text: string, avoids: readonly string[]): boolean {
+  for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+    if (/\b(avoid|not|never|no|without|free|skip|leave|stay away)\b|n['’]t\b/i.test(sentence)) continue;
+    if (avoids.some((a) => new RegExp(`\\b(add|try|choose|pick|go for|use)\\b[^.]*\\b${a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i").test(sentence))) return true;
+  }
+  return false;
+}
+
+/** Calls something safe, fine or harmless outright. The adviser has not seen the pack: it never may. */
+function saysSafe(text: string): boolean {
+  return text.split(/(?<=[.!?])\s+/).some((sentence) => {
+    const m = /\b(safe|harmless|is fine|are fine|suitable for)\b/i.exec(sentence);
+    return !!m && !/\b(not|never|no|cannot|without)\b|n['’]t\b/i.test(sentence.slice(0, m.index));
+  });
+}
+
+/** Keeps only what the data supports; null when nothing survives. */
+export function groundedPack(input: AdviceInput, raw: RawPack, model: string): Advice | null {
+  const source = JSON.stringify(input);
+  const avoids = input.person.avoids.map((a) => a.toLowerCase()).filter((a) => a.length > 2);
+  const keep = (list: RawPack["avoid"]) =>
+    list
+      .filter((t) => {
+        const all = `${t.title} ${t.text}`;
+        return numbersGrounded(source, all) && !saysSafe(all) && !offersAvoided(all, avoids);
+      })
+      .slice(0, 4)
+      .map((t) => ({ title: tidy(t.title, 120), text: tidy(t.text, 320) }));
+  const avoid = keep(raw.avoid);
+  const tips = keep(raw.check);
+  if (!avoid.length && !tips.length) return null;
+  return { kind: "pack", avoid, tips, concerns: [], options: {}, ingredients: [], model };
+}
+
+/** Fixed pack guide for tests (no network), with things the checks must drop. */
+function packFixture(input: AdviceInput): RawPack {
+  const first = input.person.avoids[0] ?? input.person.conditions[0] ?? "added sugar";
+  return {
+    avoid: [
+      { title: `Avoid ${first} in any form.`, text: `It is on ${input.person.name ?? "your"} profile.` },
+      { title: "An invented figure.", text: "Anything over 987 g of salt." },
+      ...(input.person.avoids[0] ? [{ title: `Try ${input.person.avoids[0]} oil.`, text: "An item that offers something the person avoids." }] : []),
+    ],
+    check: [
+      { title: "Read the 'may contain' line.", text: "Traces are listed there, apart from the ingredients." },
+      { title: "A pass nobody can give.", text: "This product is safe for you." },
+      ...(input.limits[0] ? [{ title: `Find ${input.limits[0].nutrient} in the nutrition table.`, text: `Your limit is ${input.limits[0].perDay}.` }] : []),
+    ],
+  };
+}
+
 const g = globalThis as unknown as { __nlAdvice?: Lru<Advice> };
 const cache = (g.__nlAdvice ??= new Lru<Advice>(500));
 
@@ -283,6 +369,29 @@ export async function adviseResult(input: AdviceInput): Promise<Advice | null> {
       out = answer ? groundedAdvice(input, answer.data, answer.model) : null;
     } catch {
       out = null; // The result stands on its own; the page shows its fixed tips.
+    }
+  }
+  if (out) cache.set(key, out);
+  return out;
+}
+
+/**
+ * The pack guide, for a result the rules gave no day verdict for. Null when the adviser is off,
+ * or when nothing it wrote passes the checks. The caller checks consent.
+ */
+export async function advisePack(input: AdviceInput): Promise<Advice | null> {
+  if (config.explainer === "none") return null;
+  const key = createHash("sha256").update(`pack:${JSON.stringify(input)}`).digest("hex");
+  const hit = cache.get(key);
+  if (hit) return hit;
+  let out: Advice | null = null;
+  if (config.explainer === "fixture") out = groundedPack(input, packFixture(input), "fixture");
+  else {
+    try {
+      const answer = await askForJson({ schema: PackSchema, system: PACK_PROMPT, content: JSON.stringify(input), effort: "low", timeoutMs: 60_000, maxRetries: 1 });
+      out = answer ? groundedPack(input, answer.data, answer.model) : null;
+    } catch {
+      out = null; // The result stands on its own.
     }
   }
   if (out) cache.set(key, out);
