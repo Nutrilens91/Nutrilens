@@ -19,6 +19,7 @@
     "catalogue:recommendation-audit": "tsx ../../scripts/ops/recommendation-audit.ts",
     "catalogue:not-enough-data": "tsx -C react-server ../../scripts/ops/not-enough-data.ts",
     "catalogue:fill-gaps": "tsx -C react-server ../../scripts/ops/fill-gaps.ts",
+    "catalogue:ai-verify": "tsx ../../scripts/ops/ai-verify-found.ts",
     "catalogue:why-no-options": "tsx -C react-server ../../scripts/ops/why-no-options.ts",
     "rec:export": "tsx -C react-server ../../scripts/ops/export-training.ts",
     "catalogue:read-labels": "tsx ../../scripts/ops/read-labels.ts",

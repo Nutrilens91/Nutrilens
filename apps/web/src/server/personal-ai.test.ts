@@ -188,6 +188,48 @@ describe("advice written for a person", () => {
   });
 });
 
+describe("the review before advice is shown", () => {
+  const base = {
+    kind: "day" as const,
+    avoid: [],
+    concerns: [{ about: "sugar", text: "An unsound concern.", level: "caution" as const }],
+    tips: [
+      { title: "Have half the pack.", text: "It halves the sugar you take in." },
+      { title: "Use a smaller cup.", text: "An unsound claim about dilution." },
+    ],
+    options: { a: "A sound reason.", b: "An unsound reason." },
+    ingredients: [{ name: "E621", text: "A flavour enhancer." }, { name: "Molasses", text: "An unsound health claim." }],
+    model: "m",
+  };
+
+  it("takes out what the reviewer turns down, and nothing else", async () => {
+    const items = advice.reviewItems(base);
+    expect(items.map((x) => x.part)).toEqual(["tip", "tip", "concern", "option", "option", "ingredient", "ingredient"]);
+    // The fixture reviewer turns down an item that says it is unsound.
+    const out = (await advice.reviewAdvice({} as never, base))!;
+    expect(out.tips.map((t) => t.title)).toEqual(["Have half the pack."]);
+    expect(out.concerns).toEqual([]);
+    expect(out.options).toEqual({ a: "A sound reason." });
+    expect(out.ingredients.map((i) => i.name)).toEqual(["E621"]);
+    // It can only take away: the text that stays is untouched.
+    expect(out.tips[0]).toEqual(base.tips[0]);
+  });
+
+  it("no advice when nothing sound is left; all of it when the reviewer has no complaint or says nothing", () => {
+    expect(advice.applyReview(base, [{ n: 1, ok: false }, { n: 2, ok: false }, { n: 3, ok: false }])).toBeNull();
+    expect(advice.applyReview(base, [])).toBe(base);
+    expect(advice.applyReview(base, [{ n: 1, ok: true }, { n: 99, ok: false }])).toEqual(base);
+  });
+
+  it("can be switched off", async () => {
+    process.env.ADVICE_REVIEW = "0";
+    expect(advice.reviewOn()).toBe(false);
+    expect(await advice.reviewAdvice({} as never, base)).toBe(base);
+    delete process.env.ADVICE_REVIEW;
+    expect(advice.reviewOn()).toBe(true);
+  });
+});
+
 describe("what the pack says", () => {
   const PACK = "Ingredients: wheat flour, palm oil, roasted peanuts (8%), salt. May contain milk. Salt 1.2 g per 100 g.";
 
@@ -213,8 +255,12 @@ describe("what the pack says", () => {
     expect(ctx.productName).toBe("groundnut biscuits");
     expect(ctx.input.pack!.says).toBe(PACK);
     expect(ctx.input.pack!.matched.join(" ")).toMatch(/peanut/i);
-    // The same words, checked for the child's own avoids.
+    // The same words, checked for the child's own avoids, and said about the child by name.
     expect(ctx.input.others[0]!.packMatched!.join(" ")).toMatch(/wheat|gluten/i);
+    expect(ctx.input.others[0]!.packMatched![0]).toMatch(/^Tobi's health profile says they have .* isn't suitable for Tobi\.$/);
+    const forTobi = (await ra.askContext(s, { unlisted: { what: "bread" }, personId: tobi.id }, { pack: "Ingredients: wheat flour, yeast, salt." }))!;
+    expect(forTobi.input.pack!.matched[0]).toMatch(/^Tobi's health profile says they have/);
+    expect(forTobi.input.pack!.matched.join(" ")).not.toMatch(/\byou\b/i);
     const a = await ask.askAbout(ctx.input, ask.packQuestion(null));
     if (a.kind !== "answer") throw new Error("expected an answer");
     expect(a.pack!.found.join(" ")).toMatch(/peanut/i);

@@ -1,5 +1,6 @@
 import "server-only";
 import { assess, CONDITION_NAMES, dailyTargets, dayAmount, joinPrecautions, matchLabel, parseIngredients, SENSITIVITY_NAMES, TRACKED_NAME, type Evidence, type HealthNeeds } from "@nutrilens/rules";
+import { aboutPerson } from "@/lib/about-person";
 import type { CatalogueProduct, ResultSnapshot } from "@/lib/catalogue-types";
 import { adviceInput, adviserOn, advisePack, adviseResult, type Advice, type AdviceInput } from "./ai-advice";
 import type { AskInput, AskOther } from "./ask";
@@ -139,7 +140,7 @@ async function others(product: CatalogueProduct, people: readonly Person[], exce
         avoids: avoidNames(p.needs),
         limits: targets.applies ? targets.list.map((t) => ({ nutrient: TRACKED_NAME[t.nutrient], perDay: dayAmount(t.nutrient, t.amount) })) : [],
         rating: opts.unlisted && !opts.pack ? { label: NOT_LISTED.label, reasons: [NOT_LISTED.reason] } : { label: matchLabel(a), reasons: a.evidence.slice(0, 5).map((e) => e.text) },
-        ...(opts.pack ? { packMatched: a.evidence.filter((e) => AVOID_HIT.has(e.code)).map((e) => e.text) } : {}),
+        ...(opts.pack ? { packMatched: a.evidence.filter((e) => AVOID_HIT.has(e.code)).map((e) => aboutPerson(e.text, p.name)) } : {}),
       };
     });
 }
@@ -177,7 +178,8 @@ export async function askContext(session: Session, target: AskTarget, opts: { no
   const rules = await getActiveRules();
   // What the rules check: the record (or, with none, a blank one) plus the shopper's reading.
   const read = snap ? (says ? withPack(snap.product, says) : snap.product) : unlistedProduct(target.unlisted!.what, says);
-  const matched = says ? assess(read, who.needs, rules).evidence.filter((e) => AVOID_HIT.has(e.code)).map((e) => e.text) : [];
+  // Shown above the answer: for one of their people, said about that person by name.
+  const matched = says ? assess(read, who.needs, rules).evidence.filter((e) => AVOID_HIT.has(e.code)).map((e) => aboutPerson(e.text, who.who)) : [];
 
   const recent = await logsFromLastHours(session, 8 * 24, who.personId);
   let base: AdviceInput;

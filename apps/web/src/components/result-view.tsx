@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { generalLabel, matchLabel, type Evidence, type RulesConfig } from "@nutrilens/rules";
+import { aboutPerson } from "@/lib/about-person";
 import { matchConfidence, trustOf, type ResultSnapshot } from "@/lib/catalogue-types";
 import { completenessView } from "@/lib/completeness";
 import r from "./result.module.css";
@@ -72,7 +73,9 @@ export function ResultView({
   /** A stored result of someone who opted in to recommendation events: see BetterOptions. */
   impressionId?: string;
 }) {
-  const { product: p, assessment: a } = snap;
+  const { product: p } = snap;
+  // For someone the account shops for, the rules' reasons are said about them, by name.
+  const a = who ? { ...snap.assessment, evidence: snap.assessment.evidence.map((e) => ({ ...e, text: aboutPerson(e.text, who) })) } : snap.assessment;
   const conf = matchConfidence(snap.method, p.source, trustOf(p) === "pack_checked");
   const done = completenessView(p);
   // An allergy, intolerance or avoid-word match that decides the verdict (fix list 2026-11-28 P1-7).
