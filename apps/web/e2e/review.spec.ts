@@ -110,7 +110,8 @@ test.describe("submissions and review", () => {
     expect(pub.status()).toBe(200);
     const pubHtml = await pub.text();
     expect(pubHtml).toContain("Coconut Biscuits");
-    expect(pubHtml).toContain("Verified");
+    // The public page carries no trust badge (owner's decision of 2026-12-24): staff see the status.
+    await expect(bp.getByText(`${productId} · verified · NutriLens`)).toBeVisible();
     // Contains soy lecithin and "May contain milk": a soy/milk allergic shopper is warned.
     expect((await scan(shopper.ctx, baseURL!, { barcode }, "manual")).status).toBe(200);
 
