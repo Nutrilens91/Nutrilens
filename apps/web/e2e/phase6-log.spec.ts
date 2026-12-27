@@ -48,7 +48,7 @@ test.describe("consumption log, history, insights (HTTP)", () => {
 
     let log = (await exportOf(u.ctx)).consumptionLog;
     expect(log).toHaveLength(1);
-    expect(log[0]).toMatchObject({ id, scanId: first, quantity: 70, sugarsG: 2.1, saltG: 2, energyKcal: 322 });
+    expect(log[0]).toMatchObject({ id, scanId: first, quantity: 70, sugarsG: 2.1, saltG: 1.96, energyKcal: 322 });
 
     // Client-sent numbers are refused; more than 3 packs is clamped.
     expect((await postJson(u.ctx, baseURL!, "/api/log", { clientId: randomUUID(), scanId: first, quantity: 70, sugarsG: 0 })).status()).toBe(400);
@@ -167,7 +167,7 @@ test.describe("consumption log, history, insights (HTTP)", () => {
     expect(html).toContain("Last 7 days");
     expect(html).toContain("Last 30 days");
     expect(html).toContain("at least 2 g"); // salt: the Zero Sugar Malt has none on its label
-    expect(html).toContain("at least 4 g"); // 30 days
+    expect(html).toContain("at least 3.9 g"); // 30 days: 2 × 1.96 g, salt is kept to two decimals
     expect(html).toContain("362 kcal"); // 322 + 40 this week
     expect(html).toContain("Product information, not medical advice");
     expect(html).toContain("Chicken Instant Noodles");

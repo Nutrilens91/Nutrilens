@@ -17,9 +17,20 @@ import type { z } from "zod";
 
 export const DEFAULT_AI_MODEL = "claude-haiku-5-5";
 
+const MODEL_NAME = /^claude-[a-z0-9-]{3,60}$/;
+
 export function aiModel(): string {
   const m = (process.env.AI_MODEL ?? "").trim();
-  return /^claude-[a-z0-9-]{3,60}$/.test(m) ? m : DEFAULT_AI_MODEL;
+  return MODEL_NAME.test(m) ? m : DEFAULT_AI_MODEL;
+}
+
+/**
+ * The model that reviews advice before it is shown (ai-advice.ts: reviewAdvice): AI_REVIEW_MODEL,
+ * or the same model as everything else. A stronger model here catches more, at its price.
+ */
+export function aiReviewModel(): string {
+  const m = (process.env.AI_REVIEW_MODEL ?? "").trim();
+  return MODEL_NAME.test(m) ? m : aiModel();
 }
 
 /**
@@ -39,6 +50,8 @@ export interface JsonRequest<S extends z.ZodType> {
   effort: Effort;
   timeoutMs?: number;
   maxRetries?: number;
+  /** Another model than AI_MODEL for this one request (a Claude model name). */
+  model?: string;
 }
 
 /**
@@ -50,7 +63,7 @@ export async function askForJson<S extends z.ZodType>(req: JsonRequest<S>): Prom
   const Anthropic = (await import("@anthropic-ai/sdk")).default;
   const { zodOutputFormat } = await import("@anthropic-ai/sdk/helpers/zod");
   const client = new Anthropic({ timeout: req.timeoutMs ?? 120_000, maxRetries: req.maxRetries ?? 2 });
-  const model = aiModel();
+  const model = req.model && MODEL_NAME.test(req.model) ? req.model : aiModel();
   const response = await client.beta.messages.create({
     model,
     max_tokens: 16000,

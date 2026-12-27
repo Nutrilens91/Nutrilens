@@ -57,6 +57,8 @@ export default async function ResultPage({ params, searchParams }: Props) {
   const forQuery = who.personId ? `for=${who.personId}` : "";
   const ctx = dayContext(snap.product, who.needs, recent, { who: who.who, personId: who.personId });
   const advice = await resultAdvice(session, { snap, ctx, needs: who.needs, who: who.who, recent });
+  // No day verdict from the rules: the advice is a guide to the pack, and Ask starts from what the pack says.
+  const packMode = advice.state === "on" && advice.mode === "pack";
   const explainSection = (
     <ExplainSection input={explainInput(snap.product, snap.assessment, snap.generalScore)} requested={explain} href={`${self}?explain=1${forQuery ? `&${forQuery}` : ""}#explain`} />
   );
@@ -77,8 +79,9 @@ export default async function ResultPage({ params, searchParams }: Props) {
           advice.ask ? (
             <AskCard
               target={{ product: snap.product.id, for: who.personId ?? undefined }}
-              suggestions={suggestedQuestions({ kind: snap.product.kind, who: who.who, others: who.people.filter((x) => x.id !== who.personId).map((x) => x.name) })}
+              suggestions={suggestedQuestions({ kind: snap.product.kind, who: who.who, others: who.people.filter((x) => x.id !== who.personId).map((x) => x.name), pack: packMode })}
               maxLength={MAX_QUESTION}
+              pack={packMode}
             />
           ) : undefined
         }
@@ -88,7 +91,7 @@ export default async function ResultPage({ params, searchParams }: Props) {
         // Advice written for them replaces the on-request explanation; without the tick, both are offered.
         explain={
           advice.state === "on" ? (
-            <AdviceSection advice={advice.advice} who={who.who} />
+            <AdviceSection advice={advice.advice} who={who.who} mode={advice.mode} tellHref={packMode ? `/ask?product=${encodeURIComponent(snap.product.id)}${forQuery ? `&${forQuery}` : ""}&tell=1` : undefined} />
           ) : (
             <>
               {advice.state === "offer" && <AdviceOffer />}

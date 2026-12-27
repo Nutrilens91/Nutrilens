@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { askAbout, askOn, parseQuestion, parseTurns } from "@/server/ask";
+import { askAbout, askOn, packQuestion, parsePack, parseQuestion, parseTurns } from "@/server/ask";
 import { config } from "@/server/config";
 import { myAiConsent } from "@/server/dal";
 import { crossSite, json, readJson } from "@/server/http";
@@ -10,19 +10,22 @@ import { getSession } from "@/server/session";
 /**
  * "Ask about this product" (ask.ts): one follow-up question about one result.
  *
- * JSON: { scan: uuid } or { product: id }, for?: uuid (one of the account's people),
- *       question: string, earlier?: [{ question, answer }]
- *   → 200 { kind: "answer", text, basedOn } | { kind: "medical", title, text } |
+ * JSON: { scan: uuid } or { product: id } or { unlisted: true, what?: string } (a pack NutriLens
+ *       has no record of), for?: uuid (one of the account's people), question?: string,
+ *       pack?: string (what the shopper read off the pack; a question is optional with it),
+ *       earlier?: [{ question, answer }]
+ *   → 200 { kind: "answer", text, basedOn, pack?: { found, checkedFor } } | { kind: "medical", title, text } |
  *         { kind: "off_topic" | "unavailable", text }
  *   Errors: 400 invalid, 401, 403 onboarding | no_consent, 404 not_found, 429 limit, 503 off.
  *
  * Only for someone who ticked "Write advice for me with AI": the question goes to the AI provider
  * with their profile. Nothing is stored; the audit line is a counter with no question in it.
+ * `pack.found` is the rules engine's own check of what was typed, not the model's.
  */
 export async function POST(request: NextRequest) {
   const blocked = crossSite(request);
   if (blocked) return blocked;
-  const body = await readJson(request, 8192);
+  const body = await readJson(request, 16_384);
   if (body instanceof Response) return body;
   const session = await getSession();
   if (!session) return json({ error: "unauthenticated" }, 401);
@@ -30,13 +33,16 @@ export async function POST(request: NextRequest) {
   if (!askOn()) return json({ error: "off" }, 503);
   const o = body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
   const target = parseAskTarget(o);
-  const question = parseQuestion(o.question);
-  if (!target || !question) return json({ error: "invalid" }, 400);
+  // Something typed in the pack box that can't be used is refused, never silently dropped.
+  const pack = parsePack(o.pack);
+  if (o.pack !== undefined && o.pack !== null && o.pack !== "" && !pack) return json({ error: "invalid" }, 400);
+  const typed = parseQuestion(o.question);
+  if (!target || (!typed && !pack)) return json({ error: "invalid" }, 400);
   if (!(await myAiConsent(session))) return json({ error: "no_consent" }, 403);
   if (!(await rateLimit(`ask:${session.userId}`, config.asksPerDay, 86_400))) return json({ error: "limit" }, 429);
-  const ctx = await askContext(session, target);
+  const ctx = await askContext(session, target, { pack });
   if (!ctx) return json({ error: "not_found" }, 404);
-  const answer = await askAbout(ctx.input, question, parseTurns(o.earlier));
-  await audit("ask.answered", { actorId: session.userId, metadata: { kind: answer.kind } });
+  const answer = await askAbout(ctx.input, typed ?? packQuestion(ctx.who), parseTurns(o.earlier));
+  await audit("ask.answered", { actorId: session.userId, metadata: { kind: answer.kind, pack: !!pack, unlisted: ctx.unlisted } });
   return json(answer);
 }

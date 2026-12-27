@@ -1,0 +1,854 @@
+{
+ "createdAt": "2026-12-26",
+ "leftOut": {
+  "fi-5063334003623": "values are for cooked pasta",
+  "fi-6156000077130": "values are after dilution",
+  "fi-5701215046375": "record is held for another reason",
+  "off-6151100031495": "a ready-to-drink Milo filed as a powder: needs its category corrected"
+ },
+ "products": [
+  {
+   "id": "fi-9555764906354",
+   "basis": "100g",
+   "servingSize": 20,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/955/576/490/6354/3.jpg"
+   ],
+   "values": {
+    "energy_kcal": 330,
+    "fat_g": 10,
+    "protein_g": 2,
+    "carbs_g": 58
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-6151100050014",
+   "basis": "100ml",
+   "servingSize": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/110/005/0014/2.jpg"
+   ],
+   "values": {
+    "energy_kj": 176.8,
+    "energy_kcal": 42.06,
+    "carbs_g": 11.1,
+    "sugars_g": 10.3,
+    "protein_g": 0,
+    "fat_g": 0,
+    "sodium_mg": 40
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": true,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "fi-8716200607544",
+   "basis": "100ml",
+   "servingSize": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/871/620/060/7544/2.jpg"
+   ],
+   "values": {
+    "energy_kj": 638,
+    "energy_kcal": 152,
+    "protein_g": 7.1,
+    "carbs_g": 11.5,
+    "fat_g": 8.5,
+    "saturates_g": 4.4,
+    "sugars_g": 11.5
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-6130742000045",
+   "basis": "100g",
+   "servingSize": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/613/074/200/0045/3.jpg"
+   ],
+   "values": {
+    "energy_kcal": 444.91,
+    "energy_kj": 1859.53,
+    "protein_g": 0,
+    "carbs_g": 79.13,
+    "fat_g": 13.72
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "fi-5060626030015",
+   "basis": "100ml",
+   "servingSize": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/506/062/603/0015/2.jpg"
+   ],
+   "values": {
+    "energy_kj": 184,
+    "energy_kcal": 43,
+    "protein_g": 0,
+    "carbs_g": 10.4,
+    "fat_g": 0,
+    "fibre_g": 0,
+    "sodium_mg": 0
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-6151100039897",
+   "basis": "100g",
+   "servingSize": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/110/003/9897/3.jpg"
+   ],
+   "values": {
+    "energy_kj": 674,
+    "energy_kcal": 159,
+    "protein_g": 6.3,
+    "fat_g": 4.7,
+    "carbs_g": 26,
+    "sodium_mg": 25000
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "fi-6156000006345",
+   "basis": "100g",
+   "servingSize": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/600/000/6345/3.jpg"
+   ],
+   "values": {
+    "carbs_g": 75,
+    "protein_g": 8,
+    "energy_kcal": 477,
+    "fat_g": 10
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-8901719918537",
+   "basis": "100g",
+   "servingSize": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/890/171/991/8537/2.jpg"
+   ],
+   "values": {
+    "carbs_g": 67.1,
+    "protein_g": 7.4,
+    "fat_g": 22.7,
+    "energy_kcal": 503
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-6154000017286",
+   "basis": "100g",
+   "servingSize": 14,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/400/001/7286/4.jpg"
+   ],
+   "values": {
+    "energy_kj": 3700,
+    "energy_kcal": 900,
+    "protein_g": 0,
+    "fat_g": 100,
+    "saturates_g": 50,
+    "carbs_g": 0,
+    "sugars_g": 0,
+    "fibre_g": 0,
+    "sodium_mg": 0
+   },
+   "match": "exact",
+   "ingredientsText": "Refined Palm Olein, Vitamin A",
+   "mayContain": null,
+   "nutritionOnly": false,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-6001001311885",
+   "basis": "100ml",
+   "servingSize": 20,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/600/100/131/1885/2.jpg"
+   ],
+   "values": {
+    "energy_kj": 3389,
+    "protein_g": 0,
+    "carbs_g": 0,
+    "sugars_g": 0,
+    "fat_g": 91.6,
+    "saturates_g": 11.6,
+    "fibre_g": 0,
+    "sodium_mg": 0
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-6151100050564",
+   "basis": "100ml",
+   "servingSize": 250,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/110/005/0564/2.jpg"
+   ],
+   "values": {
+    "energy_kj": 195,
+    "energy_kcal": 47,
+    "carbs_g": 11,
+    "protein_g": 0,
+    "fat_g": 0
+   },
+   "match": "exact",
+   "ingredientsText": "Water, Fruit juices 52% (Orange, Lemon, Mandarine, Grapefruit, Tangerine, Lime), Sucrose, Pectine (E 440) and Vitamin C.",
+   "mayContain": null,
+   "nutritionOnly": false,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-5025866000082",
+   "basis": "100ml",
+   "servingSize": 330,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/502/586/600/0082/6.jpg"
+   ],
+   "values": {
+    "energy_kj": 227,
+    "carbs_g": 13.1,
+    "sugars_g": 9.5,
+    "protein_g": 0.4,
+    "sodium_mg": 1.5,
+    "fat_g": 0.1
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-6151100059703",
+   "basis": "100g",
+   "servingSize": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/110/005/9703/3.jpg"
+   ],
+   "values": {
+    "energy_kj": 627,
+    "energy_kcal": 150,
+    "protein_g": 8.5,
+    "fat_g": 8.1,
+    "carbs_g": 11
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-6156000261812",
+   "basis": "100ml",
+   "servingSize": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/600/026/1812/2.jpg"
+   ],
+   "values": {
+    "protein_g": 2.3,
+    "fat_g": 2.4,
+    "energy_kcal": 60,
+    "carbs_g": 8
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-0921112072177",
+   "basis": "100g",
+   "servingSize": 100,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/092/111/207/2177/3.jpg"
+   ],
+   "values": {
+    "energy_kcal": 534.35,
+    "protein_g": 1,
+    "carbs_g": 6.01,
+    "fat_g": 56.27
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-6156000209869",
+   "basis": "100g",
+   "servingSize": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/600/020/9869/2.jpg"
+   ],
+   "values": {
+    "energy_kj": 2090,
+    "energy_kcal": 500,
+    "protein_g": 22,
+    "carbs_g": 41,
+    "fat_g": 28,
+    "sugars_g": 41
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-6154000012823",
+   "basis": "100g",
+   "servingSize": 3.3,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/400/001/2823/3.jpg"
+   ],
+   "values": {
+    "protein_g": 4.4,
+    "carbs_g": 27,
+    "sugars_g": 12.8,
+    "fat_g": 5.5,
+    "saturates_g": 3.9,
+    "fibre_g": 0.4,
+    "sodium_mg": 24000
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-6154000082079",
+   "basis": "100ml",
+   "servingSize": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/400/008/2079/2.jpg"
+   ],
+   "values": {
+    "energy_kj": 120,
+    "energy_kcal": 28,
+    "fat_g": 0,
+    "saturates_g": 0,
+    "protein_g": 0,
+    "carbs_g": 7,
+    "sugars_g": 7
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26",
+   "say": "The sugar and carbohydrate (about 7 g per 100 ml) were worked out from the calories on the label (28 kcal, no fat or protein; sugar is the only ingredient with calories), not read from it."
+  },
+  {
+   "id": "off-6156000144399",
+   "basis": "100ml",
+   "servingSize": 100,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/600/014/4399/1.jpg"
+   ],
+   "values": {
+    "energy_kj": 184,
+    "energy_kcal": 44,
+    "protein_g": 0,
+    "carbs_g": 11,
+    "sugars_g": 11,
+    "fibre_g": 0,
+    "fat_g": 0,
+    "sodium_mg": 10
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-86946070",
+   "basis": "100ml",
+   "servingSize": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/000/008/694/6070/3.jpg"
+   ],
+   "values": {
+    "energy_kcal": 36,
+    "energy_kj": 151,
+    "fat_g": 0,
+    "carbs_g": 8.49,
+    "protein_g": 0
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-6154000016678",
+   "basis": "100g",
+   "servingSize": 14,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/400/001/6678/2.jpg"
+   ],
+   "values": {
+    "energy_kj": 3700,
+    "energy_kcal": 900,
+    "protein_g": 0,
+    "fat_g": 100,
+    "saturates_g": 50,
+    "carbs_g": 0,
+    "sugars_g": 0,
+    "fibre_g": 0,
+    "sodium_mg": 0
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-6154000014902",
+   "basis": "100g",
+   "servingSize": 30,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/400/001/4902/4.jpg"
+   ],
+   "values": {
+    "energy_kj": 2960,
+    "energy_kcal": 720,
+    "fat_g": 80,
+    "saturates_g": 43,
+    "sodium_mg": 500
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-6154000127138",
+   "basis": "serving",
+   "servingSize": 32,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/400/012/7138/3.jpg"
+   ],
+   "values": {
+    "energy_kcal": 200,
+    "fat_g": 16,
+    "saturates_g": 3,
+    "sodium_mg": 125,
+    "carbs_g": 7,
+    "fibre_g": 3,
+    "protein_g": 7
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-0630282996137",
+   "basis": "100g",
+   "servingSize": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/063/028/299/6137/3.jpg"
+   ],
+   "values": {
+    "energy_kj": 2167,
+    "energy_kcal": 518,
+    "carbs_g": 65
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-6154000102487",
+   "basis": "100ml",
+   "servingSize": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/400/010/2487/3.jpg"
+   ],
+   "values": {
+    "energy_kcal": 62,
+    "protein_g": 1.2,
+    "fat_g": 1.1,
+    "carbs_g": 12,
+    "sugars_g": 9
+   },
+   "match": "exact",
+   "ingredientsText": "Water, Sugar, Skimmed Milk Powder, Fat Filled Powder, Stabilizer(s) (E1422, E466, E451(i), E331, E415 & E440), Lactic acid, Citric acid, Yoghurt Flavour (Nature identical), Lactase, Vitamin and mineral Premix (Vitamin A, Vitamin B6, Vitamin B12, Vitamin D and Zinc), Yoghurt Culture (Lactobacillus bulgaricus & Streptococcus thermophilus). Allergen Caution: Contains Milk",
+   "mayContain": null,
+   "nutritionOnly": false,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-5704476602120",
+   "basis": "100g",
+   "servingSize": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/570/447/660/2120/3.jpg"
+   ],
+   "values": {
+    "energy_kj": 275.44,
+    "fat_g": 3.13,
+    "protein_g": 3.99,
+    "carbs_g": 5.4
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": false,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-0028000881054",
+   "basis": "serving",
+   "servingSize": 4,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/002/800/088/1054/1.jpg"
+   ],
+   "values": {
+    "energy_kcal": 5,
+    "fat_g": null,
+    "sodium_mg": 900,
+    "carbs_g": 1,
+    "protein_g": null
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": true,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-42358015",
+   "basis": "100ml",
+   "servingSize": 250,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/000/004/235/8015/3.jpg"
+   ],
+   "values": {
+    "energy_kj": 210,
+    "energy_kcal": 50,
+    "protein_g": 0,
+    "carbs_g": 12,
+    "sugars_g": 10.4,
+    "fat_g": 0,
+    "fibre_g": 0.4,
+    "sodium_mg": 4.4,
+    "saturates_g": 0
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": true,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-5449000297280",
+   "basis": "100ml",
+   "servingSize": 250,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/544/900/029/7280/5.jpg"
+   ],
+   "values": {
+    "energy_kj": 128,
+    "energy_kcal": 30,
+    "fat_g": 0,
+    "saturates_g": 0,
+    "carbs_g": 7.5,
+    "sugars_g": 7.5,
+    "protein_g": 0,
+    "salt_g": 0.01
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": true,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-5060626030022",
+   "basis": "100ml",
+   "servingSize": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/506/062/603/0022/3.jpg"
+   ],
+   "values": {
+    "energy_kj": 147,
+    "energy_kcal": 35,
+    "protein_g": 0,
+    "carbs_g": 8.5,
+    "fat_g": 0,
+    "fibre_g": 0,
+    "sodium_mg": 10
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": true,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-6151100032911",
+   "basis": "100g",
+   "servingSize": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/110/003/2911/2.jpg"
+   ],
+   "values": {
+    "energy_kcal": 373,
+    "fat_g": 6.6,
+    "saturates_g": 1.3,
+    "carbs_g": 65.5,
+    "sugars_g": 22.8,
+    "fibre_g": 7.2,
+    "protein_g": 13,
+    "sodium_mg": 480
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": true,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-6151100034786",
+   "basis": "100g",
+   "servingSize": 3.33,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/110/003/4786/4.jpg"
+   ],
+   "values": {
+    "energy_kj": 637,
+    "energy_kcal": 151,
+    "fat_g": 3.4,
+    "saturates_g": 1.4,
+    "carbs_g": 23.7,
+    "sugars_g": 12.5,
+    "fibre_g": 0.3,
+    "protein_g": 6.1,
+    "sodium_mg": 25300
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": true,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-6151100056436",
+   "basis": "100ml",
+   "servingSize": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/110/005/6436/7.jpg"
+   ],
+   "values": {
+    "energy_kcal": 42,
+    "protein_g": 2.6,
+    "carbs_g": 4.44,
+    "fat_g": 1.56,
+    "sodium_mg": 30
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": true,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-6151100039613",
+   "basis": "100g",
+   "servingSize": null,
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/110/003/9613/1.jpg"
+   ],
+   "values": {
+    "energy_kj": 828,
+    "energy_kcal": 196,
+    "fat_g": 4.6,
+    "saturates_g": 2.93,
+    "carbs_g": 30.1,
+    "sugars_g": 9.8,
+    "fibre_g": 0.1,
+    "protein_g": 8.6,
+    "sodium_mg": 20550
+   },
+   "match": "exact",
+   "ingredientsText": null,
+   "mayContain": null,
+   "nutritionOnly": true,
+   "replace": true,
+   "note": "Read from the pack photo by claude-sonnet-5-6; every value compared with the photo again by a second AI reader (Claude Code), 2026-12-26"
+  },
+  {
+   "id": "off-6151100038852",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kj": 681,
+    "energy_kcal": 161,
+    "fat_g": 3.7,
+    "saturates_g": 1.4,
+    "carbs_g": 26.4,
+    "sugars_g": 13.3,
+    "fibre_g": 0.3,
+    "protein_g": 5.6,
+    "sodium_mg": 24300
+   },
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/110/003/8852/nutrition_fr.13.full.jpg"
+   ],
+   "match": "exact",
+   "nutritionOnly": true,
+   "note": "Read from the pack photo by Claude Code, 2026-12-26"
+  },
+  {
+   "id": "off-6151100032744",
+   "basis": "100g",
+   "servingSize": null,
+   "values": {
+    "energy_kj": 644,
+    "energy_kcal": 153,
+    "fat_g": 4,
+    "saturates_g": 1.7,
+    "carbs_g": 23.2,
+    "sugars_g": 12.5,
+    "fibre_g": 0.1,
+    "protein_g": 5.9,
+    "sodium_mg": 25400
+   },
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/110/003/2744/nutrition_fr.15.full.jpg"
+   ],
+   "match": "exact",
+   "nutritionOnly": true,
+   "note": "Read from the pack photo by Claude Code, 2026-12-26"
+  },
+  {
+   "id": "off-6153400011405",
+   "basis": "serving",
+   "servingSize": 21,
+   "values": {
+    "energy_kcal": 100,
+    "fat_g": 4,
+    "saturates_g": 2,
+    "sodium_mg": 40,
+    "carbs_g": 14,
+    "sugars_g": 3,
+    "protein_g": 2
+   },
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/340/001/1405/2.jpg"
+   ],
+   "match": "exact",
+   "nutritionOnly": true,
+   "replace": true,
+   "note": "Read from the pack photo by Claude Code, 2026-12-26"
+  },
+  {
+   "id": "off-6156000211633",
+   "basis": "serving",
+   "servingSize": 32,
+   "values": {
+    "energy_kcal": 190,
+    "fat_g": 16,
+    "saturates_g": 3,
+    "sodium_mg": 125,
+    "carbs_g": 6,
+    "fibre_g": 2,
+    "sugars_g": 3,
+    "protein_g": 7
+   },
+   "sources": [
+    "https://images.openfoodfacts.org/images/products/615/600/021/1633/2.jpg"
+   ],
+   "match": "exact",
+   "nutritionOnly": true,
+   "replace": true,
+   "note": "Read from the pack photo by Claude Code, 2026-12-26"
+  }
+ ]
+}

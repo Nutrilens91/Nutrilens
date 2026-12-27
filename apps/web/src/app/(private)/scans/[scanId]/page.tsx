@@ -108,6 +108,8 @@ export default async function ScanPage({ params, searchParams }: Props) {
   const dayCtx = dayContext(p, needs, recent, { now, who: who.who, personId: who.personId });
   // The day card logs the chosen amount in one tap; this panel is for another amount or time.
   const advice = await resultAdvice(session, { snap: shown, ctx: dayCtx, needs, who: who.who, recent, now });
+  // No day verdict from the rules: the advice is a guide to the pack, and Ask starts from what the pack says.
+  const packMode = advice.state === "on" && advice.mode === "pack";
   const quickLog = !!dayCtx && (shown.assessment.status === "scored" || shown.assessment.status === "caution") && !shown.assessment.underReview;
   const logOpen = entries.length > 0 || !!notice || !!error || notEaten || askedToLog;
   const logTitle = entries.length ? (drink ? "Had it again?" : "Eaten again?") : drink ? "Did you have this?" : "Did you eat this?";
@@ -185,15 +187,16 @@ export default async function ScanPage({ params, searchParams }: Props) {
           advice.ask ? (
             <AskCard
               target={{ scan: scan.id, for: who.personId ?? undefined }}
-              suggestions={suggestedQuestions({ kind: p.kind, who: who.who, others: who.people.filter((x) => x.id !== who.personId).map((x) => x.name) })}
+              suggestions={suggestedQuestions({ kind: p.kind, who: who.who, others: who.people.filter((x) => x.id !== who.personId).map((x) => x.name), pack: packMode })}
               maxLength={MAX_QUESTION}
+              pack={packMode}
             />
           ) : undefined
         }
         // Advice written for them replaces the on-request explanation; without the tick, both are offered.
         explain={
           advice.state === "on" ? (
-            <AdviceSection advice={advice.advice} who={who.who} />
+            <AdviceSection advice={advice.advice} who={who.who} mode={advice.mode} tellHref={packMode ? `/ask?scan=${scan.id}${who.personId ? `&for=${who.personId}` : ""}&tell=1` : undefined} />
           ) : (
             <>
               {advice.state === "offer" && <AdviceOffer />}

@@ -17,7 +17,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from "node:path";
 import { assess, CONDITIONS, matchLabel, NO_NEEDS, type ConditionId, type HealthNeeds } from "@nutrilens/rules";
 import { and, eq, inArray, isNull, schema, sql, withSystem } from "@nutrilens/db";
-import type { CatalogueProduct } from "../../apps/web/src/lib/catalogue-types";
+import { trustOf, type CatalogueProduct } from "../../apps/web/src/lib/catalogue-types";
 import { categoryProducts, getProduct } from "../../apps/web/src/server/catalogue";
 import { getDb } from "../../apps/web/src/server/db";
 import { applyRemoval, ingredientCount, isStaple, type RemovalRow } from "../../apps/web/src/server/removed-products";
@@ -189,7 +189,7 @@ async function main(): Promise<number> {
       category: input.categoryId,
       source: p.source,
       status: p.status,
-      trust: input.trust,
+      trust: trustOf(input),
       countries: p.countries ?? [],
       nafdac: p.nafdac,
       ingredientsText: v.ingredientsText ?? "",

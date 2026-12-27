@@ -149,7 +149,7 @@ async function main(): Promise<number> {
     const problems: string[] = [];
     let options = 0;
     for (const [name, n] of PROFILES) {
-      const row = (byProfile[name] = { wantBetter: 0, withVerified: 0, withAny: 0, empty: {} });
+      const row: (typeof byProfile)[string] = (byProfile[name] = { wantBetter: 0, withVerified: 0, withAny: 0, empty: {} });
       for (const p of products) {
         if (!wantsBetterOption(assess(p, n, DEFAULT_RULES))) continue;
         row.wantBetter++;

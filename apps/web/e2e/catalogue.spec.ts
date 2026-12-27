@@ -255,7 +255,8 @@ test.describe("browser", () => {
     const png = await art.locator("svg").screenshot();
     await art.close();
     await page.goto("/scan");
-    await page.locator('input[type="file"]').setInputFiles({ name: "barcode.png", mimeType: "image/png", buffer: png });
+    // The scan page also has the label-photo inputs: pick the barcode one by its name.
+    await page.getByLabel("Upload a photo of the barcode").setInputFiles({ name: "barcode.png", mimeType: "image/png", buffer: png });
     await expect(page).toHaveURL(/\/scans\/[0-9a-f-]{36}$/, { timeout: 20_000 });
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Wholewheat Veg Noodles");
     await expect(page.getByText("Exact barcode match.")).toBeVisible();

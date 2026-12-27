@@ -63,6 +63,8 @@ interface Found {
    */
   replace?: boolean;
   note?: string;
+  /** One more sentence for the product's own notes, e.g. that a value was worked out and not printed. */
+  say?: string;
 }
 type ExportRow = RemovalRow & { action: string };
 
@@ -222,9 +224,9 @@ async function applyFound(file: string, apply: boolean): Promise<number> {
     const where = [...new Set(f.sources.map(host).filter(Boolean))].slice(0, 3).join(", ");
     const what = [newList ? "ingredient list" : "", newFields.length ? "nutrition values" : ""].filter(Boolean).join(" and ");
     const whose = f.match === "other_size" ? " (another pack size of the same product)" : otherMarket ? ` (the pack sold in ${f.market || "another country"}: the recipe sold in Nigeria may differ)` : "";
-    const note = replace
+    const note = (replace
       ? `Nutrition values replaced on ${today()} with the panel from ${where}${whose}: the earlier values could not be right. Not checked against the pack.`
-      : `Missing ${what} added on ${today()} from ${where}${whose}. Not checked against the pack.`;
+      : `Missing ${what} added on ${today()} from ${where}${whose}. Not checked against the pack.`) + (f.say ? ` ${f.say}` : "");
     const ingredients = ingredientsText ? parseIngredients(ingredientsText).items.map((i) => i.text) : [];
     const nutr = { energy_kcal: merged.energyKcal, fat_g: merged.fatG, saturates_g: merged.saturatesG, sugars_g: merged.sugarsG, salt_g: merged.saltG };
     const extra = { ...(v.extra ?? {}) };

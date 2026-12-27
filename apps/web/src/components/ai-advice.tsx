@@ -8,12 +8,16 @@ import s from "./ui.module.css";
  * "What I would do": advice written by AI for this person about this product (ai-advice.ts),
  * under the day verdict. It streams in, so the verdict above is never held up by it, and it is
  * only rendered for someone who ticked "Write advice for me with AI".
+ *
+ * mode "pack": the rules gave no day verdict (or NutriLens has no record of the product), so the
+ * advice is what to avoid and what to read on the pack, with a way to say what the pack says
+ * (`tellHref`: the Ask page with its pack box open).
  */
-export function AdviceSection({ advice, who }: { advice: Promise<Advice | null>; who: string | null }) {
+export function AdviceSection({ advice, who, mode = "day", tellHref }: { advice: Promise<Advice | null>; who: string | null; mode?: "day" | "pack"; tellHref?: string }) {
   return (
     <section id="advice" className={s.card} aria-labelledby="advice-h">
       <h2 id="advice-h" className={s.cardTitle}>
-        What I would do
+        {mode === "pack" ? `Check the pack for ${who ?? "yourself"}` : "What I would do"}
       </h2>
       <Suspense
         fallback={
@@ -22,15 +26,56 @@ export function AdviceSection({ advice, who }: { advice: Promise<Advice | null>;
           </p>
         }
       >
-        <Tips advice={advice} who={who} />
+        <Tips advice={advice} who={who} tellHref={tellHref} />
       </Suspense>
     </section>
   );
 }
 
-async function Tips({ advice, who }: { advice: Promise<Advice | null>; who: string | null }) {
+const TipList = ({ items }: { items: Advice["tips"] }) => (
+  <ol className={r.tips}>
+    {items.map((t) => (
+      <li key={t.title}>
+        <span>
+          <strong>{t.title}</strong> {t.text}
+        </span>
+      </li>
+    ))}
+  </ol>
+);
+
+async function Tips({ advice, who, tellHref }: { advice: Promise<Advice | null>; who: string | null; tellHref?: string }) {
   const a = await advice;
-  if (!a || !a.tips.length) return <p className={s.note}>Advice isn&apos;t available right now. The result above is complete without it.</p>;
+  if (!a || (!a.tips.length && !a.avoid.length)) return <p className={s.note}>Advice isn&apos;t available right now. The result above is complete without it.</p>;
+  if (a.kind === "pack")
+    return (
+      <>
+        {a.avoid.length > 0 && (
+          <div data-advice="avoid">
+            <h3 className={r.tipsHead}>What to avoid</h3>
+            <TipList items={a.avoid} />
+          </div>
+        )}
+        {a.tips.length > 0 && (
+          <div data-advice="check">
+            <h3 className={r.tipsHead}>What to read on the pack</h3>
+            <TipList items={a.tips} />
+          </div>
+        )}
+        {tellHref && (
+          <p>
+            <Link className={s.btn} href={tellHref} prefetch={false}>
+              Tell me what the pack says
+            </Link>
+          </p>
+        )}
+        <p className={s.note}>
+          Written by AI from {who ? `${who}'s` : "your"} profile. NutriLens couldn&apos;t check this product and the AI hasn&apos;t seen the pack: this
+          is what to look for, not a result. Type what the pack says and NutriLens&apos;s <Link href="/rules">published rules</Link> check it against{" "}
+          {who ? `${who}'s` : "your"} allergies before the AI answers. Product information, not medical advice.
+        </p>
+      </>
+    );
   return (
     <>
       <ol className={r.tips}>

@@ -30,7 +30,7 @@ test.describe("accounts", () => {
     const fresh = await postForm(anon, baseURL!, "/api/auth/sign-up", { email: uniqueEmail(), password: "another long password" });
     expect(again.headers()["location"]).toBe("/check-email");
     expect(fresh.headers()["location"]).toBe("/check-email");
-    expect((await lastMessage(existing.email, /already have one/)).subject).toBe("You already have a NutriLens account");
+    expect((await lastMessage(existing.email, /already one for it/)).subject).toBe("You already have a NutriLens account");
 
     const wrongPw = await postForm(anon, baseURL!, "/api/auth/sign-in", { email: existing.email, password: "not the password" });
     const noUser = await postForm(anon, baseURL!, "/api/auth/sign-in", { email: uniqueEmail(), password: "not the password" });

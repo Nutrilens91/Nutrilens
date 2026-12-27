@@ -69,7 +69,8 @@ test("guest → sign up → onboarding → personal result → guest history mer
   await page.getByRole("button", { name: "Finish" }).click();
   await expect(page).toHaveURL(/\/home$/);
 
-  // Guest history merged into the account.
+  // Guest history is merged into the account only after the person agrees (fix list 2026-11-28 P1-9).
+  await page.getByRole("button", { name: "Add to my history" }).click();
   await expect(page.getByText("viewed as guest")).toBeVisible();
 
   // Navigation layout per viewport.
@@ -101,7 +102,8 @@ test("guest → sign up → onboarding → personal result → guest history mer
   await page.getByRole("button", { name: "Yes, sign out", exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
   await page.goto("/home");
-  await expect(page).toHaveURL(/\/sign-in$/);
+  // Signed out: sent to sign-in, which remembers where to return to.
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fhome$/);
 
   expect(violations, violations.join("\n")).toEqual([]);
 });

@@ -63,7 +63,7 @@ function dropped(product: Product, q: Product, needs: HealthNeeds, rules: RulesC
   const a = assess(q, needs, rules);
   if (a.underReview) return "checks: data under review";
   if (a.status !== "scored" || a.score === null) {
-    const why = a.evidence.find((e) => SENSITIVITY.has(e.code) || e.code === "missing" || e.code === "origin")?.text ?? a.evidence[0]?.text ?? "";
+    const why = a.evidence.find((e) => SENSITIVITY.has(e.code) || e.code === "missing" || e.code === "data")?.text ?? a.evidence[0]?.text ?? "";
     return `checks: ${matchLabel(a)}${why ? ` (${why.slice(0, 110)})` : ""}`;
   }
   const limits = conditionLimitFailures(q, needs, rules);

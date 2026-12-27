@@ -708,6 +708,38 @@
   color: var(--nl-ink);
 }
 
+/* The pack guide's two lists (ai-advice.tsx). */
+.tipsHead {
+  margin: 14px 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* "What does the pack say?" in the chat (ask-chat.tsx), and the rules' own check of it. */
+.packBox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+}
+.packBox textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px 14px;
+  line-height: 1.45;
+  resize: vertical;
+}
+.packFound {
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.packFound ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  font-weight: 400;
+}
+
 /* "Ask about this product" (ask-card.tsx, ask-chat.tsx): the person's question to the right,
    the answer on paper to the left, a medical refusal in amber. */
 .chat,
