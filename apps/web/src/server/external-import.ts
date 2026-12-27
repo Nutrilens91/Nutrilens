@@ -7,6 +7,7 @@
  */
 import { completenessOf, normalize, parseIngredients } from "@nutrilens/rules";
 import { eq, schema, type Db } from "@nutrilens/db";
+import { isAlcohol } from "./categorise";
 import type { OffImport } from "./off-map";
 import { factColumns } from "./popular-seed";
 import { isRemovedBarcode } from "./removed-products";
@@ -46,9 +47,10 @@ export function importVersionValues(imp: OffImport, categoryId: string) {
 
 /**
  * Returns true when this call stored it; false when the barcode was already in the catalogue or
- * was removed from it (clean-up of 2026-11-26: it comes back only through Add a product).
+ * was removed from it (clean-up of 2026-11-26: it comes back only through Add a product), or is alcohol.
  */
 export async function storeExternalProduct(db: Db, imp: OffImport, source: ExternalSource): Promise<boolean> {
+  if (isAlcohol({ name: imp.name, categoryId: imp.categoryId, barcode: imp.gtin })) return false;
   if (await isRemovedBarcode(db, imp.gtin)) return false;
   const id = `${PREFIX[source]}-${imp.gtin}`;
   const [cat] = await db.select().from(schema.categories).where(eq(schema.categories.id, imp.categoryId)).limit(1);

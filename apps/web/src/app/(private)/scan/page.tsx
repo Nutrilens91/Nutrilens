@@ -5,6 +5,11 @@ import f from "@/components/forms.module.css";
 import { LabelCheckForm } from "@/components/label-check-form";
 import { NotFoundProduct as NotFound } from "@/components/not-found-product";
 import { Scanner } from "@/components/scanner";
+import { UnlistedEstimate } from "@/components/estimate";
+import { getMyNeeds } from "@/server/dal";
+import { unlistedByName } from "@/server/estimates";
+import { researchOn, researchProduct } from "@/server/product-research";
+import { getActiveRules } from "@/server/rules-store";
 import s from "@/components/ui.module.css";
 import { redirect } from "next/navigation";
 import { askOn } from "@/server/ask";
@@ -22,7 +27,7 @@ export default async function ScanPage({ searchParams }: Props) {
   const sp = await searchParams;
   // A stale session cookie sent a guest here from /browse/scan (proxy.ts): back to guest scan.
   if (!(await getSession())) redirect("/browse/scan?guest=1");
-  await requireOnboarded();
+  const session = await requireOnboarded();
   const missing = typeof sp.missing === "string" && /^\d{8,14}$/.test(sp.missing) ? sp.missing : null;
   const problem = typeof sp.e === "string" && PROBLEMS.has(sp.e as BarcodeProblem) ? (sp.e as BarcodeProblem) : null;
   // Reading a label from photos is switched on: a product NutriLens doesn't have is checked from
@@ -38,7 +43,28 @@ export default async function ScanPage({ searchParams }: Props) {
   return (
     <div className={s.page}>
       <h1 className={s.h1}>Scan a product</h1>
-      <p className={s.lead}>Any side of the pack works: the barcode, or a photo of the ingredients and the nutrition table.</p>
+      <p className={s.lead}>Scan the barcode, take a photo of the pack, or type the product&apos;s name. Every product gets a rating for your profile, even one we don&apos;t have yet.</p>
+      {missing && (
+        <>
+          {researchOn() && (
+            <UnlistedEstimate
+              name={null}
+              first={await unlistedByName(null)}
+              research={researchProduct(session.userId, { name: null, barcode: missing })}
+              needs={await getMyNeeds(session)}
+              rules={await getActiveRules()}
+            />
+          )}
+          <form method="get" action="/check" className={f.field}>
+            <input type="hidden" name="barcode" value={missing} />
+            <label htmlFor="missing-name">What does the pack say it is?</label>
+            <input id="missing-name" className={f.input} name="name" minLength={2} maxLength={80} required placeholder="For example: Golden Penny semovita" autoComplete="off" />
+            <button type="submit" className={s.btnSecondary}>
+              Get a rating by name
+            </button>
+          </form>
+        </>
+      )}
       {missing && reading && (
         <section className={s.card} aria-labelledby="label-step">
           <h2 id="label-step" className={s.cardTitle}>
@@ -88,9 +114,10 @@ export default async function ScanPage({ searchParams }: Props) {
           Too many lookups in a short time. Wait a minute and try again.
         </p>
       )}
-      <Scanner mode="user" />
+      <Scanner mode="user" readsPhotos={reading} />
       <p className={s.note}>
-        The camera picture stays on your phone; only the barcode number is sent. <Link href="/search">Search by name instead</Link>
+        Barcodes are read on your phone and only the number is sent.
+        {reading ? " A photo without a barcode is sent to our AI provider to read the product's name, then deleted: photograph only the pack." : ""}
       </p>
       {!missing &&
         (reading ? (

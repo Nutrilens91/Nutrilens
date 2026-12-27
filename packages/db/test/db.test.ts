@@ -47,6 +47,40 @@ describe("migrations", () => {
   });
 });
 
+describe("0030_fresh_start", () => {
+  it("empties History and takes alcohol out, and touches nothing else", async () => {
+    const own = await connect();
+    try {
+      await migrate(own.db);
+      const [u] = await own.db.insert(schema.users).values({ email: "c@example.com" }).returning();
+      const userId = u!.id;
+      await own.db.insert(schema.products).values([
+        { id: "beer", barcode: "6150000009991", categoryId: "alcohol", status: "unverified" },
+        { id: "malt", barcode: "6150000009984", categoryId: "malt-drinks", status: "unverified" },
+      ]);
+      await withSystem(own.db, async (tx) => {
+        const [scan] = await tx.insert(schema.scans).values({ userId, productId: "malt" }).returning();
+        await tx.insert(schema.consumptionLogs).values({ userId, productId: "malt", scanId: scan!.id, quantity: 100 });
+        await tx.insert(schema.savedProducts).values({ userId, productId: "malt" });
+      });
+      const m = MIGRATIONS.find((x) => x.name === "0030_fresh_start")!;
+      await own.db.transaction(async (tx) => {
+        for (const stmt of splitSql(m.sql)) await tx.execute(sql.raw(stmt));
+      });
+      await withSystem(own.db, async (tx) => {
+        expect(await tx.select().from(schema.scans)).toEqual([]);
+        expect((await tx.select().from(schema.consumptionLogs)).map((l) => [l.productId, l.scanId])).toEqual([["malt", null]]);
+        expect(await tx.select().from(schema.savedProducts)).toHaveLength(1);
+      });
+      const left = await own.db.select().from(schema.products);
+      expect(Object.fromEntries(left.map((p) => [p.id, p.status]))).toEqual({ beer: "rejected", malt: "unverified" });
+      expect((await own.db.select().from(schema.removedProducts)).map((r) => [r.barcode, r.reason])).toEqual([["6150000009991", "alcohol"]]);
+    } finally {
+      await own.close();
+    }
+  }, 60_000);
+});
+
 describe("row-level security (W9 second layer)", () => {
   it("only shows the scoped user's rows", async () => {
     const mine = await withUser(h.db, a, (tx) => tx.select().from(schema.scans));

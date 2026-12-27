@@ -11,7 +11,8 @@ export const metadata: Metadata = { title: "Check from a label photo", robots: {
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 const ERRORS: Record<string, string> = {
-  photos_missing: "Add a photo of the ingredients list.",
+  photos_missing: "Add a photo of the pack.",
+  unreadable: "We couldn't read a name in that photo. Try again closer and in good light, or type the name.",
   upload: "A photo didn't finish uploading or has expired. Choose it again.",
   photo: "One of the photos couldn't be used. Use JPEG or PNG photos under 10 MB, taken close enough to read.",
   limit: "You've reached today's limit for label checks. Please try again tomorrow.",

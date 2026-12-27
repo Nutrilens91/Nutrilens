@@ -11,6 +11,7 @@ import {
   platformOf,
   type InAppBrowser,
 } from "@/lib/in-app-browser";
+import { UploadError, uploadPhoto } from "@/lib/direct-upload";
 import f from "./forms.module.css";
 import s from "./ui.module.css";
 
@@ -18,8 +19,10 @@ import s from "./ui.module.css";
  * Barcode scanner with fallbacks (loopholes W3/W4):
  * 1. Native BarcodeDetector (Chrome on Android) when it supports EAN-13.
  * 2. Otherwise the ZXing decoder in WebAssembly, self-hosted and loaded only when needed.
- * 3. "Upload a photo of the barcode" and "type the numbers" always visible.
- * Camera frames never leave the device; only the decoded number is sent.
+ * 3. A photo of the pack and one box for the barcode or the name, always visible.
+ * The barcode is read on the device and only its number is sent. A photo without one (2026-12-27:
+ * people photograph the front of the pack) is uploaded for the AI to read the product's name,
+ * for signed-in people and only when `readsPhotos`.
  */
 
 type Mode = "user" | "guest";
@@ -93,7 +96,7 @@ function getDecoder(): Promise<Decoder> {
   return decoderPromise;
 }
 
-export function Scanner({ mode }: { mode: Mode }) {
+export function Scanner({ mode, readsPhotos = false }: { mode: Mode; readsPhotos?: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -193,7 +196,7 @@ export function Scanner({ mode }: { mode: Mode }) {
       video.srcObject = stream;
       await video.play();
       setCamera("on");
-      setMessage("Point the camera at the barcode.");
+      setMessage(readsPhotos ? "Point the camera at the barcode. No barcode? Show the front of the pack and take a picture." : "Point the camera at the barcode.");
       const decoder = await getDecoder();
       let last = "";
       const tick = async () => {
@@ -223,23 +226,63 @@ export function Scanner({ mode }: { mode: Mode }) {
   async function onPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
-    if (!file) return;
+    if (file) await readPhoto(file);
+  }
+
+  /** A barcode anywhere in the photo wins; without one, the name (or the label) is read from it. */
+  async function readPhoto(file: File) {
     setError("");
-    setMessage("Reading the barcode in your photo…");
+    setMessage("Reading your photo…");
+    let hit: Hit | null = null;
     try {
-      const hit = await (await getDecoder()).detect(file, canvasRef.current);
-      if (hit) return void (await submit(hit.text, hit.format, "photo"));
-      setMessage("");
-      setError("Couldn't find a barcode in that photo. Try again closer, in good light, with the whole barcode in view, or type the numbers.");
+      hit = await (await getDecoder()).detect(file, canvasRef.current);
     } catch {
-      setMessage("");
-      setError("Couldn't read that photo. Try another one, or type the numbers.");
+      /* no barcode reader, or a photo it can't open: try the name */
     }
+    if (hit) return void (await submit(hit.text, hit.format, "photo"));
+    if (!readsPhotos) {
+      setMessage("");
+      setError(`Couldn't find a barcode in that photo. Try again closer, in good light, or type the product's name${mode === "guest" ? ". Sign in to check a product from a photo of the pack" : ""}.`);
+      return;
+    }
+    setFetching(true);
+    setMessage("No barcode in that photo. Reading the product's name…");
+    try {
+      const res = await fetch("/api/label-check", {
+        method: "POST",
+        body: new URLSearchParams({ photo_front: await uploadPhoto(file) }),
+        headers: { Accept: "application/json" },
+      });
+      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (data.url) startNavigation(() => router.push(data.url!));
+      else setError(data.error ?? "Couldn't read that photo. Type the product's name instead.");
+    } catch (err) {
+      setError(err instanceof UploadError ? err.message : "No connection. Check your data or Wi-Fi and try again.");
+    } finally {
+      setMessage("");
+      setFetching(false);
+    }
+  }
+
+  /** The picture the camera shows now, for a pack with no barcode in view. */
+  function takePicture() {
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    if (!video?.videoWidth || !canvas) return;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d")?.drawImage(video, 0, 0);
+    canvas.toBlob((b) => {
+      stopCamera();
+      if (b) void readPhoto(new File([b], "pack.jpg", { type: "image/jpeg" }));
+    }, "image/jpeg", 0.9);
   }
 
   function onManual(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const value = String(new FormData(e.currentTarget).get("barcode") ?? "");
+    const value = String(new FormData(e.currentTarget).get("barcode") ?? "").trim();
+    // Letters: a name, not a barcode.
+    if (/\p{L}/u.test(value)) return startNavigation(() => router.push(`${mode === "guest" ? "/browse" : "/search"}?q=${encodeURIComponent(value.slice(0, 80))}`));
     void submit(value, "", "manual");
   }
 
@@ -256,7 +299,7 @@ export function Scanner({ mode }: { mode: Mode }) {
             ) : (
               <>Open this page in your phone&apos;s browser.</>
             )}{" "}
-            Typing the barcode works here too.
+            Typing the barcode or the name works here too.
           </p>
         </div>
       )}
@@ -273,12 +316,19 @@ export function Scanner({ mode }: { mode: Mode }) {
             Scan with camera
           </button>
         ) : (
-          <button type="button" className={s.btnSecondary} onClick={stopCamera}>
-            Stop camera
-          </button>
+          <>
+            {readsPhotos && (
+              <button type="button" className={s.btn} onClick={takePicture} disabled={busy || camera !== "on"}>
+                Take a picture
+              </button>
+            )}
+            <button type="button" className={s.btnSecondary} onClick={stopCamera}>
+              Stop camera
+            </button>
+          </>
         )}
         <label className={s.btnSecondary}>
-          Upload a photo of the barcode
+          {readsPhotos ? "Upload a photo of the pack" : "Upload a photo of the barcode"}
           <input type="file" accept="image/*" capture="environment" className="visually-hidden" onChange={(e) => void onPhoto(e)} disabled={busy} />
         </label>
       </div>
@@ -301,26 +351,25 @@ export function Scanner({ mode }: { mode: Mode }) {
       >
         {mode === "user" && <input type="hidden" name="method" value="manual" />}
         <label className={f.field}>
-          Or type the barcode
+          Or type the barcode or the product name
           <input
             className={f.input}
             name="barcode"
-            inputMode="numeric"
             autoComplete="off"
-            pattern="[0-9 \-]*"
-            maxLength={20}
-            placeholder="e.g. 5 000159 484695"
+            maxLength={80}
+            enterKeyHint="search"
+            placeholder="e.g. 5 000159 484695 or Milo"
             aria-describedby={manualInvalid && error ? "barcode-hint scanner-error" : "barcode-hint"}
             aria-invalid={manualInvalid && !!error ? true : undefined}
             ref={manualRef}
             onChange={() => manualInvalid && setManualInvalid(false)}
           />
           <span id="barcode-hint" className={f.hint}>
-            The 8–13 numbers printed under the bars.
+            The 8–13 numbers under the bars, or the name on the front of the pack.
           </span>
         </label>
         <button className={s.btnSecondary} type="submit" disabled={busy}>
-          Look up barcode
+          Look it up
         </button>
       </form>
     </div>

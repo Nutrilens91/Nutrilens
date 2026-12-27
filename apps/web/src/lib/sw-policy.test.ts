@@ -130,9 +130,9 @@ describe("service-worker cache policy", () => {
   });
 
   it("deletes other sessions' caches and old versions, keeps the current ones", () => {
-    const names = [policy.CACHE.shell, policy.CACHE.static, policy.CACHE.public, policy.CACHE.meta, "nl-shell-old", "nl-public-old", `nl-user-${SCOPE}`, "nl-user-someoneElse1234567", "other-app"];
-    expect(policy.staleCaches(names, SCOPE).sort()).toEqual(["nl-public-old", "nl-shell-old", "nl-user-someoneElse1234567"].sort());
-    expect(policy.staleCaches(names, null)).toContain(`nl-user-${SCOPE}`);
+    const names = [policy.CACHE.shell, policy.CACHE.static, policy.CACHE.public, policy.CACHE.meta, "nl-shell-old", "nl-public-old", `nl-user-2-${SCOPE}`, "nl-user-someoneElse1234567", `nl-user-${SCOPE}`, "other-app"];
+    expect(policy.staleCaches(names, SCOPE).sort()).toEqual(["nl-public-old", "nl-shell-old", "nl-user-someoneElse1234567", `nl-user-${SCOPE}`].sort());
+    expect(policy.staleCaches(names, null)).toContain(`nl-user-2-${SCOPE}`);
     expect(policy.staleCaches(names, null)).not.toContain("other-app");
   });
 
@@ -188,7 +188,7 @@ describe("public/sw.js agrees with sw-policy.ts", () => {
     const now = 1_000_000_000;
     const entries = Array.from({ length: 30 }, (_, i) => ({ key: `k${i}`, storedAt: now - i * 3_600_000 * 7 }));
     expect([...p.evictions(entries, now, 20, policy.LIMITS.userMaxAgeMs)].sort()).toEqual(policy.evictions(entries, now, 20, policy.LIMITS.userMaxAgeMs).sort());
-    const names = ["nl-shell-x", policy.CACHE.shell, `nl-user-${SCOPE}`, "nl-user-other00000000000000"];
+    const names = ["nl-shell-x", policy.CACHE.shell, `nl-user-2-${SCOPE}`, "nl-user-other00000000000000"];
     expect([...p.staleCaches(names, SCOPE)]).toEqual(policy.staleCaches(names, SCOPE));
     expect(p.cacheKey(`${ORIGIN}${SCAN}?q=1`, "nav-user")).toBe(policy.cacheKey(`${ORIGIN}${SCAN}?q=1`, "nav-user"));
   });

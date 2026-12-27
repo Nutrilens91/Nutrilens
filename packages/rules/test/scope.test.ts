@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { assess, DEFAULT_RULES, generalLabel, generalScore, isUnchecked, matchLabel, recommend, wantsBetterOption, type HealthNeeds, type Product } from "../src";
 
 /**
- * Rules 2026.11.12: alcohol, supplements and medicines, and baby food are not rated (scope.ts).
+ * Rules 2026.11.12: alcohol, supplements and medicines are not rated (scope.ts). Baby food was
+ * the third until 2026.12.6.
  * No score, no status that reads as a verdict, no options; and nothing else changes.
  */
 const product = (o: Partial<Product>): Product => ({
@@ -27,7 +28,6 @@ describe("products NutriLens doesn't rate", () => {
   for (const [categoryId, what] of [
     ["alcohol", "alcoholic drinks"],
     ["supplements", "supplements and medicines"],
-    ["baby-food", "baby food and infant formula"],
   ] as const) {
     it(`${categoryId}: no score, no verdict, and it says why`, () => {
       const p = product({ categoryId });
@@ -74,6 +74,41 @@ describe("products NutriLens doesn't rate", () => {
   });
 });
 
-it("is rules version 2026.12.5", () => {
-  expect(DEFAULT_RULES.version).toBe("2026.12.5");
+describe("baby food (rules 2026.12.6)", () => {
+  const cereal = (o: Partial<Product> = {}) =>
+    product({ name: "Baby cereal", categoryId: "baby-food", kind: "food", packSize: 400, ingredients: ["Wheat flour", "Milk powder", "Sugar"], nutr: { energy_kcal: 400, fat_g: 9, saturates_g: 3, sugars_g: 28, salt_g: 0.3 }, ...o });
+
+  it("is rated by the baby rules, whoever looks at it", () => {
+    const a = assess(cereal(), needs());
+    expect(a.status).toBe("scored");
+    expect(a.score).toBeLessThanOrEqual(45);
+    expect(a.score).toBe(assess(cereal(), needs(["infant"])).score);
+    expect(a.personal).toBe(false);
+    // Nobody is told their own profile has a baby in it.
+    expect(a.evidence.map((e) => e.text).join(" ")).not.toMatch(/your health profile/i);
+    const withDiabetes = assess(cereal(), needs(["diabetes"])).evidence.map((e) => e.text).join(" ");
+    expect(withDiabetes).toContain("Your health profile includes diabetes, and this is food for a baby or toddler");
+    expect(withDiabetes).not.toMatch(/profile \(?[^.]*and baby or toddler/);
+    expect(assess(cereal({ ingredients: ["Oats"], nutr: { energy_kcal: 370, fat_g: 3, saturates_g: 0.6, sugars_g: 1, salt_g: 0.02 } }), needs()).score).toBeGreaterThanOrEqual(75);
+  });
+  it("runs the allergy checks", () => {
+    expect(assess(cereal(), needs([], ["milk"])).status).toBe("not_suitable");
+    expect(assess(cereal({ ingredients: [] }), needs([], ["milk"]))).toMatchObject({ status: "insufficient", unchecked: true });
+  });
+  it("formula is checked for allergies and never scored", () => {
+    const formula = cereal({ name: "Follow on milk", ingredients: ["Skimmed milk", "Vegetable oils", "Lactose"] });
+    const a = assess(formula, needs());
+    expect(a).toMatchObject({ status: "not_assessed", score: null });
+    expect(a.evidence.some((e) => e.code === "high" || e.code === "capped")).toBe(false);
+    expect(matchLabel(a)).toBe("Not rated");
+    expect(generalLabel(null, formula)).toBe("Not rated");
+    expect(assess(formula, needs([], ["milk"])).status).toBe("not_suitable");
+    // With no list, the name alone still warns; a name that says nothing is "couldn't be checked".
+    expect(assess({ ...formula, ingredients: [] }, needs([], ["milk"])).status).not.toBe("scored");
+    expect(assess({ ...formula, name: "Aptamil", ingredients: [] }, needs([], ["peanut"]))).toMatchObject({ status: "not_assessed", unchecked: true });
+  });
+});
+
+it("is rules version 2026.12.6", () => {
+  expect(DEFAULT_RULES.version).toBe("2026.12.6");
 });

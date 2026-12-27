@@ -18,9 +18,9 @@ import s from "./ui.module.css";
  */
 
 const SLOTS = [
-  { slot: "ingredients", label: "Ingredients list", hint: "The whole list, in focus, no glare. Include any “Allergy advice” or “May contain” line.", required: true },
+  { slot: "ingredients", label: "Ingredients list (recommended)", hint: "The whole list, in focus, no glare. Include any “Allergy advice” or “May contain” line. It is what your allergies are checked against.", required: false },
   { slot: "nutrition", label: "Nutrition table (recommended)", hint: "Every row and the column headings.", required: false },
-  { slot: "front", label: "Front of the pack (optional)", hint: "Helps find the product if NutriLens already has it.", required: false },
+  { slot: "front", label: "Front of the pack (optional)", hint: "On its own it is enough for an estimated rating by name.", required: false },
 ] as const;
 
 interface Reading {
@@ -42,8 +42,8 @@ export function LabelCheckForm({ barcode }: { barcode?: string }) {
     setError("");
     const body = new URLSearchParams();
     for (const [k, v] of new FormData(e.currentTarget).entries()) if (typeof v === "string") body.append(k, v);
-    if (!body.get("photo_ingredients")) {
-      setError("Add a photo of the ingredients list and wait for it to say “Uploaded”.");
+    if (![...body.keys()].some((k) => k.startsWith("photo_"))) {
+      setError("Add at least one photo of the pack and wait for it to say “Uploaded”.");
       return;
     }
     setBusy(true);
@@ -51,7 +51,7 @@ export function LabelCheckForm({ barcode }: { barcode?: string }) {
       const res = await fetch("/api/label-check", { method: "POST", body, headers: { Accept: "application/json" } });
       const data = (await res.json().catch(() => ({}))) as Partial<Reading> & { error?: string };
       if (data.url) {
-        // Nothing could be read: straight to the page where they type it.
+        // Nothing could be read, or only the name: straight to the page that takes it from there.
         if (!data.ingredients && !data.nutrition) return router.push(data.url);
         setReading({ url: data.url, ingredients: !!data.ingredients, nutrition: !!data.nutrition, unsure: data.unsure ?? 0 });
         setBusy(false);

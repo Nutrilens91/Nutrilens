@@ -111,7 +111,7 @@ export const RULE_SOURCES: Readonly<Record<ConditionId, RuleSource>> = {
     sources: ["NHS / CDC breastfeeding diet guidance"],
   },
   infant: {
-    checks: ["Added sugar and salt (strict weights)", "Honey (Caution)", "Caffeine and sweeteners", "Choking-risk foods (whole nuts, popcorn, hard sweets)", "Baby food and formula: age-specific notes (not rated)"],
+    checks: ["Added sugar and salt (strict weights)", "Honey (Caution)", "Caffeine and sweeteners", "Choking-risk foods (whole nuts, popcorn, hard sweets)", "Baby food: the same strict limits, with age-specific notes (infant formula is checked for allergies, not scored)"],
     notChecked: ["The age on the pack", "Whether a formula suits your baby", "Texture for your child's stage"],
     thresholds: [sugar, salt],
     sources: ["WHO infant and young child feeding guidance", "International Code of Marketing of Breast-milk Substitutes"],

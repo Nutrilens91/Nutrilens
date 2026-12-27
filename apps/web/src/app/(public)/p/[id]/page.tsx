@@ -12,6 +12,8 @@ import { SignedInSwitch } from "@/components/signed-in";
 import { StaffProductLinksClient } from "@/components/staff-links-client";
 import s from "@/components/ui.module.css";
 import { trustOf } from "@/lib/catalogue-types";
+import { estimateSource } from "@/lib/estimate";
+import { estimatesFor, typicalFor } from "@/server/estimates";
 import { toneForGeneral } from "@/lib/view";
 import { categoryProducts, getProductById } from "@/server/catalogue";
 import { withCategoryChecks } from "@/server/results";
@@ -55,6 +57,9 @@ export default async function PublicProductPage({ params }: Props) {
   const general = assess(product, NO_NEEDS, rules);
   const score = general.score;
   const label = general.underReview ? "Data under review" : generalLabel(score, product);
+  // Too thin a record for a rating: an estimate, from searches already made and what is usual for its kind.
+  const estimate = (await estimatesFor([product], undefined, rules)).get(product.id);
+  const estimateFrom = estimate ? estimateSource(estimate, await typicalFor(product)) : "";
   // What a guest should know about the data itself (origin, values under review, blanks).
   const dataNotes = general.evidence.filter((e) => e.code === "data");
   // Guests see general healthier options in the category too (fix plan P4-08). Never personal.
@@ -84,7 +89,7 @@ export default async function PublicProductPage({ params }: Props) {
       otherKind = optionList.length > 0;
     }
   }
-  // Alcohol, supplements, baby food: shown, never rated or promoted.
+  // Supplements, infant formula: shown, never rated or promoted.
   const outside = notAssessed(product);
 
   return (
@@ -106,12 +111,12 @@ export default async function PublicProductPage({ params }: Props) {
       <StaffProductLinksClient productId={product.id} />
 
       {/* The general rating and what to do next, in one place. */}
-      <section className={`${s.status} ${s[outside || general.underReview ? "neutral" : toneForGeneral(score)]}`} aria-labelledby="general-rating">
+      <section className={`${s.status} ${s[estimate ? estimate.tone : outside || general.underReview ? "neutral" : toneForGeneral(score)]}`} aria-labelledby="general-rating">
         <div>
           <p className={s.statusKicker}>General rating</p>
           {/* Fix list 2026-11-28 P1-2: a record that may be another country's recipe is an estimate. */}
           <h2 id="general-rating" className={s.statusLabel}>
-            {outside ? "Not rated" : label}
+            {outside ? "Not rated" : estimate ? `${estimate.label} (estimate)` : label}
             {!outside && general.originUnconfirmed && !general.underReview && score !== null ? " (estimate)" : ""}
           </h2>
         </div>
@@ -120,7 +125,7 @@ export default async function PublicProductPage({ params }: Props) {
         ) : (
           <>
             <p>
-              For anyone, not personalised.{" "}
+              For anyone, not personalised. {estimate ? `${estimateFrom} We have limited information on this product. ` : ""}
               <SignedInSwitch
                 guest={<>Sign in to check this product against your health needs and allergies.</>}
                 user={<>See how this product fits your health needs and allergies.</>}

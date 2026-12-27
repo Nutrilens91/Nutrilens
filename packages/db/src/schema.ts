@@ -297,6 +297,30 @@ export const productRechecks = pgTable("product_rechecks", {
   dismissNote: text("dismiss_note"),
 });
 
+/** What a web search found about a product (apps/web/src/lib/estimate.ts: Research). */
+export interface ProductResearch {
+  found: boolean;
+  basis: "product" | "similar" | "knowledge";
+  name: string | null;
+  brand: string | null;
+  kind: "food" | "drink" | null;
+  ingredientsText: string;
+  contains: string;
+  mayContain: string;
+  nutr: { energy_kcal: number | null; fat_g: number | null; saturates_g: number | null; sugars_g: number | null; salt_g: number | null };
+  about: string;
+  notice: { text: string; url: string } | null;
+  sources: { url: string; title: string }[];
+  model: string;
+  at: string;
+}
+
+export const productResearch = pgTable("product_research", {
+  key: text("key").primaryKey(),
+  result: jsonb("result").$type<ProductResearch>().notNull(),
+  searchedAt: ts("searched_at").notNull().defaultNow(),
+});
+
 export const lookupMisses = pgTable("lookup_misses", {
   barcode: text("barcode").primaryKey(),
   firstAt: ts("first_at").notNull().defaultNow(),
@@ -586,7 +610,7 @@ export const ALL_TABLES = [
   "categories", "products", "product_versions", "lookup_stats", "lookup_misses", "label_readings", "avoid_word_meanings",
   "submissions", "reports", "photos", "jobs", "rules_versions",
   "saved_products", "consumption_logs", "notifications", "partners", "offers", "offer_clicks", "analytics_daily",
-  "product_neighbours", "rec_models", "rec_judgments", "rec_events", "product_rechecks",
+  "product_neighbours", "rec_models", "rec_judgments", "rec_events", "product_rechecks", "product_research",
 ] as const;
 
 /** Tables holding a user's personal data: protected by row-level security. */

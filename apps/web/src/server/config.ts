@@ -192,6 +192,19 @@ export const config = {
    */
   explainer: (["anthropic", "fixture"].includes(process.env.RESULT_EXPLAINER ?? "") ? process.env.RESULT_EXPLAINER : "none") as "anthropic" | "fixture" | "none",
   /**
+   * Web search for a product (product-research.ts): "anthropic", "fixture" (tests) or "none".
+   * PRODUCT_RESEARCH; unset, it follows RESULT_EXPLAINER. A search costs about 1 to 3 US cents,
+   * once per product per 30 days.
+   */
+  productResearch: (["anthropic", "fixture", "none"].includes(process.env.PRODUCT_RESEARCH ?? "")
+    ? process.env.PRODUCT_RESEARCH
+    : ["anthropic", "fixture"].includes(process.env.RESULT_EXPLAINER ?? "")
+      ? process.env.RESULT_EXPLAINER
+      : "none") as "anthropic" | "fixture" | "none",
+  /** New web searches per account per day, and for the whole site per day (the spending limit). */
+  researchPerDay: Number(process.env.RESEARCH_DAILY_LIMIT ?? 40),
+  researchTotalPerDay: Number(process.env.RESEARCH_DAILY_TOTAL ?? 200),
+  /**
    * What orders the options the rules engine allows (docs/recommender.md): "rules" (the rule sort,
    * today's behaviour), "ml" (the Python service in services/recommender, with the rule sort as
    * the fallback) or "ab" (signed-in people are split in two by a hash of their id; guests get

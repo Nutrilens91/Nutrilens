@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { assess, barcodeProblemText, generalLabel, generalScore, isPersonal, matchLabel, type HealthNeeds, type RulesConfig } from "@nutrilens/rules";
 import type { CatalogueProduct } from "@/lib/catalogue-types";
+import type { Estimate } from "@/lib/estimate";
 import { foodinfoImageUrl } from "@/lib/foodinfo-image";
 import { toneForAssessment, toneForGeneral } from "@/lib/view";
 import type { BarcodeSearch } from "@/server/catalogue";
@@ -34,7 +35,10 @@ export function SearchResults({
   basePath,
   barcode,
   related,
+  estimates,
 }: {
+  /** Estimated ratings for the results whose record is too thin for one, by product id. */
+  estimates?: ReadonlyMap<string, Estimate>;
   q: string;
   /** What a search typed as a barcode found (B2 to B5). */
   barcode?: BarcodeSearch;
@@ -128,6 +132,7 @@ export function SearchResults({
             Check the spelling, try the brand name or fewer words, or <Link href={scanHref}>scan the barcode</Link>: products we
             don&apos;t have yet may be found in Open Food Facts.
           </p>
+          {mode === "user" && q.trim().length >= 2 && <RateByName q={q} />}
         </section>
         {off}
       </>
@@ -141,6 +146,7 @@ export function SearchResults({
             These are the other products we have in {related.categoryName}. If yours isn&apos;t one of them,{" "}
             <Link href={scanHref}>scan its barcode</Link> or <Link href="/scan/label">check it from a photo of the label</Link>.
           </p>
+          {mode === "user" && <RateByName q={q} />}
         </div>
       )}
       <p className={s.note}>
@@ -155,6 +161,7 @@ export function SearchResults({
       {results.map((p) => {
         const score = generalScore(p, rules);
         const fit = personal ? assess(p, personal, rules) : null;
+        const est = estimates?.get(p.id);
         const body = (
           <>
             <ResultThumb name={p.name} src={p.source === "foodinfo" ? foodinfoImageUrl(p.imageUrl) : null} />
@@ -174,7 +181,12 @@ export function SearchResults({
             </span>
             {/* The verdict first, then how far the data was checked. */}
             <span className={s.resultLabels}>
-                {fit ? (
+                {est ? (
+                  <Pill tone={est.tone}>
+                    {personal && <span className="visually-hidden">For you: </span>}
+                    {est.label} (estimate)
+                  </Pill>
+                ) : fit ? (
                   <Pill tone={toneForAssessment(fit)}>
                     <span className="visually-hidden">For you: </span>
                     {matchLabel(fit)}
@@ -204,7 +216,24 @@ export function SearchResults({
         );
       })}
       </div>
+      {/* The list may not hold the one in their hand. */}
+      {mode === "user" && !related && !barcode && q.trim().length >= 2 && (
+        <p className={s.note}>
+          Not the one you have? <Link href={`/check?name=${encodeURIComponent(q.trim())}`} prefetch={false}>Get a rating for &ldquo;{q.trim()}&rdquo;</Link>
+        </p>
+      )}
       {off}
     </section>
+  );
+}
+
+/** A rating by name alone (/check). A button, not automatic: results refresh with every letter typed, and each new name is a web search. */
+function RateByName({ q }: { q: string }) {
+  return (
+    <p>
+      <Link className={s.btn} href={`/check?name=${encodeURIComponent(q.trim())}`} prefetch={false}>
+        Get a rating for &ldquo;{q.trim()}&rdquo;
+      </Link>
+    </p>
   );
 }

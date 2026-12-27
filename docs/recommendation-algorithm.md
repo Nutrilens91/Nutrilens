@@ -129,6 +129,8 @@ Effect on a copy of the dev catalogue: options served 6,001 → 3,550; options w
 
 ## Changes in 2026.11.12 (products NutriLens doesn't rate, 2026-11-23)
 
+**Changed in rules 2026.12.6 (product owner, 2026-12-27).** Baby food is now rated, by the baby and toddler rules (strict on sugar and salt) whoever looks at it. Infant formula and follow-on milk are checked against allergies and diet but get no score. Alcohol is no longer kept in the catalogue: it is not imported, not offered as a category, and migration `0030` removes what was there. The text below describes the rules before that.
+
 The thresholds and weights are made for everyday packaged food and drink eaten by adults. On alcohol, supplements and medicines, and baby food they produce a number that looks like advice and isn't (a "green" infant formula, a "Good match" wine drink). So products in the categories `alcohol`, `supplements` and `baby-food` (`scope.ts` in the rules package, migration `0012`) are not rated:
 
 - The result is **Not rated**: no score, no verdict, and one line saying why. No traffic lights on the nutrition values, no better options, no offers. The ingredients and label values are still shown.

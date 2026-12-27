@@ -241,11 +241,11 @@ test.describe("browser", () => {
     await signInBrowser(page, u.ctx);
 
     await page.goto("/scan");
-    await page.getByLabel("Or type the barcode").fill("2000000000016");
-    await page.getByRole("button", { name: "Look up barcode" }).click();
+    await page.getByLabel("Or type the barcode or the product name").fill("2000000000016");
+    await page.getByRole("button", { name: "Look it up" }).click();
     await expect(page.getByText(/one digit is probably mistyped/)).toBeVisible();
-    await page.getByLabel("Or type the barcode").fill(BARCODES.malt);
-    await page.getByRole("button", { name: "Look up barcode" }).click();
+    await page.getByLabel("Or type the barcode or the product name").fill(BARCODES.malt);
+    await page.getByRole("button", { name: "Look it up" }).click();
     await expect(page).toHaveURL(/\/scans\/[0-9a-f-]{36}$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Classic Malt Drink");
 
@@ -256,7 +256,7 @@ test.describe("browser", () => {
     await art.close();
     await page.goto("/scan");
     // The scan page also has the label-photo inputs: pick the barcode one by its name.
-    await page.getByLabel("Upload a photo of the barcode").setInputFiles({ name: "barcode.png", mimeType: "image/png", buffer: png });
+    await page.getByLabel(/Upload a photo of the (barcode|pack)/).setInputFiles({ name: "barcode.png", mimeType: "image/png", buffer: png });
     await expect(page).toHaveURL(/\/scans\/[0-9a-f-]{36}$/, { timeout: 20_000 });
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Wholewheat Veg Noodles");
     await expect(page.getByText("Exact barcode match.")).toBeVisible();

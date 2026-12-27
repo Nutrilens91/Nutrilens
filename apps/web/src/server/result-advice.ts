@@ -2,7 +2,8 @@ import "server-only";
 import { assess, CONDITION_NAMES, dailyTargets, dayAmount, joinPrecautions, matchLabel, parseIngredients, SENSITIVITY_NAMES, TRACKED_NAME, type Evidence, type HealthNeeds } from "@nutrilens/rules";
 import { aboutPerson } from "@/lib/about-person";
 import type { CatalogueProduct, ResultSnapshot } from "@/lib/catalogue-types";
-import { adviceInput, adviserOn, advisePack, adviseResult, type Advice, type AdviceInput } from "./ai-advice";
+import type { Research } from "@/lib/estimate";
+import { adviceInput, adviserOn, advisePack, adviseResult, withOnline, type Advice, type AdviceInput } from "./ai-advice";
 import type { AskInput, AskOther } from "./ask";
 import { getMyScan, liveResult, myAiConsent, needsOf, resultForPerson, type Person } from "./dal";
 import { logsFromLastHours, weekReport } from "./food-tracking";
@@ -42,7 +43,7 @@ export function hasRestrictions(needs: HealthNeeds): boolean {
 
 export async function resultAdvice(
   session: Session,
-  args: { snap: ResultSnapshot; ctx: DayContext | null; needs: HealthNeeds; who: string | null; recent: readonly LogEntry[]; now?: Date },
+  args: { snap: ResultSnapshot; ctx: DayContext | null; needs: HealthNeeds; who: string | null; recent: readonly LogEntry[]; now?: Date; /** What the web says about the product, on its way: the advice waits for it. */ research?: Promise<Research | null> },
 ): Promise<ResultAdvice> {
   if (!adviserOn()) return { state: "off", ask: false };
   const consent = await myAiConsent(session);
@@ -50,7 +51,9 @@ export async function resultAdvice(
   if (!day && !hasRestrictions(args.needs)) return { state: "off", ask: consent };
   if (!consent) return { state: "offer", ask: false };
   const input = adviceInput({ snap: args.snap, ctx: day ? args.ctx : null, needs: args.needs, who: args.who, week: weekReport(args.recent, args.needs, args.now) });
-  return day ? { state: "on", mode: "day", advice: adviseResult(input), input, ask: true } : { state: "on", mode: "pack", advice: advisePack(input), input, ask: true };
+  const write = day ? adviseResult : advisePack;
+  const advice = args.research ? args.research.then((r) => write(withOnline(input, r))) : write(input);
+  return { state: "on", mode: day ? "day" : "pack", advice, input, ask: true };
 }
 
 // ---------------------------------------------------------------- "Ask about this product"
@@ -213,12 +216,12 @@ export async function askContext(session: Session, target: AskTarget, opts: { no
 }
 
 /** The pack guide for a product NutriLens has no record of (the Ask page opens with it). Null when there is nothing on the profile to write it from. */
-export function unlistedGuide(ctx: AskContext): Promise<Advice | null> | null {
+export function unlistedGuide(ctx: AskContext, research?: Promise<Research | null>): Promise<Advice | null> | null {
   if (!ctx.unlisted || !adviserOn()) return null;
   if (!ctx.input.person.conditions.length && !ctx.input.person.avoids.length) return null;
   // The guide is for the kind of product, before anything is read off the pack.
   const { others, pack, ...input } = ctx.input;
   void others;
   void pack;
-  return advisePack(input);
+  return research ? research.then((r) => advisePack(withOnline(input, r))) : advisePack(input);
 }
