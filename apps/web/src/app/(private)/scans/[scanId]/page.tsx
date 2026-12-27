@@ -12,6 +12,10 @@ import { AskCard } from "@/components/ask-card";
 import { ExplainSection } from "@/components/ai-explanation";
 import { PersonSwitch } from "@/components/person-switch";
 import { ResultView } from "@/components/result-view";
+import { ProductEstimate, WebCheck } from "@/components/estimate";
+import { needsEstimate } from "@/lib/estimate";
+import { typicalFor } from "@/server/estimates";
+import { researchOn, researchProduct, targetOf } from "@/server/product-research";
 import { SaveButton } from "@/components/save-button";
 import s from "@/components/ui.module.css";
 import { formatDay, formatWhen, logError, logNotice } from "@/lib/log-messages";
@@ -107,7 +111,11 @@ export default async function ScanPage({ params, searchParams }: Props) {
   const notSuitable = shown.assessment.status === "not_suitable";
   const dayCtx = dayContext(p, needs, recent, { now, who: who.who, personId: who.personId });
   // The day card logs the chosen amount in one tap; this panel is for another amount or time.
-  const advice = await resultAdvice(session, { snap: shown, ctx: dayCtx, needs, who: who.who, recent, now });
+  // What the web says about the product, never about the person (product-research.ts).
+  const research = researchOn() ? researchProduct(session.userId, targetOf(p)) : undefined;
+  const estimated = needsEstimate(shown.assessment);
+  const typical = estimated ? await typicalFor(p) : null;
+  const advice = await resultAdvice(session, { snap: shown, ctx: dayCtx, needs, who: who.who, recent, now, research });
   // No day verdict from the rules: the advice is a guide to the pack, and Ask starts from what the pack says.
   const packMode = advice.state === "on" && advice.mode === "pack";
   const quickLog = !!dayCtx && (shown.assessment.status === "scored" || shown.assessment.status === "caution") && !shown.assessment.underReview;
@@ -174,6 +182,8 @@ export default async function ScanPage({ params, searchParams }: Props) {
       <ResultView
         snap={shown}
         live={false}
+        estimate={estimated ? <ProductEstimate product={p} base={shown.assessment} typical={typical} research={research ?? null} needs={needs} rules={rules} who={who.who} /> : undefined}
+        web={!estimated && research ? <WebCheck product={p} base={shown.assessment} research={research} needs={needs} rules={rules} who={who.who} /> : undefined}
         day={dayCtx ? { ctx: dayCtx, scanId: scan.id, logged: entries.length > 0 } : null}
         // "Nothing found" is said only about the needs this result was checked against.
         checkedFor={who.personId || !scan.changed.profile ? [...needs.sensitivities.map((x) => SENSITIVITY_NAMES[x] ?? x), ...(needs.customAvoid ?? [])] : undefined}

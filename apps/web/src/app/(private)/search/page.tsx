@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { SearchForm } from "@/components/search-form";
 import { SearchResults } from "@/components/search-results";
 import s from "@/components/ui.module.css";
+import { estimatesFor } from "@/server/estimates";
 import { getActiveRules } from "@/server/rules-store";
 import type { CatalogueProduct } from "@/lib/catalogue-types";
 import { getMyNeeds, listCategories, searchProducts } from "@/server/dal";
@@ -39,6 +40,7 @@ export default async function SearchPage({ searchParams }: Props) {
   } catch {
     failed = true;
   }
+  const estimates = await estimatesFor(results, needs, rules).catch(() => undefined);
   return (
     <div className={s.page}>
       <h1 className={s.h1}>Search</h1>
@@ -52,6 +54,7 @@ export default async function SearchPage({ searchParams }: Props) {
         mode="user"
         rules={rules}
         needs={needs}
+        estimates={estimates}
         scanHref="/scan"
         foreign={foreign}
         foreignHidden={foreignHidden}

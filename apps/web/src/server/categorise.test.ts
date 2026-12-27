@@ -91,7 +91,7 @@ describe("categorise: recognised, and deliberately not filed", () => {
   ];
   for (const [name, reason] of cases) it(`${name}: ${reason}`, () => expect(id(name)).toBe(`skip: ${reason}`));
 
-  it("alcohol, supplements and baby food are filed (and not rated); cakes and cheese are ordinary categories", () => {
+  it("alcohol, supplements and baby food are recognised; cakes and cheese are ordinary categories", () => {
     expect(id("Tinto de verano clásico con gaseosa la casera")).toBe("alcohol");
     expect(id("Baileys")).toBe("alcohol");
     expect(id("Cerelac Wheat")).toBe("baby-food");
@@ -176,7 +176,10 @@ describe("applying it to the catalogue", () => {
       ingredients_text: "Carbonated water, sugar, colour (E150d), phosphoric acid, flavourings, caffeine",
       nutriments: { "energy-kcal_100g": 42, fat_100g: 0, "saturated-fat_100g": 0, sugars_100g: 10.6, salt_100g: 0.01 },
     });
+    // Alcohol isn't kept in the catalogue: the import refuses it.
     const wine = await addUncategorised("6150000000031", "Tinto de verano limón");
+    expect(await catalogue.getProduct(wine)).toBeNull();
+    expect((await catalogue.listCategories()).map((c) => c.id)).not.toContain("alcohol");
     const unknown = await addUncategorised("6150000000048", "Declan");
 
     const before = (await catalogue.getProduct(cola))!;
@@ -184,8 +187,8 @@ describe("applying it to the catalogue", () => {
     expect(recommend((await catalogue.getProduct(noodles))!, [], NO_NEEDS).empty).toBe("no_category");
 
     const plan = await apply.planCategories(h.db);
-    expect(plan.map((p) => p.guess?.categoryId ?? null).sort()).toEqual(["alcohol", "instant-noodles", "soft-drinks", null].sort());
-    expect((await apply.applyCategories(h.db, plan)).sort()).toEqual([cola, noodles, wine].sort());
+    expect(plan.map((p) => p.guess?.categoryId ?? null).sort()).toEqual(["instant-noodles", "soft-drinks", null].sort());
+    expect((await apply.applyCategories(h.db, plan)).sort()).toEqual([cola, noodles].sort());
 
     const after = (await catalogue.getProduct(cola))!;
     expect([after.categoryId, after.categoryName, after.kind, after.versionNo]).toEqual(["soft-drinks", "Soft drinks", "drink", 2]);
@@ -198,11 +201,6 @@ describe("applying it to the catalogue", () => {
     // The old version is kept, superseded; nothing else about the product changed.
     const versions = await h.db.select().from(schema.productVersions).where(eq(schema.productVersions.productId, cola));
     expect(versions.map((v) => v.status).sort()).toEqual(["live", "superseded"]);
-    // Alcohol is filed so the app knows what it is, and it is never rated or given options.
-    const filedWine = (await catalogue.getProduct(wine))!;
-    expect([filedWine.categoryId, filedWine.kind]).toEqual(["alcohol", "drink"]);
-    expect(assess(filedWine, NO_NEEDS)).toMatchObject({ status: "not_assessed", score: null });
-    expect(recommend(filedWine, await catalogue.categoryProducts("alcohol"), NO_NEEDS).empty).toBe("not_assessed");
     expect((await catalogue.getProduct(unknown))!.categoryId).toBe("uncategorised");
 
     // The point of it: a scanned product that had no options now has the category's.
@@ -281,6 +279,6 @@ describe("applying it to the catalogue", () => {
 
   it("the two new categories exist", async () => {
     const cats = (await catalogue.listCategories()).map((c) => `${c.id}:${c.kind}`);
-    expect(cats).toEqual(expect.arrayContaining(["yoghurt:food", "nuts:food", "cakes-pastries:food", "cheese:food", "alcohol:drink", "supplements:food", "baby-food:food"]));
+    expect(cats).toEqual(expect.arrayContaining(["yoghurt:food", "nuts:food", "cakes-pastries:food", "cheese:food", "supplements:food", "baby-food:food"]));
   });
 });

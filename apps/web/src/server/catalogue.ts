@@ -17,12 +17,12 @@ import {
   trustLevel,
 } from "@/lib/catalogue-quality";
 import { DEMO_PRODUCTS } from "@nutrilens/rules/fixtures";
-import { and, asc, eq, inArray, isNotNull, isNull, schema, sql, type Db } from "@nutrilens/db";
+import { and, asc, eq, inArray, isNotNull, isNull, ne, schema, sql, type Db } from "@nutrilens/db";
 import type { CatalogueProduct } from "@/lib/catalogue-types";
 import { searchTerms, squash } from "@/lib/search-terms";
 import { config } from "./config";
 import { getDb } from "./db";
-import { categorise } from "./categorise";
+import { ALCOHOL, categorise } from "./categorise";
 import { mapOffProduct, OFF_FIELDS, type OffImport } from "./off-map";
 import { storeExternalProduct } from "./external-import";
 import { isRemovedBarcode } from "./removed-products";
@@ -373,7 +373,8 @@ const NIGERIAN_FIRST = [
 
 export async function listCategories() {
   const db = await getDb();
-  return db.select().from(schema.categories).orderBy(asc(schema.categories.name));
+  // Alcohol isn't kept in the catalogue, so nobody is offered it as a category.
+  return db.select().from(schema.categories).where(ne(schema.categories.id, ALCOHOL)).orderBy(asc(schema.categories.name));
 }
 
 export function searchTextFor(name: string, brand: string, categoryName: string): string {

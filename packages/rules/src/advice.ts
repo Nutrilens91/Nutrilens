@@ -147,7 +147,7 @@ export const ADVICE: Readonly<Record<ConditionId | SensitivityId, { title: strin
       "No honey before 1 year. No added salt or sugar before 2 years.",
       "Under 6 months: breast milk or a NAFDAC-registered infant formula only. Follow-on and growing-up milks aren't for young babies.",
       "Whole nuts, popcorn, hard sweets and whole grapes are choking risks under 3.",
-      "NutriLens doesn't rate baby food and formula; read the age and the ingredients on the pack.",
+      "NutriLens rates baby food by stricter limits on sugar and salt. It doesn't rate infant formula: ask a health worker. Always read the age on the pack.",
     ],
   },
   sickle_cell: {

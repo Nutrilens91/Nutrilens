@@ -39,7 +39,13 @@ export function ResultView({
   who,
   why,
   ask,
+  estimate,
+  web,
 }: {
+  /** The estimated rating (estimate.tsx), when the record is too thin for one: it leads, and what is missing folds away. */
+  estimate?: React.ReactNode;
+  /** What the web adds to a rated product (estimate.tsx). */
+  web?: React.ReactNode;
   /** "Ask about this product" (ask-card.tsx), after the better options. */
   ask?: React.ReactNode;
   /** Advice written by AI, on its way: its sentence per better option (BetterOptions). */
@@ -80,7 +86,7 @@ export function ResultView({
   const done = completenessView(p);
   // An allergy, intolerance or avoid-word match that decides the verdict (fix list 2026-11-28 P1-7).
   const allergyStop = a.status === "not_suitable" ? a.evidence.filter((e) => HARD_STOP.has(e.code)) : [];
-  // No "where to buy" under a Not suitable result, or for alcohol, supplements and baby food.
+  // No "where to buy" under a Not suitable result, or for supplements and infant formula.
   const buyable = a.status !== "not_suitable" && a.status !== "not_assessed";
   // The one next step under the verdict: when this isn't a good fit, the better options.
   const better = optionCount(snap);
@@ -160,13 +166,24 @@ export function ResultView({
             </>
           ) : (
             <>
-              <StatusCard assessment={a} packNote={allergyStop.length === 0} shownAbove={allergyStop} />
+              {estimate ? (
+                <>
+                  {estimate}
+                  <details className={r.fold}>
+                    <summary>What our own record is missing</summary>
+                    <StatusCard assessment={a} packNote={false} shownAbove={allergyStop} />
+                  </details>
+                </>
+              ) : (
+                <StatusCard assessment={a} packNote={allergyStop.length === 0} shownAbove={allergyStop} />
+              )}
               {/* What to do next, straight under the verdict (UI review 2026-12-04). */}
               {(better > 0 || nextStep || actions) && <div className={r.nextStep}>{steps}</div>}
             </>
           )}
           {/* The AI's own review, when it raised something the rules did not (ai-advice.tsx). */}
           {why && <AiReview advice={why} who={who} />}
+          {web}
           {/* The log sits with the buttons it belongs to, before the optional explanation
               (tester feedback 2026-12-23: the button for logging food was hard to find). */}
           {afterStatus}

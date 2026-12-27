@@ -1063,4 +1063,42 @@ ALTER TABLE consents ADD CONSTRAINT consents_purpose_check
 ALTER TABLE consumption_logs ADD COLUMN IF NOT EXISTS person_id uuid;
 `,
   },
+  {
+    name: "0029_product_research",
+    sql: /* sql */ `
+-- What a web search found about a product (2026-12-27), so one search serves everyone for 30
+-- days. About products only: never who asked. A name somebody typed is kept as a hash.
+CREATE TABLE IF NOT EXISTS product_research (
+  key         text PRIMARY KEY,
+  result      jsonb NOT NULL,
+  searched_at timestamptz NOT NULL DEFAULT now()
+);
+`,
+  },
+  {
+    name: "0030_fresh_start",
+    sql: /* sql */ `
+-- The product owner's decisions of 2026-12-27.
+-- 1. History starts empty with the new ratings: stored results were made by the old rules and
+--    would contradict what the same product says today. What people logged as eaten, their saved
+--    products and their profiles stay (a log entry only loses its link to the old result).
+SELECT set_config('app.system', 'on', true);
+DELETE FROM notifications WHERE href LIKE '/scans/%';
+DELETE FROM scans;
+-- 2. No alcohol in the catalogue: NutriLens is about health and nutrition. Versions can't be
+--    deleted, so the products are removed the way the clean-ups do it: found nowhere, never
+--    imported again.
+INSERT INTO removed_products (product_id, barcode, name, reason)
+  SELECT p.id, p.barcode, coalesce(v.name, ''), 'alcohol'
+  FROM products p LEFT JOIN product_versions v ON v.id = p.current_version_id
+  WHERE p.category_id = 'alcohol'
+  ON CONFLICT (product_id) DO UPDATE SET reason = 'alcohol';
+DELETE FROM restored_products WHERE product_id IN (SELECT id FROM products WHERE category_id = 'alcohol');
+DELETE FROM saved_products WHERE product_id IN (SELECT id FROM products WHERE category_id = 'alcohol');
+DELETE FROM offers WHERE product_id IN (SELECT id FROM products WHERE category_id = 'alcohol');
+DELETE FROM product_demand WHERE product_id IN (SELECT id FROM products WHERE category_id = 'alcohol');
+UPDATE products SET status = 'rejected', updated_at = now() WHERE category_id = 'alcohol' AND status <> 'rejected';
+SELECT set_config('app.system', '', true);
+`,
+  },
 ];

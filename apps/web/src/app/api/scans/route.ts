@@ -46,6 +46,8 @@ export async function POST(request: NextRequest) {
 
   let productId = typeof input.productId === "string" ? input.productId : "";
   if (typeof input.barcode === "string" && input.barcode) {
+    // The box takes a barcode or a name (scanner.tsx); without JavaScript a name arrives here.
+    if (/\p{L}/u.test(input.barcode)) return reply(withQuery(session ? "/search" : "/browse", { q: input.barcode.trim().slice(0, 80) }));
     const parsed = parseBarcode(input.barcode);
     if (!parsed.ok) {
       track("scan.lookup.invalid");

@@ -120,13 +120,13 @@ test.describe("accessibility: signed-in shopper", () => {
     const u = await createUser(baseURL!, { needs: AMAKA_NEEDS });
     const page = await pageFor(browser, baseURL!, u.ctx);
     await page.goto("/scan");
-    const field = page.getByLabel("Or type the barcode");
+    const field = page.getByLabel("Or type the barcode or the product name");
     await field.fill("123");
-    await page.getByRole("button", { name: "Look up barcode" }).click();
+    await page.getByRole("button", { name: "Look it up" }).click();
     // Next.js adds its own (empty) route-announcer alert to every page, so match the message.
     await expect(page.getByRole("alert").filter({ hasText: "digits" })).toBeVisible();
     await expect(field).toHaveAttribute("aria-invalid", "true");
-    await expect(field).toHaveAccessibleDescription(/numbers printed under the bars.*\S/);
+    await expect(field).toHaveAccessibleDescription(/numbers under the bars.*\S/);
     await expect(field).toBeFocused();
     await page.context().close();
   });

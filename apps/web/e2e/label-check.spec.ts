@@ -54,13 +54,16 @@ test.describe("check from a label photo", () => {
     expect(((await again.json()) as { code?: string }).code).toBe("upload");
   });
 
-  test("an ingredients photo is required, and signed-out people are sent to sign in", async ({ baseURL }) => {
+  test("some photo is required, and signed-out people are sent to sign in", async ({ baseURL }) => {
     const u = await createUser(baseURL!, { needs: MILK });
-    const res = await u.ctx.post("/api/label-check", {
+    const res = await u.ctx.post("/api/label-check", { form: { barcode: "" }, headers: { origin: baseURL!, accept: "application/json" } });
+    expect(((await res.json()) as { code?: string }).code).toBe("photos_missing");
+    // The front of the pack on its own is enough to start from.
+    const front = await u.ctx.post("/api/label-check", {
       form: { photo_front: await uploadTicket(u.ctx, baseURL!, await photo("FRONT")) },
       headers: { origin: baseURL!, accept: "application/json" },
     });
-    expect(((await res.json()) as { code?: string }).code).toBe("photos_missing");
+    expect(((await front.json()) as { url?: string }).url).toBeTruthy();
     const guest = await client(baseURL!);
     const r = await guest.post("/api/label-check", { form: {}, headers: { origin: baseURL! }, maxRedirects: 0 });
     expect(r.status()).not.toBe(200);
@@ -78,6 +81,23 @@ test.describe("check from a label photo", () => {
     expect(miss).toContain("The label is enough");
     expect(miss).toMatch(/name="barcode"[^>]*value="6151234567892"/);
     expect(miss).toContain("check it now from a photo of the label");
+  });
+});
+
+test.describe("a rating by name", () => {
+  test("a product NutriLens doesn't have gets an estimate, never a pass for an allergy", async ({ baseURL }) => {
+    const u = await createUser(baseURL!, { needs: { conditions: [], sensitivities: ["peanut"], customAvoid: [] } });
+    const crackers = await (await u.ctx.get("/check?name=Zuma%20crackers")).text();
+    expect(crackers).toContain('data-estimate="Check the pack first"');
+    expect(crackers).not.toMatch(/data-estimate="Good/);
+    expect(crackers).toContain("Example shop listing");
+    expect(crackers).not.toContain("invented.example");
+    expect(await (await u.ctx.get("/check?name=Zuma%20groundnut%20bar")).text()).toContain('data-estimate="Likely not suitable"');
+    // A barcode nobody knows, and a name typed in the scan box.
+    expect(await (await u.ctx.get("/scan?missing=6151234567892")).text()).toContain("What does the pack say it is?");
+    const typed = await u.ctx.post("/api/scans", { form: { barcode: "Zuma crackers", method: "manual" }, headers: { origin: baseURL! }, maxRedirects: 0 });
+    expect(typed.headers()["location"]).toMatch(/\/search\?q=Zuma/);
+    expect(await (await u.ctx.get("/search?q=zzqqxxvv")).text()).toContain("/check?name=zzqqxxvv");
   });
 });
 

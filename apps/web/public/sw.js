@@ -13,13 +13,13 @@
 
 // ---- Policy (keep in step with src/lib/sw-policy.ts) ------------------------------------
 
-const SW_VERSION = "p7-2";
+const SW_VERSION = "p7-3";
 const CACHE = {
   shell: "nl-shell-" + SW_VERSION,
   static: "nl-static",
   public: "nl-public-" + SW_VERSION,
   meta: "nl-meta",
-  userPrefix: "nl-user-",
+  userPrefix: "nl-user-2-",
 };
 const LIMITS = {
   userEntries: 20,

@@ -329,9 +329,9 @@ describe("P3: conditions, life stages and diets", () => {
   });
   it("babies: honey is Caution, and baby food gets age-specific notes (P3-05)", () => {
     expect(assess(product({ ingredients: ["Oats", "Honey"] }), needs("infant")).status).toBe("caution");
-    const formula = product({ categoryId: "baby-food", categoryName: "Baby food", ingredients: ["Maize", "Sugar", "Milk"] });
-    const a = assess(formula, needs("infant"));
-    expect(a.status).toBe("not_assessed");
+    const pap = product({ categoryId: "baby-food", categoryName: "Baby food", ingredients: ["Maize", "Sugar", "Milk"] });
+    const a = assess(pap, needs("infant"));
+    expect(a.status).toBe("scored"); // rated since rules 2026.12.6
     expect(a.evidence.some((e) => /Contains added sugar/.test(e.text))).toBe(true);
   });
   it("anaemia: an iron-rich product is a plus (P3-12)", () => {

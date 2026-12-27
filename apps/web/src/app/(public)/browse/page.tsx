@@ -4,6 +4,7 @@ import { PublicBar } from "@/components/public-bar";
 import { SearchForm } from "@/components/search-form";
 import { SearchResults } from "@/components/search-results";
 import s from "@/components/ui.module.css";
+import { estimatesFor } from "@/server/estimates";
 import { getActiveRules } from "@/server/rules-store";
 import type { CatalogueProduct } from "@/lib/catalogue-types";
 import { listCategories, searchProducts } from "@/server/catalogue";
@@ -34,6 +35,7 @@ export default async function BrowsePage({ searchParams }: Props) {
   } catch {
     failed = true;
   }
+  const estimates = await estimatesFor(results, undefined, rules).catch(() => undefined);
   return (
     <main id="main" className={s.page}>
       <PublicBar />
@@ -56,6 +58,7 @@ export default async function BrowsePage({ searchParams }: Props) {
         failed={failed}
         mode="guest"
         rules={rules}
+        estimates={estimates}
         scanHref="/browse/scan"
         foreign={foreign}
         foreignHidden={foreignHidden}

@@ -7,6 +7,10 @@ import { optionCount } from "@/components/better-options";
 import { SENSITIVITY_NAMES } from "@nutrilens/rules";
 import { PersonSwitch } from "@/components/person-switch";
 import { ResultView } from "@/components/result-view";
+import { ProductEstimate, WebCheck } from "@/components/estimate";
+import { needsEstimate } from "@/lib/estimate";
+import { typicalFor } from "@/server/estimates";
+import { researchOn, researchProduct, targetOf } from "@/server/product-research";
 import { SaveButton } from "@/components/save-button";
 import s from "@/components/ui.module.css";
 import { getProductById, isSaved, liveResult, needsOf, recordOptionEvent } from "@/server/dal";
@@ -56,7 +60,11 @@ export default async function ResultPage({ params, searchParams }: Props) {
   const self = `/result/${snap.product.id}`;
   const forQuery = who.personId ? `for=${who.personId}` : "";
   const ctx = dayContext(snap.product, who.needs, recent, { who: who.who, personId: who.personId });
-  const advice = await resultAdvice(session, { snap, ctx, needs: who.needs, who: who.who, recent });
+  // What the web says about the product, never about the person (product-research.ts).
+  const research = researchOn() ? researchProduct(session.userId, targetOf(snap.product)) : undefined;
+  const estimated = needsEstimate(snap.assessment);
+  const typical = estimated ? await typicalFor(snap.product) : null;
+  const advice = await resultAdvice(session, { snap, ctx, needs: who.needs, who: who.who, recent, research });
   // No day verdict from the rules: the advice is a guide to the pack, and Ask starts from what the pack says.
   const packMode = advice.state === "on" && advice.mode === "pack";
   const explainSection = (
@@ -72,6 +80,8 @@ export default async function ResultPage({ params, searchParams }: Props) {
       <ResultView
         snap={snap}
         live
+        estimate={estimated ? <ProductEstimate product={snap.product} base={snap.assessment} typical={typical} research={research ?? null} needs={who.needs} rules={rules} who={who.who} /> : undefined}
+        web={!estimated && research ? <WebCheck product={snap.product} base={snap.assessment} research={research} needs={who.needs} rules={rules} who={who.who} /> : undefined}
         rules={rules}
         day={ctx ? { ctx } : null}
         why={advice.state === "on" ? advice.advice : undefined}

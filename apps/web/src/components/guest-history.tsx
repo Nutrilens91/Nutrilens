@@ -8,10 +8,20 @@ import s from "./ui.module.css";
  * Guest history lives in the browser until the person creates an account (loophole B6).
  * Only product ids and times are stored — never health data.
  */
-const KEY = "nl_guest_history";
+const KEY = "nl_guest_history_2";
+/** Views from before the fresh start of 2026-12-27: deleted, never offered for the account's history. */
+const OLD_KEY = "nl_guest_history";
 const MAX = 50;
 
 type Entry = { id: string; at: number };
+
+function forgetOld(): void {
+  try {
+    localStorage.removeItem(OLD_KEY);
+  } catch {
+    /* storage disabled: nothing to clear */
+  }
+}
 
 function readRaw(): string {
   try {
@@ -36,6 +46,7 @@ function read(): Entry[] {
 
 /** Another tab changing guest history updates the prompt. */
 function subscribeStorage(onChange: () => void): () => void {
+  forgetOld();
   window.addEventListener("storage", onChange);
   return () => window.removeEventListener("storage", onChange);
 }
@@ -43,6 +54,7 @@ function subscribeStorage(onChange: () => void): () => void {
 /** Records a product view on public pages. */
 export function GuestHistoryRecorder({ productId }: { productId: string }) {
   useEffect(() => {
+    forgetOld();
     const list = [{ id: productId, at: Date.now() }, ...read().filter((e) => e.id !== productId)].slice(0, MAX);
     try {
       localStorage.setItem(KEY, JSON.stringify(list));

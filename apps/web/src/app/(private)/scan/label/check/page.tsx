@@ -3,6 +3,10 @@ import Link from "next/link";
 import { generalLabel } from "@nutrilens/rules";
 import { matchLabel } from "@nutrilens/rules";
 import { ExplainSection } from "@/components/ai-explanation";
+import { ProductEstimate } from "@/components/estimate";
+import { needsEstimate } from "@/lib/estimate";
+import { typicalFor } from "@/server/estimates";
+import { researchOn, researchProduct } from "@/server/product-research";
 import { DayFitCard } from "@/components/day-fit";
 import r from "@/components/result.module.css";
 import f from "@/components/forms.module.css";
@@ -69,6 +73,11 @@ export default async function LabelCheckResultPage({ searchParams }: Props) {
   const rated = !!check && (check.assessment.status === "scored" || check.assessment.status === "caution") && !check.assessment.underReview;
   const day = check && rated ? dayContext(check.product, needs, await logsFromLastHours(session, 36)) : null;
 
+  // A label with too little on it still gets a rating, estimated from the product's name.
+  const estimated = !!check && needsEstimate(check.assessment);
+  const typical = estimated ? await typicalFor(check!.product) : null;
+  const research = estimated && fields.name && researchOn() ? researchProduct(session.userId, { name: fields.name, brand: fields.brand ?? null, barcode: barcode || null }) : null;
+
   const form = (
     <CheckForm fields={fields} low={low} aiRead={aiRead} barcode={barcode} errors={built && !built.ok ? built.errors : []} />
   );
@@ -118,6 +127,14 @@ export default async function LabelCheckResultPage({ searchParams }: Props) {
                   <StatusCard assessment={check.assessment} packNote={false} />
                 </details>
               )}
+            </>
+          ) : estimated ? (
+            <>
+              <ProductEstimate product={check.product} base={check.assessment} typical={typical} research={research} needs={needs} rules={rules} />
+              <details className={r.fold}>
+                <summary>What the label reading is missing</summary>
+                <StatusCard assessment={check.assessment} packNote={false} />
+              </details>
             </>
           ) : (
             <StatusCard assessment={check.assessment} />

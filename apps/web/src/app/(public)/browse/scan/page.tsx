@@ -20,11 +20,13 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
  */
 export default async function GuestScanPage({ searchParams }: Props) {
   const sp = await searchParams;
-  const raw = typeof sp.barcode === "string" ? sp.barcode.slice(0, 40) : "";
+  const raw = typeof sp.barcode === "string" ? sp.barcode.slice(0, 80) : "";
   let problem: string | null = null;
   let missing: string | null = typeof sp.missing === "string" && /^\d{8,14}$/.test(sp.missing) ? sp.missing : null;
   let limited = false;
 
+  // A product's name typed in the same box (scanner.tsx).
+  if (/\p{L}/u.test(raw)) redirect(`/browse?q=${encodeURIComponent(raw.trim())}`);
   if (raw) {
     const parsed = parseBarcode(raw);
     if (!parsed.ok) {

@@ -9,7 +9,7 @@
 import { isPublicPath } from "@/server/route-policy";
 
 /** Bump with every change to sw.js that should replace the shell/public caches. */
-export const SW_VERSION = "p7-2";
+export const SW_VERSION = "p7-3";
 
 export const CACHE = {
   shell: `nl-shell-${SW_VERSION}`,
@@ -17,7 +17,8 @@ export const CACHE = {
   static: "nl-static",
   public: `nl-public-${SW_VERSION}`,
   meta: "nl-meta",
-  userPrefix: "nl-user-",
+  /** "2": saved results from before the fresh start of 2026-12-27 are deleted from every device. */
+  userPrefix: "nl-user-2-",
 } as const;
 
 export const LIMITS = {

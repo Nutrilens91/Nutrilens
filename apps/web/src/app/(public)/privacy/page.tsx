@@ -123,6 +123,12 @@ export default function PrivacyPage() {
             your profile at any time; the ratings, limits and allergy checks are worked out by fixed rules and stay.
           </li>
           <li>
+            Looking a product up on the web (if switched on): when you open a product or ask for a rating by name, Anthropic receives the
+            product&apos;s <strong>name, brand, barcode, size and kind</strong> and searches the web for it. Never your account, your health
+            needs or that it was you who asked: what is found is checked against your allergies on our own servers. What is found is kept for
+            30 days and shown to everyone who opens that product.
+          </li>
+          <li>
             Open Food Facts: when a barcode isn&apos;t in our catalogue we ask their public database for it. Only the barcode number is
             sent, never anything about you.
           </li>

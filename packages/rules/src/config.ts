@@ -4,6 +4,10 @@ import type { RulesConfig } from "./types";
 import { ANY_RED_CAP } from "./types";
 
 /**
+ * Rules version 2026.12.6 (the product owner's decision of 2026-12-27): baby food is rated, by the
+ * rules for babies and toddlers whoever looks at it. Infant formula and follow-on milk are checked
+ * against allergies and diet and get no score. Alcohol is no longer in the catalogue.
+ *
  * Rules version 2026.12.5 (the product owner's decision of 2026-12-24): a product is rated even
  * when its salt or its sugar value is missing. The missing value counts like any other gap: no
  * score only when both are missing, or when the one missing is what the person's condition turns
@@ -153,7 +157,7 @@ import { ANY_RED_CAP } from "./types";
  * Local-language terms (marked "(local)") must be confirmed by native speakers before launch. Clinical sign-off by a registered dietitian is a launch gate.
  */
 export const DEFAULT_RULES: Readonly<RulesConfig> = Object.freeze<RulesConfig>({
-  version: "2026.12.5",
+  version: "2026.12.6",
   thresholds: {
     food: {
       sugars_g: [5, 22.5],

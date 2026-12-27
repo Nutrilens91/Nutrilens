@@ -105,7 +105,7 @@ const NAME_RULES: readonly Rule[] = [
   unrated("supplements", /\b(supplements?|nahrungserganzungsmittel|multivitamin|wellman|centrum|cellgevity|capsules?|cleanse|power c|vitamin c|metronei\w*)\b/),
   unrated("baby-food", /\b(cerelac|baby|infant|nutriben|materna|follow on)\b/),
   // Not when the name says there is no alcohol in it, and not cider vinegar.
-  unrated("alcohol", /^(?!.*\b(mocktail|sin alcohol|sans alcool|non alcoholic|alcohol free)\b).*\b(beer|wine|vino|tinto|vermut|verdejo|baileys|whisk(e)?y|vodka|rum|brandy|ouzo|bitters?|stout|lager|cider(?! vinegar)|poire|liqueur)\b/, true),
+  unrated("alcohol", /^(?!.*\b(mocktail|sin alcohol|sans alcool|non alcoholic|alcohol free)\b).*\b(beer|wine|vino|tinto|vermut|verdejo|baileys|whisk(e)?y|vodka|rum|brandy|ouzo|bitters?|stout|lager|heineken|guinness|gulder|budweiser|smirnoff|hennessy|campari|orijin|desperados|cider(?! vinegar)|poire|liqueur)\b/, true),
   skip("ice cream", /\b(ice ?cream|zmrz\w*|gelato|sorbet)\b/),
   food("cakes-pastries", /\b(cake|marbre|gateau|brioche|couronne|madeleines?|tiramisu|sausage roll|croissant|muffin|doughnut|donut|pie)\b/),
   skip("a cereal or snack bar", /\b(barres?|bars?)\b/),
@@ -230,6 +230,12 @@ export function categorise(input: CategoriseInput): CategoryGuess | null {
   }
   for (const r of NAME_RULES) if (r.to !== null && r.re.test(name)) return { categoryId: r.to, basis: "name", rule: String(r.re), kind: r.drink ? "drink" : null };
   return null;
+}
+
+/** Alcohol isn't kept in the catalogue (the product owner's decision of 2026-12-27). */
+export const ALCOHOL = "alcohol";
+export function isAlcohol(p: { name: string; categoryId?: string; barcode?: string | null }): boolean {
+  return p.categoryId === ALCOHOL || categorise({ name: p.name, barcode: p.barcode })?.categoryId === ALCOHOL;
 }
 
 /** The note a corrected product carries. */

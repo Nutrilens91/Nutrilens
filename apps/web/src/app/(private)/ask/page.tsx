@@ -7,6 +7,7 @@ import f from "@/components/forms.module.css";
 import s from "@/components/ui.module.css";
 import { askOn, MAX_PACK, MAX_QUESTION, parseQuestion, suggestedQuestions } from "@/server/ask";
 import { myAiConsent } from "@/server/dal";
+import { researchProduct } from "@/server/product-research";
 import { askContext, parseAskTarget, unlistedGuide } from "@/server/result-advice";
 import { requireOnboarded } from "@/server/session";
 
@@ -34,7 +35,7 @@ export default async function AskPage({ searchParams }: Props) {
   // Someone else's scan id gives the same 404 as one that doesn't exist.
   if (!ctx) notFound();
   const what = target.unlisted?.what ?? null;
-  const guide = unlistedGuide(ctx);
+  const guide = unlistedGuide(ctx, what ? researchProduct(session.userId, { name: what }) : undefined);
   const your = ctx.who ? `${ctx.who}'s` : "your";
   const unlistedHref = (personId: string | null) => {
     const q = new URLSearchParams({ unlisted: "1" });

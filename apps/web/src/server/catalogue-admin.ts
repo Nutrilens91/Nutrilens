@@ -1,6 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { and, count, desc, eq, gte, inArray, isNull, or, schema, sql, withStaff, type Db, type Tx } from "@nutrilens/db";
+import { ALCOHOL } from "./categorise";
 import { EXTRA_FIELDS, extraLabel, factFields, fieldsFromVersion, parseProductInput, prepare, productSlug, secondReviewReasons, type ProductInput } from "@/lib/product-form";
 import { hasNigerianBarcode, isNafdacNumber } from "@nutrilens/rules";
 import { brandFromName } from "@/lib/catalogue-quality";
@@ -150,6 +151,7 @@ export async function proposeVersion(
   const prep = prepare(input);
   const [cat] = await db.select().from(schema.categories).where(eq(schema.categories.id, input.categoryId)).limit(1);
   if (!cat) return { ok: false, errors: ["That category doesn't exist."] };
+  if (cat.id === ALCOHOL) return { ok: false, errors: ["NutriLens is about health and nutrition, so alcoholic drinks aren't kept in the catalogue."] };
   // Plausibility (D2): implausible panels can be saved as drafts, never published as verified.
   if (input.verify && prep.normalised.problems.length)
     return { ok: false, errors: ["Fix the flagged nutrition values before marking this verified:", ...prep.normalised.problems] };

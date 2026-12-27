@@ -155,7 +155,7 @@ export async function seedPopularProducts(db: Db, snapshots: Snapshot[] = SNAPSH
   for (const { e, fetchedAt } of entries) {
     if (taken.has(e.gtin)) continue;
     const off = popularImport(e, fetchedAt);
-    if (!off) continue;
+    if (!off || off.categoryId === "alcohol") continue;
     const categoryId = cats.has(off.categoryId) ? off.categoryId : "uncategorised";
     const categoryName = cats.get(categoryId) ?? "Not yet categorised";
     const ingredients = off.ingredientsText ? parseIngredients(off.ingredientsText).items.map((i) => i.text) : [];

@@ -66,12 +66,14 @@ describe("popular products snapshot", () => {
 
   it("seeds both snapshots as unverified Open Food Facts products, once, curated names winning", async () => {
     const all = snapshotEntries();
-    const usable = all.filter(({ e, fetchedAt }) => popularImport(e, fetchedAt));
+    // Alcohol isn't kept in the catalogue.
+    const usable = all.filter(({ e, fetchedAt }) => (popularImport(e, fetchedAt)?.categoryId ?? "alcohol") !== "alcohol");
     const added = await seedPopularProducts(h.db);
     expect(added).toBe(usable.length);
     expect(await seedPopularProducts(h.db)).toBe(0);
     const rows = await h.db.select().from(schema.products).where(eq(schema.products.source, "off"));
     expect(rows).toHaveLength(usable.length);
+    expect(rows.some((r) => r.categoryId === "alcohol")).toBe(false);
     // A barcode in both snapshots keeps the curated (cleaner) name.
     const both = entries.find((e) => NIGERIA_SNAPSHOT.products.some((n) => n.gtin === e.gtin));
     if (both) {

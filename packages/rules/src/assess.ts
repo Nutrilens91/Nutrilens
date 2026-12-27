@@ -1,4 +1,4 @@
-import { NOT_ASSESSED_UNCHECKED, notAssessed, notAssessedText } from "./scope";
+import { BABY_FOOD, isFormula, NOT_ASSESSED, NOT_ASSESSED_UNCHECKED, notAssessed, notAssessedText } from "./scope";
 import { DEFAULT_RULES } from "./config";
 import { joinPrecautions, matchNodes, matchText, precautionsIn } from "./ingredients";
 import { foreignIngredientLanguage } from "./language";
@@ -267,9 +267,64 @@ function avoidedConcepts(custom: readonly string[], needs: HealthNeeds): { word:
 }
 
 export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = DEFAULT_RULES): Assessment {
+  if (isFormula(input)) return assessFormula(input, needs, rules);
+  return input.categoryId === BABY_FOOD ? assessBabyFood(input, needs, rules) : assessProduct(input, needs, rules);
+}
+
+/**
+ * Baby food (rules 2026.12.6, the product owner's decision of 2026-12-27): rated for the baby who
+ * eats it, so the baby and toddler rules apply whoever is looking, on top of the person's own needs.
+ */
+function assessBabyFood(p: Product, needs: HealthNeeds, rules: RulesConfig): Assessment {
+  const own = needs.conditions.includes("infant");
+  const a = assessProduct(p, own ? needs : { ...needs, conditions: [...needs.conditions, "infant"] }, rules);
+  const said = a.evidence.map((e) => e.text).join(" ");
+  const notes = babyFoodNotes(p).filter((e) => !(/honey/.test(e.text) && e.code === "ingredient" && /botulism/.test(said)));
+  return {
+    ...a,
+    personal: isPersonal(needs),
+    evidence: [
+      // Nobody is told their profile includes a baby when it doesn't.
+      ...a.evidence.map((e) => (own ? e : { ...e, text: aboutTheBaby(e.text) })),
+      { code: "note", text: "Rated by the rules for babies and toddlers, which are stricter on sugar and salt." },
+      ...notes,
+    ],
+  };
+}
+
+function aboutTheBaby(text: string): string {
+  const baby = CONDITION_TITLES.infant.toLowerCase();
+  return text
+    .replace(`Your health profile includes ${baby}, which is why this counts more for you.`, "This is food for a baby or toddler, which is why this counts more.")
+    .replace(`your health profile (${baby}) makes`, "being food for a baby or toddler makes")
+    // Beside the person's own conditions: theirs are named, the baby is the product's.
+    .replace(` and ${baby}, which is why this counts more for you.`, ", and this is food for a baby or toddler, which is why this counts more.")
+    .replace(` and ${baby}) makes`, ") and being food for a baby or toddler make");
+}
+
+/** Formula: the allergy, avoid-word and diet checks run; there is never a score (scope.ts says why). */
+function assessFormula(p: Product, needs: HealthNeeds, rules: RulesConfig): Assessment {
+  const a = assessProduct(p, { ...needs, conditions: needs.conditions.filter((c) => (LIST_DIETS as readonly string[]).includes(c)) }, rules);
+  const found = a.evidence.filter((e) => FORMULA_EVIDENCE.has(e.code) || (e.code === "missing_blocking" && /checked against/.test(e.text)));
+  const verdict = a.status === "not_suitable" || (a.status === "caution" && found.some((e) => e.code !== "missing_blocking"));
+  return {
+    ...a,
+    personal: isPersonal(needs),
+    status: verdict ? a.status : "not_assessed",
+    score: null,
+    capped: false,
+    evidence: [...found, { code: "note", text: notAssessedText(notAssessed(p) ?? "") }, ...babyFoodNotes(p)],
+    bonus: 0,
+    penalty: 0,
+    underReview: undefined,
+  };
+}
+const FORMULA_EVIDENCE: ReadonlySet<Evidence["code"]> = new Set(["allergen", "intolerance", "custom_avoid", "trace", "possible", "ingredient"]);
+
+function assessProduct(input: Product, needs: HealthNeeds, rules: RulesConfig): Assessment {
   let product = input;
-  // Alcohol, supplements, baby food: no rating of any kind (scope.ts says why).
-  const outside = notAssessed(product);
+  // Alcohol, supplements: no rating of any kind (scope.ts says why).
+  const outside = NOT_ASSESSED[product.categoryId];
   if (outside) {
     const own = needs.sensitivities.length > 0 || (needs.customAvoid ?? []).length > 0;
     const evidence: Evidence[] = [{ code: "note", text: notAssessedText(outside) }];
@@ -295,9 +350,6 @@ export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = 
         evidence.unshift({ code: "ingredient", text: `Your health profile includes ${CONDITION_TITLES[c].toLowerCase()}, so this isn't suitable for you: ${why}` });
       }
     }
-    // Babies and toddlers (fix plan P3-05): what to check on baby food and formula yourself.
-    if (needs.conditions.includes("infant") && product.categoryId === "baby-food")
-      evidence.push(...babyFoodNotes(product));
     return {
       rulesVersion: rules.version,
       engineVersion: DEFAULT_RULES.version,
@@ -725,7 +777,7 @@ export function assess(input: Product, needs: HealthNeeds, rules: RulesConfig = 
   };
 }
 
-/** What a parent should check on baby food and formula (not rated, fix plan P3-05). */
+/** What a parent should check on baby food and formula (fix plan P3-05). */
 function babyFoodNotes(p: Product): Evidence[] {
   const text = matchText(p.ingredients).toLowerCase();
   const out: Evidence[] = [

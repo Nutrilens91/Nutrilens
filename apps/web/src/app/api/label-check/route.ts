@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
   if (!session.onboarded) return wantsJson ? json({ error: "onboarding" }, 403) : seeOther("/onboarding");
 
   const fields = await smallForm(request);
-  if (!fields?.photo_ingredients) return fail("photos_missing", "Add a photo of the ingredients list.", 400);
+  if (!fields || !SLOTS.some((x) => fields[`photo_${x}`])) return fail("photos_missing", "Add a photo of the pack.", 400);
 
   const photos: { slot: OcrPhoto["slot"]; data: Buffer }[] = [];
   for (const slot of SLOTS) {
@@ -40,6 +40,16 @@ export async function POST(request: NextRequest) {
   if (!r.ok) return fail(r.code, r.error, r.code === "limit" ? 429 : 422);
   // The barcode that wasn't found travels with the reading, so the product can be added with it.
   const barcode = /^\d{8,14}$/.test(fields.barcode ?? "") ? fields.barcode! : "";
+  // Only the name could be read (a photo of the front): a rating by name, from the web and what is
+  // usual for its kind. A label photo with nothing readable still goes to the page to type it in.
+  const label = !!r.fields.ingredientsText || NUTRITION_FIELDS.some((k) => !!r.fields[k]);
+  if (!label && !fields.photo_ingredients && !fields.photo_nutrition) {
+    const { brand = "", name = "" } = r.fields;
+    const called = (name.toLowerCase().includes(brand.toLowerCase()) ? name : `${brand} ${name}`).trim().slice(0, 80);
+    if (called.length < 2) return fail("unreadable", "We couldn't read a name in that photo. Try again closer and in good light, or type the name.");
+    const byName = withQuery("/check", { name: called, ...(barcode ? { barcode } : {}) });
+    return wantsJson ? json({ url: byName, ingredients: false, nutrition: false, unsure: 0 }) : seeOther(byName);
+  }
   const url = checkHref(r.fields, r.low, { read: r.read ? "1" : "0", ...(barcode ? { barcode } : {}) });
   if (!wantsJson) return seeOther(url);
   // What was read, for the scan screen to say before the result (label-check-form.tsx).
