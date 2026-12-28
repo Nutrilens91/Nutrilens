@@ -1201,3 +1201,29 @@
     animation: none;
   }
 }
+
+/* An ingredient made of others: its name over its parts, the conflicting one marked. */
+.compound {
+  flex: 1 1 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 14px;
+  border-radius: var(--nl-radius);
+  border: 1px solid rgba(31, 38, 29, 0.1);
+  background: rgba(255, 253, 248, 0.72);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.conflict {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--nl-red-bg);
+  color: var(--nl-red-ink);
+  font-weight: 700;
+  box-shadow: 0 0 0 1px var(--nl-red-line);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

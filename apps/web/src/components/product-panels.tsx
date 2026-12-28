@@ -3,6 +3,7 @@ import type { Tone } from "@nutrilens/ui";
 import { countryName, TRUST_EXPLAINED } from "@/lib/catalogue-quality";
 import { trustOf, type CatalogueProduct, type IngredientChip } from "@/lib/catalogue-types";
 import { foodinfoImageUrl } from "@/lib/foodinfo-image";
+import { compoundView, conflictNames, tidy } from "@/lib/ingredient-view";
 import { ingredientChips, labelLines, matchLabel, oilTypes, toneForAssessment } from "@/lib/view";
 import { ResultRow } from "./result-row";
 import r from "./result.module.css";
@@ -406,13 +407,23 @@ export function IngredientsPanel({ product, needs, chips, rules }: { product: Pr
  * an ingredient that conflicts, a trace warning (`warn`), or no list at all.
  */
 export function IngredientsRow({ product, chips, warn = false }: { product: Product; chips: IngredientChip[]; warn?: boolean }) {
-  const hits = [...new Set(chips.filter((c) => c.conflict).map((c) => c.name))];
+  const hits = conflictNames(chips);
   const missing = chips.length === 0;
   const fact = missing ? "Not on record: read the pack" : hits.length ? `Conflicts: ${hits.slice(0, 3).join(", ")}${hits.length > 3 ? ` and ${hits.length - 3} more` : ""}` : `${chips.length} listed`;
   return (
     <ResultRow title="Ingredients" fact={fact} alert={missing || hits.length > 0} open={missing || hits.length > 0 || warn}>
       <IngredientsBody product={product} list={chips} />
     </ResultRow>
+  );
+}
+
+/** The part of an ingredient that conflicts, marked where it stands. */
+function Conflict({ children }: { children: React.ReactNode }) {
+  return (
+    <mark className={r.conflict}>
+      {children}
+      <span className="visually-hidden"> (conflicts with your profile)</span>
+    </mark>
   );
 }
 
@@ -426,12 +437,21 @@ function IngredientsBody({ product, list }: { product: Product; list: Ingredient
         </p>
       )}
       <ul className={s.chips}>
-        {list.map((c, i) => (
-          <li key={`${i}-${c.name}`} className={c.conflict ? s.chipConflict : s.chip}>
-            {c.name}
-            {c.conflict && <span className="visually-hidden"> (conflicts with your profile)</span>}
-          </li>
-        ))}
+        {list.map((c, i) => {
+          // A long ingredient made of others reads as a name over its parts, not as one big pill.
+          const v = compoundView(c);
+          return v ? (
+            <li key={`${i}-${c.name}`} className={r.compound}>
+              <strong>{v.conflict ? <Conflict>{v.name}</Conflict> : v.name}</strong>
+              <span>{v.pieces.map((p, n) => (p.conflict ? <Conflict key={n}>{p.text}</Conflict> : p.text))}</span>
+            </li>
+          ) : (
+            <li key={`${i}-${c.name}`} className={c.conflict ? s.chipConflict : s.chip}>
+              {tidy(c.name, true)}
+              {c.conflict && <span className="visually-hidden"> (conflicts with your profile)</span>}
+            </li>
+          );
+        })}
       </ul>
       {oilTypes(product).length > 0 && (
         <p className={s.note}>

@@ -81,6 +81,8 @@ export function matchConfidence(
 export interface IngredientChip {
   name: string;
   conflict: boolean;
+  /** Which of its sub-ingredients conflict (ingredient-view.ts). Optional: older stored results don't have it. */
+  parts?: string[];
 }
 
 /** An option as a result stores it. */

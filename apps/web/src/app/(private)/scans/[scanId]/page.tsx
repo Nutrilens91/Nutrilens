@@ -14,6 +14,7 @@ import { PersonSwitch } from "@/components/person-switch";
 import { ResultView } from "@/components/result-view";
 import { ProductEstimate, WebAlert, WebRow } from "@/components/estimate";
 import { needsEstimate } from "@/lib/estimate";
+import { withConflictParts } from "@/lib/ingredient-view";
 import { typicalFor } from "@/server/estimates";
 import { researchOn, researchProduct, targetOf } from "@/server/product-research";
 import { SaveButton } from "@/components/save-button";
@@ -90,7 +91,7 @@ export default async function ScanPage({ params, searchParams }: Props) {
   const forQuery = who.personId ? `for=${who.personId}` : "";
   const self = forQuery ? `${base}?${forQuery}` : base;
   const withQ = (q: string) => `${base}?${q}${forQuery ? `&${forQuery}` : ""}`;
-  const [saved, entries, rules, recOptIn, recent, shown] = await Promise.all([
+  const [saved, entries, rules, recOptIn, recent, result] = await Promise.all([
     isSaved(session, p.id),
     listLogsForScan(session, scan.id, who.personId),
     getActiveRules(),
@@ -99,6 +100,8 @@ export default async function ScanPage({ params, searchParams }: Props) {
     logsFromLastHours(session, 8 * 24, who.personId),
     who.personId ? resultForPerson(session, scan.snapshot, who.needs) : scan.snapshot,
   ]);
+  // A result stored before chips said which part conflicts gets it now, from the same needs.
+  const shown = who.personId || scan.changed.profile ? result : { ...result, chips: withConflictParts(result.chips, needs, rules) };
   const notEaten = sp.log === "no";
   // "Log what I ate" on a live result lands here with the log panel open (?log=open).
   const askedToLog = sp.log === "open";
