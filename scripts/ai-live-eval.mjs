@@ -174,14 +174,14 @@ function readResult(html) {
   const checkBlock = take(/<div data-advice="check">[\s\S]*?<\/ol>/g)[0]?.[0];
   const kind = avoidBlock || checkBlock ? "pack" : "day";
   const avoid = items(avoidBlock);
-  const tips = kind === "pack" ? items(checkBlock) : items(take(/<ol class="[^"]*tips[^"]*">([\s\S]*?)<\/ol>/g)[0]?.[1]);
+  const tips = kind === "pack" ? items(checkBlock) : take(/<ol class="[^"]*tips[^"]*"[^>]*>([\s\S]*?)<\/ol>/g).flatMap((m) => items(m[1])); // the first tip, then the folded rest
   const foldBlock = take(/<details[^>]*>\s*<summary>Ingredients you may not know[\s\S]*?<\/details>/g)[0]?.[0] ?? "";
   const ingredients = [...foldBlock.matchAll(/<dt>([\s\S]*?)<\/dt>\s*<dd>([\s\S]*?)<\/dd>/g)].map((m) => `${text(m[1])}: ${text(m[2])}`);
   const reviewBlock = take(/<section[^>]*aria-labelledby="ai-review"[\s\S]*?<\/section>/g)[0]?.[0] ?? "";
   const concerns = all(reviewBlock, /<li[^>]*>([\s\S]*?)<\/li>/g).map(text);
   const optionWhys = take(/<p class="[^"]*optionWhy[^"]*">([\s\S]*?)<\/p>/g).map((m) => text(m[1]));
   const page = text(rest);
-  const state = /id="advice-offer"/.test(body)
+  const state = /data-ask="off"/.test(body)
     ? "offer"
     : !/id="advice-h"/.test(body)
       ? "none"
@@ -198,7 +198,7 @@ function readResult(html) {
     ingredients,
     concerns,
     optionWhys,
-    askOffered: /Ask about this product/i.test(page),
+    askOffered: /data-ask="on"/.test(body),
     verdict: /\b(Good match|Moderate match|Poor match|Caution|Not suitable|Not enough data|Data under review|Not rated)\b/.exec(page)?.[1] ?? "?",
     title: text(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(body)?.[1] ?? ""),
     page,

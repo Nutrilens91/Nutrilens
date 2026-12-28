@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { explainerOn, explainResult, type ExplainInput } from "@/server/explain";
+import { ResultRow } from "./result-row";
 import r from "./result.module.css";
 import s from "./ui.module.css";
 
@@ -10,9 +11,17 @@ import s from "./ui.module.css";
  *
  * `href`: this page with `explain=1` added (keep the rest of its query). The explanation streams
  * in, so the result above is never held up by it.
+ *
+ * `row`: on the result page, one row of the reference list until it is asked for.
  */
-export function ExplainSection({ input, requested, href }: { input: ExplainInput; requested: boolean; href: string }) {
+export function ExplainSection({ input, requested, href, row = false }: { input: ExplainInput; requested: boolean; href: string; row?: boolean }) {
   if (!explainerOn()) return null;
+  if (row && !requested)
+    return (
+      <ResultRow id="explain" title="In plain words" fact="This result explained by AI">
+        <Offer href={href} />
+      </ResultRow>
+    );
   return (
     <section id="explain" className={s.card} aria-labelledby="explain-h">
       <h2 id="explain-h" className={s.cardTitle}>
@@ -23,7 +32,15 @@ export function ExplainSection({ input, requested, href }: { input: ExplainInput
           <Explanation input={input} />
         </Suspense>
       ) : (
-        <>
+        <Offer href={href} />
+      )}
+    </section>
+  );
+}
+
+function Offer({ href }: { href: string }) {
+  return (
+    <>
           {/* One row and a short note until it is asked for (tester feedback
               2026-12-23: the result page was overwhelming). */}
           <div className={r.explainAsk}>
@@ -37,9 +54,7 @@ export function ExplainSection({ input, requested, href }: { input: ExplainInput
             This sends the label facts and the reasons above to our AI provider. The reasons can name a health need you declared; your name,
             account and the rest of your profile are not sent. <Link href="/privacy">Privacy</Link>
           </p>
-        </>
-      )}
-    </section>
+    </>
   );
 }
 

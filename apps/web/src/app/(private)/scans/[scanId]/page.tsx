@@ -7,13 +7,14 @@ import f from "@/components/forms.module.css";
 import { LogEntries } from "@/components/log-entries";
 import { LogForm } from "@/components/log-form";
 import r from "@/components/result.module.css";
-import { AdviceOffer, AdviceSection } from "@/components/ai-advice";
-import { AskCard } from "@/components/ask-card";
+import { AdviceSection } from "@/components/ai-advice";
+import { AskFloat, AskOpener } from "@/components/ask-float";
 import { ExplainSection } from "@/components/ai-explanation";
 import { PersonSwitch } from "@/components/person-switch";
 import { ResultView } from "@/components/result-view";
-import { ProductEstimate, WebCheck } from "@/components/estimate";
+import { ProductEstimate, WebAlert, WebRow } from "@/components/estimate";
 import { needsEstimate } from "@/lib/estimate";
+import { withConflictParts } from "@/lib/ingredient-view";
 import { typicalFor } from "@/server/estimates";
 import { researchOn, researchProduct, targetOf } from "@/server/product-research";
 import { SaveButton } from "@/components/save-button";
@@ -22,7 +23,7 @@ import { formatDay, formatWhen, logError, logNotice } from "@/lib/log-messages";
 import { TodaySoFar } from "@/components/food-tracking";
 import { getMyScan, isSaved, listLogsForScan, myRecConsent, needsOf, resultForPerson, toLocalInput } from "@/server/dal";
 import { dayContext } from "@/server/personal-context";
-import { MAX_QUESTION, suggestedQuestions } from "@/server/ask";
+import { MAX_PACK, MAX_QUESTION, suggestedQuestions } from "@/server/ask";
 import { resultAdvice } from "@/server/result-advice";
 import { logsFromLastHours, todayTracking } from "@/server/food-tracking";
 import { explainInput } from "@/server/explain";
@@ -90,7 +91,7 @@ export default async function ScanPage({ params, searchParams }: Props) {
   const forQuery = who.personId ? `for=${who.personId}` : "";
   const self = forQuery ? `${base}?${forQuery}` : base;
   const withQ = (q: string) => `${base}?${q}${forQuery ? `&${forQuery}` : ""}`;
-  const [saved, entries, rules, recOptIn, recent, shown] = await Promise.all([
+  const [saved, entries, rules, recOptIn, recent, result] = await Promise.all([
     isSaved(session, p.id),
     listLogsForScan(session, scan.id, who.personId),
     getActiveRules(),
@@ -99,6 +100,8 @@ export default async function ScanPage({ params, searchParams }: Props) {
     logsFromLastHours(session, 8 * 24, who.personId),
     who.personId ? resultForPerson(session, scan.snapshot, who.needs) : scan.snapshot,
   ]);
+  // A result stored before chips said which part conflicts gets it now, from the same needs.
+  const shown = who.personId || scan.changed.profile ? result : { ...result, chips: withConflictParts(result.chips, needs, rules) };
   const notEaten = sp.log === "no";
   // "Log what I ate" on a live result lands here with the log panel open (?log=open).
   const askedToLog = sp.log === "open";
@@ -118,6 +121,7 @@ export default async function ScanPage({ params, searchParams }: Props) {
   const advice = await resultAdvice(session, { snap: shown, ctx: dayCtx, needs, who: who.who, recent, now, research });
   // No day verdict from the rules: the advice is a guide to the pack, and Ask starts from what the pack says.
   const packMode = advice.state === "on" && advice.mode === "pack";
+  const tellHref = `/ask?scan=${scan.id}${forQuery ? `&${forQuery}` : ""}&tell=1`;
   const quickLog = !!dayCtx && (shown.assessment.status === "scored" || shown.assessment.status === "caution") && !shown.assessment.underReview;
   const logOpen = entries.length > 0 || !!notice || !!error || notEaten || askedToLog;
   const logTitle = entries.length ? (drink ? "Had it again?" : "Eaten again?") : drink ? "Did you have this?" : "Did you eat this?";
@@ -182,8 +186,21 @@ export default async function ScanPage({ params, searchParams }: Props) {
       <ResultView
         snap={shown}
         live={false}
-        estimate={estimated ? <ProductEstimate product={p} base={shown.assessment} typical={typical} research={research ?? null} needs={needs} rules={rules} who={who.who} /> : undefined}
-        web={!estimated && research ? <WebCheck product={p} base={shown.assessment} research={research} needs={needs} rules={rules} who={who.who} /> : undefined}
+        estimate={
+          estimated
+            ? (footer) => <ProductEstimate product={p} base={shown.assessment} typical={typical} research={research ?? null} needs={needs} rules={rules} who={who.who} footer={footer} />
+            : undefined
+        }
+        // Too thin to rate: what the pack says is the way to a real check.
+        tell={
+          estimated && advice.ask ? (
+            <AskOpener className={s.btn} href={tellHref}>
+              Type what the pack says
+            </AskOpener>
+          ) : undefined
+        }
+        webAlert={!estimated && research ? <WebAlert product={p} base={shown.assessment} research={research} needs={needs} rules={rules} who={who.who} /> : undefined}
+        webRow={!estimated && research ? <WebRow research={research} /> : undefined}
         day={dayCtx ? { ctx: dayCtx, scanId: scan.id, logged: entries.length > 0 } : null}
         // "Nothing found" is said only about the needs this result was checked against.
         checkedFor={who.personId || !scan.changed.profile ? [...needs.sensitivities.map((x) => SENSITIVITY_NAMES[x] ?? x), ...(needs.customAvoid ?? [])] : undefined}
@@ -193,27 +210,13 @@ export default async function ScanPage({ params, searchParams }: Props) {
         // Only for someone who opted in to recommendation events: the scan is the impression.
         impressionId={recOptIn && !who.personId ? scan.id : undefined}
         why={advice.state === "on" ? advice.advice : undefined}
-        ask={
-          advice.ask ? (
-            <AskCard
-              target={{ scan: scan.id, for: who.personId ?? undefined }}
-              suggestions={suggestedQuestions({ kind: p.kind, who: who.who, others: who.people.filter((x) => x.id !== who.personId).map((x) => x.name), pack: packMode })}
-              maxLength={MAX_QUESTION}
-              pack={packMode}
-            />
+        advice={
+          advice.state === "on" ? (
+            <AdviceSection advice={advice.advice} who={who.who} mode={advice.mode} tellHref={packMode && !estimated ? tellHref : undefined} brief />
           ) : undefined
         }
-        // Advice written for them replaces the on-request explanation; without the tick, both are offered.
-        explain={
-          advice.state === "on" ? (
-            <AdviceSection advice={advice.advice} who={who.who} mode={advice.mode} tellHref={packMode ? `/ask?scan=${scan.id}${who.personId ? `&for=${who.personId}` : ""}&tell=1` : undefined} />
-          ) : (
-            <>
-              {advice.state === "offer" && <AdviceOffer />}
-              <ExplainSection input={explainInput(p, shown.assessment, shown.generalScore)} requested={sp.explain === "1"} href={`${withQ("explain=1")}#explain`} />
-            </>
-          )
-        }
+        // Advice written for them replaces the on-request explanation.
+        explain={advice.state === "on" ? undefined : <ExplainSection input={explainInput(p, shown.assessment, shown.generalScore)} requested={sp.explain === "1"} href={`${withQ("explain=1")}#explain`} row />}
         // Logging is always straight under the verdict, whatever the verdict: what someone ate
         // belongs in their record (owner, 2026-12-05; before, a Not suitable product's log sat at
         // the very end). When this isn't a good fit it is one tap away, so the better options stay
@@ -238,11 +241,23 @@ export default async function ScanPage({ params, searchParams }: Props) {
             logPanel
           )
         }
-        actions={scan.removed ? undefined : <SaveButton productId={p.id} saved={saved} next={self} />}
+        save={scan.removed ? undefined : <SaveButton productId={p.id} saved={saved} next={self} />}
       />
       {changed.length === 0 && recheck}
       {/* F2: staff shortcuts (a removed product is restored from Admin → Removed products). */}
       {!scan.removed && (session.role === "admin" || session.role === "reviewer") && <StaffProductLinks productId={p.id} />}
+      {(advice.ask || advice.state === "offer") && (
+        <AskFloat
+          on={advice.ask}
+          target={{ scan: scan.id, for: who.personId ?? undefined }}
+          productName={p.name}
+          suggestions={suggestedQuestions({ kind: p.kind, who: who.who, others: who.people.filter((x) => x.id !== who.personId).map((x) => x.name), pack: packMode })}
+          maxLength={MAX_QUESTION}
+          maxPack={MAX_PACK}
+          pack={packMode}
+          who={who.who}
+        />
+      )}
     </div>
   );
 }

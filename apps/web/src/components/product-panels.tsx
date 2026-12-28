@@ -3,7 +3,9 @@ import type { Tone } from "@nutrilens/ui";
 import { countryName, TRUST_EXPLAINED } from "@/lib/catalogue-quality";
 import { trustOf, type CatalogueProduct, type IngredientChip } from "@/lib/catalogue-types";
 import { foodinfoImageUrl } from "@/lib/foodinfo-image";
+import { compoundView, conflictNames, tidy } from "@/lib/ingredient-view";
 import { ingredientChips, labelLines, matchLabel, oilTypes, toneForAssessment } from "@/lib/view";
+import { ResultRow } from "./result-row";
 import r from "./result.module.css";
 import s from "./ui.module.css";
 
@@ -122,7 +124,13 @@ export function StatusCard({
  * The verdict as a sentence about the person: their health profile first, then what the result
  * means for them. `reasons`: reasons that count against it follow in this card.
  */
-function verdictLede(a: Assessment, label: ReturnType<typeof matchLabel>, reasons: boolean): React.ReactNode {
+export function verdictLede(a: Assessment, label: ReturnType<typeof matchLabel>, reasons: boolean, who?: string | null): React.ReactNode {
+  const lede = ledeFor(a, label, reasons);
+  // For someone the account shops for, the sentence names them.
+  return who && typeof lede === "string" ? lede.replace(/\byour health profile\b/g, `${who}'s health profile`).replace(/\bfor you\b/g, `for ${who}`) : lede;
+}
+
+function ledeFor(a: Assessment, label: ReturnType<typeof matchLabel>, reasons: boolean): React.ReactNode {
   if (a.status === "not_assessed") return null;
   const why = reasons ? " Here is why:" : "";
   if (!a.personal) {
@@ -148,7 +156,7 @@ function verdictLede(a: Assessment, label: ReturnType<typeof matchLabel>, reason
 }
 
 /** What lowers the score or the verdict, as against notes that don't (fix plan P4-10). */
-const CONCERN: ReadonlySet<Evidence["code"]> = new Set(["allergen", "custom_avoid", "intolerance", "trace", "possible", "missing_blocking", "high", "capped", "ingredient", "data"]);
+export const CONCERN: ReadonlySet<Evidence["code"]> = new Set(["allergen", "custom_avoid", "intolerance", "trace", "possible", "missing_blocking", "high", "capped", "ingredient", "data"]);
 // (StatusCard shows "data" lines in their own "About this record" box; other callers keep them.)
 
 /**
@@ -202,8 +210,10 @@ const LIGHTS = [
   ["salt_g", "Salt"],
 ] as const;
 
-/** `rated={false}` for a kind of product NutriLens doesn't rate: the label values, without traffic lights. */
-export function NutritionPanel({ product, generalText, rules, rated = true }: { product: Product & { notes?: string[]; unitGuessed?: boolean }; generalText: string; rules?: RulesConfig; rated?: boolean }) {
+type LabelProduct = Product & { notes?: string[]; unitGuessed?: boolean };
+
+/** The label worked out once, for the tiles and for the full table. */
+function nutritionParts(product: LabelProduct, rules?: RulesConfig) {
   const unit = product.kind === "drink" ? "ml" : "g";
   const { lines, serving } = labelLines(product, rules);
   const lights = LIGHTS.flatMap(([key, name]) => {
@@ -220,17 +230,87 @@ export function NutritionPanel({ product, generalText, rules, rated = true }: { 
       : []),
     ...(product.notes ?? []),
   ];
+  return { unit, lines, serving, lights, servingPer, servingWord, smallPrint };
+}
+
+function LightTiles({ lights, servingWord, short = false }: { lights: ReturnType<typeof nutritionParts>["lights"]; servingWord: string; short?: boolean }) {
+  return (
+    <ul className={short ? `${r.lights} ${r.lightsShort}` : r.lights}>
+      {lights.map((l) => (
+        <li key={l.key} className={`${r.light} ${s[l.band.tone]}`}>
+          <span className={r.lightName}>{short && l.key === "saturates_g" ? "Sat. fat" : l.name}</span>
+          <span className={l.value === "Not on label" ? r.lightBlank : r.lightValue}>{l.value}</span>
+          {l.perServing && (
+            <span className={r.lightServing}>
+              {l.perServing} {servingWord}
+            </span>
+          )}
+          <span className={r.lightBand}>{l.band.word}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function UnitGuessed() {
+  return (
+    <p className={s.note}>
+      <Pill tone="warn">Unit assumed</Pill> The label gives values per 100 g; NutriLens treats them as per 100 ml until staff confirm
+      the unit.
+    </p>
+  );
+}
+
+/** The tiles alone, for the result page: the whole label is in NutritionRow. */
+export function NutritionCard({ product, rules, rated = true }: { product: LabelProduct; rules?: RulesConfig; rated?: boolean }) {
+  const { unit, lines, lights, servingWord } = nutritionParts(product, rules);
+  const known = lines.some((l) => l.per100 !== "Not on label");
+  return (
+    <section className={`${s.card} ${r.sized}`} aria-labelledby="nutrition">
+      <div className={r.cardHead}>
+        <h2 id="nutrition" className={s.cardTitle}>
+          Nutrition
+        </h2>
+        {known && <span className={r.rowFact}>per 100 {unit}</span>}
+      </div>
+      {!known ? (
+        <p>No nutrition label on record. Read the table on the pack.</p>
+      ) : rated && lights.length > 0 ? (
+        <LightTiles lights={lights} servingWord={servingWord} short />
+      ) : (
+        <p>The label values are under &ldquo;Nutrition label&rdquo;, without traffic lights: NutriLens can&apos;t rate them.</p>
+      )}
+      {product.unitGuessed && <UnitGuessed />}
+    </section>
+  );
+}
+
+/** The whole label as a row of the result page. */
+export function NutritionRow({ product, rules, rated = true }: { product: LabelProduct; rules?: RulesConfig; rated?: boolean }) {
+  const { lines, serving, unit } = nutritionParts(product, rules);
+  const known = lines.some((l) => l.per100 !== "Not on label");
+  return (
+    <ResultRow title="Nutrition label" fact={!known ? "Not on record" : serving ? `Every value, per 100 ${unit} and per serving` : `Every value, per 100 ${unit}`}>
+      {known && !serving && (
+        <p className={s.note}>
+          NutriLens has no serving size for this product, so compare with the per 100 {unit} column on the pack: its per-serving column shows
+          different numbers.
+        </p>
+      )}
+      <LabelBody product={product} rules={rules} rated={rated} />
+    </ResultRow>
+  );
+}
+
+/** `rated={false}` for a kind of product NutriLens doesn't rate: the label values, without traffic lights. */
+export function NutritionPanel({ product, generalText, rules, rated = true }: { product: LabelProduct; generalText: string; rules?: RulesConfig; rated?: boolean }) {
+  const { unit, serving, lights, servingPer, servingWord } = nutritionParts(product, rules);
   return (
     <section className={`${s.card} ${r.sized}`} aria-labelledby="nutrition">
       <h2 id="nutrition" className={s.cardTitle}>
         Nutrition
       </h2>
-      {product.unitGuessed && (
-        <p className={s.note}>
-          <Pill tone="warn">Unit assumed</Pill> The label gives values per 100 g; NutriLens treats them as per 100 ml until staff confirm
-          the unit.
-        </p>
-      )}
+      {product.unitGuessed && <UnitGuessed />}
       {rated ? (
         <p className={s.note}>
           General rating: <strong>{generalText}</strong>. For anyone, not personalised. Fat, saturated fat, sugar and salt use
@@ -254,26 +334,24 @@ export function NutritionPanel({ product, generalText, rules, rated = true }: { 
               </>
             )}
           </p>
-          <ul className={r.lights}>
-            {lights.map((l) => (
-              <li key={l.key} className={`${r.light} ${s[l.band.tone]}`}>
-                <span className={r.lightName}>{l.name}</span>
-                <span className={l.value === "Not on label" ? r.lightBlank : r.lightValue}>{l.value}</span>
-                {l.perServing && (
-                  <span className={r.lightServing}>
-                    {l.perServing} {servingWord}
-                  </span>
-                )}
-                <span className={r.lightBand}>{l.band.word}</span>
-              </li>
-            ))}
-          </ul>
+          <LightTiles lights={lights} servingWord={servingWord} />
         </>
       )}
       {/* The whole label, one tap away: the tiles above carry what most people came for. */}
       <details className={r.fold}>
         <summary>Full nutrition label{serving ? ", with amounts per serving" : ""}</summary>
         <div className={r.foldBody}>
+          <LabelBody product={product} rules={rules} rated={rated} />
+        </div>
+      </details>
+    </section>
+  );
+}
+
+function LabelBody({ product, rules, rated }: { product: LabelProduct; rules?: RulesConfig; rated: boolean }) {
+  const { unit, lines, serving, lights, smallPrint } = nutritionParts(product, rules);
+  return (
+    <>
       <table className={s.labelTable}>
         <thead>
           <tr>
@@ -308,9 +386,7 @@ export function NutritionPanel({ product, generalText, rules, rated = true }: { 
               {n}
             </p>
           ))}
-        </div>
-      </details>
-    </section>
+    </>
   );
 }
 
@@ -321,6 +397,39 @@ export function IngredientsPanel({ product, needs, chips, rules }: { product: Pr
       <h2 id="ingredients" className={s.cardTitle}>
         Ingredients
       </h2>
+      <IngredientsBody product={product} list={list} />
+    </section>
+  );
+}
+
+/**
+ * The ingredients as a row of the result page. Open by itself when there is something to act on:
+ * an ingredient that conflicts, a trace warning (`warn`), or no list at all.
+ */
+export function IngredientsRow({ product, chips, warn = false }: { product: Product; chips: IngredientChip[]; warn?: boolean }) {
+  const hits = conflictNames(chips);
+  const missing = chips.length === 0;
+  const fact = missing ? "Not on record: read the pack" : hits.length ? `Conflicts: ${hits.slice(0, 3).join(", ")}${hits.length > 3 ? ` and ${hits.length - 3} more` : ""}` : `${chips.length} listed`;
+  return (
+    <ResultRow title="Ingredients" fact={fact} alert={missing || hits.length > 0} open={missing || hits.length > 0 || warn}>
+      <IngredientsBody product={product} list={chips} />
+    </ResultRow>
+  );
+}
+
+/** The part of an ingredient that conflicts, marked where it stands. */
+function Conflict({ children }: { children: React.ReactNode }) {
+  return (
+    <mark className={r.conflict}>
+      {children}
+      <span className="visually-hidden"> (conflicts with your profile)</span>
+    </mark>
+  );
+}
+
+function IngredientsBody({ product, list }: { product: Product; list: IngredientChip[] }) {
+  return (
+    <>
       {/* Task list after Retest 4, A3: restored products without a list say what to do. */}
       {list.length === 0 && (
         <p className={s.lead}>
@@ -328,12 +437,21 @@ export function IngredientsPanel({ product, needs, chips, rules }: { product: Pr
         </p>
       )}
       <ul className={s.chips}>
-        {list.map((c, i) => (
-          <li key={`${i}-${c.name}`} className={c.conflict ? s.chipConflict : s.chip}>
-            {c.name}
-            {c.conflict && <span className="visually-hidden"> (conflicts with your profile)</span>}
-          </li>
-        ))}
+        {list.map((c, i) => {
+          // A long ingredient made of others reads as a name over its parts, not as one big pill.
+          const v = compoundView(c);
+          return v ? (
+            <li key={`${i}-${c.name}`} className={r.compound}>
+              <strong>{v.conflict ? <Conflict>{v.name}</Conflict> : v.name}</strong>
+              <span>{v.pieces.map((p, n) => (p.conflict ? <Conflict key={n}>{p.text}</Conflict> : p.text))}</span>
+            </li>
+          ) : (
+            <li key={`${i}-${c.name}`} className={c.conflict ? s.chipConflict : s.chip}>
+              {tidy(c.name, true)}
+              {c.conflict && <span className="visually-hidden"> (conflicts with your profile)</span>}
+            </li>
+          );
+        })}
       </ul>
       {oilTypes(product).length > 0 && (
         <p className={s.note}>
@@ -343,7 +461,7 @@ export function IngredientsPanel({ product, needs, chips, rules }: { product: Pr
       {/* Allergy wording is read, not skimmed: body size, not small print. */}
       {product.allergyAdvice && <p className={r.advice}>{product.allergyAdvice}</p>}
       {product.mayContain && <p className={r.advice}>{product.mayContain}</p>}
-    </section>
+    </>
   );
 }
 
@@ -355,9 +473,6 @@ export function IngredientsPanel({ product, needs, chips, rules }: { product: Pr
  * country of manufacture, marks on the pack and where it is sold.
  */
 export function ProductFacts({ product }: { product: CatalogueProduct }) {
-  const t = trustOf(product);
-  const checked = product.lastCheckedAt ? new Date(product.lastCheckedAt) : null;
-  const sold = product.countries ?? [];
   return (
     <details className={`${s.card} ${r.sized} ${r.fold} ${r.foldCard}`}>
       <summary>
@@ -366,6 +481,18 @@ export function ProductFacts({ product }: { product: CatalogueProduct }) {
         </h2>
       </summary>
       <div className={r.foldBody}>
+        <ProductFactsBody product={product} />
+      </div>
+    </details>
+  );
+}
+
+export function ProductFactsBody({ product }: { product: CatalogueProduct }) {
+  const t = trustOf(product);
+  const checked = product.lastCheckedAt ? new Date(product.lastCheckedAt) : null;
+  const sold = product.countries ?? [];
+  return (
+    <>
       <p className={s.note}>{TRUST_EXPLAINED[t]}</p>
       <dl className={r.facts}>
         <div className={r.fact}>
@@ -412,8 +539,7 @@ export function ProductFacts({ product }: { product: CatalogueProduct }) {
         </div>
       </dl>
       <p className={s.note}>Label changed or something wrong? Use &quot;Report a problem&quot;: reports go to a reviewer.</p>
-      </div>
-    </details>
+    </>
   );
 }
 

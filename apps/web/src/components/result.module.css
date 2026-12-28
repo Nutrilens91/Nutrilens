@@ -810,3 +810,420 @@
   flex: 1;
   min-width: 0;
 }
+
+/* ---------- Result page layout, 2026-12-28 (result-view.tsx) ----------
+   Two real columns on a wide screen. On a phone the columns dissolve and the blocks interleave:
+   verdict, nutrition, options and advice, then the rows. */
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.resultMain,
+.resultSide {
+  display: contents;
+}
+.first,
+.second,
+.third,
+.fourth {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.first {
+  order: 1;
+}
+.second {
+  order: 2;
+}
+.third {
+  order: 3;
+}
+.fourth {
+  order: 4;
+}
+.third:empty {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .result {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 24px;
+    align-items: start;
+  }
+  .resultMain,
+  .resultSide {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+}
+
+/* The verdict card. */
+.dayHeadline {
+  font-size: 25px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.scoreSmall {
+  flex: none;
+  max-width: 40%;
+  text-align: right;
+}
+.scoreSmall > span:first-child:not(:last-child) {
+  font-size: 32px;
+}
+.scoreWord {
+  font-size: 15px;
+  font-weight: 700;
+}
+.marks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--nl-ink);
+}
+.marks:empty {
+  display: none;
+}
+.marks > li {
+  display: flex;
+  gap: 10px;
+}
+.marks > li > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.markGood,
+.markWarn {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--nl-on-accent);
+  background: var(--nl-sage-600);
+}
+.markWarn {
+  background: var(--nl-amber-ink);
+}
+.verdictFoot {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+/* A message from elsewhere (the AI, the web) inside the verdict card, on its own ground. */
+.inset {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: var(--nl-radius);
+  border: 1px solid var(--nl-amber-line);
+  background: var(--nl-surface);
+  color: var(--nl-ink);
+}
+.insetBad {
+  border: 2px solid var(--nl-danger);
+}
+.hardStop {
+  gap: 14px;
+  border-radius: 22px;
+}
+.hardStop .marks {
+  padding: 0;
+}
+.hardStop .marks,
+.hardStop :global([role="status"]) {
+  color: var(--nl-on-accent);
+}
+.hardStop .markGood,
+.hardStop .markWarn {
+  background: var(--nl-on-accent);
+  color: var(--nl-danger);
+}
+.hardStop .inset a {
+  color: inherit;
+}
+.hardStop .nextStep :is(a, button) {
+  border: 1px solid var(--nl-on-accent);
+  background: var(--nl-on-accent);
+  color: var(--nl-danger);
+  box-shadow: none;
+  text-decoration: none;
+}
+.hardStop .nextStep button {
+  background: transparent;
+  color: var(--nl-on-accent);
+}
+
+/* The rows: a title over its key fact, opening on a tap. */
+.rowsCard {
+  gap: 0;
+  padding: 4px 18px;
+}
+.resultRow + .resultRow {
+  border-top: 1px solid rgba(31, 38, 29, 0.12);
+}
+.resultRow > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1px 12px;
+  min-height: 60px;
+  padding: 9px 0;
+}
+.resultRow > summary > h2 {
+  grid-column: 1;
+  font-family: var(--nl-font-body);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+.resultRow > summary::after {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.rowFact,
+.rowAlert {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--nl-muted);
+  overflow-wrap: anywhere;
+}
+.rowAlert {
+  font-weight: 700;
+  color: var(--nl-danger);
+}
+.resultRow > .foldBody {
+  gap: 10px;
+  padding-bottom: 16px;
+  container-type: inline-size;
+}
+.resultRow[open] > summary {
+  margin-bottom: 0;
+}
+.cardHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* The five tiles two over three, so the card stays short. */
+.lightsShort {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.lightsShort > .light {
+  grid-column: span 3;
+}
+.lightsShort > .light:first-child:nth-last-child(5) ~ .light:nth-child(n + 3),
+.lightsShort > .light:first-child:nth-last-child(3),
+.lightsShort > .light:first-child:nth-last-child(3) ~ .light {
+  grid-column: span 2;
+}
+.lightsShort > .light:only-child {
+  grid-column: 1 / -1;
+}
+@container (min-width: 480px) {
+  .lightsShort {
+    display: flex;
+  }
+}
+
+.moreFold > summary {
+  font-size: 15px;
+  font-weight: 700;
+}
+.tipsRest {
+  counter-reset: tip 1;
+}
+
+.resultActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.resultActions :is(a, button) {
+  width: 100%;
+  padding-left: 10px;
+  padding-right: 10px;
+  text-align: center;
+}
+
+/* ---------- "Ask AI" (ask-float.tsx) ---------- */
+.askSpace {
+  height: 48px;
+}
+.askFab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--nl-nav-h) + env(safe-area-inset-bottom) + 14px);
+  z-index: 19;
+  min-height: 52px;
+  padding: 0 20px 0 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: var(--nl-radius-pill);
+  border: 2px solid var(--nl-surface);
+  background: var(--nl-sage-700);
+  color: var(--nl-on-accent);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 10px 24px -8px rgba(31, 38, 29, 0.6);
+}
+.askFab:hover {
+  color: var(--nl-on-accent);
+  background: var(--nl-sage-ink);
+}
+.askPanel {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 30;
+  width: 100%;
+  max-width: none;
+  height: min(82dvh, 720px);
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 22px 22px 0 0;
+  background: var(--nl-chip);
+  color: var(--nl-ink);
+  box-shadow: 0 -10px 40px -10px rgba(31, 38, 29, 0.5);
+}
+.askPanel[open] {
+  display: flex;
+  flex-direction: column;
+  animation: askIn var(--nl-dur-short) var(--nl-ease-out);
+}
+.askPanel::backdrop {
+  background: rgba(31, 38, 29, 0.45);
+}
+@keyframes askIn {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+:global(html):has(.askPanel:modal) {
+  overflow: hidden;
+}
+.askHead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 8px 10px 18px;
+  border-bottom: 1px solid var(--nl-line-2);
+}
+.askHead > div {
+  flex: 1;
+  min-width: 0;
+}
+.askHead h2 {
+  font-size: 20px;
+  line-height: 1.2;
+}
+.askHead p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--nl-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.askClose {
+  flex: none;
+  width: var(--nl-tap);
+  height: var(--nl-tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nl-ink);
+  cursor: pointer;
+}
+.askBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 18px calc(16px + env(safe-area-inset-bottom));
+}
+/* The question box stays in reach while the conversation scrolls. */
+.askBody .chatForm {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0;
+  background: var(--nl-chip);
+}
+.askBody .chatChip {
+  background: var(--nl-surface);
+  border: 1px solid var(--nl-sage-400);
+}
+@media (min-width: 960px) {
+  .askFab {
+    right: 28px;
+    bottom: 28px;
+  }
+  .askPanel {
+    inset: var(--nl-top-h) 0 0 auto;
+    width: 400px;
+    height: auto;
+    border-radius: 0;
+    border-left: 1px solid var(--nl-line-2);
+    box-shadow: -14px 0 40px -20px rgba(31, 38, 29, 0.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .askPanel[open] {
+    animation: none;
+  }
+}
+
+/* An ingredient made of others: its name over its parts, the conflicting one marked. */
+.compound {
+  flex: 1 1 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 14px;
+  border-radius: var(--nl-radius);
+  border: 1px solid rgba(31, 38, 29, 0.1);
+  background: rgba(255, 253, 248, 0.72);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.conflict {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--nl-red-bg);
+  color: var(--nl-red-ink);
+  font-weight: 700;
+  box-shadow: 0 0 0 1px var(--nl-red-line);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

@@ -1,5 +1,6 @@
 import type { CatalogueProduct } from "@/lib/catalogue-types";
 import { COMMISSION_NOTE, formatNaira, offersForProduct, type PublicOffer } from "@/server/offers";
+import { ResultRow } from "./result-row";
 import o from "./offers-slot.module.css";
 import s from "./ui.module.css";
 
@@ -12,9 +13,18 @@ import s from "./ui.module.css";
  * /go/[offerId], which follows only the stored partner URL (C4). Plain <a>, not <Link>, so
  * nothing prefetches it.
  */
-export async function OffersSlot({ product }: { product: CatalogueProduct }) {
+/** `row`: on the result page, one row of the reference list. */
+export async function OffersSlot({ product, row = false }: { product: CatalogueProduct; row?: boolean }) {
   const offers = await offersForProduct(product.id);
   if (!offers.length) return null;
+  // Cheapest first (offersForProduct).
+  if (row)
+    return (
+      <ResultRow title="Where to buy" fact={`From ${formatNaira(offers[0]!.priceKobo)}`}>
+        <p className={s.note}>Prices from partner shops, cheapest first. Choosing a shop doesn&apos;t change your result.</p>
+        <OfferList offers={offers} />
+      </ResultRow>
+    );
   return (
     <section className={s.card} aria-labelledby="offers-title">
       <h2 id="offers-title" className={s.cardTitle}>

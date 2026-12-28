@@ -19,6 +19,8 @@ import {
   type RulesConfig,
 } from "@nutrilens/rules";
 import type { Tone } from "@nutrilens/ui";
+import type { IngredientChip } from "./catalogue-types";
+import { conflictParts } from "./ingredient-view";
 
 export function toneForAssessment(a: Assessment): Tone {
   if (a.status === "not_suitable") return "bad";
@@ -169,7 +171,9 @@ export function labelLines(input: Product, rules: RulesConfig = DEFAULT_RULES): 
  * cholesterol patients ask). Most specific first, so "palm kernel oil" isn't also "palm oil".
  */
 const OIL_TYPES: readonly [RegExp, string][] = [
-  [/partially hydrogenated|vanaspati/i, "partially hydrogenated oil (trans fat)"],
+  [/partially hydrogenated(?: vegetable (?:oil|fat)s?)?|vanaspati/i, "partially hydrogenated oil (trans fat)"],
+  // One fat, not "hydrogenated fat" and "vegetable oil" as well.
+  [/\bhydrogenated vegetable (?:oil|fat)s?/i, "hydrogenated vegetable oil"],
   [/\bhydrogenated\b|shortening/i, "hydrogenated fat"],
   [/palm kernel/i, "palm kernel oil"],
   [/palm olein|palm oil|palm fat|\bpalm\b/i, "palm oil"],
@@ -196,8 +200,8 @@ export function oilTypes(p: Pick<Product, "ingredients">): string[] {
   return found;
 }
 
-export function ingredientChips(p: Product, needs: HealthNeeds, rules: RulesConfig = DEFAULT_RULES) {
-  return p.ingredients.map((name) => ({ name, conflict: ingredientConflicts(name, needs, rules) }));
+export function ingredientChips(p: Product, needs: HealthNeeds, rules: RulesConfig = DEFAULT_RULES): IngredientChip[] {
+  return p.ingredients.map((name) => (ingredientConflicts(name, needs, rules) ? { name, conflict: true, parts: conflictParts(name, needs, rules) } : { name, conflict: false }));
 }
 
 export { matchLabel, generalLabel };
