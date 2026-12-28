@@ -23,8 +23,8 @@ import type { Session } from "./session";
  *   review, Not rated, Not suitable) and the person's profile has something to watch for, so the
  *   advice is a guide to the pack in their hand (owner's decision, 2026-12-26).
  * - "offer": everything but the tick. The page says what turning it on would send.
- * - "off": the adviser isn't configured, or there is no day verdict and nothing on the profile to
- *   write a pack guide from.
+ * - "off": the adviser isn't configured (`ask` is then false), or there is no day verdict and
+ *   nothing on the profile to write a pack guide from.
  */
 export type ResultAdvice = ({ state: "on"; mode: "day" | "pack"; advice: Promise<Advice | null>; input: AdviceInput } | { state: "offer" } | { state: "off" }) & {
   /** "Ask about this product" is offered: the adviser is configured and the person ticked the box, whatever the rating. */
@@ -48,8 +48,8 @@ export async function resultAdvice(
   if (!adviserOn()) return { state: "off", ask: false };
   const consent = await myAiConsent(session);
   const day = advisable(args.snap, args.ctx);
-  if (!day && !hasRestrictions(args.needs)) return { state: "off", ask: consent };
   if (!consent) return { state: "offer", ask: false };
+  if (!day && !hasRestrictions(args.needs)) return { state: "off", ask: true };
   const input = adviceInput({ snap: args.snap, ctx: day ? args.ctx : null, needs: args.needs, who: args.who, week: weekReport(args.recent, args.needs, args.now) });
   const write = day ? adviseResult : advisePack;
   const advice = args.research ? args.research.then((r) => write(withOnline(input, r))) : write(input);

@@ -5,6 +5,8 @@ import { aboutPerson } from "@/lib/about-person";
 import type { CatalogueProduct } from "@/lib/catalogue-types";
 import { estimateRating, estimateSource, webWarnings, type Estimate, type Research, type Typical } from "@/lib/estimate";
 import { unlistedByName } from "@/server/estimates";
+import { ResultRow } from "./result-row";
+import r from "./result.module.css";
 import s from "./ui.module.css";
 
 /**
@@ -18,6 +20,8 @@ interface Common {
   rules: RulesConfig;
   /** The first name of the person this is for; null for the account holder. */
   who?: string | null;
+  /** What the result page adds to the end of the card: its next steps and small print. */
+  footer?: React.ReactNode;
 }
 
 function Sources({ research }: { research: Research }) {
@@ -59,7 +63,7 @@ function Notice({ research }: { research: Research }) {
   );
 }
 
-export function EstimateCard({ estimate: e, typical, research, who, searching = false }: { estimate: Estimate; typical: Typical | null; research: Research | null; who?: string | null; searching?: boolean }) {
+export function EstimateCard({ estimate: e, typical, research, who, searching = false, footer }: { estimate: Estimate; typical: Typical | null; research: Research | null; who?: string | null; searching?: boolean; footer?: React.ReactNode }) {
   const reasons = who ? e.reasons.map((t) => aboutPerson(t, who)) : e.reasons;
   return (
     <section className={`${s.status} ${s[e.tone]}`} aria-labelledby="estimate-verdict" data-estimate={e.label}>
@@ -95,7 +99,6 @@ export function EstimateCard({ estimate: e, typical, research, who, searching = 
       {research?.found && (
         <>
           <Notice research={research} />
-          {research.about && <p>{research.about}</p>}
           {(research.ingredientsText || research.contains) && (
             <details>
               <summary>{research.basis === "product" ? "Ingredients found online" : "Usual ingredients of products like this"}</summary>
@@ -104,16 +107,23 @@ export function EstimateCard({ estimate: e, typical, research, who, searching = 
               {research.mayContain && <p>May contain: {research.mayContain}</p>}
             </details>
           )}
-          <Sources research={research} />
+          <details className={r.fold}>
+            <summary>What we found online</summary>
+            <div className={r.foldBody}>
+              {research.about && <p>{research.about}</p>}
+              <Sources research={research} />
+            </div>
+          </details>
         </>
       )}
+      {footer}
     </section>
   );
 }
 
 /** The estimated rating of a product whose record is too thin to rate. */
 export function ProductEstimate({ product, base, typical, research, ...c }: Common & { product: CatalogueProduct; base: Assessment; typical: Typical | null; research: Promise<Research | null> | null }) {
-  const now = <EstimateCard estimate={estimateRating(product, base, c.needs, c.rules, null, typical)} typical={typical} research={null} who={c.who} searching={!!research} />;
+  const now = <EstimateCard estimate={estimateRating(product, base, c.needs, c.rules, null, typical)} typical={typical} research={null} who={c.who} searching={!!research} footer={c.footer} />;
   if (!research) return now;
   return (
     <Suspense fallback={now}>
@@ -122,9 +132,9 @@ export function ProductEstimate({ product, base, typical, research, ...c }: Comm
   );
 }
 
-async function WithResearch({ product, base, typical, research, needs, rules, who }: Common & { product: CatalogueProduct; base: Assessment; typical: Typical | null; research: Promise<Research | null> }) {
-  const r = await research;
-  return <EstimateCard estimate={estimateRating(product, base, needs, rules, r, typical)} typical={typical} research={r} who={who} />;
+async function WithResearch({ product, base, typical, research, needs, rules, who, footer }: Common & { product: CatalogueProduct; base: Assessment; typical: Typical | null; research: Promise<Research | null> }) {
+  const found = await research;
+  return <EstimateCard estimate={estimateRating(product, base, needs, rules, found, typical)} typical={typical} research={found} who={who} footer={footer} />;
 }
 
 /** The estimated rating of a product NutriLens has no record of, by its name or its barcode. */
@@ -168,30 +178,33 @@ async function UnlistedFound({ name, research, needs, rules, who }: Common & { n
   );
 }
 
-/** For a product that has a rating: what the web adds to it. Only ever a warning or background; the rating stays. */
-export function WebCheck({ product, base, research, ...c }: Common & { product: CatalogueProduct; base: Assessment; research: Promise<Research | null> }) {
+type WebProps = Common & { product: CatalogueProduct; base: Assessment; research: Promise<Research | null> };
+
+/**
+ * For a product that has a rating, what the web adds to it: only ever a warning or background; the
+ * rating stays. The warnings sit inside the verdict card and are never folded.
+ */
+export function WebAlert(props: WebProps) {
   return (
     <Suspense
       fallback={
         <p className={s.note} role="status">
-          Checking the web for the latest on this product…
+          Checking the web for warnings about this product…
         </p>
       }
     >
-      <WebFound product={product} base={base} research={research} {...c} />
+      <WebWarnings {...props} />
     </Suspense>
   );
 }
 
-async function WebFound({ product, base, research, needs, rules, who }: Common & { product: CatalogueProduct; base: Assessment; research: Promise<Research | null> }) {
-  const r = await research;
-  if (!r?.found || r.basis !== "product") return null;
-  const warnings = webWarnings(product, base, needs, rules, r).map((t) => (who ? aboutPerson(t, who) : t));
+async function WebWarnings({ product, base, research, needs, rules, who }: WebProps) {
+  const found = await research;
+  if (!found?.found || found.basis !== "product") return null;
+  const warnings = webWarnings(product, base, needs, rules, found).map((t) => (who ? aboutPerson(t, who) : t));
+  if (!warnings.length && !found.notice) return null;
   return (
-    <section className={s.card} aria-labelledby="web-check">
-      <h2 id="web-check" className={s.cardTitle}>
-        Latest from the web
-      </h2>
+    <div className={r.inset}>
       {warnings.length > 0 && (
         <div role="alert">
           <p>
@@ -204,9 +217,27 @@ async function WebFound({ product, base, research, needs, rules, who }: Common &
           </ul>
         </div>
       )}
-      <Notice research={r} />
-      {r.about && <p>{r.about}</p>}
-      <Sources research={r} />
-    </section>
+      <Notice research={found} />
+    </div>
+  );
+}
+
+/** The background and its sources, as a row of the result page. Nothing until (and unless) there is some. */
+export function WebRow({ research }: { research: Promise<Research | null> }) {
+  return (
+    <Suspense fallback={null}>
+      <WebBackground research={research} />
+    </Suspense>
+  );
+}
+
+async function WebBackground({ research }: { research: Promise<Research | null> }) {
+  const found = await research;
+  if (!found?.found || found.basis !== "product") return null;
+  return (
+    <ResultRow title="Latest from the web" fact="What we found, and the pages used">
+      {found.about && <p>{found.about}</p>}
+      <Sources research={found} />
+    </ResultRow>
   );
 }

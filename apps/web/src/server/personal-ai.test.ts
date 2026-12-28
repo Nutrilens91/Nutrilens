@@ -185,6 +185,9 @@ describe("advice written for a person", () => {
     expect(ra.hasRestrictions(none)).toBe(false);
     expect(ra.hasRestrictions({ ...none, customAvoid: ["okra"] })).toBe(true);
     expect(await ra.resultAdvice(t, { snap, ctx: null, needs: none, who: null, recent: [] })).toEqual({ state: "off", ask: true });
+    // Without the tick it is offered to them too: the result's "Ask AI" button then says how to turn it on.
+    const u = await person("nothing-off@example.com", { ai: false });
+    expect(await ra.resultAdvice(u, { snap, ctx: null, needs: none, who: null, recent: [] })).toEqual({ state: "offer", ask: false });
   });
 });
 

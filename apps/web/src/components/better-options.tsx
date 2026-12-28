@@ -6,10 +6,14 @@ import { OptionWhy } from "./ai-advice";
 import { CompareLink } from "./compare-link";
 import { OptionOffers } from "./offers-slot";
 import { ResultThumb } from "./product-panels";
+import { ResultRow } from "./result-row";
 import r from "./result.module.css";
 import s from "./ui.module.css";
 
 type Option = OptionBrief;
+
+/** How many options show before "See all": enough to choose from without pushing the page down. */
+const FIRST = 2;
 
 /**
  * Why nothing is offered, said plainly ({c} is the category, lower case). Results stored
@@ -45,7 +49,7 @@ export function optionCount(snap: ResultSnapshot): number {
 /**
  * `show`: "options" for the alternatives (high on the page), "tips" for what to look for and the
  * shopping tips, which go below the nutrition table so it stays near the top on a phone
- * (Retest 1 N10). Without it, both.
+ * (Retest 1 N10), as rows of the reference list. Without it, both.
  *
  * `impressionId`: set only on a stored result of someone who opted in to recommendation events
  * (docs/recommender.md). It rides on the links of the options (not near matches or swaps), so the
@@ -120,12 +124,65 @@ export function BetterOptions({ snap, show, impressionId, why, who }: { snap: Re
 
   if (!options) {
     if (!lookFor.length && !advice.length) return null;
-    return (
-      <section className={s.stack} aria-label="What to look for">
-        {tipBlocks(true)}
-      </section>
-    );
+    return tipBlocks(true);
   }
+
+  // One group after another: checked against the pack, not checked yet, water, then near misses.
+  // The first two options show; the rest of that group and the other groups open on a tap.
+  const groups: { key: string; head: React.ReactNode; items: Option[]; checked: boolean | "own"; imp?: string }[] = [
+    {
+      key: "verified",
+      head: (
+        <p className={s.note}>
+          {say("Same category, checked against the pack by NutriLens, and they pass every check for your profile")} (each condition&apos;s
+          limits, allergies and &quot;may contain&quot;). Ranked by match score only, never by commission.
+        </p>
+      ),
+      items: verified,
+      checked: true,
+      imp: impressionId,
+    },
+    {
+      key: "unverified",
+      head: (
+        <p className={r.advice}>
+          {verified.length ? "More to consider: these" : "These"} {say("look better for you")} from the information we have, but NutriLens
+          staff haven&apos;t checked them against the pack yet.{" "}
+          <strong>Read the pack&apos;s ingredients and allergy advice before you buy.</strong>
+        </p>
+      ),
+      items: unverified,
+      checked: false,
+      imp: impressionId,
+    },
+    {
+      key: "swaps",
+      head: (
+        <>
+          <h3 className={s.cardTitle}>Swap it for water</h3>
+          <p className={s.note}>{say("The best swap for a sugary drink: no sugar and no calories. These pass every check for your profile.")}</p>
+        </>
+      ),
+      items: swaps,
+      checked: "own" as const,
+    },
+    {
+      key: "near",
+      head: (
+        <>
+          <h3 className={s.cardTitle}>Better, but not a perfect match</h3>
+          <p className={r.advice}>
+            {say("Same category and better for you than this one, but each misses at least one check for your profile; the reason is on each.")}{" "}
+            {say("None of them fails your allergy or")} &quot;may contain&quot; checks. <strong>Read the pack before you buy.</strong>
+          </p>
+        </>
+      ),
+      items: none ? near : [],
+      checked: "own" as const,
+    },
+  ].filter((g) => g.items.length > 0);
+  const [top, ...others] = groups;
+  const total = groups.reduce((n, g) => n + g.items.length, 0);
 
   return (
     <section className={s.stack} aria-labelledby="alts">
@@ -133,37 +190,6 @@ export function BetterOptions({ snap, show, impressionId, why, who }: { snap: Re
         {/* Counts every card below, water swaps included: the same number as the step under the verdict. */}
         {none ? heading : `${heading} (${verified.length + unverified.length + swaps.length})`}
       </h2>
-
-      {verified.length > 0 && (
-        <>
-          <p className={s.note}>
-            {say("Same category, checked against the pack by NutriLens, and they pass every check for your profile")} (each condition&apos;s
-            limits, allergies and &quot;may contain&quot;). Ranked by match score only, never by commission.
-          </p>
-          {list(verified, true, impressionId)}
-        </>
-      )}
-
-      {unverified.length > 0 && (
-        <>
-          <p className={r.advice}>
-            {verified.length ? "More to consider: these" : "These"} {say("look better for you")} from the information we have, but NutriLens
-            staff haven&apos;t checked them against the pack yet.{" "}
-            <strong>Read the pack&apos;s ingredients and allergy advice before you buy.</strong>
-          </p>
-          {list(unverified, false, impressionId)}
-        </>
-      )}
-
-      {swaps.length > 0 && (
-        <>
-          <h3 className={s.cardTitle}>Swap it for water</h3>
-          <p className={s.note}>
-            {say("The best swap for a sugary drink: no sugar and no calories. These pass every check for your profile.")}
-          </p>
-          {list(swaps, "own")}
-        </>
-      )}
 
       {none && (
         <div className={s.card}>
@@ -181,14 +207,24 @@ export function BetterOptions({ snap, show, impressionId, why, who }: { snap: Re
         </div>
       )}
 
-      {none && near.length > 0 && (
+      {top && (
         <>
-          <h3 className={s.cardTitle}>Better, but not a perfect match</h3>
-          <p className={r.advice}>
-            {say("Same category and better for you than this one, but each misses at least one check for your profile; the reason is on each.")}{" "}
-            {say("None of them fails your allergy or")} &quot;may contain&quot; checks. <strong>Read the pack before you buy.</strong>
-          </p>
-          {list(near, "own")}
+          {top.head}
+          {list(top.items.slice(0, FIRST), top.checked, top.imp)}
+          {total > Math.min(FIRST, top.items.length) && (
+            <details className={`${r.fold} ${r.moreFold}`}>
+              <summary>See all {total} options</summary>
+              <div className={s.stack}>
+                {top.items.length > FIRST && list(top.items.slice(FIRST), top.checked, top.imp)}
+                {others.map((g) => (
+                  <div key={g.key} className={s.stack}>
+                    {g.head}
+                    {list(g.items, g.checked, g.imp)}
+                  </div>
+                ))}
+              </div>
+            </details>
+          )}
         </>
       )}
 
@@ -198,14 +234,11 @@ export function BetterOptions({ snap, show, impressionId, why, who }: { snap: Re
 
   /** `folded`: below the nutrition, where the tips are reference reading, each opens on a tap. */
   function tipBlocks(folded = false) {
-    const block = (title: string, body: React.ReactNode) =>
+    const block = (title: string, fact: string, body: React.ReactNode) =>
       folded ? (
-        <details className={`${s.card} ${r.fold} ${r.foldCard}`}>
-          <summary>
-            <h3 className={s.cardTitle}>{title}</h3>
-          </summary>
-          <div className={r.foldBody}>{body}</div>
-        </details>
+        <ResultRow title={title} fact={fact}>
+          {body}
+        </ResultRow>
       ) : (
         <div className={s.card}>
           <h3 className={s.cardTitle}>{title}</h3>
@@ -217,6 +250,7 @@ export function BetterOptions({ snap, show, impressionId, why, who }: { snap: Re
         {lookFor.length > 0 &&
           block(
             "What to look for instead",
+            "The levels to check on the label",
             <>
               <ul className={s.evidence}>
                 {lookFor.map((t) => (
@@ -229,6 +263,7 @@ export function BetterOptions({ snap, show, impressionId, why, who }: { snap: Re
         {advice.length > 0 &&
           block(
             say("Shopping tips for your needs"),
+            advice.map((x) => x.title).join(", "),
             <>
               {advice.map((x) => (
                 <div key={x.id}>

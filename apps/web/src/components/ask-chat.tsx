@@ -126,7 +126,7 @@ export function AskChat({
   const list = new Intl.ListFormat("en", { type: "disjunction" });
   return (
     <div className={r.chat}>
-      <details className={r.fold} open={packOpen}>
+      <details className={r.fold} open={packOpen} data-pack-box>
         <summary>{pack ? "Change what the pack says" : `Tell me what ${who ? `${who}'s` : "your"} pack says`}</summary>
         <form className={r.packBox} onSubmit={submitPack}>
           <label htmlFor={`${uid}-pack`}>

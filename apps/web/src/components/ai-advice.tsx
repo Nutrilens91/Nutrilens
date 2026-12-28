@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { AskOpener } from "./ask-float";
 import type { Advice } from "@/server/ai-advice";
 import r from "./result.module.css";
 import s from "./ui.module.css";
@@ -12,8 +13,11 @@ import s from "./ui.module.css";
  * mode "pack": the rules gave no day verdict (or NutriLens has no record of the product), so the
  * advice is what to avoid and what to read on the pack, with a way to say what the pack says
  * (`tellHref`: the Ask page with its pack box open).
+ *
+ * `brief`: the result page. The first tip shows and the rest open on a tap; what to avoid is
+ * never folded.
  */
-export function AdviceSection({ advice, who, mode = "day", tellHref }: { advice: Promise<Advice | null>; who: string | null; mode?: "day" | "pack"; tellHref?: string }) {
+export function AdviceSection({ advice, who, mode = "day", tellHref, brief = false }: { advice: Promise<Advice | null>; who: string | null; mode?: "day" | "pack"; tellHref?: string; brief?: boolean }) {
   return (
     <section id="advice" className={s.card} aria-labelledby="advice-h">
       <h2 id="advice-h" className={s.cardTitle}>
@@ -26,14 +30,14 @@ export function AdviceSection({ advice, who, mode = "day", tellHref }: { advice:
           </p>
         }
       >
-        <Tips advice={advice} who={who} tellHref={tellHref} />
+        <Tips advice={advice} who={who} tellHref={tellHref} brief={brief} />
       </Suspense>
     </section>
   );
 }
 
-const TipList = ({ items }: { items: Advice["tips"] }) => (
-  <ol className={r.tips}>
+const TipList = ({ items, start }: { items: Advice["tips"]; start?: 2 }) => (
+  <ol className={start ? `${r.tips} ${r.tipsRest}` : r.tips} start={start}>
     {items.map((t) => (
       <li key={t.title}>
         <span>
@@ -44,7 +48,18 @@ const TipList = ({ items }: { items: Advice["tips"] }) => (
   </ol>
 );
 
-async function Tips({ advice, who, tellHref }: { advice: Promise<Advice | null>; who: string | null; tellHref?: string }) {
+/** `children` behind "n more tips" when `brief`; in place otherwise. */
+const More = ({ brief, label, children }: { brief: boolean; label: string; children: React.ReactNode }) =>
+  brief ? (
+    <details className={r.fold}>
+      <summary>{label}</summary>
+      <div className={r.foldBody}>{children}</div>
+    </details>
+  ) : (
+    <>{children}</>
+  );
+
+async function Tips({ advice, who, tellHref, brief }: { advice: Promise<Advice | null>; who: string | null; tellHref?: string; brief: boolean }) {
   const a = await advice;
   if (!a || (!a.tips.length && !a.avoid.length)) return <p className={s.note}>Advice isn&apos;t available right now. The result above is complete without it.</p>;
   if (a.kind === "pack")
@@ -57,16 +72,18 @@ async function Tips({ advice, who, tellHref }: { advice: Promise<Advice | null>;
           </div>
         )}
         {a.tips.length > 0 && (
-          <div data-advice="check">
-            <h3 className={r.tipsHead}>What to read on the pack</h3>
-            <TipList items={a.tips} />
-          </div>
+          <More brief={brief && a.avoid.length > 0} label={`What to read on the pack (${a.tips.length})`}>
+            <div data-advice="check">
+              {!(brief && a.avoid.length > 0) && <h3 className={r.tipsHead}>What to read on the pack</h3>}
+              <TipList items={a.tips} />
+            </div>
+          </More>
         )}
         {tellHref && (
           <p>
-            <Link className={s.btn} href={tellHref} prefetch={false}>
+            <AskOpener className={s.btnSecondary} href={tellHref}>
               Tell me what the pack says
-            </Link>
+            </AskOpener>
           </p>
         )}
         <p className={s.note}>
@@ -76,17 +93,16 @@ async function Tips({ advice, who, tellHref }: { advice: Promise<Advice | null>;
         </p>
       </>
     );
+  const rest = brief ? a.tips.slice(1) : [];
   return (
     <>
-      <ol className={r.tips}>
-        {a.tips.map((t) => (
-          <li key={t.title}>
-            <span>
-              <strong>{t.title}</strong> {t.text}
-            </span>
-          </li>
-        ))}
-      </ol>
+      <TipList items={brief ? a.tips.slice(0, 1) : a.tips} />
+      {rest.length > 0 && (
+        <details className={r.fold}>
+          <summary>{rest.length === 1 ? "1 more tip" : `${rest.length} more tips`}</summary>
+          <TipList items={rest} start={2} />
+        </details>
+      )}
       {a.ingredients.length > 0 && (
         <details className={r.fold}>
           <summary>Ingredients you may not know ({a.ingredients.length})</summary>
@@ -114,7 +130,8 @@ async function Tips({ advice, who, tellHref }: { advice: Promise<Advice | null>;
 /**
  * "AI review": concerns the AI raised on top of the rules' verdict (owner's decision, 2026-12-24:
  * the rules decide and the AI may add caution). Straight under the verdict, and only when there
- * is one. It can add a caution, never remove one or upgrade a verdict.
+ * is one. It can add a caution, never remove one or upgrade a verdict. Sits inside the verdict card
+ * (2026-12-28), on its own ground so it reads on any tone, and is never folded.
  */
 export function AiReview({ advice, who }: { advice: Promise<Advice | null>; who?: string | null }) {
   return (
@@ -129,13 +146,10 @@ async function Review({ advice, who }: { advice: Promise<Advice | null>; who: st
   if (!concerns.length) return null;
   const avoid = concerns.some((c) => c.level === "avoid");
   return (
-    <section className={`${s.status} ${avoid ? s.bad : s.warn}`} aria-labelledby="ai-review" role="note">
-      <div>
-        <p className={s.statusKicker}>AI review</p>
-        <h2 id="ai-review" className={s.statusLabel}>
-          {avoid ? `This may not suit ${who ?? "you"}` : "Take care with this one"}
-        </h2>
-      </div>
+    <section className={`${r.inset} ${avoid ? r.insetBad : ""}`} aria-labelledby="ai-review" role="note">
+      <h3 id="ai-review" className={s.cardTitle}>
+        AI caution: {avoid ? `this may not suit ${who ?? "you"}` : "take care with this one"}
+      </h3>
       <ul className={s.evidence}>
         {concerns.map((c) => (
           <li key={c.about}>
@@ -143,7 +157,7 @@ async function Review({ advice, who }: { advice: Promise<Advice | null>; who: st
           </li>
         ))}
       </ul>
-      <p className={s.note}>The AI adds this on top of the result above. It can add a caution, never remove one. Check the pack.</p>
+      <p className={s.note}>Added by AI on top of the rules&apos; result. Check the pack.</p>
     </section>
   );
 }
@@ -160,24 +174,4 @@ export function OptionWhy({ advice, id }: { advice: Promise<Advice | null>; id: 
 async function Why({ advice, id }: { advice: Promise<Advice | null>; id: string }) {
   const text = (await advice)?.options[id];
   return text ? <p className={r.optionWhy}>{text}</p> : null;
-}
-
-/** The adviser is there but the person hasn't ticked the box: say what it is and what it would send. */
-export function AdviceOffer() {
-  return (
-    <section className={s.card} aria-labelledby="advice-offer">
-      <h2 id="advice-offer" className={s.cardTitle}>
-        Advice written for you
-      </h2>
-      <div className={r.explainAsk}>
-        <p className={s.note}>
-          What to do with this product today, and why each better option suits you, written by AI from your profile and food log. It is
-          off until you turn it on, because it sends your health needs to our AI provider.
-        </p>
-        <Link className={s.btnSecondary} href="/profile#privacy">
-          Turn on AI advice
-        </Link>
-      </div>
-    </section>
-  );
 }

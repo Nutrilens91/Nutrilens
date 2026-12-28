@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { AdviceOffer, AdviceSection } from "@/components/ai-advice";
-import { AskCard } from "@/components/ask-card";
+import { AdviceSection } from "@/components/ai-advice";
+import { AskFloat, AskOpener } from "@/components/ask-float";
 import { ExplainSection } from "@/components/ai-explanation";
 import { optionCount } from "@/components/better-options";
 import { SENSITIVITY_NAMES } from "@nutrilens/rules";
 import { PersonSwitch } from "@/components/person-switch";
 import { ResultView } from "@/components/result-view";
-import { ProductEstimate, WebCheck } from "@/components/estimate";
+import { ProductEstimate, WebAlert, WebRow } from "@/components/estimate";
 import { needsEstimate } from "@/lib/estimate";
 import { typicalFor } from "@/server/estimates";
 import { researchOn, researchProduct, targetOf } from "@/server/product-research";
@@ -16,7 +16,7 @@ import s from "@/components/ui.module.css";
 import { getProductById, isSaved, liveResult, needsOf, recordOptionEvent } from "@/server/dal";
 import { logsFromLastHours } from "@/server/food-tracking";
 import { dayContext } from "@/server/personal-context";
-import { MAX_QUESTION, suggestedQuestions } from "@/server/ask";
+import { MAX_PACK, MAX_QUESTION, suggestedQuestions } from "@/server/ask";
 import { resultAdvice } from "@/server/result-advice";
 import { explainInput } from "@/server/explain";
 import { getActiveRules } from "@/server/rules-store";
@@ -67,9 +67,7 @@ export default async function ResultPage({ params, searchParams }: Props) {
   const advice = await resultAdvice(session, { snap, ctx, needs: who.needs, who: who.who, recent, research });
   // No day verdict from the rules: the advice is a guide to the pack, and Ask starts from what the pack says.
   const packMode = advice.state === "on" && advice.mode === "pack";
-  const explainSection = (
-    <ExplainSection input={explainInput(snap.product, snap.assessment, snap.generalScore)} requested={explain} href={`${self}?explain=1${forQuery ? `&${forQuery}` : ""}#explain`} />
-  );
+  const tellHref = `/ask?product=${encodeURIComponent(snap.product.id)}${forQuery ? `&${forQuery}` : ""}&tell=1`;
 
   // With better options on offer, those are the main step; keeping this result is the second.
   const hasBetter = optionCount(snap) > 0;
@@ -80,36 +78,35 @@ export default async function ResultPage({ params, searchParams }: Props) {
       <ResultView
         snap={snap}
         live
-        estimate={estimated ? <ProductEstimate product={snap.product} base={snap.assessment} typical={typical} research={research ?? null} needs={who.needs} rules={rules} who={who.who} /> : undefined}
-        web={!estimated && research ? <WebCheck product={snap.product} base={snap.assessment} research={research} needs={who.needs} rules={rules} who={who.who} /> : undefined}
+        estimate={
+          estimated
+            ? (footer) => <ProductEstimate product={snap.product} base={snap.assessment} typical={typical} research={research ?? null} needs={who.needs} rules={rules} who={who.who} footer={footer} />
+            : undefined
+        }
+        // Too thin to rate: what the pack says is the way to a real check.
+        tell={
+          estimated && advice.ask ? (
+            <AskOpener className={s.btn} href={tellHref}>
+              Type what the pack says
+            </AskOpener>
+          ) : undefined
+        }
+        webAlert={!estimated && research ? <WebAlert product={snap.product} base={snap.assessment} research={research} needs={who.needs} rules={rules} who={who.who} /> : undefined}
+        webRow={!estimated && research ? <WebRow research={research} /> : undefined}
         rules={rules}
         day={ctx ? { ctx } : null}
         why={advice.state === "on" ? advice.advice : undefined}
-        ask={
-          advice.ask ? (
-            <AskCard
-              target={{ product: snap.product.id, for: who.personId ?? undefined }}
-              suggestions={suggestedQuestions({ kind: snap.product.kind, who: who.who, others: who.people.filter((x) => x.id !== who.personId).map((x) => x.name), pack: packMode })}
-              maxLength={MAX_QUESTION}
-              pack={packMode}
-            />
-          ) : undefined
-        }
         checkedFor={[...who.needs.sensitivities.map((x) => SENSITIVITY_NAMES[x] ?? x), ...(who.needs.customAvoid ?? [])]}
         who={who.who}
         forPerson={<PersonSwitch base={self} people={who.people} current={who.personId} />}
-        // Advice written for them replaces the on-request explanation; without the tick, both are offered.
-        explain={
+        advice={
           advice.state === "on" ? (
-            <AdviceSection advice={advice.advice} who={who.who} mode={advice.mode} tellHref={packMode ? `/ask?product=${encodeURIComponent(snap.product.id)}${forQuery ? `&${forQuery}` : ""}&tell=1` : undefined} />
-          ) : (
-            <>
-              {advice.state === "offer" && <AdviceOffer />}
-              {explainSection}
-            </>
-          )
+            <AdviceSection advice={advice.advice} who={who.who} mode={advice.mode} tellHref={packMode && !estimated ? tellHref : undefined} brief />
+          ) : undefined
         }
-        actions={<SaveButton productId={snap.product.id} saved={saved} next={`/result/${snap.product.id}`} />}
+        // Advice written for them replaces the on-request explanation.
+        explain={advice.state === "on" ? undefined : <ExplainSection input={explainInput(snap.product, snap.assessment, snap.generalScore)} requested={explain} href={`${self}?explain=1${forQuery ? `&${forQuery}` : ""}#explain`} row />}
+        save={<SaveButton productId={snap.product.id} saved={saved} next={`/result/${snap.product.id}`} />}
         // Keeps the result in History and opens its log panel (B2).
         nextStep={
           <form method="post" action="/api/scans" className={s.listForm}>
@@ -124,6 +121,18 @@ export default async function ResultPage({ params, searchParams }: Props) {
         }
       />
       {(session.role === "admin" || session.role === "reviewer") && <StaffProductLinks productId={snap.product.id} />}
+      {(advice.ask || advice.state === "offer") && (
+        <AskFloat
+          on={advice.ask}
+          target={{ product: snap.product.id, for: who.personId ?? undefined }}
+          productName={snap.product.name}
+          suggestions={suggestedQuestions({ kind: snap.product.kind, who: who.who, others: who.people.filter((x) => x.id !== who.personId).map((x) => x.name), pack: packMode })}
+          maxLength={MAX_QUESTION}
+          maxPack={MAX_PACK}
+          pack={packMode}
+          who={who.who}
+        />
+      )}
     </div>
   );
 }
