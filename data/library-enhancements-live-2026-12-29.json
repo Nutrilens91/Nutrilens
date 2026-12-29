@@ -1,0 +1,3002 @@
+{
+ "list": "NutriLens product library, complete and enhanced working set",
+ "date": "2026-12-29",
+ "products": [
+  {
+   "no": 29,
+   "id": "fi-5060482954487",
+   "name": "McVities Hobnobs",
+   "categoryId": "biscuits",
+   "description": "Wheat and oat biscuit of the digestive type."
+  },
+  {
+   "no": 56,
+   "id": "fi-20159917",
+   "name": "Crownfield Corn Flakes",
+   "categoryId": "breakfast-cereals",
+   "description": "Toasted corn flakes eaten with milk."
+  },
+  {
+   "no": 57,
+   "id": "fi-4056489462859",
+   "name": "CROWNFIELD FRUIT & FIBRE",
+   "categoryId": "breakfast-cereals",
+   "description": "Wheat-flake cereal with dried fruit."
+  },
+  {
+   "no": 58,
+   "id": "fi-4056489903147",
+   "name": "CROWNFIELD HONEY GRANOLA",
+   "categoryId": "breakfast-cereals",
+   "description": "Granola: toasted oats with sweetener, nuts or fruit."
+  },
+  {
+   "no": 59,
+   "id": "fi-20719326",
+   "name": "CROWNFIELD RAISINS & ALMOND GRANOLA",
+   "categoryId": "breakfast-cereals",
+   "description": "Granola: toasted oats with sweetener, nuts or fruit."
+  },
+  {
+   "no": 60,
+   "id": "fi-6033000681492",
+   "name": "GOLDEN MORN GOLDEN MORN GRAINSMART 300 Gram",
+   "categoryId": "breakfast-cereals",
+   "manufacturer": "Nestlé",
+   "description": "Maize-and-soya instant cereal, a Nigerian breakfast staple."
+  },
+  {
+   "no": 74,
+   "id": "fi-6154000317485",
+   "name": "Kelloggs Corn Flakes",
+   "categoryId": "breakfast-cereals",
+   "manufacturer": "Kellogg Tolaram",
+   "description": "Toasted corn flakes eaten with milk."
+  },
+  {
+   "no": 75,
+   "id": "fi-6154000317850",
+   "name": "Kellogs Cornflakes 345g",
+   "categoryId": "breakfast-cereals",
+   "manufacturer": "Kellogg Tolaram",
+   "description": "Toasted corn flakes eaten with milk."
+  },
+  {
+   "no": 76,
+   "id": "fi-5059319036861",
+   "name": "Kellogs Crunchy Nut",
+   "categoryId": "breakfast-cereals",
+   "description": "Breakfast cereal, usually eaten with milk."
+  },
+  {
+   "no": 83,
+   "id": "fi-6009710723456",
+   "name": "Quaker Quick Cooking White OATS",
+   "categoryId": "breakfast-cereals",
+   "description": "Oat cereal, cooked or soaked into porridge."
+  },
+  {
+   "no": 157,
+   "id": "fi-6156000216843",
+   "name": "Dilish Guinea corn Pap with Tiger nut Milk",
+   "categoryId": "custard",
+   "description": "Pap (ogi/akamu) powder, cooked into a smooth porridge."
+  },
+  {
+   "no": 158,
+   "id": "fi-6156000216829",
+   "name": "Dilish Maize Pap Powder with Tigernut Milk",
+   "categoryId": "custard",
+   "description": "Pap (ogi/akamu) powder, cooked into a smooth porridge."
+  },
+  {
+   "no": 159,
+   "id": "fi-6156000216850",
+   "name": "Powder Millet Pap with Tiger nut milk 300grams",
+   "categoryId": "custard",
+   "description": "Pap (ogi/akamu) powder, cooked into a smooth porridge."
+  },
+  {
+   "no": 292,
+   "id": "fi-8852707200144",
+   "name": "GEISHA Mackerel in Tomato Sauce",
+   "categoryId": "canned-fish",
+   "description": "Canned oily fish, a good source of protein and omega-3 fats."
+  },
+  {
+   "no": 524,
+   "id": "fi-5000232904201",
+   "name": "Farrow's Giant Marrowfat Peas",
+   "categoryId": "canned-foods",
+   "description": "Canned vegetable, ready to heat and serve."
+  },
+  {
+   "no": 545,
+   "id": "fi-0070074580500",
+   "name": "PediaSure Grow & Gain Vanilla shake",
+   "categoryId": "milk",
+   "description": "Fortified milk drink for young children."
+  },
+  {
+   "no": 200,
+   "id": "fi-6151100051011",
+   "name": "CAPRI-SUN 200ML ORANGE FRUIT DRINK",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "manufacturer": "Chi Limited",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 202,
+   "id": "fi-6001240100011",
+   "name": "Ceres Apple Juice",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 210,
+   "id": "fi-5449000228512",
+   "name": "5alive Orange Fruit Drink Pulpy",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 534,
+   "id": "fi-6151100059857",
+   "name": "Happy Hour Orange Safari Fruit Flavoured Drink",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "manufacturer": "Chi Limited",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 535,
+   "id": "fi-8936225842908",
+   "name": "Basil Seed Health Drink",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 219,
+   "id": "fi-6161113670246",
+   "name": "Ribena Blackcurrant & Strawberry Fruit Drink",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 249,
+   "id": "fi-6008155019414",
+   "name": "Cowbell Instant Dairy Creamer",
+   "categoryId": "milk-powder",
+   "description": "Creamer powder for tea and coffee, usually based on vegetable fat rather than milk fat."
+  },
+  {
+   "no": 231,
+   "id": "off-4100290002657",
+   "name": "Arla",
+   "categoryId": "milk",
+   "description": "Liquid milk product."
+  },
+  {
+   "no": 235,
+   "id": "fi-5701215046375",
+   "name": "EMBORG Whipping Cream",
+   "categoryId": "milk",
+   "description": "Whipping cream, about a third fat."
+  },
+  {
+   "no": 238,
+   "id": "fi-0096619274857",
+   "name": "Kirkland Signature- ALMOND NON-DAIRY BEVERAGE UNSWEETENED",
+   "categoryId": "milk",
+   "description": "Almond-based milk alternative."
+  },
+  {
+   "no": 550,
+   "id": "fi-8851028000631",
+   "name": "Vitamilk drink",
+   "categoryId": "yoghurt-drinks",
+   "kindIfMoved": "drink",
+   "description": "Drinking yoghurt or flavoured milk drink."
+  },
+  {
+   "no": 121,
+   "id": "fi-6154000084455",
+   "name": "Activa Pure Vegetable Oil",
+   "categoryId": "cooking-oil",
+   "description": "Cooking oil for frying and stews; it is pure fat."
+  },
+  {
+   "no": 122,
+   "id": "fi-6976500370155",
+   "name": "AMQY Blended sesame oil",
+   "categoryId": "cooking-oil",
+   "description": "Cooking oil for frying and stews; it is pure fat."
+  },
+  {
+   "no": 125,
+   "id": "fi-6154000015404",
+   "name": "Devon King's Pure Vegetable Oil",
+   "categoryId": "cooking-oil",
+   "manufacturer": "PZ Wilmar",
+   "description": "Cooking oil for frying and stews; it is pure fat."
+  },
+  {
+   "no": 126,
+   "id": "fi-6154000016494",
+   "name": "Devon king's stick pack",
+   "categoryId": "cooking-oil",
+   "manufacturer": "PZ Wilmar",
+   "description": "Cooking oil for frying and stews; it is pure fat."
+  },
+  {
+   "no": 130,
+   "id": "fi-6154000014933",
+   "name": "Mamador 1.5lt vegetable Oil",
+   "categoryId": "cooking-oil",
+   "manufacturer": "PZ Wilmar",
+   "description": "Cooking oil for frying and stews; it is pure fat."
+  },
+  {
+   "no": 384,
+   "id": "fi-6154000060435",
+   "name": "Golden Penny Spread",
+   "categoryId": "spreads",
+   "manufacturer": "Flour Mills of Nigeria",
+   "description": "Margarine or fat spread made from vegetable oils."
+  },
+  {
+   "no": 392,
+   "id": "off-6156000211619",
+   "name": "Peanut Butter Creamy",
+   "categoryId": "spreads",
+   "manufacturer": "VIK Industries",
+   "description": "Peanut-based spread, rich in fat and protein."
+  },
+  {
+   "no": 175,
+   "id": "fi-6156000022505",
+   "name": "HONEY WELL SEMOLINA",
+   "categoryId": "flour",
+   "manufacturer": "Honeywell Flour Mills",
+   "description": "Semolina (semo) for making swallow."
+  },
+  {
+   "no": 178,
+   "id": "fi-0650655244825",
+   "name": "OLA-OLA Authentic Pounded Yam Flour (Iyan)",
+   "categoryId": "flour",
+   "description": "Pounded-yam flour for making swallow."
+  },
+  {
+   "no": 187,
+   "id": "fi-0089686130010",
+   "name": "Indomie Chicken Flavour Noodle",
+   "per100": true,
+   "categoryId": "instant-noodles",
+   "description": "Instant noodles with a seasoning sachet, cooked in a few minutes."
+  },
+  {
+   "no": 188,
+   "id": "fi-0089686130195",
+   "name": "Indomie Onion Chicken Flavour",
+   "per100": true,
+   "categoryId": "instant-noodles",
+   "description": "Instant noodles with a seasoning sachet, cooked in a few minutes."
+  },
+  {
+   "no": 189,
+   "id": "fi-0089686130386",
+   "name": "Indomie Oriental Fried Noodles",
+   "per100": true,
+   "categoryId": "instant-noodles",
+   "description": "Instant noodles with a seasoning sachet, cooked in a few minutes."
+  },
+  {
+   "no": 193,
+   "id": "fi-6154000095239",
+   "name": "Mimee Instant Noodles Chicken Flavor",
+   "per100": true,
+   "categoryId": "instant-noodles",
+   "description": "Instant noodles with a seasoning sachet, cooked in a few minutes."
+  },
+  {
+   "no": 273,
+   "id": "fi-6156000033563",
+   "name": "GOLDEN PENNY COUSCOUS 500G",
+   "categoryId": "pasta",
+   "manufacturer": "Flour Mills of Nigeria",
+   "description": "Couscous: steamed wheat granules."
+  },
+  {
+   "no": 276,
+   "id": "fi-6154000041540",
+   "name": "Golden Penny Pasta Twist",
+   "categoryId": "pasta",
+   "manufacturer": "Flour Mills of Nigeria",
+   "description": "Dry pasta made from wheat semolina."
+  },
+  {
+   "no": 277,
+   "id": "off-6156000032214",
+   "name": "Spaghetti",
+   "categoryId": "pasta",
+   "manufacturer": "Flour Mills of Nigeria",
+   "description": "Dry pasta made from wheat semolina."
+  },
+  {
+   "no": 281,
+   "id": "fi-5063334003623",
+   "name": "Stamford Street Co. Spaghetti",
+   "categoryId": "pasta",
+   "description": "Dry pasta made from wheat semolina."
+  },
+  {
+   "no": 295,
+   "id": "fi-6925806800927",
+   "name": "AMOYs Sweet Chilli Sauce",
+   "categoryId": "sauces",
+   "description": "Sweet chilli sauce, about a fifth sugar."
+  },
+  {
+   "no": 376,
+   "id": "fi-8410300363231",
+   "name": "Bama Mayosauce",
+   "categoryId": "sauces",
+   "description": "Mayonnaise: an oil-and-egg emulsion, very high in fat."
+  },
+  {
+   "no": 309,
+   "id": "fi-6154000153748",
+   "name": "Knorr Chicken 12X8g",
+   "categoryId": "seasoning-cubes",
+   "manufacturer": "Unilever",
+   "description": "Seasoning cube or powder added to soups, stews and jollof for flavour."
+  },
+  {
+   "no": 321,
+   "id": "fi-6152000503525",
+   "name": "Terra Gold cube",
+   "categoryId": "seasoning-cubes",
+   "description": "Seasoning cube or powder added to soups, stews and jollof for flavour."
+  },
+  {
+   "no": 439,
+   "id": "fi-8410300371076",
+   "name": "ASUN Flavoured tomato seasoning Mix",
+   "categoryId": "tomato-paste",
+   "description": "Tomato paste or seasoned tomato mix, the base for stews and jollof."
+  },
+  {
+   "no": 146,
+   "id": "fi-5053990161607",
+   "name": "PRINGLES HOT PAPRIKA HPR 40G",
+   "per100": true,
+   "categoryId": "snacks",
+   "description": "Crisps or extruded savoury snack."
+  },
+  {
+   "no": 421,
+   "id": "fi-5000159376655",
+   "name": "Fruit Skittles",
+   "per100": true,
+   "categoryId": "confectionery",
+   "description": "Sugar sweet."
+  },
+  {
+   "no": 161,
+   "id": "off-6151100151070",
+   "name": "supa komando energy drink 30cl",
+   "categoryId": "energy-drinks",
+   "kindIfMoved": "drink",
+   "manufacturer": "Seven-Up Bottling Company",
+   "description": "Energy drink with sugar and caffeine."
+  },
+  {
+   "no": 328,
+   "id": "fi-6151100150233",
+   "name": "7Up 60cl",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "manufacturer": "Seven-Up Bottling Company",
+   "description": "Lemon-lime carbonated soft drink."
+  },
+  {
+   "no": 338,
+   "id": "fi-5449000057839",
+   "name": "Coca-Cola Zero Sugar Carbonated Soft Drink",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Sugar-free soft drink made with sweeteners."
+  },
+  {
+   "no": 340,
+   "id": "fi-5449000002938",
+   "name": "FANTA Orange Flavoured Drink",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Orange-flavoured carbonated soft drink."
+  },
+  {
+   "no": 365,
+   "id": "fi-6151100150226",
+   "name": "PEPSI DRINK 60cl",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "manufacturer": "Seven-Up Bottling Company",
+   "description": "Cola-flavoured carbonated soft drink."
+  },
+  {
+   "no": 547,
+   "id": "off-5032619311890",
+   "name": "Sparkling Health Drink Red Grape",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Carbonated soft drink."
+  },
+  {
+   "no": 373,
+   "id": "fi-6152110045939",
+   "name": "Wilson's Old-Fashioned Lemonade",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Lemon-lime carbonated soft drink."
+  },
+  {
+   "no": 101,
+   "id": "fi-7622202340215",
+   "name": "Bournvita Food Drink",
+   "categoryId": "chocolate-drinks",
+   "description": "Cocoa-and-malt beverage powder, mixed with hot or cold water or milk."
+  },
+  {
+   "no": 102,
+   "id": "fi-7622202017452",
+   "name": "Cadbury Hot Chocolate Neapolitan",
+   "categoryId": "chocolate-drinks",
+   "description": "Instant hot chocolate powder."
+  },
+  {
+   "no": 107,
+   "id": "fi-6151100034885",
+   "name": "Milo 3 in 1 Milk & Cream",
+   "categoryId": "chocolate-drinks",
+   "manufacturer": "Nestlé",
+   "description": "Cocoa-and-malt beverage powder, mixed with hot or cold water or milk."
+  },
+  {
+   "no": 108,
+   "id": "fi-6151100034823",
+   "name": "Nestle Milo",
+   "per100": true,
+   "categoryId": "chocolate-drinks",
+   "manufacturer": "Nestlé",
+   "description": "Cocoa-and-malt beverage powder, mixed with hot or cold water or milk."
+  },
+  {
+   "no": 118,
+   "id": "fi-5057753083946",
+   "name": "Stockwell Instant Hot Chocolate",
+   "categoryId": "chocolate-drinks",
+   "description": "Instant hot chocolate powder."
+  },
+  {
+   "no": 427,
+   "id": "off-8888311038699",
+   "name": "Gold Roast 3 in 1 Coffee mix",
+   "categoryId": "tea-coffee",
+   "description": "Sweetened instant coffee mix with creamer already added."
+  },
+  {
+   "no": 428,
+   "id": "fi-8720608603169",
+   "name": "Lipton Yellow Label Tea",
+   "categoryId": "tea-coffee",
+   "description": "Black tea; virtually calorie-free until milk and sugar are added."
+  },
+  {
+   "no": 433,
+   "id": "fi-6151100039279",
+   "name": "Nescafe 3 in 1",
+   "categoryId": "tea-coffee",
+   "manufacturer": "Nestlé",
+   "description": "Sweetened instant coffee mix with creamer already added."
+  },
+  {
+   "no": 9,
+   "id": "off-6153400011405",
+   "name": "Cream Crackers",
+   "categoryId": "biscuits",
+   "description": "Savoury cracker, lower in sugar than sweet biscuits."
+  },
+  {
+   "no": 10,
+   "id": "off-6001224302370",
+   "name": "Sliced Buttermilk Rusks",
+   "categoryId": "biscuits",
+   "description": "Twice-baked rusk for dunking."
+  },
+  {
+   "no": 12,
+   "id": "fi-6926768319465",
+   "name": "DE VINCHI Calcium Enriched Milk Soda Cracker",
+   "categoryId": "biscuits",
+   "description": "Savoury cracker, lower in sugar than sweet biscuits."
+  },
+  {
+   "no": 13,
+   "id": "off-6970425862214",
+   "name": "Coconut Biscuit",
+   "categoryId": "biscuits",
+   "description": "Packaged biscuit eaten as a snack, built on wheat flour, sugar and vegetable fat."
+  },
+  {
+   "no": 14,
+   "id": "off-0000766710014",
+   "name": "famous amos bite size cookies",
+   "categoryId": "biscuits",
+   "description": "Packaged biscuit eaten as a snack, built on wheat flour, sugar and vegetable fat."
+  },
+  {
+   "no": 16,
+   "id": "off-0060465005828",
+   "name": "Ginger snaps",
+   "categoryId": "biscuits",
+   "description": "Packaged biscuit eaten as a snack, built on wheat flour, sugar and vegetable fat."
+  },
+  {
+   "no": 17,
+   "id": "off-8710536000062",
+   "name": "Matze Crackers",
+   "categoryId": "biscuits",
+   "description": "Savoury cracker, lower in sugar than sweet biscuits."
+  },
+  {
+   "no": 18,
+   "id": "off-8710536100274",
+   "name": "Matze Crackers Volk. Hollandia",
+   "categoryId": "biscuits",
+   "description": "Savoury cracker, lower in sugar than sweet biscuits."
+  },
+  {
+   "no": 22,
+   "id": "off-5000396015935",
+   "name": "Digestive Biscuits",
+   "categoryId": "biscuits",
+   "description": "Wheat and oat biscuit of the digestive type."
+  },
+  {
+   "no": 23,
+   "id": "off-5060482954449",
+   "name": "Digestives",
+   "ingredients": {
+    "text": "Wheat flour (55%) (with calcium, iron, niacin, thiamin), vegetable oil (palm), wholemeal wheat flour (16%), sugar, partially inverted sugar syrup, raising agents (sodium bicarbonate, malic acid, ammonium bicarbonate), salt. Contains: wheat (gluten); may contain milk.",
+    "match": "Confirmed (brand pack, UK)",
+    "typical": true,
+    "source": "https://www.ocado.com/products/mcvities-digestives-the-original-biscuits/10213011",
+    "market": "the United Kingdom"
+   },
+   "categoryId": "biscuits",
+   "description": "Wheat and oat biscuit of the digestive type."
+  },
+  {
+   "no": 24,
+   "id": "off-5000396054392",
+   "name": "Hobnobs",
+   "categoryId": "biscuits",
+   "description": "Wheat and oat biscuit of the digestive type."
+  },
+  {
+   "no": 25,
+   "id": "off-6154000406011",
+   "name": "Hobnobs Oaty Biscuit",
+   "categoryId": "biscuits",
+   "manufacturer": "pladis",
+   "description": "Wheat and oat biscuit of the digestive type."
+  },
+  {
+   "no": 430,
+   "id": "off-6154000067427",
+   "name": "MCVITIES RICH TEA",
+   "categoryId": "biscuits",
+   "manufacturer": "pladis",
+   "description": "Plain semi-sweet tea biscuit."
+  },
+  {
+   "no": 26,
+   "id": "fi-6154000067458",
+   "name": "MCVITIES SHORTBREAD SMALL SIZE",
+   "categoryId": "biscuits",
+   "manufacturer": "pladis",
+   "description": "Buttery shortbread-style biscuit, high in fat."
+  },
+  {
+   "no": 431,
+   "id": "off-6154000067342",
+   "name": "Rich Tea - The Classic One",
+   "categoryId": "biscuits",
+   "manufacturer": "pladis",
+   "description": "Plain semi-sweet tea biscuit."
+  },
+  {
+   "no": 432,
+   "id": "off-6154000067410",
+   "name": "Rich Tea The Classic One Biscuit",
+   "categoryId": "biscuits",
+   "manufacturer": "pladis",
+   "description": "Plain semi-sweet tea biscuit."
+  },
+  {
+   "no": 28,
+   "id": "fi-6154000067335",
+   "name": "McVities Crackers Original 68g",
+   "categoryId": "biscuits",
+   "manufacturer": "pladis",
+   "description": "Savoury cracker, lower in sugar than sweet biscuits."
+  },
+  {
+   "no": 32,
+   "id": "off-84100733",
+   "name": "Oreo Original",
+   "categoryId": "biscuits",
+   "description": "Sandwich biscuit with a sweet cream filling."
+  },
+  {
+   "no": 34,
+   "id": "nl-parle-g-biscuits",
+   "name": "Parle-G Biscuits",
+   "webValues": {
+    "energyKcal": 454.0,
+    "fat": 13.0,
+    "saturates": 6.0,
+    "sugars": 25.5,
+    "salt": 0.74
+   },
+   "ingredients": {
+    "text": "Refined wheat flour (68%), sugar, refined palm oil, invert sugar syrup (sugar, citric acid), iodised salt, raising agents (INS 503(ii), INS 500(ii)), milk solids, flour treatment agent (INS 1101(ii)), emulsifier (INS 472e), vanilla flavouring. Contains: wheat (gluten), milk.",
+    "match": "Confirmed (Open Food Facts, brand pack)",
+    "typical": false,
+    "source": "https://world.openfoodfacts.org/product/8901719134845"
+   },
+   "categoryId": "biscuits",
+   "description": "Packaged biscuit eaten as a snack, built on wheat flour, sugar and vegetable fat."
+  },
+  {
+   "no": 39,
+   "id": "off-7622201386757",
+   "name": "Ritz Cheese Crackers",
+   "categoryId": "biscuits",
+   "description": "Savoury cracker, lower in sugar than sweet biscuits."
+  },
+  {
+   "no": 40,
+   "id": "off-8906018998594",
+   "name": "Chak-de chocolate",
+   "categoryId": "biscuits",
+   "description": "Packaged biscuit eaten as a snack, built on wheat flour, sugar and vegetable fat."
+  },
+  {
+   "no": 41,
+   "id": "off-20114329",
+   "name": "all butter shortbread fingers",
+   "categoryId": "biscuits",
+   "description": "Buttery shortbread-style biscuit, high in fat."
+  },
+  {
+   "no": 7,
+   "id": "off-6153400011207",
+   "name": "Beloxxi",
+   "brand": "Beloxxi",
+   "categoryId": "biscuits",
+   "description": "Packaged biscuit eaten as a snack, built on wheat flour, sugar and vegetable fat."
+  },
+  {
+   "no": 93,
+   "id": "off-6156000444024",
+   "name": "Custard pie",
+   "categoryId": "cakes-pastries",
+   "description": "Baked pastry or cake sold as an on-the-go snack."
+  },
+  {
+   "no": 87,
+   "id": "off-6153350093612",
+   "name": "Couronne des rois aux fruits",
+   "categoryId": "cakes-pastries",
+   "description": "Baked pastry or cake sold as an on-the-go snack."
+  },
+  {
+   "no": 53,
+   "id": "fi-0203020342031",
+   "name": "Bestes Soybean Powder Plus",
+   "categoryId": "breakfast-cereals",
+   "description": "Soybean beverage powder."
+  },
+  {
+   "no": 55,
+   "id": "off-0016000163928",
+   "name": "Cheerios",
+   "categoryId": "breakfast-cereals",
+   "description": "Oat-based ring cereal."
+  },
+  {
+   "no": 62,
+   "id": "off-6156000042176",
+   "name": "Magic crunch",
+   "brand": "Infinity",
+   "categoryId": "breakfast-cereals",
+   "description": "Chocolate-flavoured sweetened cereal aimed at children."
+  },
+  {
+   "no": 63,
+   "id": "off-6154000101022",
+   "name": "Kellogg’s Corn Flakes",
+   "categoryId": "breakfast-cereals",
+   "manufacturer": "Kellogg Tolaram",
+   "description": "Toasted corn flakes eaten with milk."
+  },
+  {
+   "no": 64,
+   "id": "off-6154000283001",
+   "name": "Coco pops",
+   "categoryId": "breakfast-cereals",
+   "manufacturer": "Kellogg Tolaram",
+   "description": "Chocolate-flavoured sweetened cereal aimed at children."
+  },
+  {
+   "no": 65,
+   "id": "off-6154000283766",
+   "name": "Coco pops",
+   "categoryId": "breakfast-cereals",
+   "manufacturer": "Kellogg Tolaram",
+   "description": "Chocolate-flavoured sweetened cereal aimed at children."
+  },
+  {
+   "no": 66,
+   "id": "off-6154000317621",
+   "name": "Coco Pops",
+   "categoryId": "breakfast-cereals",
+   "manufacturer": "Kellogg Tolaram",
+   "description": "Chocolate-flavoured sweetened cereal aimed at children."
+  },
+  {
+   "no": 68,
+   "id": "off-5053827206730",
+   "name": "Corn Flakes",
+   "categoryId": "breakfast-cereals",
+   "description": "Toasted corn flakes eaten with milk."
+  },
+  {
+   "no": 69,
+   "id": "off-6154000317645",
+   "name": "Corn Flakes",
+   "categoryId": "breakfast-cereals",
+   "manufacturer": "Kellogg Tolaram",
+   "description": "Toasted corn flakes eaten with milk."
+  },
+  {
+   "no": 70,
+   "id": "off-6154000101916",
+   "name": "Corn flakes",
+   "categoryId": "breakfast-cereals",
+   "manufacturer": "Kellogg Tolaram",
+   "description": "Toasted corn flakes eaten with milk."
+  },
+  {
+   "no": 71,
+   "id": "off-6154000101992",
+   "name": "corn Flakes",
+   "borrowed": {
+    "saturates": 0.2
+   },
+   "borrowedFrom": [
+    "fi-6154000317485"
+   ],
+   "categoryId": "breakfast-cereals",
+   "manufacturer": "Kellogg Tolaram",
+   "description": "Toasted corn flakes eaten with milk."
+  },
+  {
+   "no": 72,
+   "id": "off-5059319037103",
+   "name": "Kellogg’s Fruit N Fibre Cereal",
+   "categoryId": "breakfast-cereals",
+   "description": "Wheat-flake cereal with dried fruit."
+  },
+  {
+   "no": 73,
+   "id": "off-6154000317638",
+   "name": "Moons & Stars Choco Cereal",
+   "categoryId": "breakfast-cereals",
+   "manufacturer": "Kellogg Tolaram",
+   "description": "Chocolate-flavoured sweetened cereal aimed at children."
+  },
+  {
+   "no": 78,
+   "id": "off-6151100030283",
+   "name": "Nestle Golden Morn Maize",
+   "categoryId": "breakfast-cereals",
+   "manufacturer": "Nestlé",
+   "description": "Maize-and-soya instant cereal, a Nigerian breakfast staple."
+  },
+  {
+   "no": 79,
+   "id": "off-6151100037312",
+   "name": "Golden Morn",
+   "categoryId": "breakfast-cereals",
+   "manufacturer": "Nestlé",
+   "description": "Maize-and-soya instant cereal, a Nigerian breakfast staple."
+  },
+  {
+   "no": 80,
+   "id": "off-6151100039392",
+   "name": "Golden Morn",
+   "categoryId": "breakfast-cereals",
+   "manufacturer": "Nestlé",
+   "description": "Maize-and-soya instant cereal, a Nigerian breakfast staple."
+  },
+  {
+   "no": 544,
+   "id": "off-0705632468395",
+   "name": "Tom Brown Plus",
+   "categoryId": "breakfast-cereals",
+   "description": "Roasted multigrain porridge mix."
+  },
+  {
+   "no": 84,
+   "id": "off-6009710720165",
+   "name": "Instant Oat Meal",
+   "categoryId": "breakfast-cereals",
+   "description": "Oat cereal, cooked or soaked into porridge."
+  },
+  {
+   "no": 85,
+   "id": "off-5010029000016",
+   "name": "Weetabix",
+   "categoryId": "breakfast-cereals",
+   "description": "Wholegrain wheat biscuit cereal."
+  },
+  {
+   "no": 47,
+   "id": "off-6156000057774",
+   "name": "Corn flakes infinity",
+   "brand": "Infinity",
+   "categoryId": "breakfast-cereals",
+   "description": "Toasted corn flakes eaten with milk."
+  },
+  {
+   "no": 48,
+   "id": "off-6151100038692",
+   "name": "Golden Morn 400g",
+   "packSize": 400.0,
+   "brand": "Nestlé",
+   "categoryId": "breakfast-cereals",
+   "manufacturer": "Nestlé",
+   "description": "Maize-and-soya instant cereal, a Nigerian breakfast staple."
+  },
+  {
+   "no": 49,
+   "id": "off-6151100032911",
+   "name": "Nestle Golden Morn",
+   "brand": "Nestlé",
+   "categoryId": "breakfast-cereals",
+   "manufacturer": "Nestlé",
+   "description": "Maize-and-soya instant cereal, a Nigerian breakfast staple."
+  },
+  {
+   "no": 50,
+   "id": "off-6009510809169",
+   "name": "Quaker oats",
+   "brand": "Quaker",
+   "categoryId": "breakfast-cereals",
+   "description": "Oat cereal, cooked or soaked into porridge."
+  },
+  {
+   "no": 151,
+   "id": "fi-6156000285320",
+   "name": "3 in 1Refill pack Custard Powder 700G",
+   "categoryId": "custard",
+   "description": "Custard powder: flavoured maize starch cooked into a sweet porridge or dessert."
+  },
+  {
+   "no": 152,
+   "id": "fi-0180201379676",
+   "name": "Checkers Custard Powder Chocolate Flavour",
+   "categoryId": "custard",
+   "description": "Custard powder: flavoured maize starch cooked into a sweet porridge or dessert."
+  },
+  {
+   "no": 153,
+   "id": "fi-0714084851198",
+   "name": "Checkers Custard Powder Vanilla Flavour REFILL",
+   "borrowed": {
+    "saturates": 0.0,
+    "sugars": 0.0
+   },
+   "borrowedFrom": [
+    "off-6152110065968"
+   ],
+   "categoryId": "custard",
+   "description": "Custard powder: flavoured maize starch cooked into a sweet porridge or dessert."
+  },
+  {
+   "no": 154,
+   "id": "fi-6154000248079",
+   "name": "Checkers Pap 3in1",
+   "categoryId": "custard",
+   "description": "Pap (ogi/akamu) powder, cooked into a smooth porridge."
+  },
+  {
+   "no": 155,
+   "id": "off-6152110065975",
+   "name": "Custard Powder vanilla 400g",
+   "packSize": 400.0,
+   "categoryId": "custard",
+   "description": "Custard powder: flavoured maize starch cooked into a sweet porridge or dessert."
+  },
+  {
+   "no": 150,
+   "id": "off-6152110065968",
+   "name": "Custard Powder",
+   "borrowed": {
+    "salt": 1.0
+   },
+   "borrowedFrom": [
+    "fi-0714084851198"
+   ],
+   "categoryId": "custard",
+   "description": "Custard powder: flavoured maize starch cooked into a sweet porridge or dessert."
+  },
+  {
+   "no": 291,
+   "id": "off-6928338372481",
+   "name": "Sardine",
+   "ingredients": {
+    "text": "Sardines, vegetable oil (usually soybean), salt. Contains: fish; may contain soy.",
+    "match": "Typical for product type",
+    "typical": true,
+    "source": "https://world.openfoodfacts.org/product/6111022000924"
+   },
+   "categoryId": "canned-fish",
+   "description": "Canned oily fish, a good source of protein and omega-3 fats."
+  },
+  {
+   "no": 533,
+   "id": "fi-3254474000005",
+   "name": "Green Giant Salad Crisp (sweet corn)",
+   "categoryId": "canned-foods",
+   "description": "Canned vegetable, ready to heat and serve."
+  },
+  {
+   "no": 517,
+   "id": "off-0034695830932",
+   "name": "Chicken Bites",
+   "categoryId": "canned-foods",
+   "description": "Frozen or ready-prepared food."
+  },
+  {
+   "no": 518,
+   "id": "off-0043301611315",
+   "name": "Famous Seasoned Fries",
+   "categoryId": "canned-foods",
+   "description": "Seasoned fries."
+  },
+  {
+   "no": 519,
+   "id": "off-0043301612022",
+   "name": "SWEET POTATO SEASONED FRIES",
+   "categoryId": "canned-foods",
+   "description": "Seasoned fries."
+  },
+  {
+   "no": 546,
+   "id": "off-0558693634083",
+   "name": "Fire Roasted Primavera Mistura",
+   "categoryId": "canned-foods",
+   "description": "Frozen or ready-prepared food."
+  },
+  {
+   "no": 51,
+   "id": "off-6156000306285",
+   "name": "Jaden's Fruitamil Oats, Rice & Banana Cereal",
+   "categoryId": "baby-food",
+   "description": "Oat cereal, cooked or soaked into porridge."
+  },
+  {
+   "no": 52,
+   "id": "off-6156000306261",
+   "name": "Jaden's Nuttymeal Multigrain Soya & Nuts Cereal",
+   "categoryId": "baby-food",
+   "description": "Fortified cereal for babies and toddlers, mixed with water or milk into a soft porridge."
+  },
+  {
+   "no": 54,
+   "id": "fi-6033000087737",
+   "name": "Cerelac Instant Cereals (Maize)",
+   "categoryId": "baby-food",
+   "manufacturer": "Nestlé",
+   "description": "Fortified cereal for babies and toddlers, mixed with water or milk into a soft porridge."
+  },
+  {
+   "no": 61,
+   "id": "off-5000157158499",
+   "name": "Smooth 'n' Creamy My First Oat Porridge With Iron And Calcium",
+   "categoryId": "baby-food",
+   "description": "Oat cereal, cooked or soaked into porridge."
+  },
+  {
+   "no": 81,
+   "id": "fi-7891331015602",
+   "name": "Cereal Infantil Trigo Nutrilac 400g",
+   "categoryId": "baby-food",
+   "description": "Fortified cereal for babies and toddlers, mixed with water or milk into a soft porridge."
+  },
+  {
+   "no": 2,
+   "id": "off-6151100035301",
+   "name": "Cerelac",
+   "ingredients": {
+    "text": "Wheat flour, skimmed milk powder, sugar, palm olein (vegetable oil), minerals (calcium carbonate, iron), vitamins, vanillin flavouring. Contains: wheat (gluten), milk.",
+    "match": "Regional variant",
+    "typical": true,
+    "source": "https://world.openfoodfacts.org/product/6033000082985"
+   },
+   "categoryId": "baby-food",
+   "manufacturer": "Nestlé",
+   "description": "Infant formula or baby food powder, prepared with water exactly as the pack directs."
+  },
+  {
+   "no": 4,
+   "id": "off-6151100035288",
+   "name": "Cerelac Wheat",
+   "ingredients": {
+    "text": "Wheat flour, skimmed milk powder, sugar, palm olein (vegetable oil), minerals (calcium carbonate, iron), vitamins, vanillin flavouring. Contains: wheat (gluten), milk.",
+    "match": "Regional variant",
+    "typical": true,
+    "source": "https://world.openfoodfacts.org/product/6033000082985"
+   },
+   "categoryId": "baby-food",
+   "manufacturer": "Nestlé",
+   "description": "Infant formula or baby food powder, prepared with water exactly as the pack directs."
+  },
+  {
+   "no": 522,
+   "id": "off-6156000209913",
+   "name": "Growing Up Milk",
+   "categoryId": "milk-powder",
+   "manufacturer": "Arla",
+   "description": "Fortified milk drink for young children."
+  },
+  {
+   "no": 242,
+   "id": "fi-6156000130446",
+   "name": "Peak 456 400g Growing Up Milk",
+   "categoryId": "milk-powder",
+   "manufacturer": "FrieslandCampina WAMCO",
+   "description": "Fortified milk drink for young children."
+  },
+  {
+   "no": 199,
+   "id": "off-42358015",
+   "name": "Orange Fruit Drink Pulpy",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 201,
+   "id": "off-4000177032732",
+   "name": "Capri-Sun Orange",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 516,
+   "id": "off-6151100055095",
+   "name": "Orange",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "manufacturer": "Chi Limited",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 203,
+   "id": "off-6151100051219",
+   "name": "Pineapple and coconut fruit drink",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 205,
+   "id": "off-6151100056528",
+   "name": "Active Carrot & Orange",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "manufacturer": "Chi Limited",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 207,
+   "id": "fi-6151100059741",
+   "name": "Exotic Pineapple & Coconut Nectar",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "manufacturer": "Chi Limited",
+   "description": "Fruit nectar: juice diluted with water and sweetened."
+  },
+  {
+   "no": 208,
+   "id": "off-6151100050014",
+   "name": "Orange Juice Blend 100% Fruit Juice",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "manufacturer": "Chi Limited",
+   "description": "100% fruit juice with no added sugar."
+  },
+  {
+   "no": 209,
+   "id": "off-6151100056306",
+   "name": "Pineapple & Coconut Juice Drink",
+   "borrowed": {
+    "salt": 0.0
+   },
+   "borrowedFrom": [
+    "off-6151100051219"
+   ],
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "manufacturer": "Chi Limited",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 211,
+   "id": "off-0059600070975",
+   "name": "Citrus Fruit Drink",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 462,
+   "id": "off-9015340103534",
+   "name": "Twist and drink",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 216,
+   "id": "off-6161113670239",
+   "name": "Fruit drink",
+   "ingredients": {
+    "text": "Water, blackcurrant juice from concentrate (6%), sugar, acidity regulator (sodium gluconate), thickener (polydextrose), vitamin C, carrot and hibiscus extracts, natural blackcurrant flavourings, citric acid, sweeteners (acesulfame K, sucralose).",
+    "match": "Regional variant",
+    "typical": true,
+    "source": "https://www.waitrose.com/ecom/products/ribena-blackcurrant-ready-to-drink/915891-848651-848652",
+    "market": "the United Kingdom"
+   },
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 217,
+   "id": "off-6161113670024",
+   "name": "Ribena",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 218,
+   "id": "off-5054267002333",
+   "name": "Ribena Blackcurrant",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 220,
+   "id": "fi-6164003477932",
+   "name": "Ribena Blackcurrant Fruit Drink",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 221,
+   "id": "off-6154000082413",
+   "name": "Orange Fruit Drink",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 222,
+   "id": "off-6154000082406",
+   "name": "Sosa Fruit Drink Apple",
+   "categoryId": "juice-drinks",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 549,
+   "id": "off-8936121110422",
+   "name": "Vinut mangosteen",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 195,
+   "id": "off-5449000251381",
+   "name": "5 alive Berry blast",
+   "brand": "5 Alive",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 196,
+   "id": "off-5449000258618",
+   "name": "5alive Citrix burst",
+   "brand": "5 Alive",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 197,
+   "id": "off-6151100054791",
+   "name": "Chivita Exotic",
+   "ingredients": {
+    "text": "Water, sucrose, pineapple concentrate, coconut water, skimmed milk, natural flavour, antioxidant (E300). Contains: milk.",
+    "match": "Web source (secondary)",
+    "typical": true,
+    "source": "https://ntro.it.com/what-are-the-ingredients-in-chi-exotic"
+   },
+   "brand": "Chivita",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "manufacturer": "Chi Limited",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 198,
+   "id": "off-0608887013368",
+   "name": "Tomi cranberry drink",
+   "categoryId": "juice-drinks",
+   "kindIfMoved": "drink",
+   "description": "Fruit juice or fruit-flavoured drink."
+  },
+  {
+   "no": 262,
+   "id": "fi-6008155019308",
+   "name": "Miksi Instant Dairy Creamer",
+   "categoryId": "milk-powder",
+   "description": "Creamer powder for tea and coffee, usually based on vegetable fat rather than milk fat."
+  },
+  {
+   "no": 239,
+   "id": "fi-6156000172828",
+   "name": "Milky Non Dairy Creamer",
+   "categoryId": "milk-powder",
+   "description": "Creamer powder for tea and coffee, usually based on vegetable fat rather than milk fat."
+  },
+  {
+   "no": 233,
+   "id": "fi-9555764906354",
+   "name": "Cebon Condensed milk",
+   "categoryId": "milk",
+   "description": "Sweetened condensed milk, nearly half sugar."
+  },
+  {
+   "no": 234,
+   "id": "off-6151100059703",
+   "name": "Hollandia evap full cream evaporated milk",
+   "categoryId": "milk",
+   "manufacturer": "Chi Limited",
+   "description": "Evaporated milk, used in tea, cereal and cooking."
+  },
+  {
+   "no": 236,
+   "id": "off-6151100054890",
+   "name": "Hollandia Full Cream Evaporated Milk",
+   "categoryId": "milk",
+   "manufacturer": "Chi Limited",
+   "description": "Evaporated milk, used in tea, cereal and cooking."
+  },
+  {
+   "no": 241,
+   "id": "off-6154000054151",
+   "name": "Filled evaporated milk",
+   "categoryId": "milk",
+   "manufacturer": "FrieslandCampina WAMCO",
+   "description": "Evaporated milk, used in tea, cereal and cooking."
+  },
+  {
+   "no": 243,
+   "id": "fi-6156000130491",
+   "name": "Peak Filled Evaporated Milk",
+   "categoryId": "milk",
+   "manufacturer": "FrieslandCampina WAMCO",
+   "description": "Evaporated milk, used in tea, cereal and cooking."
+  },
+  {
+   "no": 244,
+   "id": "fi-8935270809812",
+   "name": "Rita Almond Milk Strawberry",
+   "categoryId": "milk",
+   "description": "Almond-based milk alternative."
+  },
+  {
+   "no": 245,
+   "id": "fi-8716200607544",
+   "name": "Three Crowns Filled Evaporated Milk",
+   "borrowed": {
+    "sugars": 11.5
+   },
+   "borrowedFrom": [
+    "fi-6156000130491"
+   ],
+   "categoryId": "milk",
+   "description": "Evaporated milk, used in tea, cereal and cooking."
+  },
+  {
+   "no": 251,
+   "id": "off-6008155011708",
+   "name": "Cowbell chocolate",
+   "brand": "Cowbell",
+   "categoryId": "milk-powder",
+   "description": "Flavoured, sweetened milk powder."
+  },
+  {
+   "no": 256,
+   "id": "off-5760466902885",
+   "name": "Dry whole milk",
+   "categoryId": "milk-powder",
+   "description": "Milk powder, mixed with water or added to tea, cereal and pap."
+  },
+  {
+   "no": 257,
+   "id": "off-5011038025007",
+   "name": "Instant Full Cream Milk Powder",
+   "ingredients": {
+    "text": "Whole (full cream) milk, emulsifier (soya lecithin); typically with added vitamins A and D. Contains: milk, soy.",
+    "match": "Typical for product type",
+    "typical": true,
+    "source": "https://www.ornua.com/wp-content/uploads/2018/07/Full-Cream-Milk-Powder.pdf"
+   },
+   "categoryId": "milk-powder",
+   "description": "Milk powder, mixed with water or added to tea, cereal and pap."
+  },
+  {
+   "no": 258,
+   "id": "off-5011038138110",
+   "name": "Milk Powder",
+   "ingredients": {
+    "text": "Skimmed cow's milk, vegetable fat; typically with emulsifier (soya lecithin) and vitamins A and D. Contains: milk; may contain soy.",
+    "match": "Partial (brand statement)",
+    "typical": true,
+    "source": "https://irishfoodanddrink.com/products/kerrygold-avantage-milk-powder"
+   },
+   "categoryId": "milk-powder",
+   "description": "Milk powder, mixed with water or added to tea, cereal and pap."
+  },
+  {
+   "no": 538,
+   "id": "off-8935264106705",
+   "name": "Nutri Gold",
+   "categoryId": "milk-powder",
+   "description": "Milk powder, mixed with water or added to tea, cereal and pap."
+  },
+  {
+   "no": 259,
+   "id": "off-6008155000498",
+   "name": "Lait de poudre",
+   "categoryId": "milk-powder",
+   "description": "Milk powder, mixed with water or added to tea, cereal and pap."
+  },
+  {
+   "no": 260,
+   "id": "off-6008155009163",
+   "name": "Loya",
+   "categoryId": "milk-powder",
+   "description": "Milk powder, mixed with water or added to tea, cereal and pap."
+  },
+  {
+   "no": 263,
+   "id": "off-8715000998630",
+   "name": "Nido Full Cream Milk Powder",
+   "categoryId": "milk-powder",
+   "description": "Milk powder, mixed with water or added to tea, cereal and pap."
+  },
+  {
+   "no": 264,
+   "id": "off-8716200449250",
+   "name": "Full Cream Milk Powder",
+   "categoryId": "milk-powder",
+   "description": "Milk powder, mixed with water or added to tea, cereal and pap."
+  },
+  {
+   "no": 265,
+   "id": "off-8716200449304",
+   "name": "Instant Milk Powder Full Cream",
+   "categoryId": "milk-powder",
+   "description": "Milk powder, mixed with water or added to tea, cereal and pap."
+  },
+  {
+   "no": 266,
+   "id": "fi-6156000094489",
+   "name": "Three Crowns 12g Plain Powdered Milk",
+   "categoryId": "milk-powder",
+   "manufacturer": "FrieslandCampina WAMCO",
+   "description": "Milk powder, mixed with water or added to tea, cereal and pap."
+  },
+  {
+   "no": 248,
+   "id": "off-6154000054830",
+   "name": "Instant filled milk powder",
+   "categoryId": "milk-powder",
+   "description": "Milk powder, mixed with water or added to tea, cereal and pap."
+  },
+  {
+   "no": 476,
+   "id": "off-8594001174843",
+   "name": "BIO selský jogurt borůvky",
+   "categoryId": "yoghurt",
+   "description": "Spoonable yoghurt."
+  },
+  {
+   "no": 477,
+   "id": "off-8594001174836",
+   "name": "BIO selský jogurt jahody",
+   "categoryId": "yoghurt",
+   "description": "Spoonable yoghurt."
+  },
+  {
+   "no": 478,
+   "id": "off-8594001176182",
+   "name": "BIO selský jogurt meruňka",
+   "categoryId": "yoghurt",
+   "description": "Spoonable yoghurt."
+  },
+  {
+   "no": 479,
+   "id": "off-8594001171606",
+   "name": "Gazdovwky jogurt višeň",
+   "categoryId": "yoghurt",
+   "description": "Spoonable yoghurt."
+  },
+  {
+   "no": 480,
+   "id": "off-8594001177448",
+   "name": "Hollandia bez laktózy",
+   "categoryId": "yoghurt",
+   "description": "Spoonable yoghurt."
+  },
+  {
+   "no": 481,
+   "id": "off-6151100056436",
+   "name": "Hollandis yoghurt",
+   "categoryId": "yoghurt",
+   "manufacturer": "Chi Limited",
+   "description": "Spoonable yoghurt."
+  },
+  {
+   "no": 482,
+   "id": "off-8594001172641",
+   "name": "jogurt krémový bílý",
+   "categoryId": "yoghurt",
+   "description": "Spoonable yoghurt."
+  },
+  {
+   "no": 483,
+   "id": "off-8594001170012",
+   "name": "ORIGINÁL SELSKÝ",
+   "categoryId": "yoghurt",
+   "description": "Spoonable yoghurt."
+  },
+  {
+   "no": 484,
+   "id": "off-8594001171583",
+   "name": "Selsky jogurt",
+   "categoryId": "yoghurt",
+   "description": "Spoonable yoghurt."
+  },
+  {
+   "no": 485,
+   "id": "off-8594001171576",
+   "name": "Selský bílý jogurt",
+   "categoryId": "yoghurt",
+   "description": "Spoonable yoghurt."
+  },
+  {
+   "no": 486,
+   "id": "off-8594001171590",
+   "name": "Selský Jogurt",
+   "categoryId": "yoghurt",
+   "description": "Spoonable yoghurt."
+  },
+  {
+   "no": 487,
+   "id": "off-8594001174485",
+   "name": "Selský jogurt bio",
+   "categoryId": "yoghurt",
+   "description": "Spoonable yoghurt."
+  },
+  {
+   "no": 488,
+   "id": "off-8594001177813",
+   "name": "Selský jogurt jahoda",
+   "categoryId": "yoghurt",
+   "description": "Spoonable yoghurt."
+  },
+  {
+   "no": 489,
+   "id": "off-8594001171651",
+   "name": "Selský jogurt čokoládový",
+   "categoryId": "yoghurt",
+   "description": "Spoonable yoghurt."
+  },
+  {
+   "no": 490,
+   "id": "off-8594001177837",
+   "name": "Selský jogurt čokoládový",
+   "categoryId": "yoghurt",
+   "description": "Spoonable yoghurt."
+  },
+  {
+   "no": 491,
+   "id": "off-8594001178469",
+   "name": "Selský jogurt švestky se skořicí",
+   "categoryId": "yoghurt",
+   "description": "Spoonable yoghurt."
+  },
+  {
+   "no": 492,
+   "id": "off-6154000054342",
+   "name": "Peak Yogurt",
+   "categoryId": "yoghurt",
+   "manufacturer": "FrieslandCampina WAMCO",
+   "description": "Spoonable yoghurt."
+  },
+  {
+   "no": 493,
+   "id": "off-6156000321622",
+   "name": "High-protein Greek Yogurt",
+   "categoryId": "yoghurt",
+   "description": "Greek-style yoghurt, thicker and higher in protein."
+  },
+  {
+   "no": 496,
+   "id": "off-8594199710472",
+   "name": "Jogurtové smoothie banán, zázvor, červená řepa",
+   "categoryId": "yoghurt-drinks",
+   "kindIfMoved": "drink",
+   "description": "Drinking yoghurt or flavoured milk drink."
+  },
+  {
+   "no": 497,
+   "id": "off-6151100052162",
+   "name": "Yoghurt",
+   "categoryId": "yoghurt-drinks",
+   "kindIfMoved": "drink",
+   "description": "Drinking yoghurt or flavoured milk drink."
+  },
+  {
+   "no": 475,
+   "id": "off-6154000102470",
+   "name": "Mixed Berry Drinking Yoghurt",
+   "categoryId": "yoghurt-drinks",
+   "kindIfMoved": "drink",
+   "description": "Drinking yoghurt or flavoured milk drink."
+  },
+  {
+   "no": 498,
+   "id": "off-8594001177738",
+   "name": "Balance jogurtové smoothie",
+   "categoryId": "yoghurt-drinks",
+   "kindIfMoved": "drink",
+   "description": "Drinking yoghurt or flavoured milk drink."
+  },
+  {
+   "no": 499,
+   "id": "off-8594001176267",
+   "name": "Bio bifi drink mango a ananas",
+   "categoryId": "yoghurt-drinks",
+   "kindIfMoved": "drink",
+   "description": "Drinking yoghurt or flavoured milk drink."
+  },
+  {
+   "no": 500,
+   "id": "off-8594001176328",
+   "name": "BIO jogurtové mléko jahoda s mátou",
+   "categoryId": "yoghurt-drinks",
+   "kindIfMoved": "drink",
+   "description": "Drinking yoghurt or flavoured milk drink."
+  },
+  {
+   "no": 501,
+   "id": "off-6151100052339",
+   "name": "Hollandia Yoghurt Drink",
+   "borrowed": {
+    "saturates": 0.0
+   },
+   "borrowedFrom": [
+    "off-6151100052186"
+   ],
+   "categoryId": "yoghurt-drinks",
+   "kindIfMoved": "drink",
+   "manufacturer": "Chi Limited",
+   "description": "Drinking yoghurt or flavoured milk drink."
+  },
+  {
+   "no": 502,
+   "id": "fi-6151100052797",
+   "name": "Hollandia Yoghurt Drink Vanilla Flavour",
+   "categoryId": "yoghurt-drinks",
+   "kindIfMoved": "drink",
+   "manufacturer": "Chi Limited",
+   "description": "Drinking yoghurt or flavoured milk drink."
+  },
+  {
+   "no": 503,
+   "id": "fi-6151100052919",
+   "name": "Hollandia Yoghurt Drink Vanilla Flavour",
+   "categoryId": "yoghurt-drinks",
+   "kindIfMoved": "drink",
+   "manufacturer": "Chi Limited",
+   "description": "Drinking yoghurt or flavoured milk drink."
+  },
+  {
+   "no": 504,
+   "id": "off-6151100054739",
+   "name": "Strawberry",
+   "ingredients": {
+    "text": "Yoghurt base, sugar, strawberry concentrate, stabiliser (E440), water, colour (E124). Contains: milk.",
+    "match": "Web source (secondary)",
+    "typical": true
+   },
+   "categoryId": "yoghurt-drinks",
+   "kindIfMoved": "drink",
+   "manufacturer": "Chi Limited",
+   "description": "Drinking yoghurt or flavoured milk drink."
+  },
+  {
+   "no": 505,
+   "id": "off-6151100052186",
+   "name": "Sweetened Yoghurt Drink",
+   "categoryId": "yoghurt-drinks",
+   "kindIfMoved": "drink",
+   "manufacturer": "Chi Limited",
+   "description": "Drinking yoghurt or flavoured milk drink."
+  },
+  {
+   "no": 506,
+   "id": "off-6154000054489",
+   "name": "Peak Yoghurt Drink Strawberry Flavour",
+   "categoryId": "yoghurt-drinks",
+   "kindIfMoved": "drink",
+   "manufacturer": "FrieslandCampina WAMCO",
+   "description": "Drinking yoghurt or flavoured milk drink."
+  },
+  {
+   "no": 508,
+   "id": "off-6156000434391",
+   "name": "Yogurt Drink Coconut",
+   "categoryId": "yoghurt-drinks",
+   "kindIfMoved": "drink",
+   "description": "Drinking yoghurt or flavoured milk drink."
+  },
+  {
+   "no": 494,
+   "id": "off-6154000102517",
+   "name": "fresh yo",
+   "brand": "FreshYo",
+   "categoryId": "yoghurt-drinks",
+   "kindIfMoved": "drink",
+   "description": "Drinking yoghurt or flavoured milk drink."
+  },
+  {
+   "no": 128,
+   "id": "fi-8993379261771",
+   "name": "Goya Extra Virgin cooking Oil",
+   "categoryId": "cooking-oil",
+   "description": "Cooking oil for frying and stews; it is pure fat."
+  },
+  {
+   "no": 393,
+   "id": "off-6154000016678",
+   "name": "DEVON KING'S",
+   "borrowed": {
+    "sugars": 0.0,
+    "salt": 0.0
+   },
+   "borrowedFrom": [
+    "fi-6154000015404"
+   ],
+   "categoryId": "cooking-oil",
+   "manufacturer": "PZ Wilmar",
+   "description": "Cooking oil for frying and stews; it is pure fat."
+  },
+  {
+   "no": 120,
+   "id": "off-6152345377379",
+   "name": "Extra Virgin Olive Oil",
+   "ingredients": {
+    "text": "Extra virgin olive oil.",
+    "match": "Single ingredient by product type",
+    "typical": false
+   },
+   "categoryId": "cooking-oil",
+   "description": "Cooking oil for frying and stews; it is pure fat."
+  },
+  {
+   "no": 377,
+   "id": "fi-6034000482607",
+   "name": "Blue Band Low Fat Spread",
+   "categoryId": "spreads",
+   "manufacturer": "Upfield",
+   "description": "Margarine or fat spread made from vegetable oils."
+  },
+  {
+   "no": 378,
+   "id": "fi-6034000482492",
+   "name": "Blue Band Original Spread",
+   "borrowed": {
+    "sugars": 0.0
+   },
+   "borrowedFrom": [
+    "off-6034000482072"
+   ],
+   "categoryId": "spreads",
+   "manufacturer": "Upfield",
+   "description": "Margarine or fat spread made from vegetable oils."
+  },
+  {
+   "no": 379,
+   "id": "off-6034000482072",
+   "name": "Blue Band Spread",
+   "categoryId": "spreads",
+   "manufacturer": "Upfield",
+   "description": "Margarine or fat spread made from vegetable oils."
+  },
+  {
+   "no": 380,
+   "id": "fi-9108644994493",
+   "name": "Bravo Strawberry Jam",
+   "categoryId": "spreads",
+   "description": "Fruit jam, mostly sugar."
+  },
+  {
+   "no": 381,
+   "id": "off-6154000014902",
+   "name": "kings cooking margarine",
+   "categoryId": "spreads",
+   "description": "Margarine or fat spread made from vegetable oils."
+  },
+  {
+   "no": 382,
+   "id": "off-6154000230517",
+   "name": "Choc Oh Chocolate Spread",
+   "categoryId": "spreads",
+   "manufacturer": "Flour Mills of Nigeria",
+   "description": "Chocolate spread, high in sugar and fat."
+  },
+  {
+   "no": 387,
+   "id": "off-7977700135727",
+   "name": "Coconut Peanut Spread",
+   "categoryId": "spreads",
+   "description": "Peanut-based spread, rich in fat and protein."
+  },
+  {
+   "no": 388,
+   "id": "off-6154000127152",
+   "name": "Honey peanut spread",
+   "categoryId": "spreads",
+   "manufacturer": "VIK Industries",
+   "description": "Peanut-based spread, rich in fat and protein."
+  },
+  {
+   "no": 390,
+   "id": "off-6154000127145",
+   "name": "Nutzy Honey Peanut Spread",
+   "categoryId": "spreads",
+   "manufacturer": "VIK Industries",
+   "description": "Peanut-based spread, rich in fat and protein."
+  },
+  {
+   "no": 391,
+   "id": "off-6156000211633",
+   "name": "PEANUT BUTTER",
+   "categoryId": "spreads",
+   "manufacturer": "VIK Industries",
+   "description": "Peanut-based spread, rich in fat and protein."
+  },
+  {
+   "no": 395,
+   "id": "off-5050020000585",
+   "name": "Vitality Margarine",
+   "categoryId": "spreads",
+   "description": "Margarine or fat spread made from vegetable oils."
+  },
+  {
+   "no": 375,
+   "id": "off-6154000041588",
+   "name": "Golden Penny Spread",
+   "brand": "Golden Penny",
+   "categoryId": "spreads",
+   "manufacturer": "Flour Mills of Nigeria",
+   "description": "Margarine or fat spread made from vegetable oils."
+  },
+  {
+   "no": 172,
+   "id": "off-6156000051161",
+   "name": "Golden Penny semovita Premium Quality Semolina",
+   "categoryId": "flour",
+   "manufacturer": "Flour Mills of Nigeria",
+   "description": "Semolina (semo) for making swallow."
+  },
+  {
+   "no": 174,
+   "id": "fi-6156000007281",
+   "name": "GraceCo Pounded Yam",
+   "categoryId": "flour",
+   "description": "Pounded-yam flour for making swallow."
+  },
+  {
+   "no": 177,
+   "id": "fi-8032879537112",
+   "name": "MAMA GOLD PURE WHITE SEMOLINA",
+   "categoryId": "flour",
+   "description": "Semolina (semo) for making swallow."
+  },
+  {
+   "no": 164,
+   "id": "off-6156000051147",
+   "name": "Golden penny semovita 5kg",
+   "packSize": 5000.0,
+   "brand": "Golden Penny",
+   "categoryId": "flour",
+   "manufacturer": "Flour Mills of Nigeria",
+   "description": "Semolina (semo) for making swallow."
+  },
+  {
+   "no": 165,
+   "id": "off-6156000265100",
+   "name": "Honeywell semolina",
+   "brand": "Honeywell",
+   "categoryId": "flour",
+   "manufacturer": "Honeywell Flour Mills",
+   "description": "Semolina (semo) for making swallow."
+  },
+  {
+   "no": 167,
+   "id": "off-6156000022529",
+   "name": "Honeywell wholesome wheat meal",
+   "brand": "Honeywell",
+   "categoryId": "flour",
+   "manufacturer": "Honeywell Flour Mills",
+   "description": "Wheat meal for making swallow."
+  },
+  {
+   "no": 184,
+   "id": "off-0089686130027",
+   "name": "Indomie Instant Noodles Chicken Flavor",
+   "categoryId": "instant-noodles",
+   "description": "Instant noodles with a seasoning sachet, cooked in a few minutes."
+  },
+  {
+   "no": 185,
+   "id": "off-0089686122015",
+   "name": "Chicken Flavour Instant Noodles (cup)",
+   "categoryId": "instant-noodles",
+   "description": "Instant noodles with a seasoning sachet, cooked in a few minutes."
+  },
+  {
+   "no": 186,
+   "id": "off-6156000147628",
+   "name": "Indomie chicken flavor",
+   "categoryId": "instant-noodles",
+   "manufacturer": "Dufil Prima Foods",
+   "description": "Instant noodles with a seasoning sachet, cooked in a few minutes."
+  },
+  {
+   "no": 190,
+   "id": "off-8994963003876",
+   "name": "Mi Goreng Fried Noodles",
+   "categoryId": "instant-noodles",
+   "description": "Instant noodles with a seasoning sachet, cooked in a few minutes."
+  },
+  {
+   "no": 191,
+   "id": "off-0089686041705",
+   "name": "Mi Goreng Jumbo",
+   "categoryId": "instant-noodles",
+   "description": "Instant noodles with a seasoning sachet, cooked in a few minutes."
+  },
+  {
+   "no": 192,
+   "id": "off-6156000126142",
+   "name": "Chicken Pepper Soup Instant Noodles",
+   "ingredients": {
+    "text": "Noodles: wheat flour (about 70%), refined palm oil (with antioxidant E319), salt, acidity regulators (E451, E501, E500), thickener (E412), colour (E101). Seasoning: salt, flavour enhancers (E621, E627, E631), sugar, pepper, garlic, yeast extract, chicken flavour, anti-caking agent, ginger; chilli powder. Contains: wheat (gluten); flavouring may contain soy and celery.",
+    "match": "Brand recipe (closest flavour)",
+    "typical": true,
+    "source": "https://www.ocado.com/products/indomie-onion-chicken/689085011"
+   },
+   "brand": "Indomie",
+   "categoryId": "instant-noodles",
+   "description": "Instant noodles with a seasoning sachet, cooked in a few minutes."
+  },
+  {
+   "no": 181,
+   "id": "off-6156000126036",
+   "name": "Indomie Oriental Fried Noodles 100G",
+   "packSize": 100.0,
+   "ingredients": {
+    "text": "Noodles: wheat flour (about 70%), refined palm oil (with antioxidant E319), salt, acidity regulators (E451, E501, E500), thickener (E412), colour (E101). Seasoning: salt, flavour enhancers (E621, E627, E631), sugar, pepper, garlic, yeast extract, chicken flavour, anti-caking agent, ginger; chilli powder. Contains: wheat (gluten); flavouring may contain soy and celery.",
+    "match": "Brand recipe (closest flavour)",
+    "typical": true,
+    "source": "https://www.ocado.com/products/indomie-onion-chicken/689085011"
+   },
+   "brand": "Indomie",
+   "categoryId": "instant-noodles",
+   "manufacturer": "Dufil Prima Foods",
+   "description": "Instant noodles with a seasoning sachet, cooked in a few minutes."
+  },
+  {
+   "no": 269,
+   "id": "fi-6154000060695",
+   "name": "Auntie B Pasta Spaghetti slim",
+   "borrowed": {
+    "saturates": 0.0
+   },
+   "borrowedFrom": [
+    "off-6154000060688"
+   ],
+   "categoryId": "pasta",
+   "manufacturer": "Flour Mills of Nigeria",
+   "description": "Dry pasta made from wheat semolina."
+  },
+  {
+   "no": 270,
+   "id": "off-8690579140638",
+   "name": "Uncooked Linguine No 13",
+   "categoryId": "pasta",
+   "description": "Dry pasta made from wheat semolina."
+  },
+  {
+   "no": 272,
+   "id": "off-6154000060688",
+   "name": "Auntie B Pasta",
+   "categoryId": "pasta",
+   "manufacturer": "Flour Mills of Nigeria",
+   "description": "Dry pasta made from wheat semolina."
+  },
+  {
+   "no": 274,
+   "id": "off-6154000606060",
+   "name": "Golden Penny Pasta",
+   "categoryId": "pasta",
+   "manufacturer": "Flour Mills of Nigeria",
+   "description": "Dry pasta made from wheat semolina."
+  },
+  {
+   "no": 275,
+   "id": "off-6156000032207",
+   "name": "Spaghetti",
+   "categoryId": "pasta",
+   "manufacturer": "Flour Mills of Nigeria",
+   "description": "Dry pasta made from wheat semolina."
+  },
+  {
+   "no": 279,
+   "id": "off-6154000303853",
+   "name": "Pasta di Semola Tagliatelle Premium Quality",
+   "categoryId": "pasta",
+   "description": "Dry pasta made from wheat semolina."
+  },
+  {
+   "no": 282,
+   "id": "off-6152000500005",
+   "name": "Premium Milled Parboiled Rice",
+   "categoryId": "rice",
+   "description": "Dry rice, a staple grain."
+  },
+  {
+   "no": 287,
+   "id": "off-0072806002229",
+   "name": "Enriched Parboiled Long Grain Rice",
+   "categoryId": "rice",
+   "description": "Dry rice, a staple grain."
+  },
+  {
+   "no": 289,
+   "id": "off-8850187409057",
+   "name": "Riso Glutinoso",
+   "categoryId": "rice",
+   "description": "Dry rice, a staple grain."
+  },
+  {
+   "no": 290,
+   "id": "off-8850187400030",
+   "name": "Royal Umbrella Thai Jasmine Rice",
+   "categoryId": "rice",
+   "description": "Dry rice, a staple grain."
+  },
+  {
+   "no": 86,
+   "id": "fi-6970403740213",
+   "name": "Vermicelle De Riz CHAO CHING Rice Stick",
+   "brand": "Chao Ching",
+   "categoryId": "pasta",
+   "description": "Dry rice noodles."
+  },
+  {
+   "no": 294,
+   "id": "fi-6291003161889",
+   "name": "Alfa Tomato Ketchup",
+   "categoryId": "sauces",
+   "description": "Tomato ketchup, sweet and salty."
+  },
+  {
+   "no": 526,
+   "id": "off-6154000118792",
+   "name": "Salad Cream",
+   "categoryId": "sauces",
+   "description": "Salad cream: a pourable, sweetened mayonnaise-style dressing."
+  },
+  {
+   "no": 298,
+   "id": "fi-6154000230470",
+   "name": "Golden Penny Mayonnaise",
+   "categoryId": "sauces",
+   "manufacturer": "Flour Mills of Nigeria",
+   "description": "Mayonnaise: an oil-and-egg emulsion, very high in fat."
+  },
+  {
+   "no": 447,
+   "id": "fi-6221033001008",
+   "name": "HEINZ TOMATO KETCHUP",
+   "categoryId": "sauces",
+   "description": "Tomato ketchup, sweet and salty."
+  },
+  {
+   "no": 300,
+   "id": "fi-6154000119287",
+   "name": "LAZIZ SALAD CREAM 450g",
+   "categoryId": "sauces",
+   "description": "Salad cream: a pourable, sweetened mayonnaise-style dressing."
+  },
+  {
+   "no": 310,
+   "id": "off-6151100034786",
+   "name": "Star Seasoning",
+   "categoryId": "seasoning-cubes",
+   "manufacturer": "Nestlé",
+   "description": "Seasoning cube or powder added to soups, stews and jollof for flavour."
+  },
+  {
+   "no": 311,
+   "id": "off-6151100038852",
+   "name": "Star Seasoning Maggi Cube",
+   "categoryId": "seasoning-cubes",
+   "manufacturer": "Nestlé",
+   "description": "Seasoning cube or powder added to soups, stews and jollof for flavour."
+  },
+  {
+   "no": 312,
+   "id": "off-0028000881054",
+   "name": "Vegetable Bouillon Cubes",
+   "categoryId": "seasoning-cubes",
+   "description": "Seasoning cube or powder added to soups, stews and jollof for flavour."
+  },
+  {
+   "no": 315,
+   "id": "off-6151100039897",
+   "name": "100 Bouillon Cubes Maggi",
+   "categoryId": "seasoning-cubes",
+   "manufacturer": "Nestlé",
+   "description": "Seasoning cube or powder added to soups, stews and jollof for flavour."
+  },
+  {
+   "no": 316,
+   "id": "off-6151100032744",
+   "name": "Maggi cube",
+   "categoryId": "seasoning-cubes",
+   "manufacturer": "Nestlé",
+   "description": "Seasoning cube or powder added to soups, stews and jollof for flavour."
+  },
+  {
+   "no": 323,
+   "id": "off-6154000010270",
+   "name": "Knorr Cubes",
+   "categoryId": "seasoning-cubes",
+   "manufacturer": "Unilever",
+   "description": "Seasoning cube or powder added to soups, stews and jollof for flavour."
+  },
+  {
+   "no": 304,
+   "id": "off-6154000115531",
+   "name": "Knorr chicken cubes 360g",
+   "packSize": 360.0,
+   "brand": "Knorr",
+   "categoryId": "seasoning-cubes",
+   "manufacturer": "Unilever",
+   "description": "Seasoning cube or powder added to soups, stews and jollof for flavour."
+  },
+  {
+   "no": 305,
+   "id": "off-6151100039613",
+   "name": "Maggi Crayfish 60X10G",
+   "packSize": 600.0,
+   "brand": "Maggi",
+   "categoryId": "seasoning-cubes",
+   "manufacturer": "Nestlé",
+   "description": "Seasoning cube or powder added to soups, stews and jollof for flavour."
+  },
+  {
+   "no": 306,
+   "id": "off-6151100037817",
+   "name": "Maggi star cube",
+   "brand": "Maggi",
+   "categoryId": "seasoning-cubes",
+   "manufacturer": "Nestlé",
+   "description": "Seasoning cube or powder added to soups, stews and jollof for flavour."
+  },
+  {
+   "no": 514,
+   "id": "off-8410300366324",
+   "name": "Curry powder",
+   "categoryId": "seasoning-cubes",
+   "description": "Curry powder blend."
+  },
+  {
+   "no": 537,
+   "id": "off-6156000599700",
+   "name": "BARBEQUE SPICE",
+   "categoryId": "seasoning-cubes",
+   "description": "Spice, salt or baking ingredient used in small amounts."
+  },
+  {
+   "no": 510,
+   "id": "off-0603964010339",
+   "name": "Baking powder",
+   "categoryId": "seasoning-cubes",
+   "description": "Baking powder (raising agent)."
+  },
+  {
+   "no": 440,
+   "id": "fi-8410300363217",
+   "name": "Gino Party Jollof Tomato Seasoning Mix",
+   "categoryId": "tomato-paste",
+   "description": "Tomato paste or seasoned tomato mix, the base for stews and jollof."
+  },
+  {
+   "no": 441,
+   "id": "fi-8410300362715",
+   "name": "Gino Pepper & Onion Tomato Seasoning Mix",
+   "categoryId": "tomato-paste",
+   "description": "Tomato paste or seasoned tomato mix, the base for stews and jollof."
+  },
+  {
+   "no": 442,
+   "id": "fi-8410300369721",
+   "name": "Gino Peppered Chicken Flavoured Tomato Seasoning Mix",
+   "categoryId": "tomato-paste",
+   "description": "Tomato paste or seasoned tomato mix, the base for stews and jollof."
+  },
+  {
+   "no": 443,
+   "id": "fi-8410300362708",
+   "name": "Gino Tomato Mix",
+   "categoryId": "tomato-paste",
+   "description": "Tomato paste or seasoned tomato mix, the base for stews and jollof."
+  },
+  {
+   "no": 444,
+   "id": "off-8410300371052",
+   "name": "PARTY JOLLOF, tomato seasoning mix",
+   "categoryId": "tomato-paste",
+   "description": "Tomato paste or seasoned tomato mix, the base for stews and jollof."
+  },
+  {
+   "no": 445,
+   "id": "off-8410300361435",
+   "name": "Tomato Seasoning Mix",
+   "categoryId": "tomato-paste",
+   "description": "Tomato paste or seasoned tomato mix, the base for stews and jollof."
+  },
+  {
+   "no": 446,
+   "id": "off-8410300374749",
+   "name": "Tomato Seasoning Mix - Peppe & Onion",
+   "categoryId": "tomato-paste",
+   "description": "Tomato paste or seasoned tomato mix, the base for stews and jollof."
+  },
+  {
+   "no": 448,
+   "id": "off-0745114646200",
+   "name": "Sonia Tomato Mix",
+   "categoryId": "tomato-paste",
+   "description": "Tomato paste or seasoned tomato mix, the base for stews and jollof."
+  },
+  {
+   "no": 134,
+   "id": "fi-0608887031492",
+   "name": "Bonitas Treat Banana Coconut Sesame Crunch",
+   "categoryId": "snacks",
+   "description": "Savoury or sweet packaged snack."
+  },
+  {
+   "no": 135,
+   "id": "fi-0608887031522",
+   "name": "Bonitas Treat Pineapple Coconut Cashew Mix",
+   "categoryId": "snacks",
+   "description": "Savoury or sweet packaged snack."
+  },
+  {
+   "no": 136,
+   "id": "fi-0697777774533",
+   "name": "Checkers Crunchy Peanut",
+   "categoryId": "snacks",
+   "description": "Coated or roasted peanut snack."
+  },
+  {
+   "no": 137,
+   "id": "off-6156000147680",
+   "name": "minimie",
+   "categoryId": "snacks",
+   "manufacturer": "Dufil Prima Foods",
+   "description": "Savoury or sweet packaged snack."
+  },
+  {
+   "no": 138,
+   "id": "fi-6154000170035",
+   "name": "Fun Snax Cheese Balls",
+   "categoryId": "snacks",
+   "description": "Crisps or extruded savoury snack."
+  },
+  {
+   "no": 139,
+   "id": "off-6156000316307",
+   "name": "Chin chinn",
+   "categoryId": "snacks",
+   "description": "Chin chin: fried sweet dough snack."
+  },
+  {
+   "no": 140,
+   "id": "off-8710536300001",
+   "name": "Kaaswafeltjes",
+   "categoryId": "snacks",
+   "description": "Savoury or sweet packaged snack."
+  },
+  {
+   "no": 141,
+   "id": "off-6156000147482",
+   "name": "Chinchin",
+   "categoryId": "snacks",
+   "manufacturer": "Dufil Prima Foods",
+   "description": "Chin chin: fried sweet dough snack."
+  },
+  {
+   "no": 143,
+   "id": "off-6154000101770",
+   "name": "munch it",
+   "categoryId": "snacks",
+   "manufacturer": "Kellogg Tolaram",
+   "description": "Crisps or extruded savoury snack."
+  },
+  {
+   "no": 145,
+   "id": "off-5053990127726",
+   "name": "ORIGINAL",
+   "categoryId": "snacks",
+   "description": "Crisps or extruded savoury snack."
+  },
+  {
+   "no": 147,
+   "id": "off-5053990101573",
+   "name": "Pringles Original",
+   "categoryId": "snacks",
+   "description": "Crisps or extruded savoury snack."
+  },
+  {
+   "no": 133,
+   "id": "off-6156000208794",
+   "name": "Minimie Chin Chin",
+   "brand": "Minimie",
+   "categoryId": "snacks",
+   "manufacturer": "Dufil Prima Foods",
+   "description": "Chin chin: fried sweet dough snack."
+  },
+  {
+   "no": 523,
+   "id": "off-7700376040312",
+   "name": "Fan milk",
+   "categoryId": "ice-cream",
+   "description": "Ice cream or frozen dairy treat."
+  },
+  {
+   "no": 527,
+   "id": "off-6154216898846",
+   "name": "Mango Premium Japanese Icecream",
+   "categoryId": "ice-cream",
+   "description": "Ice cream or frozen dairy treat."
+  },
+  {
+   "no": 268,
+   "id": "off-5029788160664",
+   "name": "Crunchy coconut peanuts",
+   "categoryId": "nuts",
+   "description": "Coated or roasted peanut snack."
+  },
+  {
+   "no": 402,
+   "id": "off-7702011147813",
+   "name": "Surtido",
+   "categoryId": "confectionery",
+   "description": "Sugar sweet."
+  },
+  {
+   "no": 404,
+   "id": "nl-cadbury-eclairs",
+   "name": "Cadbury Eclairs",
+   "webValues": {
+    "energyKcal": 450.0,
+    "fat": 16.0,
+    "salt": 0.49
+   },
+   "ingredients": {
+    "text": "Glucose syrup, sugar, palm oil, skimmed milk powder, cocoa butter, cocoa mass, whey permeate powder (from milk), milk fat, emulsifiers (E471, E442), salt, flavourings, acidity regulator (sodium carbonates). Contains: milk.",
+    "match": "Confirmed (brand pack, UK/IE)",
+    "typical": true,
+    "source": "https://www.tesco.ie/groceries/en-IE/products/315068115",
+    "market": "the United Kingdom and Ireland"
+   },
+   "categoryId": "confectionery",
+   "manufacturer": "Mondelez",
+   "description": "Sugar sweet."
+  },
+  {
+   "no": 405,
+   "id": "off-7622201782566",
+   "name": "Caramel Candy",
+   "categoryId": "confectionery",
+   "description": "Sugar sweet."
+  },
+  {
+   "no": 407,
+   "id": "off-6130742000045",
+   "name": "Halwa Caprice (name recorded in Arabic script)",
+   "categoryId": "confectionery",
+   "description": "Sugar sweet."
+  },
+  {
+   "no": 409,
+   "id": "off-6151100023117",
+   "name": "Chewy Drages Mentos",
+   "brand": "Mentos",
+   "categoryId": "confectionery",
+   "description": "Sugar sweet."
+  },
+  {
+   "no": 410,
+   "id": "off-0891475002220",
+   "name": "85% Cacao Organic+Superchocolate",
+   "categoryId": "confectionery",
+   "description": "Chocolate confectionery."
+  },
+  {
+   "no": 411,
+   "id": "off-0891475002138",
+   "name": "Organic Superchocolate",
+   "categoryId": "confectionery",
+   "description": "Chocolate confectionery."
+  },
+  {
+   "no": 113,
+   "id": "off-6151100034908",
+   "name": "Milo Energy Cubes",
+   "categoryId": "confectionery",
+   "manufacturer": "Nestlé",
+   "description": "Sugar sweet."
+  },
+  {
+   "no": 422,
+   "id": "off-6152625515538",
+   "name": "Milk chocolate & Pistachio",
+   "categoryId": "confectionery",
+   "description": "Chocolate confectionery."
+  },
+  {
+   "no": 424,
+   "id": "off-7702174083454",
+   "name": "Yogueta Fresa",
+   "categoryId": "confectionery",
+   "description": "Sugar sweet."
+  },
+  {
+   "no": 401,
+   "id": "off-8990333170179",
+   "name": "Lotte Xylitol Strawberry Mint (Big)",
+   "brand": "Lotte",
+   "categoryId": "confectionery",
+   "description": "Chewing gum."
+  },
+  {
+   "no": 357,
+   "id": "off-5054267000162",
+   "name": "Lucozade Energy Original",
+   "categoryId": "energy-drinks",
+   "kindIfMoved": "drink",
+   "description": "Energy drink with sugar and caffeine."
+  },
+  {
+   "no": 160,
+   "id": "off-6156000153513",
+   "name": "FEARLESS ENERGY DRINK 500mle",
+   "packSize": 500.0,
+   "categoryId": "energy-drinks",
+   "kindIfMoved": "drink",
+   "description": "Energy drink with sugar and caffeine."
+  },
+  {
+   "no": 163,
+   "id": "off-5060608745012",
+   "name": "predator energy drink",
+   "categoryId": "energy-drinks",
+   "kindIfMoved": "drink",
+   "description": "Energy drink with sugar and caffeine."
+  },
+  {
+   "no": 331,
+   "id": "off-6151100057075",
+   "name": "Ice tea",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "manufacturer": "Chi Limited",
+   "description": "Ready-to-drink iced tea."
+  },
+  {
+   "no": 356,
+   "id": "off-6911100150950",
+   "name": "Peach ice tea",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Ready-to-drink iced tea."
+  },
+  {
+   "no": 361,
+   "id": "off-61503939",
+   "name": "Nestea Zero, Green tea Lemon",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Ready-to-drink iced tea."
+  },
+  {
+   "no": 525,
+   "id": "fi-5025866000167",
+   "name": "Fayrouz Pineapple Flavour",
+   "categoryId": "malt-drinks",
+   "kindIfMoved": "drink",
+   "description": "Non-alcoholic malt drink brewed from barley and sorghum."
+  },
+  {
+   "no": 226,
+   "id": "off-5000213021828",
+   "name": "Malta guinness",
+   "categoryId": "malt-drinks",
+   "kindIfMoved": "drink",
+   "description": "Non-alcoholic malt drink brewed from barley and sorghum."
+  },
+  {
+   "no": 228,
+   "id": "off-5010162000164",
+   "name": "Non-Alcoholic Malt Drink",
+   "categoryId": "malt-drinks",
+   "kindIfMoved": "drink",
+   "description": "Non-alcoholic malt drink brewed from barley and sorghum."
+  },
+  {
+   "no": 229,
+   "id": "off-5025866001096",
+   "name": "Maltina",
+   "categoryId": "malt-drinks",
+   "kindIfMoved": "drink",
+   "description": "Non-alcoholic malt drink brewed from barley and sorghum."
+  },
+  {
+   "no": 230,
+   "id": "fi-5025866000211",
+   "name": "Maltina Multi-vitamin Enriched",
+   "categoryId": "malt-drinks",
+   "kindIfMoved": "drink",
+   "description": "Non-alcoholic malt drink brewed from barley and sorghum."
+  },
+  {
+   "no": 330,
+   "id": "off-9501046001088",
+   "name": "Bonbon Anglais",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Carbonated soft drink."
+  },
+  {
+   "no": 333,
+   "id": "off-5449000293824",
+   "name": "Coca Cola Original Taste Less Sugar",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Cola-flavoured carbonated soft drink."
+  },
+  {
+   "no": 335,
+   "id": "off-5449000297280",
+   "name": "Coca-Cola",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Cola-flavoured carbonated soft drink."
+  },
+  {
+   "no": 336,
+   "id": "off-5449000664686",
+   "name": "Coca-Cola Original Taste",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Cola-flavoured carbonated soft drink."
+  },
+  {
+   "no": 337,
+   "id": "off-5000112594218",
+   "name": "Coca-Cola Zero Sugar",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Sugar-free soft drink made with sweeteners."
+  },
+  {
+   "no": 339,
+   "id": "off-40822938",
+   "name": "Fanta Orange",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Orange-flavoured carbonated soft drink."
+  },
+  {
+   "no": 342,
+   "id": "off-6133275000384",
+   "name": "Boissons gazeuses au citron",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Carbonated soft drink."
+  },
+  {
+   "no": 343,
+   "id": "off-6133275000360",
+   "name": "Casera agrumes",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Carbonated soft drink."
+  },
+  {
+   "no": 344,
+   "id": "off-8410283303651",
+   "name": "Cola",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Cola-flavoured carbonated soft drink."
+  },
+  {
+   "no": 345,
+   "id": "off-8410283007009",
+   "name": "Gaseosa",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Carbonated soft drink."
+  },
+  {
+   "no": 346,
+   "id": "off-8410283006125",
+   "name": "La Casera",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Carbonated soft drink."
+  },
+  {
+   "no": 347,
+   "id": "fi-5060626030015",
+   "name": "La Casera Apple Drink",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Carbonated soft drink."
+  },
+  {
+   "no": 348,
+   "id": "off-8410283387187",
+   "name": "La casera manzana",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Carbonated soft drink."
+  },
+  {
+   "no": 349,
+   "id": "off-8410283028004",
+   "name": "La Casera sabor limón",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Carbonated soft drink."
+  },
+  {
+   "no": 350,
+   "id": "off-8410283018005",
+   "name": "La cassera gants",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Carbonated soft drink."
+  },
+  {
+   "no": 351,
+   "id": "off-8410283388610",
+   "name": "Refresco Hierbabuena",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Carbonated soft drink."
+  },
+  {
+   "no": 352,
+   "id": "off-8410283312141",
+   "name": "Tinto de verano",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Carbonated soft drink."
+  },
+  {
+   "no": 353,
+   "id": "off-8410283312042",
+   "name": "Tinto de verano con refresco de limón sin alcohol",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Carbonated soft drink."
+  },
+  {
+   "no": 354,
+   "id": "off-5060626030022",
+   "name": "SMOOV",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Carbonated soft drink."
+  },
+  {
+   "no": 355,
+   "id": "off-6152110054481",
+   "name": "smoov Chapman",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Carbonated soft drink."
+  },
+  {
+   "no": 362,
+   "id": "off-6156000103655",
+   "name": "Oriba Cola",
+   "categoryId": "soft-drinks",
+   "description": "Cola-flavoured carbonated soft drink."
+  },
+  {
+   "no": 364,
+   "id": "off-87156836",
+   "name": "Pepsi Cola",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Cola-flavoured carbonated soft drink."
+  },
+  {
+   "no": 366,
+   "id": "off-6156000233710",
+   "name": "RC Cola Nigeria",
+   "ingredients": {
+    "text": "Carbonated water, sugar, colour (caramel), acidity regulators (phosphoric acid, citric acid), caffeine, natural flavourings, stabiliser (gum arabic).",
+    "match": "Regional variant",
+    "typical": true,
+    "source": "https://world.openfoodfacts.org/product/4779018745772/rc-cola-royal-crown"
+   },
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Cola-flavoured carbonated soft drink."
+  },
+  {
+   "no": 368,
+   "id": "off-5449000171351",
+   "name": "Schweppes Virgin Mojito",
+   "ingredients": {
+    "text": "Carbonated water, sugar, acidulants (citric acid, trisodium citrate), mint and lemon flavouring, stabilisers (E414, E444, E1450), preservative (potassium sorbate), antioxidant (ascorbic acid), sweeteners (acesulfame-K, sucralose), colour (beta-carotene).",
+    "match": "Confirmed (manufacturer)",
+    "typical": false,
+    "source": "https://www.coca-cola.com/ng/en/brands/schweppes"
+   },
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Carbonated soft drink."
+  },
+  {
+   "no": 369,
+   "id": "off-8410283001106",
+   "name": "Gaseosa cero calorías",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Sugar-free soft drink made with sweeteners."
+  },
+  {
+   "no": 370,
+   "id": "off-8410283008006",
+   "name": "la casera original",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Carbonated soft drink."
+  },
+  {
+   "no": 548,
+   "id": "off-5449000005755",
+   "name": "LEMON-LIME FLAVOURED",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Lemon-lime carbonated soft drink."
+  },
+  {
+   "no": 371,
+   "id": "off-5449000286284",
+   "name": "Sprite",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Lemon-lime carbonated soft drink."
+  },
+  {
+   "no": 511,
+   "id": "off-0850017154520",
+   "name": "Big Easy Pop",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Carbonated soft drink."
+  },
+  {
+   "no": 326,
+   "id": "off-6151100150516",
+   "name": "Pepsi",
+   "brand": "Pepsi",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "manufacturer": "Seven-Up Bottling Company",
+   "description": "Cola-flavoured carbonated soft drink."
+  },
+  {
+   "no": 327,
+   "id": "off-6034000005004",
+   "name": "Pepsi Pet 50CL",
+   "packSize": 500.0,
+   "brand": "Pepsi",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "manufacturer": "Seven-Up Bottling Company",
+   "description": "Cola-flavoured carbonated soft drink."
+  },
+  {
+   "no": 543,
+   "id": "off-6152620018034",
+   "name": "Citrus zero sugar Electrolyte drink",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Sports or electrolyte drink."
+  },
+  {
+   "no": 363,
+   "id": "off-8997035601604",
+   "name": "Pocari Sweat",
+   "categoryId": "soft-drinks",
+   "kindIfMoved": "drink",
+   "description": "Sports or electrolyte drink."
+  },
+  {
+   "no": 99,
+   "id": "off-8901233023724",
+   "name": "Bournvita",
+   "categoryId": "chocolate-drinks",
+   "description": "Cocoa-and-malt beverage powder, mixed with hot or cold water or milk."
+  },
+  {
+   "no": 100,
+   "id": "off-7622210492081",
+   "name": "Bournvita 500G",
+   "packSize": 500.0,
+   "categoryId": "chocolate-drinks",
+   "description": "Cocoa-and-malt beverage powder, mixed with hot or cold water or milk."
+  },
+  {
+   "no": 103,
+   "id": "off-6151100031488",
+   "name": "Milo Active Tin 500G",
+   "packSize": 500.0,
+   "brand": "Milo",
+   "categoryId": "chocolate-drinks",
+   "manufacturer": "Nestlé",
+   "description": "Cocoa-and-malt beverage powder, mixed with hot or cold water or milk."
+  },
+  {
+   "no": 104,
+   "id": "off-6151100038715",
+   "name": "3 in 1 Energy food drink",
+   "categoryId": "chocolate-drinks",
+   "manufacturer": "Nestlé",
+   "description": "Cocoa-and-malt beverage powder, mixed with hot or cold water or milk."
+  },
+  {
+   "no": 105,
+   "id": "off-6151100031495",
+   "name": "Milo",
+   "categoryId": "chocolate-drinks",
+   "manufacturer": "Nestlé",
+   "description": "Cocoa-and-malt beverage powder, mixed with hot or cold water or milk."
+  },
+  {
+   "no": 109,
+   "id": "off-9300605126527",
+   "name": "Milo",
+   "categoryId": "chocolate-drinks",
+   "description": "Cocoa-and-malt beverage powder, mixed with hot or cold water or milk."
+  },
+  {
+   "no": 110,
+   "id": "off-6151100038517",
+   "name": "Milo",
+   "categoryId": "chocolate-drinks",
+   "manufacturer": "Nestlé",
+   "description": "Cocoa-and-malt beverage powder, mixed with hot or cold water or milk."
+  },
+  {
+   "no": 111,
+   "id": "off-6151100038203",
+   "name": "Milo",
+   "categoryId": "chocolate-drinks",
+   "manufacturer": "Nestlé",
+   "description": "Cocoa-and-malt beverage powder, mixed with hot or cold water or milk."
+  },
+  {
+   "no": 112,
+   "id": "off-6151100034380",
+   "name": "Milo",
+   "categoryId": "chocolate-drinks",
+   "manufacturer": "Nestlé",
+   "description": "Cocoa-and-malt beverage powder, mixed with hot or cold water or milk."
+  },
+  {
+   "no": 115,
+   "id": "off-6151100031532",
+   "name": "Milo the Energy Food Drink",
+   "categoryId": "chocolate-drinks",
+   "manufacturer": "Nestlé",
+   "description": "Cocoa-and-malt beverage powder, mixed with hot or cold water or milk."
+  },
+  {
+   "no": 116,
+   "id": "off-6151100031464",
+   "name": "Pam’s Malty Hot Cocoa",
+   "categoryId": "chocolate-drinks",
+   "description": "Instant hot chocolate powder."
+  },
+  {
+   "no": 117,
+   "id": "off-7612100005569",
+   "name": "Ovaltine Original",
+   "categoryId": "chocolate-drinks",
+   "description": "Cocoa-and-malt beverage powder, mixed with hot or cold water or milk."
+  },
+  {
+   "no": 97,
+   "id": "off-6151100038494",
+   "name": "Milo",
+   "brand": "Milo",
+   "categoryId": "chocolate-drinks",
+   "manufacturer": "Nestlé",
+   "description": "Cocoa-and-malt beverage powder, mixed with hot or cold water or milk."
+  },
+  {
+   "no": 98,
+   "id": "off-6151100031518",
+   "name": "Nestle Milo",
+   "brand": "Milo",
+   "categoryId": "chocolate-drinks",
+   "manufacturer": "Nestlé",
+   "description": "Cocoa-and-malt beverage powder, mixed with hot or cold water or milk."
+  },
+  {
+   "no": 359,
+   "id": "off-5900649091689",
+   "name": "Cappuccino ZERO",
+   "categoryId": "tea-coffee",
+   "description": "Sweetened instant coffee mix with creamer already added."
+  },
+  {
+   "no": 540,
+   "id": "off-5900649091023",
+   "name": "Cappuccino ZERO",
+   "categoryId": "tea-coffee",
+   "description": "Sweetened instant coffee mix with creamer already added."
+  },
+  {
+   "no": 541,
+   "id": "off-5900649091009",
+   "name": "Cappuccino ZERO malinowo-kokosowe",
+   "categoryId": "tea-coffee",
+   "description": "Sweetened instant coffee mix with creamer already added."
+  },
+  {
+   "no": 435,
+   "id": "off-6033000680020",
+   "name": "NESCAFE Original 3in1",
+   "borrowed": {
+    "saturates": 13.2,
+    "sugars": 43.2
+   },
+   "borrowedFrom": [
+    "off-6033000680051"
+   ],
+   "categoryId": "tea-coffee",
+   "manufacturer": "Nestlé",
+   "description": "Sweetened instant coffee mix with creamer already added."
+  },
+  {
+   "no": 240,
+   "id": "off-6033000680051",
+   "name": "Nescafe",
+   "categoryId": "tea-coffee",
+   "manufacturer": "Nestlé",
+   "description": "Instant coffee."
+  },
+  {
+   "no": 436,
+   "id": "off-7613037038057",
+   "name": "Cappuccino",
+   "categoryId": "tea-coffee",
+   "description": "Sweetened instant coffee mix with creamer already added."
+  },
+  {
+   "no": 425,
+   "id": "off-6151100038371",
+   "name": "Nescafé",
+   "brand": "Nescafé",
+   "categoryId": "tea-coffee",
+   "manufacturer": "Nestlé",
+   "description": "Instant coffee."
+  },
+  {
+   "no": 455,
+   "id": "off-0615600026352",
+   "name": "Bottle Water",
+   "categoryId": "water",
+   "kindIfMoved": "drink",
+   "description": "Drinking water."
+  },
+  {
+   "no": 457,
+   "id": "off-6156000261201",
+   "name": "Cway",
+   "categoryId": "water",
+   "kindIfMoved": "drink",
+   "description": "Drinking water."
+  },
+  {
+   "no": 461,
+   "id": "off-6156000264042",
+   "name": "75cl",
+   "packSize": 750.0,
+   "categoryId": "water",
+   "kindIfMoved": "drink",
+   "description": "Drinking water."
+  }
+ ]
+}
