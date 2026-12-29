@@ -167,7 +167,8 @@ async function duplicateCandidates(barcode: string | null, fields: Record<string
       .select({ id: schema.products.id, v: schema.productVersions, score })
       .from(schema.products)
       .innerJoin(schema.productVersions, eq(schema.productVersions.id, schema.products.currentVersionId))
-      .where(and(isNull(schema.products.mergedIntoId), sql`${score} > 0.5`))
+      // An archived product isn't "already in NutriLens": it is what a submission brings back.
+      .where(and(isNull(schema.products.mergedIntoId), inArray(schema.products.status, ["verified", "unverified", "pending"]), sql`${score} > 0.5`))
       .orderBy(sql`${score} DESC`)
       .limit(5);
     for (const r of rows) {

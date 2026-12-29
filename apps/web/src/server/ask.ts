@@ -69,6 +69,14 @@ export const UNAVAILABLE_ANSWER = "I couldn't answer that from this label and yo
 export const PACK_FOUND_ANSWER = "Go by the warning above: it comes from NutriLens's fixed rules. I couldn't write more advice just now; please try again later.";
 export const PACK_ONLY_ANSWER = "I couldn't write advice on this just now. Nothing here means the product is OK: read the whole ingredient list, the 'may contain' line and the nutrition table, and try again later.";
 
+/**
+ * With the adviser switched off (RESULT_EXPLAINER unset): the rules' check of a pack reading is the
+ * whole answer. Nothing was sent anywhere, so nothing says "try again later".
+ */
+export const RULES_FOUND_ANSWER = "Go by the warning above: it comes from NutriLens's fixed rules.";
+export const RULES_CLEAR_ANSWER = "Nothing here means the product is OK: only the words you typed were checked. Read the whole ingredient list, the 'contains' and 'may contain' lines and the nutrition table.";
+export const RULES_NOTHING_ANSWER = "This profile names no allergy, intolerance or ingredient to avoid, so there was nothing to check these words for. Add them in the profile and check again.";
+
 export const MAX_QUESTION = 300;
 /** What the pack says: room for a long ingredient list and a few lines of the nutrition table. */
 export const MAX_PACK = 2000;
@@ -178,7 +186,10 @@ function fixture(input: AskInput, question: string): z.infer<typeof Schema> {
   return { kind: "answer", answer: input.portion ? `NutriLens says: ${input.portion.headline}.` : `NutriLens rates it: ${input.rating.label}.`, basedOn: ["limits", "today", "week"] };
 }
 
-/** Whether follow-up questions are offered at all: the same switch as the adviser (RESULT_EXPLAINER). */
+/**
+ * Whether follow-up questions are answered by AI: the same switch as the adviser (RESULT_EXPLAINER).
+ * Off, the Ask page is still there as a pack check by the fixed rules alone.
+ */
 export function askOn(): boolean {
   return config.explainer !== "none";
 }
@@ -197,10 +208,23 @@ function withoutModel(input: AskInput): AskAnswer {
   };
 }
 
+/**
+ * The adviser is switched off: what the rules found in a pack reading, with fixed words. The pack
+ * check never needs the AI (owner's decision, 2026-12-29).
+ */
+function rulesOnly(pack: NonNullable<AskInput["pack"]>, checkedFor: string[]): AskAnswer {
+  return {
+    kind: "answer",
+    text: pack.matched.length ? RULES_FOUND_ANSWER : checkedFor.length ? RULES_CLEAR_ANSWER : RULES_NOTHING_ANSWER,
+    basedOn: ["what you read off the pack", "NutriLens's fixed rules"],
+    pack: { found: pack.matched, checkedFor },
+  };
+}
+
 /** Answers one question. The caller checks consent and the daily limit. */
 export async function askAbout(input: AskInput, question: string, earlier: readonly AskTurn[] = []): Promise<AskAnswer> {
+  if (config.explainer === "none") return input.pack ? rulesOnly(input.pack, input.person.avoids) : { kind: "unavailable", text: UNAVAILABLE_ANSWER };
   if (isMedicineQuestion(question)) return { kind: "medical", ...MEDICAL_ANSWER };
-  if (config.explainer === "none") return { kind: "unavailable", text: UNAVAILABLE_ANSWER };
   let raw: z.infer<typeof Schema> | null = null;
   if (config.explainer === "fixture") raw = fixture(input, question);
   else {

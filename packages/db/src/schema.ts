@@ -161,6 +161,8 @@ export const products = pgTable("products", {
   sourceCategory: text("source_category"),
   /** The source's processing grade (NOVA) as it states it: "Ultra-processed"… (migration 0022; Foodinfo). */
   processingGrade: text("processing_grade"),
+  /** What the product is, in a sentence (migration 0031). */
+  description: text("description"),
 });
 
 export const productVersions = pgTable("product_versions", {

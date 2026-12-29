@@ -73,11 +73,10 @@ export default async function CheckByNamePage({ searchParams }: Props) {
           <Link className={s.btn} href="/scan/label">
             Photograph the label
           </Link>
-          {askOn() && (
-            <Link className={s.btnSecondary} href={`/ask?${new URLSearchParams({ unlisted: "1", what: name, ...(who.personId ? { for: who.personId } : {}) })}`} prefetch={false}>
-              Ask about it
-            </Link>
-          )}
+          {/* With the adviser off, the same page checks what the pack says by the fixed rules alone. */}
+          <Link className={s.btnSecondary} href={`/ask?${new URLSearchParams({ unlisted: "1", what: name, ...(who.personId ? { for: who.personId } : {}) })}`} prefetch={false}>
+            {askOn() ? "Ask about it" : "Type what the pack says"}
+          </Link>
           <Link className={s.btnSecondary} href={barcode ? `/submit?barcode=${barcode}` : "/submit"}>
             Add this product
           </Link>

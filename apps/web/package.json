@@ -26,6 +26,7 @@
     "catalogue:read-labels": "tsx ../../scripts/ops/read-labels.ts",
     "catalogue:categorise": "tsx ../../scripts/ops/categorise.ts",
     "catalogue:import-foodinfo": "tsx ../../scripts/ops/import-foodinfo.ts",
+    "catalogue:add-curated": "tsx ../../scripts/ops/add-curated.ts",
     "catalogue:copy": "tsx ../../scripts/ops/copy-catalogue.ts",
     "catalogue:reverify": "tsx ../../scripts/ops/reverify-products.ts",
     "predev": "node scripts/copy-wasm.mjs",

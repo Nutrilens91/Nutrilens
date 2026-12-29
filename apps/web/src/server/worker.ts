@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { and, asc, gte, lt, schema, sql } from "@nutrilens/db";
+import { config } from "./config";
 import { getDb } from "./db";
 import { foodinfoSettings } from "./foodinfo";
 import { syncFoodinfoPage } from "./foodinfo-sync";
@@ -65,7 +66,8 @@ registerDaily("daily.reassess", async (payload) => {
 // with theirs (foodinfo-sync.ts). Off unless Foodinfo is set up and licensed.
 registerDaily("daily.foodinfo_sync", async () => {
   const s = foodinfoSettings();
-  if (!s.enabled || !s.dailySync) return;
+  // LIBRARY_ONLY: products join through review, not from Foodinfo's list on a timer.
+  if (!s.enabled || !s.dailySync || config.libraryOnly) return;
   const r = await syncFoodinfoPage(await getDb(), s);
   // "busy" (429) and network errors: fail the job so it is tried again with a delay.
   if (r.result === "busy" || r.result === "error") throw new Error(`Foodinfo sync page ${r.page}: ${r.result}`);

@@ -116,6 +116,14 @@ export const TRUST_EXPLAINED: Record<TrustLevel, string> = {
 export const BULK_VERIFIED = /^(?:Bulk-verified|Auto-checked)/i;
 
 /**
+ * How a version's review note starts when its ingredient list is the usual recipe for that kind of
+ * product, not the pack's (the curated list of 2026-12-28, scripts/ops/add-curated.ts). Approving a
+ * version checked against the pack writes its own review note, which ends the mark.
+ */
+export const TYPICAL_RECIPE = "Typical recipe:";
+export const isTypicalRecipe = (reviewNote: string | null | undefined): boolean => (reviewNote ?? "").startsWith(TYPICAL_RECIPE);
+
+/**
  * The one trust scale. A bulk-checked version is "Auto-checked import" whatever the product's
  * status: migration 0020 sets those products back to unverified (fix list 2026-11-28 P0-5), and
  * they still passed the automatic checks.

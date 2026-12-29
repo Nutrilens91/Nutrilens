@@ -109,6 +109,7 @@ Production refuses to start if any **required** value is missing.
 | `JOBS_INLINE` | no (default on) | `0` stops the background job loop in the web server (when a separate worker runs it). |
 | `SUBMISSIONS_DAILY_LIMIT` | no (default 10) | Base daily limit for product submissions per account (adjusted by approval record). |
 | `OFF_DISABLED` | no | `1` turns off Open Food Facts lookups for unknown barcodes. |
+| `LIBRARY_ONLY` | no | `1`: the catalogue is the reviewed library and nothing else. A scan or search never brings a product in from Open Food Facts or Foodinfo, and the daily Foodinfo sync doesn't run; a product the library doesn't hold is sent in by the shopper (`/submit`) and joins after staff review. Staff can still import by hand at `/admin/off`. |
 | `OFF_BASE_URL` | no | Open Food Facts API base (default `https://world.openfoodfacts.org`; tests use a local stand-in). |
 | `OFF_SEARCH_URL` | no | Open Food Facts name-search service (default `https://search.openfoodfacts.org`; tests use a local stand-in). Used worldwide, with no country filter, when our catalogue has fewer than 5 matches. `OFF_DISABLED=1` turns it off too. |
 | `FOODINFO_API_KEY`, `FOODINFO_ENCRYPTION_KEY` | no | Foodinfo (hellofoodinfo.com) API key and response-decryption key, from their dashboard › Settings › Security. Nigerian label, NAFDAC and NOVA data. |

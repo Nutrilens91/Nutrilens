@@ -26,7 +26,7 @@ export default async function SearchPage({ searchParams }: Props) {
     redirect(`/browse?${back.toString()}`);
   }
   const session = await requireOnboarded();
-  const [categories, rules, needs] = await Promise.all([listCategories(), getActiveRules(), getMyNeeds(session)]);
+  const [categories, rules, needs] = await Promise.all([listCategories({ withProducts: true }),getActiveRules(), getMyNeeds(session)]);
   let results: CatalogueProduct[] = [];
   let fuzzy = false;
   let failed = false;

@@ -1101,4 +1101,13 @@ UPDATE products SET status = 'rejected', updated_at = now() WHERE category_id = 
 SELECT set_config('app.system', '', true);
 `,
   },
+  {
+    name: "0031_product_description",
+    sql: /* sql */ `
+-- What the product is, in a sentence ("Toasted corn flakes eaten with milk."), for the product
+-- page (owner's working set of 2026-12-29). A fact about the product like its maker, so it sits
+-- on the product, not on a version.
+ALTER TABLE products ADD COLUMN IF NOT EXISTS description text;
+`,
+  },
 ];

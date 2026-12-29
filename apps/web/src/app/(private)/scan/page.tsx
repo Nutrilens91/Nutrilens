@@ -95,15 +95,24 @@ export default async function ScanPage({ searchParams }: Props) {
           <p className={s.note}>Written by AI from your profile, once you have turned AI advice on. Your allergies are checked by fixed rules, never by AI.</p>
         </section>
       )}
-      {missing &&
-        (reading ? (
-          <details className={s.card}>
-            <summary>Other ways to find this product</summary>
-            <NotFound barcode={missing} searchHref="/search" removed={await barcodeRemoved(missing)} />
-          </details>
-        ) : (
-          <NotFound barcode={missing} searchHref="/search" removed={await barcodeRemoved(missing)} />
-        ))}
+      {/* The adviser switched off: the same page is the pack check alone, by the fixed rules (2026-12-29). */}
+      {missing && !askOn() && (
+        <section className={s.card} aria-labelledby="ask-pack">
+          <h2 id="ask-pack" className={s.cardTitle}>
+            Check this pack for what you avoid
+          </h2>
+          <p className={s.lead}>
+            NutriLens doesn&apos;t have this product. Type what the pack says, and NutriLens checks those words against your allergies and the
+            ingredients you avoid.
+          </p>
+          <Link className={s.btn} href="/ask?unlisted=1" prefetch={false}>
+            Type what the pack says
+          </Link>
+          <p className={s.note}>Checked by fixed rules. No AI is used.</p>
+        </section>
+      )}
+      {/* Always in view (owner's decision, 2026-12-29): a product the library doesn't hold can be sent in for review. */}
+      {missing && <NotFound barcode={missing} searchHref="/search" removed={await barcodeRemoved(missing)} />}
       {problem && (
         <p role="alert" className={f.error}>
           {barcodeProblemText(problem)}
@@ -130,12 +139,8 @@ export default async function ScanPage({ searchParams }: Props) {
         ) : (
           <p className={s.note}>
             No barcode, or not found? <Link href="/scan/label">Check it from the label</Link>
-            {askOn() && (
-              <>
-                {" "}
-                or <Link href="/ask?unlisted=1">ask the adviser about the pack</Link>
-              </>
-            )}
+            {" "}
+            or <Link href="/ask?unlisted=1">{askOn() ? "ask the adviser about the pack" : "type what the pack says to check it for what you avoid"}</Link>
           </p>
         ))}
     </div>

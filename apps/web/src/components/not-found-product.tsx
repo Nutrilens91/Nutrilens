@@ -36,7 +36,8 @@ export function NotFoundProduct({ barcode, searchHref, removed = false }: { barc
         Add this product
       </Link>
       <p className={s.note}>
-        The barcode is filled in for you. Then three photos: front, ingredients and nutrition table.
+        The barcode is filled in for you. Then three photos: front, ingredients and nutrition table. Our team reviews it, and then it joins
+        the NutriLens library for everyone.
         <SignedInSwitch guest={<> You&apos;ll need to sign in.</>} user={null} />
       </p>
     </section>

@@ -21,6 +21,12 @@ export interface Product {
   /** Number of the 6 completeness fields present (name, brand, pack size, ingredients, nutrition panel, category). */
   completeness: number;
   ingredients: readonly string[];
+  /**
+   * `ingredients` is the usual recipe for this kind of product (or another market's), not read
+   * from this product's pack. What it names counts (Not suitable, Caution), but finding nothing
+   * isn't "no conflicts": the pack may name something the usual recipe doesn't.
+   */
+  ingredientsTypical?: boolean;
   /** The label's "may contain" statement, verbatim; empty string if none. */
   mayContain: string;
   /**

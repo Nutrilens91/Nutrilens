@@ -23,7 +23,7 @@ import { formatDay, formatWhen, logError, logNotice } from "@/lib/log-messages";
 import { TodaySoFar } from "@/components/food-tracking";
 import { getMyScan, isSaved, listLogsForScan, myRecConsent, needsOf, resultForPerson, toLocalInput } from "@/server/dal";
 import { dayContext } from "@/server/personal-context";
-import { MAX_PACK, MAX_QUESTION, suggestedQuestions } from "@/server/ask";
+import { askOn, MAX_PACK, MAX_QUESTION, suggestedQuestions } from "@/server/ask";
 import { resultAdvice } from "@/server/result-advice";
 import { logsFromLastHours, todayTracking } from "@/server/food-tracking";
 import { explainInput } from "@/server/explain";
@@ -193,7 +193,7 @@ export default async function ScanPage({ params, searchParams }: Props) {
         }
         // Too thin to rate: what the pack says is the way to a real check.
         tell={
-          estimated && advice.ask ? (
+          estimated && (advice.ask || !askOn()) ? (
             <AskOpener className={s.btn} href={tellHref}>
               Type what the pack says
             </AskOpener>

@@ -1,0 +1,1317 @@
+{
+ "list": "Popular packaged food products in Nigeria (curated list, 28 December 2026)",
+ "date": "2026-12-28",
+ "categories": [
+  {
+   "id": "canned-foods",
+   "name": "Canned foods and processed meat",
+   "kind": "food"
+  },
+  {
+   "id": "ice-cream",
+   "name": "Ice cream and frozen treats",
+   "kind": "food"
+  }
+ ],
+ "foodinfo": [
+  "6152110067368",
+  "6151100052797",
+  "6151100052919",
+  "50157228",
+  "6164003477932",
+  "0786411642144",
+  "6008155019414",
+  "6008155019308",
+  "6008155009187",
+  "6154000317850",
+  "0714084851198",
+  "6152000503525"
+ ],
+ "foodinfoCategory": {
+  "0786411642144": "tomato-paste"
+ },
+ "add": [
+  {
+   "row": 2,
+   "id": "nl-golden-penny-noodles",
+   "brand": "Golden Penny",
+   "name": "Golden Penny Noodles",
+   "categoryId": "instant-noodles",
+   "kind": "food",
+   "ingredientsText": "Noodles (wheat flour, palm oil, salt, acidity regulators, thickener), seasoning (salt, flavour enhancers, sugar, spices, flavourings), chilli powder",
+   "typical": true
+  },
+  {
+   "row": 3,
+   "id": "nl-supreme-noodles",
+   "brand": "Supreme",
+   "name": "Supreme Noodles",
+   "categoryId": "instant-noodles",
+   "kind": "food",
+   "ingredientsText": "Noodles (wheat flour, palm oil, salt, acidity regulators, thickener), seasoning (salt, flavour enhancers, sugar, spices, flavourings), chilli powder",
+   "typical": true
+  },
+  {
+   "row": 5,
+   "id": "nl-honeywell-noodles",
+   "brand": "Honeywell",
+   "name": "Honeywell Noodles",
+   "categoryId": "instant-noodles",
+   "kind": "food",
+   "ingredientsText": "Noodles (wheat flour, palm oil, salt, acidity regulators, thickener), seasoning (salt, flavour enhancers, sugar, spices, flavourings), chilli powder",
+   "typical": true
+  },
+  {
+   "row": 7,
+   "id": "nl-crown-premium-spaghetti",
+   "brand": "Crown",
+   "name": "Crown Premium Spaghetti",
+   "categoryId": "pasta",
+   "kind": "food",
+   "ingredientsText": "Durum wheat semolina",
+   "typical": true
+  },
+  {
+   "row": 8,
+   "id": "nl-honeywell-macaroni",
+   "brand": "Honeywell",
+   "name": "Honeywell Macaroni",
+   "categoryId": "pasta",
+   "kind": "food",
+   "ingredientsText": "Wheat semolina",
+   "typical": true
+  },
+  {
+   "row": 9,
+   "id": "nl-power-pasta-spaghetti",
+   "brand": "Power Pasta",
+   "name": "Power Pasta Spaghetti",
+   "categoryId": "pasta",
+   "kind": "food",
+   "ingredientsText": "Wheat semolina",
+   "typical": true
+  },
+  {
+   "row": 10,
+   "id": "nl-mama-gold-rice",
+   "brand": "Mama Gold",
+   "name": "Mama Gold Rice",
+   "categoryId": "rice",
+   "kind": "food",
+   "ingredientsText": "Parboiled long-grain rice",
+   "typical": true
+  },
+  {
+   "row": 11,
+   "id": "nl-royal-stallion-rice",
+   "brand": "Royal Stallion",
+   "name": "Royal Stallion Rice",
+   "categoryId": "rice",
+   "kind": "food",
+   "ingredientsText": "Parboiled long-grain rice",
+   "typical": true
+  },
+  {
+   "row": 13,
+   "id": "nl-mamas-pride-rice",
+   "brand": "Mama's Pride",
+   "name": "Mama's Pride Rice",
+   "categoryId": "rice",
+   "kind": "food",
+   "ingredientsText": "Parboiled long-grain rice",
+   "typical": true
+  },
+  {
+   "row": 14,
+   "id": "nl-big-bull-rice",
+   "brand": "Big Bull",
+   "name": "Big Bull Rice",
+   "categoryId": "rice",
+   "kind": "food",
+   "ingredientsText": "Parboiled long-grain rice",
+   "typical": true,
+   "unless": [
+    "off-6152000500005"
+   ]
+  },
+  {
+   "row": 20,
+   "id": "nl-golden-penny-flour",
+   "brand": "Golden Penny",
+   "name": "Golden Penny Flour",
+   "categoryId": "flour",
+   "kind": "food",
+   "ingredientsText": "Wheat flour, vitamin A, B vitamins, folic acid, iron, zinc",
+   "typical": true,
+   "unless": [
+    "off-6151100410160"
+   ]
+  },
+  {
+   "row": 21,
+   "id": "nl-dangote-flour",
+   "brand": "Dangote",
+   "name": "Dangote Flour",
+   "categoryId": "flour",
+   "kind": "food",
+   "ingredientsText": "Wheat flour, vitamin A, B vitamins, folic acid, iron, zinc",
+   "typical": true
+  },
+  {
+   "row": 22,
+   "id": "nl-mama-gold-flour",
+   "brand": "Mama Gold",
+   "name": "Mama Gold Flour",
+   "categoryId": "flour",
+   "kind": "food",
+   "ingredientsText": "Wheat flour, vitamin A, B vitamins, folic acid, iron, zinc",
+   "typical": true
+  },
+  {
+   "row": 27,
+   "id": "nl-mr-chef-seasoning-cubes",
+   "brand": "Mr Chef",
+   "name": "Mr Chef Seasoning Cubes",
+   "categoryId": "seasoning-cubes",
+   "kind": "food",
+   "ingredientsText": "Salt, flavour enhancers, sugar, starch, vegetable fat, flavourings, spices",
+   "typical": true
+  },
+  {
+   "row": 31,
+   "id": "nl-derica-tomato-paste",
+   "brand": "Derica",
+   "name": "Derica Tomato Paste",
+   "categoryId": "tomato-paste",
+   "kind": "food",
+   "ingredientsText": "Tomato concentrate, salt",
+   "typical": true
+  },
+  {
+   "row": 33,
+   "id": "nl-gino-curry-and-thyme",
+   "brand": "Gino",
+   "name": "Gino Curry and Thyme",
+   "categoryId": "seasoning-cubes",
+   "kind": "food",
+   "ingredientsText": "Curry (coriander, turmeric, cumin, fenugreek, chilli), dried thyme leaves",
+   "typical": true
+  },
+  {
+   "row": 36,
+   "id": "nl-power-oil-vegetable-oil",
+   "brand": "Power Oil",
+   "name": "Power Oil Vegetable Oil",
+   "categoryId": "cooking-oil",
+   "kind": "food",
+   "ingredientsText": "Refined palm olein, vitamin A",
+   "typical": true
+  },
+  {
+   "row": 38,
+   "id": "nl-golden-terra-soya-oil",
+   "brand": "Golden Terra",
+   "name": "Golden Terra Soya Oil",
+   "categoryId": "cooking-oil",
+   "kind": "food",
+   "ingredientsText": "Refined soybean oil, vitamin A",
+   "typical": true
+  },
+  {
+   "row": 41,
+   "id": "nl-st-louis-sugar-cubes",
+   "brand": "St. Louis",
+   "name": "St. Louis Sugar Cubes",
+   "categoryId": "sugar",
+   "kind": "food",
+   "ingredientsText": "Refined white sugar",
+   "typical": true
+  },
+  {
+   "row": 43,
+   "id": "nl-mr-chef-salt",
+   "brand": "Mr Chef",
+   "name": "Mr Chef Salt",
+   "categoryId": "seasoning-cubes",
+   "kind": "food",
+   "ingredientsText": "Refined salt (sodium chloride), iodine",
+   "typical": true
+  },
+  {
+   "row": 48,
+   "id": "nl-simas-margarine",
+   "brand": "Simas",
+   "name": "Simas Margarine",
+   "categoryId": "spreads",
+   "kind": "food",
+   "ingredientsText": "Vegetable oils (mainly palm), water, salt, emulsifiers, flavouring, colour (beta-carotene), vitamins",
+   "typical": true
+  },
+  {
+   "row": 53,
+   "id": "nl-satis-sausages",
+   "brand": "Satis",
+   "name": "Satis Sausages",
+   "categoryId": "canned-foods",
+   "kind": "food",
+   "ingredientsText": "Chicken meat, water, starch, soy protein, salt, spices, preservative",
+   "typical": true
+  },
+  {
+   "row": 69,
+   "id": "nl-nasco-corn-flakes",
+   "brand": "Nasco",
+   "name": "Nasco Corn Flakes",
+   "categoryId": "breakfast-cereals",
+   "kind": "food",
+   "ingredientsText": "Maize grits, sugar, malt extract, salt, vitamins and minerals",
+   "typical": true
+  },
+  {
+   "row": 73,
+   "id": "nl-nestle-nan-infant-formula",
+   "brand": "Nestlé",
+   "name": "NAN Infant Formula",
+   "categoryId": "baby-food",
+   "kind": "food",
+   "ingredientsText": "Whey protein, skimmed milk, lactose, vegetable oils, vitamins, minerals, probiotics",
+   "typical": true,
+   "unless": [
+    "off-7506475110778"
+   ]
+  },
+  {
+   "row": 74,
+   "id": "nl-sma-gold-infant-formula",
+   "brand": "SMA",
+   "name": "SMA Gold Infant Formula",
+   "categoryId": "baby-food",
+   "kind": "food",
+   "ingredientsText": "Skimmed milk, lactose, vegetable oils, whey protein, vitamins, minerals",
+   "typical": true
+  },
+  {
+   "row": 76,
+   "id": "nl-yale-cabin-biscuit",
+   "brand": "Yale",
+   "name": "Yale Cabin Biscuit",
+   "categoryId": "biscuits",
+   "kind": "food",
+   "ingredientsText": "Wheat flour, sugar, vegetable fat, salt, raising agents",
+   "typical": true
+  },
+  {
+   "row": 77,
+   "id": "nl-oxford-cabin-biscuit",
+   "brand": "Oxford",
+   "name": "Oxford Cabin Biscuit",
+   "categoryId": "biscuits",
+   "kind": "food",
+   "ingredientsText": "Wheat flour, sugar, vegetable fat, salt, raising agents",
+   "typical": true
+  },
+  {
+   "row": 81,
+   "id": "nl-parle-g-biscuits",
+   "brand": "Parle",
+   "name": "Parle-G Biscuits",
+   "categoryId": "biscuits",
+   "kind": "food",
+   "ingredientsText": "Wheat flour, sugar, vegetable oil, invert syrup, raising agents, salt, milk solids, emulsifiers",
+   "typical": true
+  },
+  {
+   "row": 82,
+   "id": "nl-nasco-short-cake",
+   "brand": "Nasco",
+   "name": "Nasco Short Cake",
+   "categoryId": "biscuits",
+   "kind": "food",
+   "ingredientsText": "Wheat flour, sugar, vegetable fat, raising agents, salt, flavouring",
+   "typical": true
+  },
+  {
+   "row": 83,
+   "id": "nl-haansbro-noreos-biscuits",
+   "brand": "Haansbro",
+   "name": "Noreos Biscuits",
+   "categoryId": "biscuits",
+   "kind": "food",
+   "ingredientsText": "Wheat flour, sugar, vegetable fat, cocoa powder, raising agents, emulsifier, flavouring",
+   "typical": true,
+   "unless": [
+    "off-6154000067540"
+   ]
+  },
+  {
+   "row": 85,
+   "id": "nl-coaster-biscuit",
+   "brand": "Coaster",
+   "name": "Coaster Biscuit",
+   "categoryId": "biscuits",
+   "kind": "food",
+   "ingredientsText": "Wheat flour, sugar, vegetable fat, raising agents, salt, flavouring",
+   "typical": true
+  },
+  {
+   "row": 88,
+   "id": "nl-bigi-sausage-roll",
+   "brand": "Bigi",
+   "name": "Bigi Sausage Roll",
+   "categoryId": "cakes-pastries",
+   "kind": "food",
+   "ingredientsText": "Wheat flour, beef, vegetable fat, water, soy protein, salt, seasoning, yeast",
+   "typical": true
+  },
+  {
+   "row": 89,
+   "id": "nl-rite-sausage-roll",
+   "brand": "Rite",
+   "name": "Rite Sausage Roll",
+   "categoryId": "cakes-pastries",
+   "kind": "food",
+   "ingredientsText": "Wheat flour, beef, vegetable fat, water, soy protein, salt, seasoning, yeast",
+   "typical": true
+  },
+  {
+   "row": 90,
+   "id": "nl-superbite-sausage-roll",
+   "brand": "Superbite",
+   "name": "Superbite Sausage Roll",
+   "categoryId": "cakes-pastries",
+   "kind": "food",
+   "ingredientsText": "Wheat flour, beef, vegetable fat, water, soy protein, salt, seasoning, yeast",
+   "typical": true
+  },
+  {
+   "row": 91,
+   "id": "nl-beefie-sausage-roll",
+   "brand": "Beefie",
+   "name": "Beefie Sausage Roll",
+   "categoryId": "cakes-pastries",
+   "kind": "food",
+   "ingredientsText": "Wheat flour, beef, vegetable fat, water, soy protein, salt, seasoning, yeast",
+   "typical": true
+  },
+  {
+   "row": 95,
+   "id": "nl-fan-milk-fan-ice",
+   "brand": "Fan Milk",
+   "name": "Fan Ice",
+   "categoryId": "ice-cream",
+   "kind": "food",
+   "ingredientsText": "Water, sugar, skimmed milk powder, vegetable fat, stabilisers, emulsifiers, vanilla flavour",
+   "typical": true
+  },
+  {
+   "row": 96,
+   "id": "nl-fan-milk-fanyogo-strawberry",
+   "brand": "Fan Milk",
+   "name": "FanYogo Strawberry",
+   "categoryId": "yoghurt",
+   "kind": "food",
+   "ingredientsText": "Water, sugar, skimmed milk powder, yoghurt cultures, stabiliser, strawberry flavour, colour",
+   "typical": true
+  },
+  {
+   "row": 97,
+   "id": "nl-cadbury-tomtom-sweets",
+   "brand": "Cadbury",
+   "name": "TomTom Sweets",
+   "categoryId": "confectionery",
+   "kind": "food",
+   "ingredientsText": "Sugar, glucose syrup, menthol, eucalyptus oil, colour",
+   "typical": true
+  },
+  {
+   "row": 98,
+   "id": "nl-cadbury-buttermint-sweets",
+   "brand": "Cadbury",
+   "name": "Buttermint Sweets",
+   "categoryId": "confectionery",
+   "kind": "food",
+   "ingredientsText": "Sugar, glucose syrup, butter, salt, mint flavour",
+   "typical": true
+  },
+  {
+   "row": 101,
+   "id": "nl-hacks-sweets",
+   "brand": "Hacks",
+   "name": "Hacks Sweets",
+   "categoryId": "confectionery",
+   "kind": "food",
+   "ingredientsText": "Sugar, glucose syrup, menthol, eucalyptus oil, flavouring, colour",
+   "typical": true
+  },
+  {
+   "row": 103,
+   "id": "nl-nestle-choco-milo",
+   "brand": "Nestlé",
+   "name": "Choco Milo",
+   "categoryId": "confectionery",
+   "kind": "food",
+   "ingredientsText": "Sugar, malt extract, cocoa, milk powder, vegetable fat",
+   "typical": true
+  },
+  {
+   "row": 108,
+   "id": "nl-mirinda-orange",
+   "brand": "Mirinda",
+   "name": "Mirinda Orange",
+   "categoryId": "soft-drinks",
+   "kind": "drink",
+   "ingredientsText": "Carbonated water, sugar, citric acid, orange flavour, preservative, sweeteners, colour",
+   "typical": true
+  },
+  {
+   "row": 110,
+   "id": "nl-teem-bitter-lemon",
+   "brand": "Teem",
+   "name": "Teem Bitter Lemon",
+   "categoryId": "soft-drinks",
+   "kind": "drink",
+   "ingredientsText": "Carbonated water, sugar, citric acid, lemon flavour, quinine, preservative",
+   "typical": true
+  },
+  {
+   "row": 119,
+   "id": "nl-grand-malt-drink",
+   "brand": "Grand Malt",
+   "name": "Grand Malt Drink",
+   "categoryId": "malt-drinks",
+   "kind": "drink",
+   "ingredientsText": "Water, malted barley, sorghum, sugar, caramel, hops, vitamins",
+   "typical": true
+  },
+  {
+   "row": 125,
+   "id": "nl-bobo-milk-drink",
+   "brand": "Bobo",
+   "name": "Bobo Milk Drink",
+   "categoryId": "yoghurt-drinks",
+   "kind": "drink",
+   "ingredientsText": "Water, sugar, milk powder, stabiliser, flavouring, vitamins",
+   "typical": true
+  },
+  {
+   "row": 131,
+   "id": "nl-nutri-c-drink-powder",
+   "brand": "Nutri-C",
+   "name": "Nutri-C Drink Powder",
+   "categoryId": "juice-drinks",
+   "kind": "food",
+   "ingredientsText": "Sugar, citric acid, vitamin C, flavouring, colour, sweeteners",
+   "typical": true
+  },
+  {
+   "row": 132,
+   "id": "nl-jolly-jus-drink-powder",
+   "brand": "Jolly Jus",
+   "name": "Jolly Jus Drink Powder",
+   "categoryId": "juice-drinks",
+   "kind": "food",
+   "ingredientsText": "Sugar, citric acid, flavouring, colour, sweeteners, vitamin C",
+   "typical": true
+  },
+  {
+   "row": 52,
+   "id": "nl-heinz-baked-beans",
+   "brand": "Heinz",
+   "name": "Heinz Baked Beans",
+   "categoryId": "canned-foods",
+   "kind": "food",
+   "ingredientsText": "Haricot beans, tomato sauce",
+   "typical": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Heinz_Baked_Beanz"
+   ]
+  },
+  {
+   "row": 99,
+   "id": "nl-cadbury-eclairs",
+   "brand": "Cadbury",
+   "name": "Cadbury Eclairs",
+   "categoryId": "confectionery",
+   "kind": "food",
+   "ingredientsText": "Caramel, milk chocolate, palm oil",
+   "typical": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Cadbury_Eclairs"
+   ]
+  },
+  {
+   "row": 102,
+   "id": "nl-orbit-sugar-free-gum",
+   "brand": "Orbit",
+   "name": "Orbit Sugar-Free Gum",
+   "categoryId": "confectionery",
+   "kind": "food",
+   "ingredientsText": "Gum base, sweeteners (sorbitol, xylitol), flavourings",
+   "typical": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Orbit_(gum)"
+   ]
+  },
+  {
+   "row": 111,
+   "id": "nl-mountain-dew-soft-drink",
+   "brand": "Mountain Dew",
+   "name": "Mountain Dew Soft Drink",
+   "categoryId": "soft-drinks",
+   "kind": "drink",
+   "ingredientsText": "Carbonated water, high-fructose corn syrup, concentrated orange juice, citric acid, natural flavours, sodium benzoate, caffeine, sodium citrate, erythorbic acid, gum arabic, EDTA, yellow 5",
+   "typical": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Mountain_Dew"
+   ],
+   "market": "the United States"
+  },
+  {
+   "row": 49,
+   "id": "nl-titus-sardines-in-vegetable-oil",
+   "brand": "Titus",
+   "name": "Titus Sardines in Vegetable Oil",
+   "categoryId": "canned-fish",
+   "kind": "food",
+   "ingredientsText": "Sardines (Sardina pilchardus) 72%, vegetable oil 27%, salt",
+   "typical": false,
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "packSize": 125,
+   "nafdac": "01-5713",
+   "madeIn": "Morocco",
+   "basis": "serving",
+   "servingSize": 90,
+   "values": {
+    "protein": 23,
+    "fat": 14.7,
+    "sodium": 0.27
+   }
+  },
+  {
+   "row": 51,
+   "id": "nl-exeter-corned-beef",
+   "brand": "Exeter",
+   "name": "Exeter Corned Beef",
+   "categoryId": "canned-foods",
+   "kind": "food",
+   "ingredientsText": "Beef, water, salt, sugar, stabiliser (sodium tripolyphosphate), thickener (semi-refined carrageenan), potassium chloride, preservative (sodium nitrite). Allergy advice: contains gluten",
+   "typical": false,
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "packSize": 340,
+   "madeIn": "Brazil"
+  },
+  {
+   "row": 115,
+   "id": "nl-schweppes-bitter-lemon",
+   "brand": "Schweppes",
+   "name": "Schweppes Bitter Lemon",
+   "categoryId": "soft-drinks",
+   "kind": "drink",
+   "ingredientsText": "Carbonated water, sugar, acidulants (citric acid, malic acid, sodium citrate), emulsifiers (acacia gum, sucrose acetate isobutyrate), preservatives (potassium sorbate, sodium benzoate), sweeteners (acesulfame-K, aspartame), lemon flavour, ascorbic acid, quinine",
+   "typical": false,
+   "sources": [
+    "https://www.coca-cola.com/ng/en/brands/schweppes"
+   ]
+  },
+  {
+   "row": 133,
+   "id": "nl-eva-water",
+   "brand": "Eva",
+   "name": "Eva Water",
+   "categoryId": "water",
+   "kind": "drink",
+   "ingredientsText": "Purified water",
+   "typical": false,
+   "sources": [
+    "https://www.coca-cola.com/ng/en/brands/eva"
+   ]
+  },
+  {
+   "row": 135,
+   "id": "nl-aquafina-water",
+   "brand": "Aquafina",
+   "name": "Aquafina Water",
+   "categoryId": "water",
+   "kind": "drink",
+   "ingredientsText": "Purified water",
+   "typical": false,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Aquafina"
+   ]
+  }
+ ],
+ "fill": [
+  {
+   "row": 1,
+   "id": "off-6156000147628",
+   "ingredientsText": "Noodles (wheat flour, refined palm oil (antioxidant E319), salt, acidity regulators (E452, E501), thickener (guar gum), colour (riboflavin)), seasoning (salt, flavour enhancers (E621, E631, E627), sugar, chicken flavour (contains soy), soy sauce powder, white pepper, garlic, ginger, anticaking agent, yeast extract), chilli powder",
+   "sources": [
+    "https://groceries.morrisons.com/products/indomie-instant-noodles-chicken-flavour/105129370"
+   ],
+   "basis": "serving",
+   "servingSize": 70,
+   "values": {
+    "energyKcal": 320,
+    "carbs": 45,
+    "fat": 12,
+    "protein": 7,
+    "sugars": 0.4,
+    "sodium": 1.18
+   }
+  },
+  {
+   "row": 1,
+   "id": "off-0110800126258",
+   "ingredientsText": "Noodles (wheat flour, refined palm oil (antioxidant E319), salt, acidity regulators (E452, E501), thickener (guar gum), colour (riboflavin)), seasoning (salt, flavour enhancers (E621, E631, E627), sugar, chicken flavour (contains soy), soy sauce powder, white pepper, garlic, ginger, anticaking agent, yeast extract), chilli powder",
+   "sources": [
+    "https://groceries.morrisons.com/products/indomie-instant-noodles-chicken-flavour/105129370"
+   ],
+   "typical": true,
+   "replaceList": true
+  },
+  {
+   "row": 6,
+   "id": "off-6156000032214",
+   "ingredientsText": "Durum wheat semolina",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "100g",
+   "values": {
+    "energyKcal": 365,
+    "carbs": 77,
+    "protein": 11.5,
+    "fat": 1.2,
+    "fibre": 2.3
+   }
+  },
+  {
+   "row": 15,
+   "id": "off-6156000051147",
+   "ingredientsText": "Wheat, vitamin A, B vitamins, folic acid, iron, zinc",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "100g",
+   "values": {
+    "energyKcal": 322,
+    "carbs": 72.6,
+    "protein": 9.5,
+    "fat": 0.95
+   }
+  },
+  {
+   "row": 16,
+   "id": "off-6156000265100",
+   "ingredientsText": "Wheat, vitamin premix",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "100g",
+   "values": {
+    "energyKcal": 333,
+    "carbs": 75.24,
+    "protein": 10.41,
+    "fat": 0.5,
+    "sugars": 0.27
+   }
+  },
+  {
+   "row": 17,
+   "id": "off-6156000022529",
+   "ingredientsText": "Wheat, vitamin premix",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "100g",
+   "values": {
+    "energyKcal": 344,
+    "carbs": 73.33,
+    "protein": 12.4,
+    "fat": 1.93,
+    "fibre": 2.7
+   }
+  },
+  {
+   "row": 17,
+   "id": "off-6156000265124",
+   "ingredientsText": "Wheat, vitamin premix",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "100g",
+   "values": {
+    "energyKcal": 344,
+    "carbs": 73.33,
+    "protein": 12.4,
+    "fat": 1.93,
+    "fibre": 2.7
+   }
+  },
+  {
+   "row": 19,
+   "id": "off-6151100001023",
+   "ingredientsText": "Yam granules, food starch",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "name": "Ayoola Poundo Yam",
+   "brand": "Ayoola",
+   "packSize": 900,
+   "nafdac": "01-5758",
+   "basis": "serving",
+   "servingSize": 30,
+   "values": {
+    "energyKcal": 120,
+    "carbs": 26,
+    "protein": 2,
+    "fibre": 2,
+    "sodium": 0.12
+   }
+  },
+  {
+   "row": 23,
+   "id": "off-6151100038852",
+   "ingredientsText": "Iodised salt, sugar, flavour enhancers (monosodium glutamate, sodium guanylate, sodium inosinate), starch, hydrolysed soya beans, refined palm oil, caramel colour (E150c), water, onion, iron pyrophosphate, soya lecithin, chilli, pepper, clove, yeast extract",
+   "sources": [
+    "https://www.instacart.com/products/17322541-maggi-star-seasoning-cube-100-ea"
+   ],
+   "basis": "serving",
+   "servingSize": 3.33,
+   "values": {
+    "sodium": 0.84,
+    "sugars": 0.4,
+    "fat": 0.1
+   }
+  },
+  {
+   "row": 23,
+   "id": "off-6151100037817",
+   "ingredientsText": "Iodised salt, sugar, flavour enhancers (monosodium glutamate, sodium guanylate, sodium inosinate), starch, hydrolysed soya beans, refined palm oil, caramel colour (E150c), water, onion, iron pyrophosphate, soya lecithin, chilli, pepper, clove, yeast extract",
+   "sources": [
+    "https://www.instacart.com/products/17322541-maggi-star-seasoning-cube-100-ea"
+   ],
+   "basis": "serving",
+   "servingSize": 3.33,
+   "values": {
+    "sodium": 0.84,
+    "sugars": 0.4,
+    "fat": 0.1
+   }
+  },
+  {
+   "row": 24,
+   "id": "off-6154000115531",
+   "ingredientsText": "Iodised salt, flavour enhancers (sodium inosinate, sodium guanylate), sugar, starch, vegetable fat, onion, turmeric, flavouring, garlic, iron pyrophosphate, parsley, chicken, citric acid, sodium pyrophosphate",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "100g",
+   "values": {
+    "sodium": 22,
+    "sugars": 13.7,
+    "carbs": 25,
+    "protein": 11.7,
+    "fat": 5.2
+   }
+  },
+  {
+   "row": 26,
+   "id": "off-6008155016550",
+   "ingredientsText": "Iodised salt, flavour enhancers (monosodium glutamate, inosinate, guanylate), sugar, vegetable fat, maltodextrin, chicken flavour, corn flour, starch, onion, garlic, turmeric, chilli, soy protein powder, soya lecithin, citric acid, colour (E150)",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "typical": true
+  },
+  {
+   "row": 30,
+   "id": "off-6033000300140",
+   "ingredientsText": "Tomato concentrate, water, starch, sugar, salt",
+   "typical": true
+  },
+  {
+   "row": 47,
+   "id": "off-6034000482072",
+   "ingredientsText": "Refined vegetable oils (palm, shea olein), water, salt, whey powder, emulsifiers (soya lecithin, mono- and diglycerides), preservatives (potassium sorbate, sodium benzoate), citric acid, vitamins A, D, B3, B6, B9, B12 and E, beta-carotene",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "typical": true
+  },
+  {
+   "row": 55,
+   "id": "off-5760466902885",
+   "ingredientsText": "Whole milk, soy lecithin, vitamin A, vitamin D3",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "100g",
+   "values": {
+    "fat": 28,
+    "protein": 24
+   }
+  },
+  {
+   "row": 55,
+   "id": "off-5760466959254",
+   "ingredientsText": "Whole milk, soy lecithin, vitamin A, vitamin D3",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "typical": true,
+   "name": "Dano Milk",
+   "categoryId": "milk-powder"
+  },
+  {
+   "row": 56,
+   "id": "off-6008155011470",
+   "ingredientsText": "Vegetable fat, skimmed milk, whey, maltodextrin, sugar, soya lecithin (E322), vitamins A, D3, C, E and K, folic acid",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "typical": true,
+   "replaceList": true
+  },
+  {
+   "row": 58,
+   "id": "off-6008155005929",
+   "ingredientsText": "Full cream milk powder, vitamin A, vitamin D",
+   "typical": true,
+   "replaceList": true
+  },
+  {
+   "row": 58,
+   "id": "off-6008155000498",
+   "ingredientsText": "Full cream milk powder, vitamin A, vitamin D",
+   "typical": true
+  },
+  {
+   "row": 60,
+   "id": "off-6151100059703",
+   "ingredientsText": "Water, whole milk powder, stabilisers (E331, E322, E339, E407)",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "replaceList": true
+  },
+  {
+   "row": 61,
+   "id": "off-6151100031495",
+   "ingredientsText": "Sugar, malt extract (sorghum, barley), milk solids, sweet whey powder, cocoa powder, vegetable oil, calcium phosphate, vitamins (C, niacin, B6, B2, D, B12), salt, ferric pyrophosphate, malt flavour",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "serving",
+   "servingSize": 20,
+   "values": {
+    "sugars": 10.4,
+    "carbs": 14.8,
+    "protein": 1.8,
+    "fat": 1.6
+   }
+  },
+  {
+   "row": 61,
+   "id": "off-6151100033383",
+   "ingredientsText": "Sugar, malt extract (sorghum, barley), milk solids, sweet whey powder, cocoa powder, vegetable oil, calcium phosphate, vitamins (C, niacin, B6, B2, D, B12), salt, ferric pyrophosphate, malt flavour",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "serving",
+   "servingSize": 20,
+   "values": {
+    "sugars": 10.4,
+    "carbs": 14.8,
+    "protein": 1.8,
+    "fat": 1.6
+   }
+  },
+  {
+   "row": 61,
+   "id": "off-6151100034380",
+   "ingredientsText": "Sugar, malt extract (sorghum, barley), milk solids, sweet whey powder, cocoa powder, vegetable oil, calcium phosphate, vitamins (C, niacin, B6, B2, D, B12), salt, ferric pyrophosphate, malt flavour",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "serving",
+   "servingSize": 20,
+   "values": {
+    "sugars": 10.4,
+    "carbs": 14.8,
+    "protein": 1.8,
+    "fat": 1.6
+   }
+  },
+  {
+   "row": 61,
+   "id": "off-6151100038494",
+   "ingredientsText": "Sugar, malt extract (sorghum, barley), milk solids, sweet whey powder, cocoa powder, vegetable oil, calcium phosphate, vitamins (C, niacin, B6, B2, D, B12), salt, ferric pyrophosphate, malt flavour",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "serving",
+   "servingSize": 20,
+   "values": {
+    "sugars": 10.4,
+    "carbs": 14.8,
+    "protein": 1.8,
+    "fat": 1.6
+   }
+  },
+  {
+   "row": 61,
+   "id": "off-6151100031518",
+   "ingredientsText": "Sugar, malt extract (sorghum, barley), milk solids, sweet whey powder, cocoa powder, vegetable oil, calcium phosphate, vitamins (C, niacin, B6, B2, D, B12), salt, ferric pyrophosphate, malt flavour",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "serving",
+   "servingSize": 20,
+   "values": {
+    "sugars": 10.4,
+    "carbs": 14.8,
+    "protein": 1.8,
+    "fat": 1.6
+   }
+  },
+  {
+   "row": 62,
+   "id": "off-7622210492081",
+   "ingredientsText": "Sugar, sorghum malt extract, skimmed milk powder, glucose syrup, creamer (glucose syrup, milk solids, sodium caseinate, stabilisers), vegetable oil, cocoa powder, calcium carbonate, vitamin and mineral blend, soy lecithin, vanilla flavour",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "100g",
+   "values": {
+    "sugars": 54,
+    "carbs": 76,
+    "protein": 8.1,
+    "fat": 6.4
+   }
+  },
+  {
+   "row": 64,
+   "id": "off-6151100138880",
+   "ingredientsText": "Black tea",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ]
+  },
+  {
+   "row": 67,
+   "id": "off-6151100030283",
+   "ingredientsText": "Whole maize flour, sugar, dehulled soya bean flour, calcium carbonate, salt, dipotassium phosphate, disodium phosphate, vitamins C, B1, B5 and A, ferrous fumarate",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "100g",
+   "values": {
+    "carbs": 68,
+    "sugars": 23.7,
+    "protein": 11,
+    "fat": 5,
+    "fibre": 7,
+    "sodium": 0.35
+   }
+  },
+  {
+   "row": 67,
+   "id": "off-6151100038692",
+   "ingredientsText": "Whole maize flour, sugar, dehulled soya bean flour, calcium carbonate, salt, dipotassium phosphate, disodium phosphate, vitamins C, B1, B5 and A, ferrous fumarate",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "100g",
+   "values": {
+    "carbs": 68,
+    "sugars": 23.7,
+    "protein": 11,
+    "fat": 5,
+    "fibre": 7,
+    "sodium": 0.35
+   }
+  },
+  {
+   "row": 67,
+   "id": "off-6151100032911",
+   "ingredientsText": "Whole maize flour, sugar, dehulled soya bean flour, calcium carbonate, salt, dipotassium phosphate, disodium phosphate, vitamins C, B1, B5 and A, ferrous fumarate",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "100g",
+   "values": {
+    "carbs": 68,
+    "sugars": 23.7,
+    "protein": 11,
+    "fat": 5,
+    "fibre": 7,
+    "sodium": 0.35
+   }
+  },
+  {
+   "row": 68,
+   "id": "off-6154000101916",
+   "ingredientsText": "Maize (corn) grits, sugar, cereal malted extract, salt, vitamins A, B1, B2, B3, B6, B9, B12 and C, iron, antioxidant (INS 320)",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "100g",
+   "values": {
+    "energyKcal": 369.2,
+    "carbs": 84.4,
+    "sugars": 10,
+    "protein": 6.9,
+    "fat": 0.4,
+    "sodium": 0.1483
+   }
+  },
+  {
+   "row": 68,
+   "id": "off-6154000101992",
+   "ingredientsText": "Maize (corn) grits, sugar, cereal malted extract, salt, vitamins A, B1, B2, B3, B6, B9, B12 and C, iron, antioxidant (INS 320)",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "100g",
+   "values": {
+    "energyKcal": 369.2,
+    "carbs": 84.4,
+    "sugars": 10,
+    "protein": 6.9,
+    "fat": 0.4,
+    "sodium": 0.1483
+   }
+  },
+  {
+   "row": 70,
+   "id": "off-6009510809169",
+   "ingredientsText": "Rolled oats",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "100g",
+   "values": {
+    "carbs": 60,
+    "protein": 11,
+    "fat": 8,
+    "fibre": 9,
+    "sugars": 1.1
+   }
+  },
+  {
+   "row": 79,
+   "id": "off-5060482954449",
+   "ingredientsText": "Wheat flour, wholemeal, sugar, malt extract, vegetable oil or butter, raising agents, salt",
+   "typical": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Digestive_biscuit"
+   ]
+  },
+  {
+   "row": 86,
+   "id": "off-6156000208794",
+   "ingredientsText": "Wheat flour, sugar, margarine, vegetable oil, egg powder, milk powder, iodised salt, flavour (cinnamon powder)",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "100g",
+   "values": {
+    "energyKcal": 510,
+    "carbs": 63,
+    "sugars": 16,
+    "fat": 23,
+    "saturates": 12,
+    "protein": 9,
+    "sodium": 0.194
+   }
+  },
+  {
+   "row": 86,
+   "id": "off-6156000147680",
+   "ingredientsText": "Wheat flour, sugar, margarine, vegetable oil, egg powder, milk powder, iodised salt, flavour (cinnamon powder)",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "typical": true
+  },
+  {
+   "row": 83,
+   "id": "off-6154000067540",
+   "categoryId": "biscuits"
+  },
+  {
+   "row": 92,
+   "id": "off-6156000182797",
+   "ingredientsText": "Peanuts, wheat flour coating, sugar, salt, vegetable oil",
+   "typical": true
+  },
+  {
+   "row": 93,
+   "id": "off-6154000101787",
+   "ingredientsText": "Corn meal, palm oil, salt, sugar, milk solids, honey powder, anticaking agent (E551), flavour enhancer (E621), colours (E104, E100), milk proteins",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "typical": true,
+   "replaceList": true
+  },
+  {
+   "row": 93,
+   "id": "off-6154000101770",
+   "ingredientsText": "Corn meal, palm oil, salt, sugar, milk solids, honey powder, anticaking agent (E551), flavour enhancer (E621), colours (E104, E100), milk proteins",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "typical": true,
+   "replaceList": true
+  },
+  {
+   "row": 107,
+   "id": "off-6151100150516",
+   "ingredientsText": "Carbonated water, sugar, caramel colour (E150d), phosphoric acid, citric acid, cola, potassium sorbate, caffeine, gum arabic, sucralose, acesulfame potassium, polysorbate 65",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "100ml",
+   "values": {
+    "sugars": 7.1,
+    "sodium": 0.01,
+    "energyKcal": 27
+   }
+  },
+  {
+   "row": 109,
+   "id": "off-6034000005202",
+   "ingredientsText": "Carbonated water, sugar, lemon, lime, citric acid, malic acid, sodium citrate, sodium benzoate, acesulfame potassium, sucralose",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "typical": true,
+   "name": "7Up Soft Drink",
+   "categoryId": "soft-drinks"
+  },
+  {
+   "row": 114,
+   "id": "off-6156000233710",
+   "ingredientsText": "Carbonated water, sugar, caramel colour, phosphoric acid, flavourings, caffeine",
+   "typical": true
+  },
+  {
+   "row": 117,
+   "id": "off-5000213021828",
+   "ingredientsText": "Carbonated water, sugar, sorghum, barley, malt, caramel, hops, stabiliser (E405), vitamins",
+   "sources": [
+    "https://www.tesco.com/groceries/en-GB/products/276878120"
+   ]
+  },
+  {
+   "row": 120,
+   "id": "off-6151100050069",
+   "ingredientsText": "Fruit juice from concentrate",
+   "typical": true
+  },
+  {
+   "row": 120,
+   "id": "off-6151100056528",
+   "ingredientsText": "Water, fruit juice concentrates, sugar, vitamins",
+   "typical": true,
+   "categoryId": "juice-drinks"
+  },
+  {
+   "row": 120,
+   "id": "off-6151100052773",
+   "ingredientsText": "Water, fruit juice concentrates, sugar, vitamins",
+   "typical": true,
+   "name": "Chivita Active Zest",
+   "brand": "Chivita"
+  },
+  {
+   "row": 121,
+   "id": "off-5449000251381",
+   "ingredientsText": "Water, sugar, concentrated fruit juices 19.8% (apple, blackcurrant, grape, raspberry, strawberry), blackcurrant flavour, citric acid, ascorbic acid, zinc gluconate",
+   "sources": [
+    "https://www.coca-cola.com/ng/en/brands/5alive"
+   ],
+   "basis": "100ml",
+   "values": {
+    "sugars": 10.2
+   }
+  },
+  {
+   "row": 122,
+   "id": "off-6151100054791",
+   "ingredientsText": "Water, sugar, pineapple concentrate and coconut water (32% fruit juice concentrate), natural flavours, skimmed milk powder, acidity regulator (E330), stabiliser (E440), antioxidant (E300), sweeteners (E955, E950)",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "typical": true
+  },
+  {
+   "row": 127,
+   "id": "off-6161113670024",
+   "ingredientsText": "Water, sugar, blackcurrant juice from concentrate (5%), ascorbic acid, potassium sorbate, citric acid, natural blackcurrant flavouring, colour (anthocyanins)",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "basis": "100ml",
+   "values": {
+    "sugars": 11.1,
+    "energyKcal": 45
+   }
+  },
+  {
+   "row": 127,
+   "id": "off-6161113670239",
+   "ingredientsText": "Water, sugar, blackcurrant juice from concentrate (5%), ascorbic acid, potassium sorbate, citric acid, natural blackcurrant flavouring, colour (anthocyanins)",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "typical": true
+  },
+  {
+   "row": 128,
+   "id": "off-6161113670192",
+   "ingredientsText": "Carbonated water, glucose syrup, citric acid, lactic acid, flavouring, preservatives, caffeine, ascorbic acid, colours, sweeteners",
+   "typical": true,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Lucozade"
+   ]
+  },
+  {
+   "row": 130,
+   "id": "off-5060608745012",
+   "ingredientsText": "Carbonated water, sucrose, citric acid, tartaric acid, sodium citrate, pineapple and vanilla flavours, taurine, potassium sorbate, sodium benzoate, caffeine, caramel colour, vitamins B3 and B6, inositol",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ],
+   "replaceList": true,
+   "basis": "100ml",
+   "values": {
+    "sugars": 13.5
+   }
+  },
+  {
+   "row": 134,
+   "id": "off-6151100031426",
+   "ingredientsText": "Purified water, added minerals"
+  },
+  {
+   "row": 134,
+   "id": "off-6151100031389",
+   "ingredientsText": "Purified water, added minerals"
+  },
+  {
+   "row": 66,
+   "id": "fi-6181002002095",
+   "ingredientsText": "Pure instant coffee",
+   "sources": [
+    "https://hellofoodinfo.com/"
+   ]
+  }
+ ]
+}

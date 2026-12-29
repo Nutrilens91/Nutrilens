@@ -21,6 +21,10 @@ import { getSession } from "@/server/session";
  * Only for someone who ticked "Write advice for me with AI": the question goes to the AI provider
  * with their profile. Nothing is stored; the audit line is a counter with no question in it.
  * `pack.found` is the rules engine's own check of what was typed, not the model's.
+ *
+ * With the adviser switched off (2026-12-29) only `pack` is taken: the rules check it and the
+ * answer is fixed words. Nothing goes to an AI provider, so the AI consent isn't asked for; a
+ * request without a pack reading gets 503 off.
  */
 export async function POST(request: NextRequest) {
   const blocked = crossSite(request);
@@ -30,19 +34,22 @@ export async function POST(request: NextRequest) {
   const session = await getSession();
   if (!session) return json({ error: "unauthenticated" }, 401);
   if (!session.onboarded) return json({ error: "onboarding" }, 403);
-  if (!askOn()) return json({ error: "off" }, 503);
-  const o = body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
+  const ai = askOn();
+  const o =body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
   const target = parseAskTarget(o);
   // Something typed in the pack box that can't be used is refused, never silently dropped.
   const pack = parsePack(o.pack);
   if (o.pack !== undefined && o.pack !== null && o.pack !== "" && !pack) return json({ error: "invalid" }, 400);
-  const typed = parseQuestion(o.question);
+  // With the adviser off there is nobody to answer a question: only a pack reading is checked.
+  const typed = ai ? parseQuestion(o.question) : null;
+  if (!ai && target && !pack) return json({ error: "off" }, 503);
   if (!target || (!typed && !pack)) return json({ error: "invalid" }, 400);
-  if (!(await myAiConsent(session))) return json({ error: "no_consent" }, 403);
+  // The consent is for sending a profile to the AI provider. The rules' own check sends nothing.
+  if (ai && !(await myAiConsent(session))) return json({ error: "no_consent" }, 403);
   if (!(await rateLimit(`ask:${session.userId}`, config.asksPerDay, 86_400))) return json({ error: "limit" }, 429);
   const ctx = await askContext(session, target, { pack });
   if (!ctx) return json({ error: "not_found" }, 404);
   const answer = await askAbout(ctx.input, typed ?? packQuestion(ctx.who), parseTurns(o.earlier));
-  await audit("ask.answered", { actorId: session.userId, metadata: { kind: answer.kind, pack: !!pack, unlisted: ctx.unlisted } });
+  await audit("ask.answered", { actorId: session.userId, metadata: { kind: answer.kind, pack: !!pack, unlisted: ctx.unlisted, ai } });
   return json(answer);
 }
