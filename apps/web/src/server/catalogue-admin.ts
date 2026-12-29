@@ -254,6 +254,7 @@ export async function proposeVersion(
             nafdac: input.facts.nafdac,
             manufacturer: input.facts.manufacturer,
             madeIn: input.facts.madeIn,
+            description: input.facts.description,
             certifications: input.facts.certifications,
             allergensReviewed: input.facts.allergensReviewed,
             originConfirmed: input.facts.originConfirmed,

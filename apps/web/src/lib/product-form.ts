@@ -47,6 +47,8 @@ export interface ProductFactsInput {
   nafdac: string | null;
   manufacturer: string | null;
   madeIn: string | null;
+  /** What the product is, in a sentence: shown to shoppers as "What it is". */
+  description: string | null;
   certifications: string[];
   allergensReviewed: boolean;
   /** A reviewer confirmed it is the product sold in Nigeria, Nigerian recipe (Retest 1 N4). */
@@ -158,6 +160,7 @@ export function parseProductInput(f: Record<string, string | undefined>, opts: {
       nafdac: nafdac || null,
       manufacturer: clean(f.manufacturer, 200) || null,
       madeIn: clean(f.madeIn, 80) || null,
+      description: clean(f.description, 300) || null,
       certifications: [...new Set(certifications)],
       allergensReviewed: f.allergensReviewed === "yes",
       originConfirmed: f.originConfirmed === "yes",
@@ -208,6 +211,7 @@ export function factFields(p: {
   nafdac: string | null;
   manufacturer: string | null;
   madeIn: string | null;
+  description?: string | null;
   certifications: string[];
   allergensReviewed: boolean;
   originConfirmed?: boolean;
@@ -217,6 +221,7 @@ export function factFields(p: {
     nafdac: p.nafdac ?? "",
     manufacturer: p.manufacturer ?? "",
     madeIn: p.madeIn ?? "",
+    description: p.description ?? "",
     certifications: p.certifications.join(", "),
     allergensReviewed: p.allergensReviewed ? "yes" : "",
     originConfirmed: p.originConfirmed ? "yes" : "",

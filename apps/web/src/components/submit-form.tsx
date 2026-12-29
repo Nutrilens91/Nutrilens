@@ -1,14 +1,15 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { PhotoInput } from "./photo-input";
+import { useId, useState } from "react";
+import { PhotoTile } from "./photo-tile";
 import f from "./forms.module.css";
+import c from "./submit.module.css";
 import s from "./ui.module.css";
 
 /**
- * Submit a product, step 1: barcode and three photos. Each photo is shrunk on the phone and
- * uploaded straight to private storage as soon as it's chosen (PhotoInput); this form sends
+ * Submit a product, step 1: three photos and the barcode. Each photo is shrunk on the phone and
+ * uploaded straight to private storage as soon as it's chosen (PhotoTile); this form sends
  * only the barcode, the upload tickets and the bot check. Step 2 (the submission page) is where
  * every detail on the label is typed or checked, and validated.
  */
@@ -27,9 +28,12 @@ declare global {
 
 export function SubmitForm({ barcode, children }: { barcode: string; children?: React.ReactNode }) {
   const router = useRouter();
+  const id = useId();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [existing, setExisting] = useState<string | null>(null);
+  const [ready, setReady] = useState<Record<string, boolean>>({});
+  const count = SLOTS.filter(({ slot }) => ready[slot]).length;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -58,31 +62,73 @@ export function SubmitForm({ barcode, children }: { barcode: string; children?: 
   }
 
   return (
-    <form className={f.form} method="post" action="/api/submissions" onSubmit={(e) => void onSubmit(e)}>
-      <label className={f.field}>
-        Barcode (the numbers under the bars)
-        <input className={f.input} name="barcode" inputMode="numeric" pattern="[0-9 ]{8,20}" title="8 to 14 digits" defaultValue={barcode} maxLength={20} autoComplete="off" />
-      </label>
-      {SLOTS.map(({ slot, label, hint }) => (
-        <PhotoInput key={slot} name={`photo_${slot}`} label={label} hint={hint} required />
-      ))}
+    <form className={c.form} method="post" action="/api/submissions" onSubmit={(e) => void onSubmit(e)}>
+      <section className={c.panel} aria-labelledby={`${id}-photos`}>
+        <div className={c.panelHead}>
+          <h2 id={`${id}-photos`} className={c.panelTitle}>
+            Photos of the pack
+          </h2>
+          <span className={count === SLOTS.length ? c.countDone : c.count}>
+            {count} of {SLOTS.length} ready
+          </span>
+        </div>
+        <p className={c.panelLead}>Three photos, one for each part of the label. Each uploads as soon as you take it.</p>
+        <div className={c.tiles}>
+          {SLOTS.map(({ slot, label, hint }) => (
+            <PhotoTile
+              key={slot}
+              name={`photo_${slot}`}
+              label={label}
+              hint={hint}
+              required
+              onReady={(r) => setReady((prev) => (Boolean(prev[slot]) === r ? prev : { ...prev, [slot]: r }))}
+            />
+          ))}
+        </div>
+        <noscript>
+          <p className={f.error}>Adding a product needs JavaScript: photos are uploaded securely from your browser.</p>
+        </noscript>
+      </section>
+
+      <section className={c.panel} aria-labelledby={`${id}-barcode`}>
+        <div className={c.panelHead}>
+          <h2 id={`${id}-barcode`} className={c.panelTitle}>
+            Barcode
+          </h2>
+          <span className={c.optional}>Optional</span>
+        </div>
+        <div className={`${f.field} ${c.barcodeField}`}>
+          <label htmlFor={`${id}-code`}>The numbers under the bars</label>
+          <input
+            id={`${id}-code`}
+            className={`${f.input} ${c.barcodeInput}`}
+            name="barcode"
+            inputMode="numeric"
+            pattern="[0-9 ]{8,20}"
+            title="8 to 14 digits"
+            defaultValue={barcode}
+            maxLength={20}
+            autoComplete="off"
+            aria-describedby={`${id}-code-hint`}
+          />
+          <span className={f.hint} id={`${id}-code-hint`}>
+            8 to 14 digits. It lets people find this product by scanning it.
+          </span>
+        </div>
+      </section>
+
       {children}
-      <noscript>
-        <p className={f.error}>Adding a product needs JavaScript: photos are uploaded securely from your browser.</p>
-      </noscript>
       {error && (
         <p role="alert" className={f.error}>
           {error} {existing && <a href={`/report?product=${encodeURIComponent(existing)}`}>Report a problem with it instead</a>}
         </p>
       )}
-      <button className={s.btn} type="submit" disabled={busy}>
-        {busy ? "Sending…" : "Next: enter the details"}
-      </button>
-      <p className={s.note}>
-        Photos go straight to private storage, are checked and cleaned (location and other hidden data removed) before anyone sees
-        them, and are only seen by NutriLens reviewers and an automated text reader. They&apos;re never shown publicly. Please
-        photograph only the packaging.
-      </p>
+      <div className={c.send}>
+        <button className={s.btn} type="submit" disabled={busy}>
+          {busy ? "Sending…" : "Next: enter the details"}
+        </button>
+        <span className={c.sendNote}>Nothing is sent for review until you&apos;ve checked the details.</span>
+      </div>
     </form>
   );
 }

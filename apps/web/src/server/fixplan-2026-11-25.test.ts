@@ -71,7 +71,7 @@ describe("the editor stores the rest of the label (P2)", () => {
     const r = parseProductInput(form);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.value.facts).toEqual({ nafdac: "A1-1234", manufacturer: null, madeIn: null, certifications: ["halal"], allergensReviewed: true, originConfirmed: false });
+    expect(r.value.facts).toEqual({ nafdac: "A1-1234", manufacturer: null, madeIn: null, description: null, certifications: ["halal"], allergensReviewed: true, originConfirmed: false });
     const prep = prepare(r.value);
     expect(prep.normalised.extra.trans_fat_g).toBe(3);
     expect(prep.normalised.extra.potassium_mg).toBe(50);

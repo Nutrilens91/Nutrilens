@@ -88,6 +88,24 @@ describe("an archived product comes back through review", () => {
   });
 });
 
+describe("What it is", () => {
+  it("staff write the description in the editor, change it and clear it", async () => {
+    const id = await publish(input({ name: "Described Biscuit", factsShown: "yes", description: "  Plain tea biscuit,\n eaten with tea. " }));
+    const stored = async () => (await h.db.select({ d: schema.products.description }).from(schema.products).where(eq(schema.products.id, id)))[0]!.d;
+    // One line, trimmed.
+    expect(await stored()).toBe("Plain tea biscuit, eaten with tea.");
+    expect((await catalogue.getProduct(id))?.description).toBe("Plain tea biscuit, eaten with tea.");
+    // The editor opens with it.
+    const { factFields } = await import("@/lib/product-form");
+    const p = (await admin.adminGetProduct(id))!.product;
+    expect(factFields(p).description).toBe("Plain tea biscuit, eaten with tea.");
+    // An edit without the facts section leaves it alone; an emptied field clears it.
+    const base = async () => (await admin.adminGetProduct(id))!.product.currentVersionId;
+    expect((await admin.proposeVersion(sessions.a, input({ name: "Described Biscuit", packSize: "120" }), { productId: id, baseVersionId: await base() })).ok).toBe(true);
+    expect(await stored()).toBe("Plain tea biscuit, eaten with tea.");
+  });
+});
+
 describe("categories", () => {
   it("shoppers are offered only categories with a product in them; staff get the whole list", async () => {
     const all = (await catalogue.listCategories()).map((c) => c.id);

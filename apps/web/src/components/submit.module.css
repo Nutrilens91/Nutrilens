@@ -1,0 +1,385 @@
+/* "Add a product" (/submit): the step indicator, the photo tiles and the side notes.
+   No inline style attributes anywhere: the CSP blocks them. */
+
+/* ---------- Header: title on the left, the three steps on the right ---------- */
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 62ch;
+}
+
+.stepper {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.step,
+.stepNow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  /* The bar above each step is the progress line. */
+  border-top: 3px solid rgba(52, 69, 47, 0.22);
+  min-width: 0;
+}
+.stepNow {
+  border-top-color: var(--nl-sage-700);
+}
+.stepTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--nl-ink-2);
+}
+/* Not colour alone: the current step is also bold with a filled number. */
+.stepNow .stepTop {
+  font-weight: 700;
+  color: var(--nl-ink);
+}
+.stepNum {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border: 1.5px solid var(--nl-field-line);
+  color: var(--nl-ink-2);
+}
+.stepNow .stepNum {
+  border-color: var(--nl-sage-700);
+  background: var(--nl-sage-700);
+  color: var(--nl-on-accent);
+}
+.stepSub {
+  display: none;
+  font-size: 13px;
+  color: var(--nl-muted);
+}
+@media (min-width: 720px) {
+  .stepper {
+    gap: 14px;
+  }
+  .stepSub {
+    display: block;
+  }
+}
+
+/* ---------- The form: panels ---------- */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.panel {
+  background: var(--nl-glass);
+  -webkit-backdrop-filter: var(--nl-glass-blur);
+  backdrop-filter: var(--nl-glass-blur);
+  border: 1px solid var(--nl-glass-line);
+  box-shadow: var(--nl-glass-shadow);
+  border-radius: 20px;
+  padding: 18px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+@media (min-width: 720px) {
+  .panel {
+    padding: 24px;
+    gap: 16px;
+  }
+}
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.panelTitle {
+  font-size: 20px;
+}
+.panelLead {
+  font-size: 14px;
+  color: var(--nl-muted);
+  max-width: 60ch;
+}
+/* "2 of 3 ready": turns sage when all three are in. */
+.count,
+.countDone {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--nl-radius-pill);
+  padding: 4px 10px;
+  background: var(--nl-grey-bg);
+  color: var(--nl-grey-ink);
+  white-space: nowrap;
+}
+.countDone {
+  background: var(--nl-sage-100);
+  color: var(--nl-sage-ink);
+}
+.optional {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--nl-muted);
+}
+
+.barcodeField {
+  max-width: 360px;
+}
+.barcodeInput {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Photo tiles ---------- */
+
+.tiles {
+  display: grid;
+  gap: 10px;
+}
+@media (min-width: 640px) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+/* On a phone: picture on the left, text on the right. From 640px: picture on top. */
+.tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 16px;
+  border: 1.5px dashed var(--nl-field-line);
+  background: rgba(255, 253, 248, 0.72);
+  transition: border-color 0.15s var(--nl-ease-out), background 0.15s var(--nl-ease-out), box-shadow 0.15s var(--nl-ease-out);
+}
+@media (min-width: 640px) {
+  .tile {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    align-content: start;
+    gap: 12px;
+    padding: 10px 10px 14px;
+  }
+}
+.tile:hover {
+  background: var(--nl-surface);
+  border-color: var(--nl-sage-600);
+  box-shadow: var(--nl-glass-shadow);
+}
+.tile:has(.tileInput:focus-visible) {
+  outline: 3px solid var(--nl-sage-700);
+  outline-offset: 2px;
+}
+.tile[data-state="uploading"],
+.tile[data-state="ready"] {
+  border-style: solid;
+  background: var(--nl-surface);
+}
+.tile[data-state="ready"] {
+  border-color: var(--nl-sage-600);
+}
+.tile[data-state="error"] {
+  border-style: solid;
+  border-color: var(--nl-danger);
+  background: var(--nl-surface);
+}
+
+.shot {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--nl-sage-100);
+  color: var(--nl-sage-600);
+}
+@media (min-width: 640px) {
+  .shot {
+    aspect-ratio: 4 / 3;
+  }
+}
+.shotImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tile[data-state="uploading"] .shotImg {
+  opacity: 0.55;
+}
+/* A tick on the picture once it is in (the status line says so in words too). */
+.tile[data-state="ready"] .shot::after {
+  content: "✓";
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--nl-sage-700);
+  color: var(--nl-on-accent);
+  box-shadow: 0 0 0 2px var(--nl-surface);
+}
+
+.tileBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+@media (min-width: 640px) {
+  .tileBody {
+    padding: 0 4px;
+  }
+}
+.tileLabel {
+  font-size: 15px;
+  font-weight: 700;
+}
+.tileHint {
+  font-size: 13px;
+  color: var(--nl-muted);
+}
+.tileStatus {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--nl-sage-ink);
+}
+.tileStatus:empty {
+  display: none;
+}
+.tile[data-state="uploading"] .tileStatus {
+  color: var(--nl-ink-2);
+}
+.tile[data-state="error"] .tileStatus {
+  color: var(--nl-red-ink);
+}
+/* Reads as a link; the whole tile is the target. */
+.tileAction {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--nl-sage-700);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+/* The real control: invisible, over the whole tile, so a tap or a dropped file lands on it. */
+.tileInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  /* Its own "Choose file" text must never widen the tile. */
+  font-size: 0;
+}
+.tileInput::file-selector-button {
+  cursor: pointer;
+}
+
+/* ---------- Send ---------- */
+
+.send {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sendNote {
+  font-size: 13px;
+  color: var(--nl-muted);
+}
+@media (min-width: 720px) {
+  .send {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+  }
+  .send > button {
+    flex: none;
+    min-height: 48px;
+    padding: 0 26px;
+  }
+}
+
+/* ---------- Side notes ---------- */
+
+.aside {
+  background: var(--nl-glass-soft);
+  border: 1px solid var(--nl-glass-edge);
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.asideTitle {
+  font-family: var(--nl-font-body);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.tips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--nl-ink-2);
+}
+.tips li {
+  display: grid;
+  grid-template-columns: 6px minmax(0, 1fr);
+  gap: 10px;
+}
+.tips li::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: 0.55em;
+  border-radius: 50%;
+  background: var(--nl-sage-600);
+}
+.asideText {
+  font-size: 14px;
+  color: var(--nl-ink-2);
+}

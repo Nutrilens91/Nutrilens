@@ -120,6 +120,57 @@
   display: none;
 }
 
+/* The Account menu in the top bar: a <details>, so it opens without JavaScript. */
+.account {
+  position: relative;
+}
+.account > summary {
+  list-style: none;
+}
+.account > summary::-webkit-details-marker {
+  display: none;
+}
+.account[open] > summary {
+  color: var(--nl-ink);
+  background: var(--nl-glass-strong);
+}
+.accountMenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  min-width: 220px;
+  padding: 6px;
+  display: grid;
+  gap: 2px;
+  border-radius: 14px;
+  background: var(--nl-surface);
+  border: 1px solid var(--nl-glass-line);
+  box-shadow: var(--nl-glass-shadow);
+}
+.accountItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--nl-tap);
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--nl-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.accountItem:hover,
+.accountItem:focus-visible {
+  background: var(--nl-glass-soft);
+}
+
 .badge {
   position: absolute;
   top: -4px;

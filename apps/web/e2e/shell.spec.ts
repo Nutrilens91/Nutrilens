@@ -96,8 +96,13 @@ test("guest → sign up → onboarding → personal result → guest history mer
   // Profile shows the saved needs; sign out.
   await nav.getByRole("link", { name: "Profile" }).click();
   await expect(page.getByLabel("High blood pressure")).toBeChecked();
-  // Sign out is on the profile page behind a confirmation, not in the header (UX audit 2026-11-28).
-  await expect(page.getByRole("banner").getByRole("button", { name: "Sign out" })).toHaveCount(0);
+  // Never one tap in the header (UX audit 2026-11-28): it is the second step of the Account menu
+  // (owner request 2026-12-29), and on the profile page behind a confirmation.
+  const bar = page.getByRole("banner");
+  await expect(bar.getByRole("button", { name: "Sign out" })).toHaveCount(0);
+  await bar.locator("summary[aria-label='Account menu']").click();
+  await expect(bar.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await bar.locator("summary[aria-label='Account menu']").click();
   await page.locator("summary", { hasText: /^Sign out$/ }).click();
   await page.getByRole("button", { name: "Yes, sign out", exact: true }).click();
   await expect(page).toHaveURL(/\/$/);

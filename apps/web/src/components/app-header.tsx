@@ -6,8 +6,9 @@ import shell from "./shell.module.css";
  * layout and, in the browser, by public pages a signed-in person opens (SignedInFrame). It reads
  * nothing about the person itself: the private layout passes the unread count.
  *
- * Sign out isn't here any more (UX audit 2026-11-28: one tap next to Notifications signed you
- * out). It is on the profile page, behind a confirmation.
+ * Sign out was taken out of the bar after the UX audit of 2026-11-28 (one tap next to
+ * Notifications signed you out). It is back as the second step of an Account menu, and still on
+ * Home and the profile page behind their confirmation.
  */
 export function AppHeader({ unread }: { unread?: number }) {
   const n = unread ?? 0;
@@ -50,6 +51,31 @@ export function AppHeader({ unread }: { unread?: number }) {
             </span>
           )}
         </Link>
+        {/* Sign out, back in the bar (owner request 2026-12-29), but never one tap from
+            Notifications: the button opens a small menu, and signing out is a second tap there.
+            A <details>, so it works without JavaScript; the service worker clears saved offline
+            results first, as for every sign-out form (sw-register). */}
+        <details className={shell.account}>
+          <summary className={shell.signOut} aria-label="Account menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />
+            </svg>
+            <span className={shell.signOutText}>Account</span>
+          </summary>
+          <div className={shell.accountMenu}>
+            <Link href="/profile" className={shell.accountItem}>
+              Profile and settings
+            </Link>
+            <form method="post" action="/api/auth/sign-out" className={shell.signOutForm}>
+              <button type="submit" className={shell.accountItem}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+                </svg>
+                Sign out
+              </button>
+            </form>
+          </div>
+        </details>
       </div>
     </header>
   );

@@ -1,0 +1,347 @@
+/* Catalogue editor (admin: new product, edit product). Sections follow the pack: what it is,
+   ingredients, the nutrition table, the small print. No inline styles: the CSP blocks them. */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  max-width: 860px;
+  min-width: 0;
+}
+
+/* On its own page (New product) the editor is one glass sheet; inside a card it is bare. */
+.sheet {
+  background: var(--nl-glass);
+  -webkit-backdrop-filter: var(--nl-glass-blur);
+  backdrop-filter: var(--nl-glass-blur);
+  border: 1px solid var(--nl-glass-line);
+  box-shadow: var(--nl-glass-shadow);
+  border-radius: 20px;
+  padding: 4px 16px 20px;
+}
+@media (min-width: 720px) {
+  .sheet {
+    padding: 8px 28px 28px;
+  }
+}
+
+.errors {
+  margin: 16px 0 0;
+}
+.errors ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* ---------- Sections ---------- */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 0;
+  border-top: 1px solid var(--nl-glass-edge);
+}
+.section:first-of-type {
+  border-top: none;
+}
+.sectionHead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+}
+.sectionNum {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--nl-font-body);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  background: var(--nl-sage-700);
+  color: var(--nl-on-accent);
+}
+.sectionLead {
+  font-size: 14px;
+  color: var(--nl-muted);
+  max-width: 64ch;
+}
+
+/* ---------- Field layouts ---------- */
+
+.cols2,
+.cols3 {
+  display: grid;
+  /* One column that may shrink: a long category name must not widen the page at 320px. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+@media (min-width: 620px) {
+  .cols2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cols3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* Name is the long one: it takes two of three columns. */
+  .span2 {
+    grid-column: span 2;
+  }
+}
+.narrow {
+  max-width: 280px;
+}
+.code {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+.locked {
+  align-self: flex-start;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--nl-chip);
+  font-weight: 500;
+}
+.textarea {
+  padding: 12px 14px;
+  line-height: 1.5;
+  resize: vertical;
+  min-height: 120px;
+}
+
+/* ---------- Nutrition: laid out like the table on the pack ---------- */
+
+.tables {
+  display: grid;
+  gap: 14px;
+  align-items: start;
+}
+@media (min-width: 720px) {
+  .tables {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.table {
+  border: 1px solid var(--nl-line-2);
+  border-radius: 14px;
+  background: rgba(255, 253, 248, 0.7);
+  overflow: hidden;
+}
+.tableHead {
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--nl-ink-2);
+  background: var(--nl-sage-100);
+}
+.row,
+.rowSub {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 6px 5px 14px;
+  border-top: 1px solid var(--nl-line);
+  font-size: 14px;
+  font-weight: 600;
+}
+/* "of which" rows sit under their parent, as on the pack. */
+.rowSub {
+  padding-left: 30px;
+  font-weight: 500;
+  color: var(--nl-ink-2);
+}
+.cell {
+  min-height: 44px;
+  width: 100%;
+  /* 3:1 against the row so the field is visible (WCAG 1.4.11). */
+  border: 1.5px solid var(--nl-field-line);
+  border-radius: 9px;
+  padding: 0 10px;
+  font-size: 16px; /* prevents iOS zoom */
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  background: rgba(255, 253, 248, 0.82);
+  transition: border-color 0.15s var(--nl-ease-out), background 0.15s var(--nl-ease-out), box-shadow 0.15s var(--nl-ease-out);
+}
+@media (min-width: 720px) {
+  .cell {
+    min-height: 38px;
+    font-size: 15px;
+  }
+}
+.cell:hover {
+  background: var(--nl-surface);
+}
+.cell:focus {
+  border-color: var(--nl-sage-600);
+  background: var(--nl-surface);
+  box-shadow: var(--nl-focus-halo);
+}
+
+/* ---------- Check and save ---------- */
+
+.finish {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 6px;
+  padding: 18px 16px;
+  border-radius: 16px;
+  background: var(--nl-sage-100);
+  border: 1px solid rgba(79, 101, 72, 0.25);
+}
+@media (min-width: 720px) {
+  .finish {
+    padding: 22px;
+  }
+}
+.finishTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+}
+.save {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.saveNote {
+  font-size: 13px;
+  color: var(--nl-sage-ink);
+  max-width: 62ch;
+}
+@media (min-width: 720px) {
+  .save {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+  }
+  .save > button {
+    flex: none;
+    min-height: 48px;
+    padding: 0 26px;
+  }
+}
+
+/* ---------- New product page: header and side column ---------- */
+
+.back {
+  align-self: flex-start;
+  font-size: 14px;
+  font-weight: 600;
+}
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 64ch;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+@media (min-width: 1100px) {
+  .side {
+    position: sticky;
+    top: calc(var(--nl-top-h) + 16px);
+  }
+}
+.sideCard {
+  background: var(--nl-glass-soft);
+  border: 1px solid var(--nl-glass-edge);
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sideTitle {
+  font-family: var(--nl-font-body);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.jump {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  counter-reset: jump;
+}
+.jump a {
+  counter-increment: jump;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 8px;
+  margin: 0 -8px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--nl-ink);
+  text-decoration: none;
+}
+.jump a::before {
+  content: counter(jump);
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1.5px solid var(--nl-field-line);
+  color: var(--nl-ink-2);
+}
+.jump a:hover {
+  background: rgba(255, 253, 248, 0.7);
+}
+.rules {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--nl-ink-2);
+}
+.rules li {
+  display: grid;
+  grid-template-columns: 6px minmax(0, 1fr);
+  gap: 10px;
+}
+.rules li::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: 0.55em;
+  border-radius: 50%;
+  background: var(--nl-sage-600);
+}
+/* The section list only helps beside the form; on a phone it would just push the form down. */
+@media (max-width: 1099px) {
+  .jumpCard {
+    display: none;
+  }
+}
