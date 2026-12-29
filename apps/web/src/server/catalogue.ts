@@ -12,6 +12,7 @@ import {
   inferBrand,
   isJunkName,
   isNigerianBrand,
+  isTypicalRecipe,
   looksForeignLanguage,
   stripSize,
   trustLevel,
@@ -134,6 +135,7 @@ export function toProduct({ p, v: asStored, c, r }: Row): CatalogueProduct {
     certifications: p.certifications ?? [],
     manufacturer: p.manufacturer,
     madeIn: p.madeIn,
+    description: p.description,
     imageUrl: p.imageUrl,
     processingGrade: p.processingGrade,
     lastCheckedAt: (p.lastCheckedAt ?? v.reviewedAt ?? v.createdAt)?.toISOString() ?? null,
@@ -145,6 +147,7 @@ export function toProduct({ p, v: asStored, c, r }: Row): CatalogueProduct {
     junkName: isJunkName(v.name, v.brand),
     completeness: v.completeness,
     ingredients,
+    ...(isTypicalRecipe(v.reviewNote) && !confirmed ? { ingredientsTypical: true } : {}),
     // Kept apart from the list but matched like it ("Allergy advice: contains milk").
     allergyAdvice: parsed?.advice ?? "",
     // Precautionary statements written in the ingredient text count as traces (audit M8).
@@ -371,10 +374,20 @@ const NIGERIAN_FIRST = [
 ] as const;
 
 
-export async function listCategories() {
+/**
+ * `withProducts`: only the categories a shopper can find something in (owner's working set of
+ * 2026-12-29: an empty category isn't offered as a filter). Staff forms take the whole list, so a
+ * new kind of product can still be filed. The rows stay: archived products and old versions name them.
+ */
+export async function listCategories(opts: { withProducts?: boolean } = {}) {
   const db = await getDb();
   // Alcohol isn't kept in the catalogue, so nobody is offered it as a category.
-  return db.select().from(schema.categories).where(ne(schema.categories.id, ALCOHOL)).orderBy(asc(schema.categories.name));
+  const all = await db.select().from(schema.categories).where(ne(schema.categories.id, ALCOHOL)).orderBy(asc(schema.categories.name));
+  if (!opts.withProducts) return all;
+  const used = new Set(
+    (await db.selectDistinct({ id: schema.products.categoryId }).from(schema.products).where(and(visible(), isNull(schema.products.mergedIntoId)))).map((r) => r.id),
+  );
+  return all.filter((c) => used.has(c.id));
 }
 
 export function searchTextFor(name: string, brand: string, categoryName: string): string {
@@ -624,7 +637,7 @@ export async function lookupBarcode(gtin: string): Promise<{ product: CatalogueP
   // Foodinfo first (Nigerian label and NAFDAC data), when licensed and switched on for scans.
   // Counted as "off_hit", which means "found in an outside database" (OFF or Foodinfo).
   const fi = foodinfoSettings();
-  if (fi.enabled && fi.lookup) {
+  if (fi.enabled && fi.lookup && !config.libraryOnly) {
     const r = await importFoodinfoBarcode(db, gtin, fi);
     if (r.result === "added" || r.result === "exists") {
       const product = await byBarcode(db, gtin);
@@ -640,7 +653,7 @@ export async function lookupBarcode(gtin: string): Promise<{ product: CatalogueP
   // Only a definite "OFF doesn't have it" is remembered. A timeout or outage is not, so the
   // next scan asks again instead of reporting "not found" for a day.
   let offSaidNo = false;
-  if (config.off.enabled && !recentlyChecked) {
+  if (config.off.auto && !recentlyChecked) {
     const off = await fetchOff(gtin);
     if (off === "absent") offSaidNo = true;
     else if (off !== "error") {

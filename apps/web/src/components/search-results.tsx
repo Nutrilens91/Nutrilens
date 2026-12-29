@@ -6,7 +6,7 @@ import type { Estimate } from "@/lib/estimate";
 import { foodinfoImageUrl } from "@/lib/foodinfo-image";
 import { toneForAssessment, toneForGeneral } from "@/lib/view";
 import type { BarcodeSearch } from "@/server/catalogue";
-import { offSearchWanted } from "@/server/off-search";
+import { offSearchWanted, outsideLookups } from "@/server/off-search";
 import { NotFoundProduct } from "./not-found-product";
 import { OffSearchResults } from "./off-search-results";
 import { PendingForm } from "./pending-form";
@@ -129,10 +129,11 @@ export function SearchResults({
           <h2 className={s.cardTitle}>{q ? <>No products match &ldquo;{q}&rdquo;</> : "No products in this category yet"}</h2>
           <p className={s.lead}>
             {withOff ? "Nothing in our catalogue yet. " : null}
-            Check the spelling, try the brand name or fewer words, or <Link href={scanHref}>scan the barcode</Link>: products we
-            don&apos;t have yet may be found in Open Food Facts.
+            Check the spelling, try the brand name or fewer words, or <Link href={scanHref}>scan the barcode</Link>
+            {outsideLookups() ? <>: products we don&apos;t have yet may be found in Open Food Facts.</> : "."}
           </p>
           {mode === "user" && q.trim().length >= 2 && <RateByName q={q} />}
+          {q.trim().length >= 2 && <AddForReview mode={mode} />}
         </section>
         {off}
       </>
@@ -147,6 +148,7 @@ export function SearchResults({
             <Link href={scanHref}>scan its barcode</Link> or <Link href="/scan/label">check it from a photo of the label</Link>.
           </p>
           {mode === "user" && <RateByName q={q} />}
+          <AddForReview mode={mode} />
         </div>
       )}
       <p className={s.note}>
@@ -219,11 +221,33 @@ export function SearchResults({
       {/* The list may not hold the one in their hand. */}
       {mode === "user" && !related && !barcode && q.trim().length >= 2 && (
         <p className={s.note}>
-          Not the one you have? <Link href={`/check?name=${encodeURIComponent(q.trim())}`} prefetch={false}>Get a rating for &ldquo;{q.trim()}&rdquo;</Link>
+          Not the one you have? <Link href={`/check?name=${encodeURIComponent(q.trim())}`} prefetch={false}>Get a rating for &ldquo;{q.trim()}&rdquo;</Link>, or{" "}
+          <Link href="/submit">send yours in for review</Link> so it joins the library.
         </p>
       )}
       {off}
     </section>
+  );
+}
+
+/**
+ * A product the library doesn't hold (owner's decision, 2026-12-29): the shopper can send it in.
+ * Staff review it before it joins, so nothing unchecked is added on the spot.
+ */
+function AddForReview({ mode }: { mode: "user" | "guest" }) {
+  return (
+    <>
+      <p className={s.lead}>
+        <strong>Have the pack?</strong> Send it in with three photos (front, ingredients, nutrition table). Our team reviews it, then it joins the
+        NutriLens library for everyone.
+      </p>
+      <p>
+        <Link className={s.btnSecondary} href="/submit">
+          Add this product for review
+        </Link>
+      </p>
+      {mode === "guest" && <p className={s.note}>You&apos;ll need to sign in first.</p>}
+    </>
   );
 }
 

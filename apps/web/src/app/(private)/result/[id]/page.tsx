@@ -16,7 +16,7 @@ import s from "@/components/ui.module.css";
 import { getProductById, isSaved, liveResult, needsOf, recordOptionEvent } from "@/server/dal";
 import { logsFromLastHours } from "@/server/food-tracking";
 import { dayContext } from "@/server/personal-context";
-import { MAX_PACK, MAX_QUESTION, suggestedQuestions } from "@/server/ask";
+import { askOn, MAX_PACK, MAX_QUESTION, suggestedQuestions } from "@/server/ask";
 import { resultAdvice } from "@/server/result-advice";
 import { explainInput } from "@/server/explain";
 import { getActiveRules } from "@/server/rules-store";
@@ -85,7 +85,7 @@ export default async function ResultPage({ params, searchParams }: Props) {
         }
         // Too thin to rate: what the pack says is the way to a real check.
         tell={
-          estimated && advice.ask ? (
+          estimated && (advice.ask || !askOn()) ? (
             <AskOpener className={s.btn} href={tellHref}>
               Type what the pack says
             </AskOpener>

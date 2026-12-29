@@ -495,6 +495,12 @@ export function ProductFactsBody({ product }: { product: CatalogueProduct }) {
     <>
       <p className={s.note}>{TRUST_EXPLAINED[t]}</p>
       <dl className={r.facts}>
+        {product.description && (
+          <div className={`${r.fact} ${r.factWide}`}>
+            <dt>What it is</dt>
+            <dd>{product.description}</dd>
+          </div>
+        )}
         <div className={r.fact}>
           <dt>Data last checked</dt>
           <dd>{checked && !Number.isNaN(checked.getTime()) ? checked.toLocaleDateString("en-NG", { dateStyle: "medium" }) : "Not recorded"}</dd>

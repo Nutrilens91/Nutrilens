@@ -505,6 +505,18 @@ function assessProduct(input: Product, needs: HealthNeeds, rules: RulesConfig): 
         : "No ingredient list on record, so it couldn't be checked against your diet. Check the pack.",
     });
   }
+  // The usual recipe for this kind of product, not this pack's list (Product.ingredientsTypical):
+  // anything found above stands, but nothing found isn't a pass.
+  const typicalList = !!p.ingredientsTypical && p.ingredients.length > 0;
+  if (typicalList && (checksSomething || diets.length > 0)) {
+    if (status === "scored") status = "insufficient";
+    evidence.push({
+      code: "missing_blocking",
+      text: checksSomething
+        ? `The ingredients on record are the usual recipe for this product, not read from its pack, so it couldn't be fully checked against your allergies${diets.length ? ", your diet" : ""} and things you avoid. Check the pack.`
+        : "The ingredients on record are the usual recipe for this product, not read from its pack, so it couldn't be fully checked against your diet. Check the pack.",
+    });
+  }
   if (unknownNeed) {
     if (status === "scored") status = "insufficient";
     evidence.push({
@@ -737,6 +749,7 @@ function assessProduct(input: Product, needs: HealthNeeds, rules: RulesConfig): 
 
   // Where the data falls short, said on the result itself (fix plan P0-01, P0-04, P0-08).
   if (originUnconfirmed) evidence.unshift({ code: "data", text: ORIGIN_WARNING });
+  if (typicalList && !checksSomething && !diets.length) evidence.push({ code: "data", text: TYPICAL_LIST_TEXT });
   for (const n of zeros.notes) evidence.push({ code: "data", text: n });
   if (product.allergensReviewed === false && (p.allergyAdvice || p.mayContain))
     evidence.push({
@@ -764,7 +777,7 @@ function assessProduct(input: Product, needs: HealthNeeds, rules: RulesConfig): 
     status,
     score: noScore ? null : score,
     capped,
-    unchecked: unknownNeed || (checksSomething && (p.ingredients.length === 0 || !!foreign)) || (diets.length > 0 && p.ingredients.length === 0),
+    unchecked: unknownNeed || (checksSomething && (p.ingredients.length === 0 || !!foreign || typicalList)) || (diets.length > 0 && (p.ingredients.length === 0 || typicalList)),
     evidence,
     hits: [...new Set(hits)],
     bonus: noScore ? 0 : bonus,
@@ -776,6 +789,8 @@ function assessProduct(input: Product, needs: HealthNeeds, rules: RulesConfig): 
     ...(portion ? { portion: { size: portion.size, unit: "g" as const, label: portion.label } } : {}),
   };
 }
+
+const TYPICAL_LIST_TEXT = "The ingredients shown are the usual recipe for this product, not read from its pack. Check the pack.";
 
 /** What a parent should check on baby food and formula (fix plan P3-05). */
 function babyFoodNotes(p: Product): Evidence[] {

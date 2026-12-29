@@ -49,6 +49,7 @@ export function AskChat({
   maxPack,
   packOpen = false,
   who = null,
+  ai = true,
 }: {
   target: AskChatTarget;
   first?: string;
@@ -58,6 +59,8 @@ export function AskChat({
   packOpen?: boolean;
   /** The first name of the person this is for; null for the account holder. */
   who?: string | null;
+  /** False when the adviser is switched off: only the pack box, checked by the fixed rules. */
+  ai?: boolean;
 }) {
   const uid = useId();
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -146,7 +149,7 @@ export function AskChat({
             {busy ? "Checking…" : "Check what I typed"}
           </button>
           <p className={s.note}>
-            NutriLens&apos;s fixed rules check your words against {who ? `${who}'s` : "your"} allergies first; the AI then advises. Only what you type is
+            NutriLens&apos;s fixed rules check your words against {who ? `${who}'s` : "your"} allergies{ai ? " first; the AI then advises" : " and avoid list"}. Only what you type is
             checked, so type the label as it is printed.
           </p>
         </form>
@@ -158,7 +161,7 @@ export function AskChat({
             <p className={r.chatQuestion}>{t.question}</p>
             {t.answer === null ? (
               <p className={r.chatAnswer} role="status">
-                Thinking…
+                {ai ? "Thinking…" : "Checking…"}
               </p>
             ) : t.answer.kind === "medical" ? (
               <div className={r.chatRefusal}>
@@ -212,24 +215,29 @@ export function AskChat({
           {error}
         </p>
       )}
-      <form className={r.chatForm} onSubmit={submit}>
-        <label htmlFor={`${uid}-q`} className="visually-hidden">
-          Your question
-        </label>
-        <input
-          id={`${uid}-q`}
-          className={f.input}
-          value={text}
-          maxLength={maxLength}
-          placeholder="Ask anything about this product"
-          autoComplete="off"
-          onChange={(e) => setText(e.target.value)}
-        />
-        <button type="submit" className={s.btn} disabled={busy || text.trim().length < 3}>
-          {busy ? "Sending…" : "Ask"}
-        </button>
-      </form>
-      <p className={s.note}>Written by AI from the facts listed under each answer. Product information, not medical advice.</p>
+      {ai && (
+        <form className={r.chatForm} onSubmit={submit}>
+          <label htmlFor={`${uid}-q`} className="visually-hidden">
+            Your question
+          </label>
+          <input
+            id={`${uid}-q`}
+            className={f.input}
+            value={text}
+            maxLength={maxLength}
+            placeholder="Ask anything about this product"
+            autoComplete="off"
+            onChange={(e) => setText(e.target.value)}
+          />
+          <button type="submit" className={s.btn} disabled={busy || text.trim().length < 3}>
+            {busy ? "Sending…" : "Ask"}
+          </button>
+        </form>
+      )}
+      <p className={s.note}>
+        {ai ? "Written by AI from the facts listed under each answer." : "Checked by NutriLens's fixed rules. No AI is used and nothing you type is kept."} Product information, not medical
+        advice.
+      </p>
     </div>
   );
 }

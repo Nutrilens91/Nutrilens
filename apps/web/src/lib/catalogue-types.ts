@@ -27,6 +27,8 @@ export interface CatalogueProduct extends Product {
   certifications?: string[];
   manufacturer?: string | null;
   madeIn?: string | null;
+  /** What the product is, in a sentence. */
+  description?: string | null;
   /** A picture of the pack on the source's host (Foodinfo). */
   imageUrl?: string | null;
   /** The source's processing grade (NOVA) as it states it ("Ultra-processed"…): Foodinfo only. */

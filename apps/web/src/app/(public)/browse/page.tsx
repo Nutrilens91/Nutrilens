@@ -21,7 +21,7 @@ export default async function BrowsePage({ searchParams }: Props) {
   const q = typeof sp.q === "string" ? sp.q.slice(0, 80) : "";
   const category = typeof sp.category === "string" ? sp.category : "";
   const foreign = sp.foreign === "1";
-  const [categories, rules] = await Promise.all([listCategories(), getActiveRules()]);
+  const [categories, rules] = await Promise.all([listCategories({ withProducts: true }),getActiveRules()]);
   let results: CatalogueProduct[] = [];
   let fuzzy = false;
   let failed = false;

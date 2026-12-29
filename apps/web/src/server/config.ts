@@ -125,9 +125,23 @@ export const config = {
 
   consentPolicyVersion: "2026-11-v1",
 
+  /**
+   * LIBRARY_ONLY=1 (owner's decision, 2026-12-29): the catalogue is the reviewed library and
+   * nothing else. A product it doesn't hold is never fetched from Open Food Facts or Foodinfo and
+   * stored on the spot: the shopper is asked to send it in, and staff review it before it joins.
+   * Staff can still import one by hand (/admin/off). Read at call time, so a test can switch it.
+   */
+  get libraryOnly(): boolean {
+    return process.env.LIBRARY_ONLY === "1";
+  },
+
   /** Open Food Facts lookups for barcodes not in our catalogue (F7, D4). */
   off: {
     enabled: process.env.OFF_DISABLED !== "1",
+    /** Whether a shopper's scan or search may bring a product in from Open Food Facts. */
+    get auto(): boolean {
+      return process.env.OFF_DISABLED !== "1" && process.env.LIBRARY_ONLY !== "1";
+    },
     baseUrl: (process.env.OFF_BASE_URL ?? "https://world.openfoodfacts.org").replace(/\/$/, ""),
     /** Don't ask OFF again about a barcode it didn't have for this long. */
     missTtlSec: 60 * 60 * 24,

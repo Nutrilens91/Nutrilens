@@ -4,7 +4,7 @@ import { and, count, desc, eq, gte, inArray, isNull, or, schema, sql, withStaff,
 import { ALCOHOL } from "./categorise";
 import { EXTRA_FIELDS, extraLabel, factFields, fieldsFromVersion, parseProductInput, prepare, productSlug, secondReviewReasons, type ProductInput } from "@/lib/product-form";
 import { hasNigerianBarcode, isNafdacNumber } from "@nutrilens/rules";
-import { brandFromName } from "@/lib/catalogue-quality";
+import { brandFromName, isTypicalRecipe } from "@/lib/catalogue-quality";
 import { searchTextFor, toProduct } from "./catalogue";
 import { catalogueTrust, countRowFor, loadLiveRows } from "./catalogue-counts";
 import { applyRemoval, listRemoved, restoreByIds } from "./removed-products";
@@ -162,20 +162,28 @@ export async function proposeVersion(
     result = await db.transaction(async (tx) => {
       let product: ProductRow;
       let live: Version | null = null;
+      let archived: ProductRow | null = null;
       if (!opts.productId) {
         if (input.barcode) {
           const [dupe] = await tx
-            .select({ id: schema.products.id })
+            .select()
             .from(schema.products)
             .where(and(eq(schema.products.barcode, input.barcode), isNull(schema.products.mergedIntoId)))
             .limit(1);
-          if (dupe) return { ok: false as const, errors: [`Barcode ${input.barcode} already belongs to product ${dupe.id}. Edit that one instead.`] };
+          if (dupe && dupe.status !== "rejected") return { ok: false as const, errors: [`Barcode ${input.barcode} already belongs to product ${dupe.id}. Edit that one instead.`] };
+          // An archived product with this barcode (taken out of the library): the reviewed
+          // record becomes its next version and brings it back, instead of being refused.
+          if (dupe) archived = dupe;
         }
-        const id = productSlug(input.brand, input.name, randomBytes(4).toString("hex"));
-        [product] = (await tx
-          .insert(schema.products)
-          .values({ id, barcode: input.barcode, status: "pending", source: "nutrilens", categoryId: input.categoryId, searchText: "" })
-          .returning()) as [ProductRow];
+        // From here on it is NutriLens's own record, not the outside one that was archived.
+        if (archived) [product] = (await tx.update(schema.products).set({ source: "nutrilens" }).where(eq(schema.products.id, archived.id)).returning()) as [ProductRow];
+        else {
+          const id = productSlug(input.brand, input.name, randomBytes(4).toString("hex"));
+          [product] = (await tx
+            .insert(schema.products)
+            .values({ id, barcode: input.barcode, status: "pending", source: "nutrilens", categoryId: input.categoryId, searchText: "" })
+            .returning()) as [ProductRow];
+        }
       } else {
         const [p] = await tx.select().from(schema.products).where(eq(schema.products.id, opts.productId)).limit(1);
         if (!p || p.mergedIntoId) return { ok: false as const, errors: ["That product doesn't exist or was merged."] };
@@ -230,6 +238,8 @@ export async function proposeVersion(
           source: opts.source ?? "nutrilens",
           createdBy: session.userId,
           ...(selfApproved ? { approvedBy: session.userId, reviewedAt: new Date(), reviewNote: `Self-approved: ${selfReason.slice(0, 480)}`, selfApproved: true } : {}),
+          // An edit that leaves a "usual recipe" list as it was doesn't make it this pack's list.
+          ...(!selfApproved && !input.verify && live && isTypicalRecipe(live.reviewNote) && live.ingredientsText.trim() === input.ingredientsText.trim() ? { reviewNote: live.reviewNote } : {}),
           ...versionValues(input, prep),
           // Vitamins and minerals from an import have no field in the editor: an edit keeps them.
           extra: { ...carriedExtra(live), ...prep.normalised.extra },
@@ -275,6 +285,8 @@ async function publish(tx: Tx, product: ProductRow, v: Version, categoryName: st
     await tx.update(schema.productVersions).set({ status: "superseded" }).where(eq(schema.productVersions.id, product.currentVersionId));
   }
   const status = v.verifies ? "verified" : product.status === "pending" || product.status === "rejected" ? "unverified" : product.status;
+  // Back from the archive: its barcode is no longer one to turn away.
+  if (product.status === "rejected") await tx.delete(schema.removedProducts).where(eq(schema.removedProducts.productId, product.id));
   await tx
     .update(schema.products)
     .set({
