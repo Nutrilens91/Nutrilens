@@ -50,6 +50,24 @@ async function main(): Promise<number> {
     const gone = [...keep, ...remove].filter((id) => !ids.has(id));
     const both = [...keep].filter((id) => remove.has(id));
     console.log(`Live products: ${now.length}. In the list: keep ${keep.size}, archive ${remove.size}.`);
+    // --archive-unlisted: for a catalogue that isn't the one the list was made from (the live
+    // site's): whatever is live and not in the keep list is archived, and keep-list products
+    // this catalogue doesn't hold are named, not guessed at.
+    const loose = process.argv.includes("--archive-unlisted");
+    if (loose) {
+      const missing = list.keep.filter((x) => !ids.has(x.id));
+      const out = now.filter((p) => !keep.has(p.id));
+      console.log(`Kept: ${now.length - out.length}. To archive: ${out.length} (${unlisted.length} of them not in the list at all). Keep-list products not live here: ${missing.length}.`);
+      for (const m of missing) console.log(`  missing: ${m.id} | ${m.name}`);
+      for (const p of unlisted.slice(0, 400)) console.log(`  unlisted, to archive: ${p.id} | ${p.name}`);
+      if (!apply) {
+        console.log("Dry run. --apply archives them.");
+        return 0;
+      }
+      const n = await applyRemoval(h.db, out.map((p) => p.id), basename(file), { reason: "not_in_working_set" });
+      console.log(`Archived ${n} products. Live now: ${(await live()).length}.`);
+      return 0;
+    }
     if (unlisted.length || gone.length || both.length) {
       if (unlisted.length) console.error(`Live but in neither list (${unlisted.length}): ${unlisted.slice(0, 10).map((p) => p.name).join("; ")}`);
       if (gone.length) console.error(`In the list but not live (${gone.length}): ${gone.slice(0, 10).join(", ")}`);
