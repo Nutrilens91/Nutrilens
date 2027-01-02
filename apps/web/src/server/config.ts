@@ -135,6 +135,14 @@ export const config = {
     return process.env.LIBRARY_ONLY === "1";
   },
 
+  /**
+   * Where to buy (lib/shop-search.ts): a product with no stored offer lists the big online shops,
+   * each opening its search for the product. On unless SHOP_SEARCH=0. Read at call time.
+   */
+  get shopSearch(): boolean {
+    return process.env.SHOP_SEARCH !== "0";
+  },
+
   /** Open Food Facts lookups for barcodes not in our catalogue (F7, D4). */
   off: {
     enabled: process.env.OFF_DISABLED !== "1",

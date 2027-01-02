@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import f from "@/components/forms.module.css";
 import { LabelCheckForm } from "@/components/label-check-form";
+import c from "@/components/submit.module.css";
 import s from "@/components/ui.module.css";
 import { config } from "@/server/config";
 import { requireOnboarded } from "@/server/session";
@@ -18,6 +19,12 @@ const ERRORS: Record<string, string> = {
   limit: "You've reached today's limit for label checks. Please try again tomorrow.",
 };
 
+const STEPS = [
+  { title: "Photos", text: "The ingredients list and the nutrition table." },
+  { title: "Check", text: "You confirm any value the AI wasn't sure of." },
+  { title: "Result", text: "The same rules as a scanned product, for your health needs." },
+];
+
 /**
  * Check a product from its label (label-check.ts), step 1. For a pack without a barcode, or one
  * NutriLens doesn't have yet: AI reads the label, the person checks what it read, and the same
@@ -30,44 +37,84 @@ export default async function LabelCheckPage({ searchParams }: Props) {
   const reading = config.ocrProvider !== "none";
   return (
     <div className={s.page}>
-      <h1 className={s.h1}>Check from a label photo</h1>
-      <p className={s.lead}>
-        No barcode, or a product NutriLens doesn&apos;t have yet? Photograph the label and we&apos;ll check it against your health needs.
-      </p>
-      <ol className={s.stack}>
-        <li>
-          <strong>Photos.</strong> {reading ? "AI reads the ingredients and the nutrition table." : "Reading photos isn't switched on here yet, so you'll type what the label says."}
-        </li>
-        <li>
-          <strong>Check.</strong> You compare what was read with the pack and fix anything wrong. Unclear values are marked.
-        </li>
-        <li>
-          <strong>Result.</strong> NutriLens&apos;s rules check it, exactly as for a scanned product.
-        </li>
-      </ol>
+      <header className={c.head}>
+        <div className={c.headText}>
+          <h1 className={s.h1}>Check from a label photo</h1>
+          <p className={s.lead}>
+            No barcode, or a product NutriLens doesn&apos;t have yet? Photograph the label and we&apos;ll check it against your health needs.
+          </p>
+        </div>
+        <ol className={c.stepper} aria-label="Steps">
+          {STEPS.map((step, i) => (
+            <li key={step.title} className={i === 0 ? c.stepNow : c.step} aria-current={i === 0 ? "step" : undefined}>
+              <span className={c.stepTop}>
+                <span className={c.stepNum} aria-hidden="true">
+                  {i + 1}
+                </span>
+                <span>
+                  <span className="visually-hidden">Step {i + 1}: </span>
+                  {step.title}
+                </span>
+              </span>
+              <span className={c.stepSub}>{step.text}</span>
+            </li>
+          ))}
+        </ol>
+      </header>
       {err && (
         <p role="alert" className={f.error}>
           {err}
         </p>
       )}
-      {reading ? (
-        <>
-          <LabelCheckForm />
+      <div className={s.split}>
+        <div className={s.splitMain}>
+          <section className={c.panel} aria-labelledby="label-photos">
+            <h2 id="label-photos" className={c.panelTitle}>
+              Photos of the label
+            </h2>
+            {reading ? (
+              <LabelCheckForm />
+            ) : (
+              <>
+                <p className={c.panelLead}>Reading photos isn&apos;t switched on here yet, so you type what the label says.</p>
+                <p>
+                  <Link className={s.btn} href="/scan/label/check">
+                    Type the label instead
+                  </Link>
+                </p>
+              </>
+            )}
+          </section>
+        </div>
+        <aside className={s.splitAside}>
+          {reading && (
+            <>
+              <section className={c.aside} aria-labelledby="label-tips">
+                <h2 id="label-tips" className={c.asideTitle}>
+                  Photos that read first time
+                </h2>
+                <ul className={c.tips}>
+                  <li>Use good light, and tilt the pack until there&apos;s no glare on the text.</li>
+                  <li>Fill the frame with the label and hold still until the small print is sharp.</li>
+                  <li>On a round or creased pack, flatten the label or turn it so the whole list is in view.</li>
+                </ul>
+              </section>
+              <section className={c.aside} aria-labelledby="label-privacy">
+                <h2 id="label-privacy" className={c.asideTitle}>
+                  Nothing is kept
+                </h2>
+                <p className={c.asideText}>
+                  Photos are read once and then deleted, and the result isn&apos;t added to your history. Only the photos go to our AI
+                  provider, never anything about you. Please photograph only the packaging. <Link href="/privacy">Privacy</Link>
+                </p>
+              </section>
+            </>
+          )}
           <p className={s.note}>
-            Photos are read once and then deleted: nothing is kept, and the result isn&apos;t added to your history. Only the photos go to our AI
-            provider, never anything about you. Please photograph only the packaging. <Link href="/privacy">Privacy</Link>
+            Has a barcode? <Link href="/scan">Scan it</Link>: a product NutriLens has checked gives a firmer result.
           </p>
-        </>
-      ) : (
-        <p>
-          <Link className={s.btn} href="/scan/label/check">
-            Type the label instead
-          </Link>
-        </p>
-      )}
-      <p className={s.note}>
-        Has a barcode? <Link href="/scan">Scan it</Link>: a product NutriLens has checked gives a firmer result.
-      </p>
+        </aside>
+      </div>
     </div>
   );
 }

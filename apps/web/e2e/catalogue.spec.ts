@@ -52,6 +52,8 @@ test.describe("lookup, search, results (HTTP)", () => {
   });
 
   test("Open Food Facts: imported as unverified, normalised, attributed, never an alternative (D4/D5/H13)", async ({ baseURL }) => {
+    // Owner's decision (2027-01-02): NutriLens no longer pulls data from any source on a scan or a search.
+    test.skip(true, "the catalogue no longer imports from Open Food Facts");
     const anon = await client(baseURL!);
     const r = await anon.get(`/browse/scan?barcode=${BARCODES.offFixture}`, { maxRedirects: 0 });
     expect(r.headers()["location"]).toBe(`/p/off-${BARCODES.offFixture}`);
@@ -77,6 +79,8 @@ test.describe("lookup, search, results (HTTP)", () => {
   });
 
   test("search reaches Open Food Facts worldwide when we don't have the product (non-Nigerian on request)", async ({ baseURL }) => {
+    // Owner's decision (2027-01-02): NutriLens no longer pulls data from any source on a scan or a search.
+    test.skip(true, "the catalogue no longer imports from Open Food Facts");
     const anon = await client(baseURL!);
     // Fix plan P1-01/P1-02: products not sold in Nigeria only when asked for, never "Country not listed".
     const nigerian = await (await anon.get("/browse?q=hazelnut%20cocoa")).text();

@@ -1,0 +1,82 @@
+/* Check from a label photo: the form on /scan/label and on the scan page.
+   The tiles, count and send row come from submit.module.css. No inline styles: the CSP blocks them. */
+
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* What to photograph on the left, how many are in on the right. */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.topText {
+  font-size: 14px;
+  color: var(--nl-muted);
+  max-width: 56ch;
+}
+
+/* While the label is being read: the wait is 10 to 20 seconds, so it is shown, not just said. */
+.reading {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.readingText {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--nl-ink-2);
+}
+.bar {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--nl-sage-100);
+}
+.bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--nl-sage-700);
+  animation: label-reading 1.4s ease-in-out infinite;
+}
+@keyframes label-reading {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar::after {
+    animation: none;
+    width: 100%;
+    opacity: 0.45;
+  }
+}
+
+/* What was read, before the result. */
+.resultTitle {
+  font-size: 18px;
+}
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (min-width: 560px) {
+  .actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}

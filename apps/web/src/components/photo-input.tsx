@@ -61,7 +61,8 @@ export function usePhotoUpload(onReady?: (ready: boolean) => void) {
 
 /**
  * A photo field. The file input has no name, so the photo itself is never part of the form;
- * only the upload ticket is, in a hidden field called `name`.
+ * only the upload ticket is, in a hidden field called `name`. No `capture`: the phone then offers
+ * the camera and the gallery, so a picture taken earlier can be uploaded too.
  */
 export function PhotoInput({ name, label, hint, required }: { name: string; label: string; hint?: string; required?: boolean }) {
   const id = useId();
@@ -76,7 +77,6 @@ export function PhotoInput({ name, label, hint, required }: { name: string; labe
         className={f.input}
         type="file"
         accept="image/jpeg,image/png,image/webp"
-        capture="environment"
         required={required}
         onChange={(e) => void onChange(e)}
         aria-describedby={`${id}-status${hint ? ` ${id}-hint` : ""}`}

@@ -107,7 +107,7 @@ export default async function HomePage() {
             </Link>
           </div>
           <p className={s.note}>
-            Not in the catalogue? <Link href="/submit">Add a product</Link>
+            No barcode, or not in the catalogue? <Link href="/scan/label">Check it from a photo of the label</Link> or <Link href="/submit">Add a product</Link>
           </p>
         </div>
       </section>

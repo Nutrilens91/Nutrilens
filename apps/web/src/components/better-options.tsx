@@ -109,7 +109,7 @@ export function BetterOptions({ snap, show, impressionId, why, who }: { snap: Re
               </p>
             ) : null}
             {/* Where to buy, on the option itself (fix list 2026-11-28 P0-2). Joined after ranking (C1). */}
-            <OptionOffers productId={x.id} name={x.name} />
+            <OptionOffers productId={x.id} name={x.name} brand={x.brand} />
             <p className={r.optionFoot}>
               {a.score !== null && <span>This product: {a.score}%</span>}
               <CompareLink href={`/compare?a=${encodeURIComponent(p.id)}&b=${encodeURIComponent(x.id)}`} impressionId={imp} candidateId={x.id}>

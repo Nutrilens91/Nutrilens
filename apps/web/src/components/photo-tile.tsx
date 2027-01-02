@@ -61,7 +61,6 @@ export function PhotoTile({
         className={c.tileInput}
         type="file"
         accept="image/jpeg,image/png,image/webp"
-        capture="environment"
         required={required}
         onChange={(e) => void onChange(e)}
         aria-describedby={`${id}-hint ${id}-status`}

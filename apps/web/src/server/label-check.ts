@@ -59,11 +59,11 @@ export type ReadResult = { ok: true; fields: CheckFields; low: OcrField[]; read:
 export async function readLabelPhotos(session: Session, photos: { slot: OcrPhoto["slot"]; data: Buffer }[]): Promise<ReadResult> {
   if (!(await rateLimit(`labelcheck:${session.userId}`, config.labelChecksPerDay, 86_400)))
     return { ok: false, code: "limit", error: "You've reached today's limit for label checks. Please try again tomorrow." };
+  const results = await Promise.all(photos.map(async (p) => ({ slot: p.slot, c: await cleanPhoto(p.data, config.submissions.maxPhotoBytes) })));
   const cleaned: OcrPhoto[] = [];
-  for (const p of photos) {
-    const c = await cleanPhoto(p.data, config.submissions.maxPhotoBytes);
-    if (typeof c === "string") return { ok: false, code: "photo", error: `${p.slot} photo: ${photoProblemText(c)}` };
-    cleaned.push({ slot: p.slot, data: c.data, mediaType: "image/webp" });
+  for (const { slot, c } of results) {
+    if (typeof c === "string") return { ok: false, code: "photo", error: `${slot} photo: ${photoProblemText(c)}` };
+    cleaned.push({ slot, data: c.data, mediaType: "image/webp" });
   }
   let ocr: Awaited<ReturnType<typeof readLabel>> = {};
   let failed = false;

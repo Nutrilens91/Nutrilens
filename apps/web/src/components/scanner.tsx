@@ -329,7 +329,7 @@ export function Scanner({ mode, readsPhotos = false }: { mode: Mode; readsPhotos
         )}
         <label className={s.btnSecondary}>
           {readsPhotos ? "Upload a photo of the pack" : "Upload a photo of the barcode"}
-          <input type="file" accept="image/*" capture="environment" className="visually-hidden" onChange={(e) => void onPhoto(e)} disabled={busy} />
+          <input type="file" accept="image/*" className="visually-hidden" onChange={(e) => void onPhoto(e)} disabled={busy} />
         </label>
       </div>
 

@@ -27,14 +27,11 @@ export async function POST(request: NextRequest) {
   const fields = await smallForm(request);
   if (!fields || !SLOTS.some((x) => fields[`photo_${x}`])) return fail("photos_missing", "Add a photo of the pack.", 400);
 
-  const photos: { slot: OcrPhoto["slot"]; data: Buffer }[] = [];
-  for (const slot of SLOTS) {
-    const ticket = fields[`photo_${slot}`];
-    if (!ticket) continue;
-    const data = await takeUpload(session, ticket);
-    if (!data) return fail("upload", `The ${slot} photo didn't finish uploading or has expired. Choose it again.`);
-    photos.push({ slot, data });
-  }
+  // All at once: three fetches from storage one after another were most of the wait before the AI.
+  const taken = await Promise.all(SLOTS.filter((slot) => fields[`photo_${slot}`]).map(async (slot) => ({ slot, data: await takeUpload(session, fields[`photo_${slot}`]!) })));
+  const lost = taken.find((p) => !p.data);
+  if (lost) return fail("upload", `The ${lost.slot} photo didn't finish uploading or has expired. Choose it again.`);
+  const photos = taken.map((p) => ({ slot: p.slot, data: p.data! }));
 
   const r = await readLabelPhotos(session, photos);
   if (!r.ok) return fail(r.code, r.error, r.code === "limit" ? 429 : 422);

@@ -95,3 +95,10 @@
   gap: 6px;
   padding-left: 4px;
 }
+
+/* A shop with no stored price (lib/shop-search.ts): where a price would be. */
+.find {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--nl-sage-700);
+}

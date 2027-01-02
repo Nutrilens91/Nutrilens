@@ -58,7 +58,12 @@ test.describe("partner offers and notifications", () => {
     expect(html).toContain("Price as of");
     expect(html).not.toContain("https://www.shop.e2e.example/noodles"); // the page never carries the partner URL
     const offerId = /\/go\/([0-9a-f-]{36})/.exec(html)![1]!;
-    expect(await (await guest.get("/p/noodlesC")).text()).not.toContain("Where to buy");
+    // A product with no stored offer lists the big online shops instead (2027-01-02): no price, no /go link.
+    const noOffer = await (await guest.get("/p/noodlesC")).text();
+    expect(noOffer).toContain("Before you go to Jumia");
+    expect(noOffer).toContain("https://www.konga.com/search?search=");
+    expect(noOffer).not.toContain("E2E Shop");
+    expect(noOffer).not.toContain("/go/");
 
     const gp = await browser.newPage({ baseURL });
     await gp.goto("/p/noodles");
@@ -87,7 +92,10 @@ test.describe("partner offers and notifications", () => {
     await row.getByRole("button", { name: "Turn off" }).click();
     await expect(ap.getByText("Offer updated.")).toBeVisible();
     expect((await guest.get(`/go/${offerId}`, { maxRedirects: 0 })).status()).toBe(404);
-    expect(await (await guest.get("/p/noodles")).text()).not.toContain("Where to buy");
+    const turnedOff = await (await guest.get("/p/noodles")).text();
+    expect(turnedOff).not.toContain("E2E Shop");
+    expect(turnedOff).not.toContain("/go/");
+    expect(turnedOff).toContain("Before you go to Jumia");
 
     // 6. Every change is audited.
     await ap.goto("/admin/audit");
